@@ -8320,13 +8320,13 @@ try {
 #left .sec[data-tab="panel"]{display:none}
 #left[data-tab="panel"] .sec[data-tab="panel"]{display:block}
 #left[data-tab="panel"] .sec:not([data-tab="panel"]){display:none!important}
-#pcPanel{padding:12px 14px;overflow-y:auto}
+#pcPanel{padding:12px 14px;overflow-y:auto;overflow-x:auto} #pcPanel::-webkit-scrollbar{height:11px;width:11px} #pcPanel::-webkit-scrollbar-track{background:rgba(56,255,139,.08)} #pcPanel::-webkit-scrollbar-thumb{background:var(--g2);border-radius:6px;border:2px solid #03140b}
 #pcPanel .pcSearch{width:100%;box-sizing:border-box;background:rgba(10,30,20,.5);border:1px solid rgba(157,255,196,.3);color:#eafff1;font-family:inherit;font-size:13px;padding:9px 10px;border-radius:4px;margin-bottom:14px}
 #pcPanel .pcGrp{margin-bottom:18px}
 #pcPanel .pcGrpH{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid rgba(127,191,152,.25);padding-bottom:4px;margin-bottom:8px}
 #pcPanel .pcGrpH b{font-size:12px;letter-spacing:.09em;color:#7fbf98}
 #pcPanel .pcGrpH span{font-size:11px;color:#4f8a68}
-#pcPanel .pcGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:9px}
+#pcPanel .pcGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:9px;min-width:min-content}
 #pcPanel .pcTog{font-family:inherit;font-size:13.5px;padding:13px 12px;border:1px solid rgba(157,255,196,.3);background:rgba(10,30,20,.4);color:#9dffc4;border-radius:5px;cursor:pointer;text-align:left;line-height:1.35;min-height:50px}
 #pcPanel .pcTog:hover{border-color:rgba(157,255,196,.6)}
 #pcPanel .pcTog.on{background:rgba(56,255,139,.22);border-color:#38ff8b;color:#eafff1}
