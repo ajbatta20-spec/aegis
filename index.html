@@ -899,6 +899,7 @@ async function deskRoute(href){
 }
 /* ---- worldwide vessels: aisstream.io (free account key). Its stream is a WebSocket that refuses browser pages, so a
    small PowerShell program holds the connection and passes each message to the page, one line at a time. ---- */
+let HELPER = false;   // reached a local aegis_server.py over plain HTTP (any OS); real value set once DESK/liveAir are known, below
 const ais = { key:'', proc:null, gen:0, state:'off', error:null, ships:new Map(), meta:new Map(), msgs:0, fails:0, quick:0, timer:0, t0:0, pruneT:0 };
 try { ais.key = localStorage.getItem('aegis.aisKey') || ''; } catch(e){}
 const AIS_KEY_RX = /^[A-Za-z0-9]{20,64}$/;
@@ -1446,7 +1447,7 @@ if (!ARTIFACT && location.protocol.startsWith('http')){
 }
 if (DESK){ liveAir = true; aisState = 'digitraffic'; }
 liveSea = liveAir && aisState !== 'no-key';   // Open Waters AIS, relayed by the helper for a window around where you look
-const HELPER = !DESK && liveAir;   // reached a local aegis_server.py over plain HTTP (any OS), as opposed to the installed desktop app
+HELPER = !DESK && liveAir;
 boot('CONNECTING TO CELESTRAK GP CATALOGUE…', 14);
 {
   let [ctActive, ctMil] = await Promise.all([loadGroup('active'), loadGroup('military')]);
