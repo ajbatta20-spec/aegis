@@ -1043,6 +1043,7 @@ if (DESK){
 function deskButton(api, st){
   const b = document.getElementById('liveBtn'); const show = (t, fn)=>{ b.textContent = t; b.hidden = false; b.onclick = fn; };
   if (DESK) return;
+  if (HELPER && liveAir) { b.hidden = true; return; }   // a local aegis_server.py is already serving live data; no need to nag about installing the app
   const help = ()=>intelToast('#38ff8b','ⓘ','HOW TO GET LIVE AIRCRAFT', 'Live data needs the AEGIS app on a Windows, Mac or Linux computer. Open this page in the Claude desktop app (not a web browser or phone), click ⇩ INSTALL AS APP here or "Install as app" in the page menu, then open AEGIS from your apps and allow it to run programs.');
   if (st === 'checking') return show('… CHECKING FOR THE DESKTOP APP', help);
   if (!api) return show('ⓘ LIVE DATA: HOW', help);
