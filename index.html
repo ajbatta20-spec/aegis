@@ -985,20 +985,37 @@ function aisShips(since){
 }
 function aisUI(){
   const st = document.getElementById('aisStat'), note = document.getElementById('aisNote'), inp = document.getElementById('aisKey'); if (!st) return;
-  const txt = !DESK ? 'NEEDS THE INSTALLED APP' : !ais.key ? 'BALTIC ONLY' : ais.state==='connected' ? `WORLDWIDE · ${ais.ships.size.toLocaleString()}` : String(ais.state).toUpperCase();
-  st.textContent = txt; st.style.color = ais.state==='connected' ? '#38ff8b' : ais.state==='failed' ? '#ffb347' : '';
+  const help = 'Free key: sign up at <a href="https://aisstream.io" target="_blank" rel="noopener noreferrer">aisstream.io</a> (GitHub sign-in), open API Keys, create one and paste it here.';
   if (inp && !inp.value) inp.placeholder = ais.key ? 'KEY SAVED ····' + ais.key.slice(-4) + ' (EMPTY + SAVE TO REMOVE)' : 'AISSTREAM.IO API KEY ↵';
-  const help = 'Free key: sign up at <a href="https://aisstream.io" target="_blank" rel="noopener noreferrer">aisstream.io</a> (GitHub sign-in), open API Keys, create one and paste it here. It is kept only in this app on this computer.';
-  note.innerHTML = !DESK ? 'Worldwide ships need AEGIS installed as an app on Windows.'
+  if (HELPER){
+    const connected = seaFeed && seaFeed.state==='connected';
+    st.textContent = connected ? `${seaFeed.label||String(aisState).toUpperCase()} · ${(seaFeed.total||0).toLocaleString()}` : String((seaFeed&&seaFeed.state)||aisState).toUpperCase();
+    st.style.color = connected ? '#38ff8b' : (seaFeed && seaFeed.state==='failed') ? '#ffb347' : '';
+    note.innerHTML = seaFeed && seaFeed.error && seaFeed.state!=='connected' ? `<span style="color:#ffb347">${String(seaFeed.error).replace(/[&<>"']/g, c=>'&#'+c.charCodeAt(0)+';')}</span><br>${help}`
+      : aisState==='aisstream' ? `Streaming from aisstream.io via your local helper (coastal receivers worldwide; open ocean is thin). Ships fill in over the first few minutes.`
+      : `Without a key, ships come from Finland's open Digitraffic feed (Baltic and Nordic waters), relayed by your local helper. ${help}`;
+    return;
+  }
+  const txt = !DESK ? 'NO LOCAL HELPER RUNNING' : !ais.key ? 'BALTIC ONLY' : ais.state==='connected' ? `WORLDWIDE · ${ais.ships.size.toLocaleString()}` : String(ais.state).toUpperCase();
+  st.textContent = txt; st.style.color = ais.state==='connected' ? '#38ff8b' : ais.state==='failed' ? '#ffb347' : '';
+  note.innerHTML = !DESK ? 'Run the local helper (aegis_server.py) and open AEGIS at http://localhost instead of this link to get live ships.'
     : ais.error && ais.state !== 'connected' ? `<span style="color:#ffb347">${String(ais.error).replace(/[&<>"']/g, c=>'&#'+c.charCodeAt(0)+';')}</span><br>${help}`
     : ais.state==='connected' ? `Streaming from aisstream.io (coastal receivers worldwide; open ocean is thin). Ships fill in over the first few minutes as they report.`
     : ais.key ? 'Connecting to aisstream.io…' : `Without a key, vessels come from Finland's open Digitraffic feed (Baltic and Nordic waters). ${help}`;
 }
-function aisSave(){
+async function aisSave(){
   const inp = document.getElementById('aisKey'), v = inp.value.trim();
   if (v && !AIS_KEY_RX.test(v)){ ais.error = 'THAT DOES NOT LOOK LIKE AN AISSTREAM KEY (LETTERS AND DIGITS ONLY)'; ais.state = ais.key ? ais.state : 'off'; aisUI(); return; }
   ais.key = v; inp.value = ''; ais.fails = 0; ais.quick = 0; ais.error = null;
   try { if (v) localStorage.setItem('aegis.aisKey', v); else localStorage.removeItem('aegis.aisKey'); } catch(e){}
+  if (HELPER){
+    try {
+      const r = await fetch('/api/aiskey', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ key:v }) });
+      const j = await r.json(); aisState = j.ais || 'no-key'; liveSea = liveAir && aisState !== 'no-key';
+    } catch(e){ ais.error = 'COULD NOT REACH THE LOCAL HELPER'; }
+    aisUI(); pollSea();
+    return;
+  }
   aisStart();
 }
 document.getElementById('aisSave').onclick = aisSave;
@@ -1258,7 +1275,7 @@ const atmo = new THREE.Mesh(new THREE.SphereGeometry(1.085, 96, 64), new THREE.S
 scene.add(atmo);
 
 /* ---- textures ---- */
-const ARTIFACT = true, SNAP_T = 1796352771464;   // artifact build: own copies of textures, borders and a CelesTrak snapshot
+const ARTIFACT = !(location.hostname==='localhost'||location.hostname==='127.0.0.1'), SNAP_T = 1796352771464;   // artifact build: own copies of textures, borders and a CelesTrak snapshot. Served from localhost (the aegis_server.py helper) acts as a real deployment, not the shared snapshot copy.
 const TEX = {
   day:   [...(renderer.capabilities.maxTextureSize>=8192 ? ['tex/day8k.jpg'] : []), 'tex/day.jpg','https://unpkg.com/three-globe@2.31.0/example/img/earth-blue-marble.jpg','https://threejs.org/examples/textures/planets/earth_atmos_2048.jpg'],
   night: ['tex/night.jpg','https://unpkg.com/three-globe@2.31.0/example/img/earth-night.jpg','https://threejs.org/examples/textures/planets/earth_lights_2048.png'],
@@ -1429,6 +1446,7 @@ if (!ARTIFACT && location.protocol.startsWith('http')){
 }
 if (DESK){ liveAir = true; aisState = 'digitraffic'; }
 liveSea = liveAir && aisState !== 'no-key';   // Open Waters AIS, relayed by the helper for a window around where you look
+const HELPER = !DESK && liveAir;   // reached a local aegis_server.py over plain HTTP (any OS), as opposed to the installed desktop app
 boot('CONNECTING TO CELESTRAK GP CATALOGUE…', 14);
 {
   let [ctActive, ctMil] = await Promise.all([loadGroup('active'), loadGroup('military')]);
