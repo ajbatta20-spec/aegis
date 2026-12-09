@@ -1667,7 +1667,7 @@ function spawnRing(o, color){
 /* ==================== state ==================== */
 const state = {
   simMs: Date.now(), warp: 1, lastWarp: 1, paused:false, selected:null, hover:null, follow:false, followDist:2.6,
-  layers:{ sat:1, air:0, sea:0, orbits:0, corridors:0, lanes:0, grid:1, clouds:0, imagery:1, labels:1, feedonly:0, atconly:1, wxradar:0, depth:0, relief:0 },
+  layers:{ sat:1, air:liveAir?1:0, sea:liveSea?1:0, orbits:0, corridors:0, lanes:0, grid:1, clouds:0, imagery:1, labels:1, feedonly:0, atconly:1, wxradar:0, depth:0, relief:0 },
   threat:[1,1,1,1], crt:false, radar:true, rotate:true, audio:false,
   alerts:0, sweep:0, palette:0, zoom:2, lastSim:0, cam:0, tilt:false, replayOn:false,
   intel:{ events:1, launches:1, conj:0, anom:0, aurora:0, jam:1, los:1, shadow:0, terrain:0, today:0, choke:0, loiter:0, spoof:1, tc:0, wx:1, tfr:1, lightning:1, fires:1, sw:1, ash:1, flood:1, tsu:1, aq:0, cams:0, news:1, cells:1, road:1, crime:1 },
