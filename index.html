@@ -346,7 +346,7 @@ setTimeout(()=>{ if (!window.__aegisStarted){ const l=document.getElementById('b
 <nav id="menu"></nav>
 
 <aside id="left" class="panel" data-tab="view">
-  <h3>CONTROL <span class="lpR"><small>OPS-01</small><span class="mddMin" id="lpMin" title="Minimize">−</span><span class="mddX" id="lpX" title="Close">✕</span></span></h3>
+  <h3>CONTROL <span class="lpR"><small>OPS-01</small><span class="mddMin" id="lpScrollUp" title="Scroll up">▲</span><span class="mddMin" id="lpScrollDn" title="Scroll down">▼</span><span class="mddMin" id="lpMin" title="Minimize">−</span><span class="mddX" id="lpX" title="Close">✕</span></span></h3>
   <div class="sec"><div class="sec-t">SEARCH</div><input id="search" placeholder="TRACK · PLACE · ADDRESS · LAT,LON ↵" spellcheck="false" title="Callsign, ship, satellite (e.g. ISS), coordinates, or any country, state, region, landmark or address. Places are looked up on OpenStreetMap."><div id="sres"></div></div>
   <div class="tabs" id="ltabs"><button data-tab="view" class="on" title="Globe display, categories, time">GLOBE</button><button data-tab="air" title="Aircraft: filters, ATC, follow a flight">AIR</button><button data-tab="drone" title="Drones: can I fly here, how high, weather, low aircraft, TFRs and no-drone zones">DRONE</button><button data-tab="assess" title="Assess: home situation index, unusual activity, fused incidents, safe routes, text alerts">ASSESS</button><button data-tab="warn" title="Indicators and warnings: outages, attacks, crime trends, world hotspots, military posture">▲ I&amp;W</button><button data-tab="sea" title="Vessels: filters and ship feed">SEA</button><button data-tab="space" title="Satellites: filters, live feeds, what you can see tonight">SPACE</button><button data-tab="intel">INTEL</button><button data-tab="watch">WATCH</button><button data-tab="admin">ADMIN</button><button data-tab="sum">SUMMARY</button><button data-tab="ai">ANALYST</button><button data-tab="sky">SKY</button></div>
   <div class="sec" data-tab="view"><div class="sec-t">GLOBE</div>
@@ -7281,7 +7281,9 @@ $('adGeo').onclick=()=>{ const b=$('luGeo'); if (b) b.click(); setTimeout(adUI, 
 $('adFly').onclick=()=>{ const b=$('goHome'); if (b) b.click(); };
 
 menuBuild();
-{ const mn=$('lpMin'), mx=$('lpX'); if (mn) mn.addEventListener('click', e=>{ e.stopPropagation(); $('left').classList.toggle('lpMin'); }); if (mx) mx.addEventListener('click', e=>{ e.stopPropagation(); $('left').classList.add('lpClosed'); document.querySelectorAll('#menu .mn').forEach(m=>m.classList.remove('on')); }); }
+{ const mn=$('lpMin'), mx=$('lpX'), su=$('lpScrollUp'), sd=$('lpScrollDn'); if (mn) mn.addEventListener('click', e=>{ e.stopPropagation(); $('left').classList.toggle('lpMin'); }); if (mx) mx.addEventListener('click', e=>{ e.stopPropagation(); $('left').classList.add('lpClosed'); document.querySelectorAll('#menu .mn').forEach(m=>m.classList.remove('on')); });
+  if (su) su.addEventListener('click', e=>{ e.stopPropagation(); $('left').scrollBy({ top:-260, behavior:'smooth' }); });
+  if (sd) sd.addEventListener('click', e=>{ e.stopPropagation(); $('left').scrollBy({ top:260, behavior:'smooth' }); }); }
 setTimeout(()=>{ satOwnLoad(); ctryUI(true); }, 12000);
 setInterval(()=>{ const t=$('left').dataset.tab; if (t==='air' || t==='sea' || t==='space') ctryUI(); if (t==='admin'){ adUI(); ctryUI(); txUI(); } }, 5000);
 setInterval(()=>satOwnLoad(), 6*3600e3);
