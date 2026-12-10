@@ -1288,20 +1288,8 @@ const moonMat = new THREE.ShaderMaterial({
     }`
 });
 const moon = new THREE.Mesh(new THREE.SphereGeometry(MOON_R, 64, 48), moonMat);
-moon.visible = true;   // shown right away as a flat, correctly lit/sized/positioned sphere even before (or if) a surface texture ever loads
+moon.visible = true;   // shown right away as a flat, correctly lit/sized/positioned sphere; swapped for a real or procedural crater texture once the boot sequence below loads one
 scene.add(moon);
-{
-  const moonLoader = new THREE.TextureLoader(); moonLoader.setCrossOrigin('anonymous');
-  const MOON_TEX_URLS = [
-    'https://threejs.org/examples/textures/planets/moon_1024.jpg',
-    'https://cdn.jsdelivr.net/gh/mrdoob/three.js@r128/examples/textures/planets/moon_1024.jpg',
-    'https://raw.githubusercontent.com/mrdoob/three.js/r128/examples/textures/planets/moon_1024.jpg',
-  ];
-  const tryMoonTex = i => { if (i>=MOON_TEX_URLS.length) return;
-    moonLoader.load(MOON_TEX_URLS[i], t => { t.colorSpace = THREE.SRGBColorSpace; moonUniforms.map.value = t; moonUniforms.uReady.value = 1; },
-      undefined, () => tryMoonTex(i+1)); };
-  tryMoonTex(0);
-}
 function moonMarker(){ return { type:'moon', item:{}, col:'#dfe6ef', icon:'🌕', title:'THE MOON' }; }
 function moonSelect(){ if (state.selected) deselect(); card.m = moonMarker(); flyToMoon(); renderCard(); }
 try { $('moonFly').onclick = moonSelect; } catch(e){ console.warn('moon fly button', e); }
@@ -1313,6 +1301,7 @@ const TEX = {
   night: ['tex/night.jpg','https://unpkg.com/three-globe@2.31.0/example/img/earth-night.jpg','https://threejs.org/examples/textures/planets/earth_lights_2048.png'],
   water: ['tex/water.png','https://unpkg.com/three-globe@2.31.0/example/img/earth-water.png','https://threejs.org/examples/textures/planets/earth_specular_2048.jpg'],
   clouds:['tex/clouds4k.jpg','tex/clouds.png','https://threejs.org/examples/textures/planets/earth_clouds_1024.png'],
+  moon:  ['https://threejs.org/examples/textures/planets/moon_1024.jpg','https://cdn.jsdelivr.net/gh/mrdoob/three.js@r128/examples/textures/planets/moon_1024.jpg','https://raw.githubusercontent.com/mrdoob/three.js/r128/examples/textures/planets/moon_1024.jpg'],
 };
 const texLoader = new THREE.TextureLoader(); texLoader.setCrossOrigin('anonymous');
 function loadAny(urls){
@@ -1350,6 +1339,28 @@ function proceduralEarth(){
   xd.putImageData(id,0,0); xn.putImageData(inn,0,0); xw.putImageData(iw,0,0);
   const mk=(c,s)=>{const t=new THREE.CanvasTexture(c); if(s) t.colorSpace=THREE.SRGBColorSpace; return t;};
   return { day:mk(cd,1), night:mk(cn,1), water:mk(cw,0) };
+}
+function proceduralMoon(){   // cratered grey surface, generated locally so the Moon always looks detailed even with zero network access
+  const W=2048, H=1024, c=document.createElement('canvas'); c.width=W; c.height=H;
+  const x=c.getContext('2d'), id=x.createImageData(W,H);
+  for (let y=0;y<H;y++) for (let px=0;px<W;px++){
+    const lon=px/W*Math.PI*2, lat=(0.5-y/H)*Math.PI;
+    const sx=Math.cos(lat)*Math.cos(lon)*2.2+37, sy=Math.cos(lat)*Math.sin(lon)*2.2+37, sz=Math.sin(lat)*2.2;
+    const h=fbm(sx+sz*.7, sy-sz*.5, 5), mare=fbm(sx*.4+11, sy*.4+11, 3);
+    let v=150+h*55; if (mare<0.46) v-=50+(0.46-mare)*90;
+    const n=(h2(px*9&255,y*17&255)-0.5)*14, g=Math.max(35, Math.min(235, v+n)), i=(y*W+px)*4;
+    id.data[i]=g; id.data[i+1]=g*0.985; id.data[i+2]=g*0.95; id.data[i+3]=255;
+  }
+  x.putImageData(id,0,0);
+  const rnd=mulberry32(4242);
+  for (let k=0;k<1400;k++){
+    const cx=rnd()*W, cy=rnd()*H, r=2+Math.pow(rnd(),3)*95;
+    const g=x.createRadialGradient(cx,cy,0,cx,cy,r);
+    g.addColorStop(0,'rgba(30,28,26,0.5)'); g.addColorStop(0.7,'rgba(50,48,45,0.22)');
+    g.addColorStop(0.85,'rgba(230,225,210,0.45)'); g.addColorStop(1,'rgba(230,225,210,0)');
+    x.fillStyle=g; x.beginPath(); x.arc(cx,cy,r,0,Math.PI*2); x.fill();
+  }
+  const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return t;
 }
 
 /* ==================== world data ==================== */
@@ -8893,13 +8904,15 @@ applyVisibility();
 animate();
 (async()=>{
   boot('UPLINK: GLOBAL IMAGERY MOSAIC…', 35);
-  const [day, night, water, cl] = await Promise.all([loadAny(TEX.day), loadAny(TEX.night), loadAny(TEX.water), loadAny(TEX.clouds)]);
+  const [day, night, water, cl, moonTx] = await Promise.all([loadAny(TEX.day), loadAny(TEX.night), loadAny(TEX.water), loadAny(TEX.clouds), loadAny(TEX.moon)]);
   boot(day ? 'DAYSIDE MOSAIC ACQUIRED' : 'IMAGERY LINK DOWN — SYNTHESISING TERRAIN MODEL', 60);
   let d=day, n=night, w=water;
   if (!day || !night || !water){ const p=proceduralEarth(); d=d||p.day; n=n||p.night; w=w||p.water; }
   if (day) d.colorSpace=THREE.SRGBColorSpace; if (night) n.colorSpace=THREE.SRGBColorSpace;
   [d,n,w].forEach(t=>{ t.anisotropy=renderer.capabilities.getMaxAnisotropy(); });
   earthUniforms.dayMap.value=d; earthUniforms.nightMap.value=n; earthUniforms.waterMap.value=w; earthUniforms.uReady.value=1;
+  const mt = moonTx || proceduralMoon(); if (moonTx) mt.colorSpace=THREE.SRGBColorSpace;
+  moonUniforms.map.value=mt; moonUniforms.uReady.value=1;
   if (cl){ cloudUniforms.map.value=cl; clouds.visible=true; boot('METEOROLOGICAL LAYER SYNCED', 75); }
   boot('ORBITAL EPHEMERIS PROPAGATOR ONLINE', 85);
   boot('TRANSPONDER + AIS FUSION ACTIVE', 95);
