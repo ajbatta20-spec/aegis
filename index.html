@@ -6400,7 +6400,7 @@ function cardLaw(m, row, L2){
 
 setTimeout(()=>{ pollRoad(true); pollCrime(true); }, 10000);
 /* ==================== my scanner: calls recorded by SDRTrunk on this PC, tagged, played and watched for ==================== */
-var SD = { on: localStorage.getItem('aegis.sdOn')==='1', auto: localStorage.getItem('aegis.sdAuto')!=='0', dir: localStorage.getItem('aegis.sdDir') || '~/SDRTrunk/recordings',
+var SD = { on: localStorage.getItem('aegis.sdOn')!=='0', auto: localStorage.getItem('aegis.sdAuto')==='1', dir: localStorage.getItem('aegis.sdDir') || '~/SDRTrunk/recordings',
   watch: localStorage.getItem('aegis.sdWatch') || '', calls:[], q:[], cur:null, audio:null, url:null, proc:null, gen:0, state:'OFF', html:'', fails:0, timer:0, n:0 };
 function sdScript(dir, back){
   const d=String(dir).replace(/'/g, "''");
@@ -6518,8 +6518,8 @@ const heliOf = o => o.cat==='A7' || HELI_RX.test(String(o.type||'').toUpperCase(
 const TX_CATS = [ ['intel','INDICATORS AND WARNINGS (OUTAGES, SECURITY, CRIME TRENDS)', /^INDICATOR/], ['storm','STORMS, TORNADO SIGNATURES, HAIL', /STORM|TORNAD|HAIL/], ['hsi','HOME SITUATION LEVEL CHANGES AND BRIEFS', /^SITUATION/], ['fusion','FUSED INCIDENTS NEAR HOME', /^INCIDENT/],
   ['le','POLICE AIRCRAFT CIRCLING, POLICE ACTIVITY', /CIRCLING|POLICE ACTIVITY/], ['scanner','SCANNER ALERT WORDS', /^SCANNER/], ['anom','UNUSUAL ACTIVITY', /^UNUSUAL/],
   ['flood','FLOODING NEAR HOME', /FLOOD/], ['road','ROAD CLOSURES, ROUTE PROBLEMS', /ROAD CLOSED|^ROUTE/], ['lightning','LIGHTNING NEAR HOME', /LIGHTNING/], ['launch','VISIBLE LAUNCHES', /LAUNCH/], ['other','EVERYTHING ELSE', /./] ];
-var TX = { on: lsG('aegis.txOn','0')==='1', via: lsG('aegis.txVia','ntfy'), topic: lsG('aegis.txTopic',''), tw: lsJ('aegis.txTw', {}), cats: new Set(lsJ('aegis.txCats', ['storm','hsi','fusion','le','scanner','flood'])),
-  quiet: lsG('aegis.txQuiet','1')==='1', km: +lsG('aegis.txKm','80'), skip:0, last:{}, day:'', n:0, log:[], html:'', msg:'' };
+var TX = { on: lsG('aegis.txOn','1')==='1', via: lsG('aegis.txVia','ntfy'), topic: lsG('aegis.txTopic',''), tw: lsJ('aegis.txTw', {}), cats: new Set(lsJ('aegis.txCats', ['storm','hsi','fusion','le','scanner','flood'])),
+  quiet: lsG('aegis.txQuiet','0')==='1', km: +lsG('aegis.txKm','80'), skip:0, last:{}, day:'', n:0, log:[], html:'', msg:'' };
 const TX_HOMEONLY = new Set(['hsi','scanner','fusion','le','road','flood','lightning']);   // these alerts are about home by design
 function txInArea(k, lat, lon, scope, T){   // only alerts for the area around home become texts (0 = anywhere)
   if (!TX.km) return true; const H=LU.home; if (!H) return false;
