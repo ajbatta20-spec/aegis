@@ -368,12 +368,12 @@ setTimeout(()=>{ if (!window.__aegisStarted){ const l=document.getElementById('b
     </div><div class="warp" id="unitsW" style="margin-top:6px"></div></div>
   <div class="sec" data-tab="air"><div class="sec-t">AIRCRAFT</div>
     <div class="ctryR" title="Country of registry, from each aircraft's ICAO address block"><span>COUNTRY</span><select id="ctry_air"></select><button data-ctryclr="air" title="Show all countries">ALL</button></div>
-    <div class="tg"><div class="tog" data-l="air">AIRCRAFT</div><div class="tog on" data-l="atconly" title="Show only aircraft whose filed route is known, so their ATC AUDIO links go to their departure and arrival airports">ATC-READY ONLY</div></div>
+    <div class="tg"><div class="tog on" data-l="air">AIRCRAFT</div><div class="tog on" data-l="atconly" title="Show only aircraft whose filed route is known, so their ATC AUDIO links go to their departure and arrival airports">ATC-READY ONLY</div></div>
     <div class="catN" id="atcStat"></div>
     <div class="sec-t" style="margin-top:8px">CATEGORIES <span>CLICK TO SHOW / HIDE</span></div><div id="catR_air"></div></div>
   <div class="sec" data-tab="sea"><div class="sec-t">VESSELS</div>
     <div class="ctryR" title="Flag state, from the first three digits of the ship's MMSI (the flag is not always the owner's country)"><span>COUNTRY</span><select id="ctry_sea"></select><button data-ctryclr="sea" title="Show all countries">ALL</button></div>
-    <div class="tg"><div class="tog" data-l="sea">VESSELS</div><div class="tog" data-l="lanes">SEA LANES</div></div>
+    <div class="tg"><div class="tog on" data-l="sea">VESSELS</div><div class="tog on" data-l="lanes">SEA LANES</div></div>
     <div class="sec-t" style="margin-top:8px">CATEGORIES <span>CLICK TO SHOW / HIDE</span></div><div id="catR_sea"></div></div>
   <div class="sec" data-tab="space"><div class="sec-t">SATELLITES</div>
     <div class="ctryR" title="Owner country or organisation, from the CelesTrak satellite catalogue"><span>COUNTRY</span><select id="ctry_sat"></select><button data-ctryclr="sat" title="Show all countries">ALL</button></div><div class="catN" id="ctry_sat_st"></div>
@@ -1653,7 +1653,7 @@ function spawnRing(o, color){
 /* ==================== state ==================== */
 const state = {
   simMs: Date.now(), warp: 1, lastWarp: 1, paused:false, selected:null, hover:null, follow:false, followDist:2.6,
-  layers:{ sat:1, air:0, sea:0, orbits:0, corridors:0, lanes:0, grid:1, clouds:0, imagery:1, labels:1, feedonly:0, atconly:1, wxradar:0, depth:0, relief:0 },
+  layers:{ sat:1, air:1, sea:1, orbits:0, corridors:0, lanes:1, grid:1, clouds:0, imagery:1, labels:1, feedonly:0, atconly:1, wxradar:0, depth:0, relief:0 },
   threat:[1,1,1,1], crt:false, radar:true, rotate:true, audio:false,
   alerts:0, sweep:0, palette:0, zoom:2, lastSim:0, cam:0, tilt:false, replayOn:false,
   intel:{ events:1, launches:1, conj:0, anom:0, aurora:0, jam:1, los:1, shadow:0, terrain:0, today:0, choke:0, loiter:0, spoof:1, tc:0, wx:1, tfr:1, lightning:1, fires:1, sw:1, ash:1, flood:1, tsu:1, aq:0, cams:0, news:1, cells:1, road:1, crime:1 },
@@ -4587,7 +4587,7 @@ addEventListener('keydown', e=>{ if ((e.key==='p' || e.key==='P') && TOUR.on && 
 addEventListener('keydown', e=>{ if (e.key==='Escape' && TOUR.on) stopTour(); });
 
 /* ==================== overhead alerts: a plane passing near your saved home ==================== */
-var OV = { on: localStorage.getItem('aegis.ov')!=='0', speak: localStorage.getItem('aegis.ovSpeak')==='1', km: +(localStorage.getItem('aegis.ovKm')||8), seen:new Map(), last:'' };
+var OV = { on: localStorage.getItem('aegis.ov')!=='0', speak: localStorage.getItem('aegis.ovSpeak')!=='0', km: +(localStorage.getItem('aegis.ovKm')||8), seen:new Map(), last:'' };
 const OV_R = [3,5,8,15,25];
 function ovHome(){ desk.home = (OV.on || (LF && LF.on) || (typeof FLY!=='undefined' && FLY && FLY.on)) && LU.home ? [LU.home.lat, LU.home.lon] : null; }   // Life Flight alerts use the same planes-near-home query
 function say(t){ try { if (!('speechSynthesis' in window)) return; const u=new SpeechSynthesisUtterance(t); u.rate=1.02; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch(e){} }
@@ -5023,7 +5023,7 @@ async function showInfo(o){
 }
 
 /* ---- Life Flight: an air ambulance passing near home ---- */
-var LF = { on: localStorage.getItem('aegis.lf')!=='0', speak: localStorage.getItem('aegis.lfSpeak')==='1', km: +(localStorage.getItem('aegis.lfKm')||15), seen:new Map(), busy:new Set(), last:'' };
+var LF = { on: localStorage.getItem('aegis.lf')!=='0', speak: localStorage.getItem('aegis.lfSpeak')!=='0', km: +(localStorage.getItem('aegis.lfKm')||15), seen:new Map(), busy:new Set(), last:'' };
 const LF_R = [5,10,15,25,40];
 const HELI_RX = /^(EC\d\d|H1\d\d|H160|AS\d\w|AS3B|B06|B06T|B05|B105|BK17|B212|B222|B230|B407|B412|B427|B429|B430|B505|A109|A119|A139|A169|A189|AW09|S76|S92|R22|R44|R66|MD\d\d\w?|EXPL|UH1|H60|H500|EN28|EN48)$/;
 const MED_OWNER_RX = /(AIR METHODS|PHI (AIR MEDICAL|HEALTH|INC)|MED[- ]?TRANS|LIFE ?FLIGHT|LIFE ?NET|LIFE ?STAR|LIFE ?LINE|LIFE ?GUARD|AIR ?EVAC|AIRMED|AIR MEDICAL|MEDICAL|MEDEVAC|MED ?FLIGHT|MEDFLIGHT|CARE ?FLIGHT|CAREFLITE|HOSPITAL|HEALTH ?(SYSTEM|CARE|SERVICES)|MERCY|REACH AIR|GUARDIAN FLIGHT|AEROCARE|AIR AMBULANCE|ANGEL ?(MED|FLIGHT)|STAT ?MEDEVAC|AIR ?LIFE|AIRLIFE|CHILDREN'?S)/;
