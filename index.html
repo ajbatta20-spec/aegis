@@ -505,7 +505,7 @@ setTimeout(()=>{ if (!window.__aegisStarted){ const l=document.getElementById('b
   <div class="sec" data-tab="ai"><div class="sec-t">DAILY BRIEF <span id="aiBStat"></span></div><div id="aiBrief"></div><div class="luh"><button id="aiBNow">◆ WRITE IT NOW</button><button id="aiSpeak" hidden>🔊 READ IT TO ME</button></div><div class="luh"><button id="aiAuto">EVERY MORNING AT</button><select id="aiHr"></select></div><div class="luh"><button id="sitrepBtn" title="Builds a printable situation report from the current board and downloads it as an HTML file">⎙ EXPORT SITREP</button></div><div class="catN">IF TEXT ALERTS ARE ON, A 3-LINE VERSION IS TEXTED TO YOU (CATEGORY: DAILY ANALYST BRIEF).</div></div>
   <div class="sec" data-tab="ai"><div class="sec-t">STANDING WATCHES <span id="aiWStat"></span></div><div class="luh"><input id="aiWIn" placeholder="E.G. TELL ME IF THE TAIWAN STRAIT ESCALATES ↵" spellcheck="false" style="flex:1;min-width:0"><button id="aiWAdd">ADD</button></div><div id="aiWList"></div><div class="luh"><span style="color:#6fae88;font-size:9.5px;align-self:center">CHECK EVERY</span><select id="aiEvery"></select><button id="aiWNow">CHECK NOW</button></div><div class="catN">THE ANALYST RE-CHECKS EACH QUESTION AGAINST THE LIVE DATA AND ONLY ALERTS (AND TEXTS) WHEN THE ANSWER CHANGES. UP TO 5.</div></div>
   <div class="sec" data-tab="ai"><div class="sec-t">ABOUT THE ANALYST</div><div class="catN">THE ANALYST IS CLAUDE. IT READS THE APP'S LIVE DATA THROUGH TOOLS (INDICATORS, HOME CONDITIONS, WORLD PICTURE, NEWS, TIMELINE, TRACKS, NIGHT LIGHTS) EACH TIME YOU ASK. YOUR ADDRESS AND COORDINATES ARE NEVER SENT: IT ONLY SEES DISTANCES FROM “HOME”. IT CAN BE WRONG, SO CHECK THE FEEDS IT NAMES. THE FIRST QUESTION ASKS YOUR PERMISSION.</div></div>
-  <div class="sec" data-tab="sky"><div class="sec-t">DOORSTEP SKY <span id="skyStat"></span></div><div class="luh"><button id="skyOpen">✦ OPEN THE SKY CHART</button><button id="skyHome">⌂ HOME</button><button id="skyHere" title="Use the place in the middle of the globe">◎ WHERE I'M LOOKING</button><button id="skyAsk">◆ PLAN MY NIGHT</button></div><div id="skyOut"></div><div class="catN">POSITIONS ARE CALCULATED ON THIS DEVICE. NOTHING ABOUT YOUR LOCATION IS SENT FOR THE CHART.</div></div>
+  <div class="sec" data-tab="sky"><div class="sec-t">DOORSTEP SKY <span id="skyStat"></span></div><div class="luh"><button id="skyOpen">✦ OPEN THE SKY CHART</button><button id="skyHome">⌂ HOME</button><button id="skyHere" title="Use the place in the middle of the globe">◎ WHERE I'M LOOKING</button><button id="skyAsk">◆ PLAN MY NIGHT</button><button id="moonFly" title="Fly the camera out to a realistic, phase-lit 3D Moon at its true relative size and distance">🌕 FLY TO MOON</button></div><div id="skyOut"></div><div class="catN">POSITIONS ARE CALCULATED ON THIS DEVICE. NOTHING ABOUT YOUR LOCATION IS SENT FOR THE CHART.</div></div>
 <div class="sec" data-tab="sky"><div class="sec-t">TONIGHT'S PLANETS & SIGHTS</div><div id="skyTg"></div></div>
 <div class="sec" data-tab="sky"><div class="sec-t">SKY QUALITY & LIGHT POLLUTION</div><div id="skyQ"></div><div class="catN">LIGHT POLLUTION FROM THE WORLD ATLAS 2025 (VIIRS SATELLITE DATA, D. LORENZ): ONLY THE 5° MAP TILE IS DOWNLOADED. CLOUDS AND SEEING FROM OPEN-METEO AT A ROUNDED POSITION.</div></div>
 <div class="sec" data-tab="sky"><div class="sec-t">CAMERA PLANNER · SONY A7</div><div class="skG"><label>BODY <select id="skyBody"></select></label><label>LENS MM <input id="skyF" type="number" min="8" max="5000" step="1"></label><label>f/ <select id="skyN"></select></label><label>MOUNT <select id="skyMount"></select></label></div><div id="skyCam"></div></div>
@@ -1168,7 +1168,7 @@ const camera = new THREE.PerspectiveCamera(42, innerWidth/innerHeight, 0.01, 500
 camera.position.set(0.8, 1.4, 3.6);
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true; controls.dampingFactor = 0.07;
-const MIN_ALT = 0.00006, MAX_DIST = 14;        // closest: ~380 m above the ground, close enough to draw zoom-19 Esri imagery where it exists
+const MIN_ALT = 0.00006, MAX_DIST = 70;        // closest: ~380 m above the ground, close enough to draw zoom-19 Esri imagery where it exists; far enough to reach the Moon's true orbital distance (~55-64 Earth radii)
 controls.minDistance = 1 + MIN_ALT*0.9; controls.maxDistance = MAX_DIST; controls.rotateSpeed = 0.5;
 controls.enableZoom = false;                    // our own zoom: steps scale with altitude, so it stays usable close to the ground
 controls.enablePan = false; controls.autoRotate = true; controls.autoRotateSpeed = 0.25;
@@ -1266,6 +1266,39 @@ const atmo = new THREE.Mesh(new THREE.SphereGeometry(1.085, 96, 64), new THREE.S
       gl_FragColor=vec4(c*k*1.35, k); }`
 }));
 scene.add(atmo);
+
+/* ==================== Moon ==================== */
+const MOON_R = 1737.4/RE;   // true mean radius, Earth-radii units -- shown at true relative size and distance, not compressed like the Sun sprite
+const moonUniforms = { map:{value:null}, sunDir:{value:sunDir}, uReady:{value:0} };
+const moonMat = new THREE.ShaderMaterial({
+  uniforms: moonUniforms,
+  vertexShader: `
+    varying vec2 vUv; varying vec3 vN;
+    void main(){ vUv=uv; vN=normalize(mat3(modelMatrix)*normal); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
+  fragmentShader: `
+    uniform sampler2D map; uniform vec3 sunDir; uniform float uReady;
+    varying vec2 vUv; varying vec3 vN;
+    void main(){
+      vec3 N=normalize(vN);
+      float lit=max(dot(N,sunDir),0.0);
+      vec3 tex=mix(vec3(0.5), texture2D(map,vUv).rgb, uReady);
+      vec3 col=tex*(0.025+0.975*lit);
+      gl_FragColor=vec4(col,1.0);
+      #include <colorspace_fragment>
+    }`
+});
+const moon = new THREE.Mesh(new THREE.SphereGeometry(MOON_R, 64, 48), moonMat);
+moon.visible = false;
+scene.add(moon);
+{
+  const moonLoader = new THREE.TextureLoader(); moonLoader.setCrossOrigin('anonymous');
+  moonLoader.load('https://threejs.org/examples/textures/planets/moon_1024.jpg', t => {
+    t.colorSpace = THREE.SRGBColorSpace; moonUniforms.map.value = t; moonUniforms.uReady.value = 1; moon.visible = true;
+  }, undefined, err => console.warn('moon texture', err));
+}
+function moonMarker(){ return { type:'moon', item:{}, col:'#dfe6ef', icon:'🌕', title:'THE MOON' }; }
+function moonSelect(){ if (state.selected) deselect(); card.m = moonMarker(); flyToMoon(); renderCard(); }
+try { $('moonFly').onclick = moonSelect; } catch(e){ console.warn('moon fly button', e); }
 
 /* ---- textures ---- */
 const ARTIFACT = true, SNAP_T = 1796352771464;
@@ -2126,6 +2159,8 @@ function updateSim(){
   sun.position.copy(sunDir).multiplyScalar(90);
   earthGroup.rotation.y = gmst; state.gmst = gmst;
   clouds.rotation.y = tSec*2e-6;
+  const mEci=moonEci(ms); state.moonDistKm=Math.hypot(mEci.x, mEci.y, mEci.z);
+  moon.position.set(mEci.x, mEci.z, -mEci.y).multiplyScalar(1/RE);
   // satellites
   const sp=L.sat.pos;
   const sel=state.selected, baseStride = state.warp<=10 ? 4 : state.warp<=60 ? 2 : 1, stride = (!state.layers.sat ? 8 : state.perf ? 2 : 1) * baseStride;   // real-time motion per frame is sub-pixel, so update a rolling share; slower still when the SAT layer is off or Performance Mode is on
@@ -2928,8 +2963,11 @@ function renderEO(now){
 /* ---- fly-to and 3D tilt ---- */
 let fly=null; const _fv=new THREE.Vector3();
 function flyTo(lat, lon, alt=0.45){ if (state.selected) deselect(); fly={ lat, lon }; zoomTarget=1+alt; controls.autoRotate=false; }
+function flyToMoon(){ if (state.selected) deselect(); fly={ moon:true }; zoomTarget=Math.max(1.5, moon.position.length()-MOON_R-1.5); controls.autoRotate=false; }
 function flyStep(dt){
-  if (!fly) return; latLonToVec(fly.lat, fly.lon, 1, _fv); rotY(_fv, state.gmst, _fv);
+  if (!fly) return;
+  if (fly.moon) _fv.copy(moon.position).normalize();
+  else { latLonToVec(fly.lat, fly.lon, 1, _fv); rotY(_fv, state.gmst, _fv); }
   const d=camera.position.length(), cur=camera.position.clone().normalize().lerp(_fv, 1-Math.pow(0.03, dt));
   if (cur.lengthSq()<0.01) cur.add(_up.clone().multiplyScalar(0.2)); cur.normalize(); camera.position.copy(cur).multiplyScalar(d);
   if (cur.angleTo(_fv) < 0.002) fly=null;
@@ -3347,6 +3385,7 @@ async function runSearch(raw){
   const c=parseCoords(q);
   if (c){ showResults([]); goPlace({ lat:c[0], lon:c[1], name:`${fmtLat(c[0])} ${fmtLon(c[1])}`, kind:'COORDINATES', alt:0.05 }); return; }
   for (const [rx, nm] of STATIONS) if (rx.test(Q)){ const s=sats.find(o=>o.name===nm); if (s){ showResults([]); select(s); return; } }
+  if (/^(MOON|THE MOON|LUNA)$/.test(Q)){ showResults([]); moonSelect(); return; }
   const tracks=objects.filter(o=>isVis(o) && (o.name.toUpperCase()===Q || (o.mmsi||'')===Q || (o.icao||'')===Q || String(o.norad||'')===Q));
   if (tracks.length===1){ showResults([]); select(tracks[0]); return; }
   if (!tracks.length && liveAir && /^([A-Z]{2}|[A-Z]\d|\d[A-Z]|[A-Z]{3})\d{1,4}[A-Z]?$/.test(Q.replace(/\s/g,''))){   // looks like a flight number: try to follow it
@@ -5271,6 +5310,13 @@ function drawExtra(M, now){
 }
 function cardNew(m, row, L2){
   const it=m.item; cardDr(m, row, L2); cardX(m, row, L2); cardLaw(m, row, L2); cardAssess(m, row, L2);
+  if (m.type==='moon'){
+    const sk=skMoon(state.simMs);
+    row('DISTANCE FROM EARTH', `${Math.round(state.moonDistKm||0).toLocaleString()} KM · ${((state.moonDistKm||0)/RE).toFixed(1)} EARTH RADII`);
+    row('ILLUMINATION', `${Math.round(sk.illum*100)}% LIT · ${sk.wax ? 'WAXING' : 'WANING'}`);
+    row('WHAT THIS IS', 'Rendered at true relative size and distance from orbital elements (Paul Schlyter\'s method, roughly 2 arcminutes of accuracy), lit by the same sun direction as the Earth shader.', 1);
+    row('SOURCE', 'POSITION: CALCULATED ON THIS DEVICE · TEXTURE: THREE.JS EXAMPLE ASSETS');
+  }
   if (m.type==='ocearch'){
     row('SPECIES', esc((it.species||'UNKNOWN').toUpperCase()));
     row('NAME', esc(it.name||'UNNAMED'));
@@ -8625,7 +8671,8 @@ async function gsQuery(raw){
   const Q=q.toUpperCase();
   const out=$('gsOut'); if (out) out.innerHTML='<div style="color:#6fae88;padding:10px">SEARCHING…</div>';
   let rows=null, label=Q;
-  if (/\b(SURPRISE|SOMETHING COOL|SOMETHING INTERESTING|COOL THINGS?|INTERESTING THINGS?|ANYTHING COOL|RANDOM)\b/.test(Q) || /WHAT.?S (COOL|INTERESTING|HAPPENING)/.test(Q)){
+  if (/\bMOON\b/.test(Q) && !/\b(MOONSHOT|MOONLIGHT|HONEYMOON)\b/.test(Q)){ rows=[{ col:'#dfe6ef', icon:'🌕', title:'THE MOON', sub:'FLY THERE · PHASE, ILLUMINATION, TRUE DISTANCE AT SCALE', go:()=>moonSelect() }]; label='THE MOON'; }
+  if (!rows && (/\b(SURPRISE|SOMETHING COOL|SOMETHING INTERESTING|COOL THINGS?|INTERESTING THINGS?|ANYTHING COOL|RANDOM)\b/.test(Q) || /WHAT.?S (COOL|INTERESTING|HAPPENING)/.test(Q))){
     rows=gsInteresting(); label='SOMETHING INTERESTING, RIGHT NOW';
   }
   if (!rows){
@@ -8696,6 +8743,7 @@ const CHANGELOG = [
     `Fixed: the SEARCH panel's ✕ CLOSE button and Escape key not actually closing the panel.`,
     `CONTROL PANEL defaults: SCANNER LISTENING now on by default, AUTO-PLAY off; TEXT ALERTS now on by default, QUIET NIGHTS off.`,
     `HOME IMAGERY WATCH (INTEL ▾): alerts (and texts, if on) when Esri's hi-res imagery for home gets a newer capture date than last time.`,
+    `Realistic 3D MOON, phase-lit and shown at true relative size/distance -- search "moon" (⌕ or sidebar search), or DOORSTEP SKY ▾ → 🌕 FLY TO MOON.`,
   ]},
   { date:'Earlier', items:[
     `THREAT REPORT (⚠): a fact-check-style digest of AEGIS's own flagged live tracks and security indicators, with why each was flagged.`,
@@ -8755,6 +8803,7 @@ try {
     { title:'SEARCH', ids:['gsBtn'] },
     { title:'CHANGELOG', ids:['clBtn'] },
     { title:'HOME IMAGERY WATCH', ids:['imgwOn'] },
+    { title:'MOON', ids:['moonFly'] },
   ];
   const seen = new Set();
   const groups = [];
