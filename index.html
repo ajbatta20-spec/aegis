@@ -2963,7 +2963,7 @@ function renderEO(now){
 /* ---- fly-to and 3D tilt ---- */
 let fly=null; const _fv=new THREE.Vector3();
 function flyTo(lat, lon, alt=0.45){ if (state.selected) deselect(); fly={ lat, lon }; zoomTarget=1+alt; controls.autoRotate=false; }
-function flyToMoon(){ if (state.selected) deselect(); fly={ moon:true }; zoomTarget=Math.max(1.5, moon.position.length()-MOON_R-1.5); controls.autoRotate=false; }
+function flyToMoon(){ if (state.selected) deselect(); fly={ moon:true }; zoomTarget=moon.position.length()+1.3; controls.autoRotate=false; }   // camera parks just BEYOND the Moon (same direction, farther out) so looking back toward Earth's center puts the Moon in front of the camera, not behind it
 function flyStep(dt){
   if (!fly) return;
   if (fly.moon) _fv.copy(moon.position).normalize();
