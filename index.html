@@ -5324,7 +5324,7 @@ $('notamSecret').addEventListener('keydown', e=>{ e.stopPropagation(); if (e.key
 
 /* ---- drawing, cards, status box ---- */
 function drawExtra(M, now){
-  drawDrone(M); drawNews(M); drawX(M); drawLaw(M); drawAssess(M); drawOcearch(M); drawBuoyTide(M);
+  drawDrone(M); drawNews(M); drawX(M); drawLaw(M); drawAssess(M); drawOcearch(M); drawBuoyTide(M); drawNfl(M);
   if (state.intel.ash) for (const a of ASH.list){ fillRing(a.ring, 'rgba(201,162,122,.22)', 'rgba(201,162,122,.85)', [4,3]);
     const q=scr(a.lat, a.lon, 1.0009); if (!q) continue; octx.fillStyle='#e0c4a4'; octx.fillText('▲ ASH · '+a.name, q[0]+6, q[1]); M.push(Object.assign(ashMarker(a), { x:q[0], y:q[1] })); }
   if (state.intel.flood){ const close=camera.position.length()-1 < 0.15;
@@ -5358,6 +5358,12 @@ function cardNew(m, row, L2){
     row('LAST PING', it.t && isFinite(it.t) ? esc(utcTxt(it.t))+' · '+esc(agoShort(it.t)) : 'UNKNOWN · TAGS ONLY REPORT WHEN THE ANIMAL SURFACES');
     row('WHAT THIS IS', 'A satellite/acoustic tag deployed by OCEARCH, a non-profit shark and marine-life research group. Position updates only when the animal surfaces and the tag gets a fix, which can be rare for weeks at a time.', 1);
     row('SOURCE', 'OCEARCH GLOBAL TRACKER · PUBLIC, UNOFFICIAL FEED: MAY CHANGE OR GO DOWN WITHOUT NOTICE');
+  }
+  if (m.type==='nfl'){
+    row('MATCHUP', esc(it.title));
+    row('KICKOFF', esc(it.sub));
+    row('WHAT THIS IS', 'The next (or most recent) 49ers game and its stadium, from ESPN\'s public team-schedule feed. Stadium coordinates are an approximate fixed table in this app, for marker placement only.', 1);
+    row('SOURCE', 'ESPN (UNOFFICIAL, PUBLIC)');
   }
   if (m.type==='buoy'){
     const b=it;
@@ -9031,6 +9037,69 @@ function meteorUI(){
     ${moonNote ? `<div style="color:#6fae88;font-size:11px;margin-top:2px">${esc(moonNote)}</div>` : ''}`;
 }
 try { meteorUI(); setInterval(meteorUI, 3600000); } catch(e){ console.warn('meteor tracker', e); }
+
+/* ==================== 49ERS GAME LOCATION: where the next/current SF game is being played ====================
+   ESPN's public, unofficial team-schedule endpoint; no key needed, but the shape could change without notice,
+   so this fails to an "unavailable" state rather than guessing or fabricating a game. */
+try { if (state.intel && state.intel.nfl===undefined) state.intel.nfl = 0; } catch(e){}
+const NFL_STADIUMS = {
+  SF:[37.7030,-121.9696], SEA:[47.5952,-122.3316], LAR:[33.9535,-118.3392], LAC:[33.9535,-118.3392],
+  ARI:[33.5276,-112.2626], DAL:[32.7473,-97.0945], NYG:[40.8135,-74.0745], NYJ:[40.8135,-74.0745],
+  PHI:[39.9008,-75.1675], WSH:[38.9078,-76.8645], GB:[44.5013,-88.0622], CHI:[41.8623,-87.6167],
+  DET:[42.3400,-83.0456], MIN:[44.9735,-93.2575], NO:[29.9509,-90.0815], TB:[27.9759,-82.5033],
+  ATL:[33.7554,-84.4009], CAR:[35.2258,-80.8528], BUF:[42.7738,-78.7869], MIA:[25.9580,-80.2389],
+  NE:[42.0909,-71.2643], BAL:[39.2780,-76.6227], CIN:[39.0954,-84.5160], CLE:[41.5061,-81.6995],
+  PIT:[40.4468,-80.0158], HOU:[29.6847,-95.4107], IND:[39.7601,-86.1639], JAX:[30.3239,-81.6373],
+  TEN:[36.1665,-86.7713], DEN:[39.7439,-105.0201], KC:[39.0489,-94.4839], LV:[36.0909,-115.1833],
+};
+const NFL = { game:null, err:'', busy:false, _t:0 };
+function nflMarker(){ return { type:'nfl', item:NFL.game, col:'#aa0000', icon:'🏈', title:'49ERS: '+esc(NFL.game.title), sub:esc(NFL.game.sub) }; }
+async function nflRun(){
+  if (NFL.busy) return; NFL.busy=true; NFL.err='';
+  try {
+    const j = await getJx('https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/sf/schedule', 20);
+    const events = (j && j.events) || [];
+    const now = Date.now(), grace = 4*3600e3;
+    let best=null;
+    for (const ev of events){
+      const t = Date.parse(ev.date||''); if (!isFinite(t) || t < now-grace) continue;
+      const comp = ev.competitions && ev.competitions[0]; if (!comp) continue;
+      const competitors = comp.competitors || []; if (competitors.length<2) continue;
+      const home = competitors.find(c=>c.homeAway==='home'); if (!home) continue;
+      const away = competitors.find(c=>c.homeAway==='away');
+      const homeAbbr = home.team && home.team.abbreviation;
+      const coords = NFL_STADIUMS[homeAbbr]; if (!coords) continue;
+      if (!best || t<best.t){
+        best = { t, lat:coords[0], lon:coords[1],
+          title:(away && away.team && away.team.displayName || 'AWAY')+' @ '+(home.team && home.team.displayName || 'HOME'),
+          sub:new Date(t).toLocaleString(undefined, { month:'short', day:'numeric', hour:'numeric', minute:'2-digit' }) };
+      }
+    }
+    if (!best) throw new Error('no upcoming game');
+    NFL.game = best;
+  } catch(e){ NFL.err='UNAVAILABLE'; NFL.game=null; }
+  NFL.busy=false; nflStatus();
+}
+function nflStatus(){ const s=document.getElementById('nflStat'); if (s) s.textContent = NFL.game ? (NFL.game.title+' · '+NFL.game.sub) : (NFL.err || 'LOADING…'); }
+function drawNfl(M){
+  if (!state.intel.nfl || !NFL.game) return;
+  const g=NFL.game, q=scr(g.lat, g.lon, 1.0009); if (!q) return;
+  octx.fillText('🏈', q[0]-8, q[1]+6);
+  octx.fillStyle='#aa0000'; octx.fillText(cut(g.title, 30), q[0]+10, q[1]);
+  M.push(Object.assign(nflMarker(), { x:q[0], y:q[1] }));
+}
+setInterval(()=>{ if (state.intel.nfl && (!NFL.game || Date.now()-NFL._t>3600e3)){ NFL._t=Date.now(); nflRun(); } }, 5000);
+try {
+  const tg3=document.getElementById('intelTg');
+  if (tg3 && !document.getElementById('nflTog')){
+    const el=document.createElement('div'); el.id='nflTog'; el.className='tog'; el.dataset.i='nfl';
+    el.textContent='🏈 49ERS GAME LOCATION'; el.classList.toggle('on', !!state.intel.nfl);
+    el.onclick=()=>{ state.intel.nfl = state.intel.nfl ? 0 : 1; el.classList.toggle('on', !!state.intel.nfl); if (state.intel.nfl && !NFL.game) nflRun(); };
+    tg3.appendChild(el);
+    const stat3=document.createElement('div'); stat3.id='nflStat'; stat3.style.cssText='color:#6fae88;font-size:10px;margin:2px 0 8px';
+    tg3.appendChild(stat3);
+  }
+} catch(e){ console.warn('nfl toggle', e); }
 
 /* ==================== MASTER CONTROL PANEL: every toggle, gathered in one dashboard ====================
    Purely additive: nothing below modifies any existing element, handler or CSS rule. Every control in
