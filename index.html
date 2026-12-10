@@ -323,6 +323,7 @@ body.ops #left,body.ops #tele,body.ops #legend,body.ops #shipLegend,body.ops #in
 #menu #zoomBox .clock{display:flex;flex-direction:column;justify-content:center;text-align:left;margin-left:12px;padding-left:12px;border-left:1px solid rgba(56,255,139,.35);white-space:nowrap;line-height:1.15}
 #menu #zoomBox .clock span{font-size:16px} #menu #zoomBox .clock small{font-size:11px}
 #menu #zoomBox button.zReg{font-size:22px!important;color:#ff8a8a;border-color:rgba(255,106,106,.55)} #menu #zoomBox button.zReg:hover{background:rgba(255,106,106,.18);color:#fff}
+#menu{z-index:8}   /* above the panel (7), so every pull-down opens over it instead of behind it */
 /* the menu bar steps down in size so tabs, ⌂ USA UKRAINE IRAN + − 3D, ALT and the clock always fit on one line */
 @media (max-width:3100px){ #menu .mnB{padding:0 9px} #menu #zoomBox{gap:4px} #menu #zoomBox button{padding:0 10px;min-width:48px} }
 @media (max-width:2600px){ #menu .mnB{font-size:25px;letter-spacing:.05em;padding:0 7px} #menu #zoomBox button{font-size:24px!important} #menu #zoomBox button.zReg{font-size:17px!important} #menu #zAlt{font-size:13px} #menu #zoomBox .clock span{font-size:13px} #menu #zoomBox .clock{margin-left:6px;padding-left:8px} }
@@ -7513,6 +7514,12 @@ function menuGo(tab, sec){
   if (sec){ setTimeout(()=>{ sec.scrollIntoView({ block:'start', behavior:'smooth' }); sec.classList.add('secHi'); setTimeout(()=>sec.classList.remove('secHi'), 1600); }, 30); }
   else $('left').scrollTop=0;
 }
+var CL_OPEN=null, TOOLS_OPEN=null;   // WHAT'S NEW and DISTANCE / BEARING panels, opened from the menus (not the header)
+function mddAction(tab, head, label, fn, col){ const dd=document.querySelector(`#menu .mn[data-tab="${tab}"] .mdd`); if (!dd) return;
+  if (!dd.querySelector(`.mh[data-x="${head}"]`)){ const h=document.createElement('div'); h.className='mh'; h.dataset.x=head; h.textContent=head; dd.appendChild(h); }
+  const d=document.createElement('div'); d.textContent=label; if (col) d.style.color=col; d.addEventListener('click', e=>{ e.stopPropagation(); menuCloseAll(); fn(); }); dd.appendChild(d); }
+function railAction(label, fn, col){ const r=$('setRail'); if (!r) return; const b=document.createElement('button'); b.type='button'; b.textContent=label; b.style.marginLeft='auto'; if (col){ b.style.color=col; b.style.borderColor=col; }
+  if (r.querySelector('.railAct')) b.style.marginLeft=''; b.className='railAct'; b.addEventListener('click', fn); r.appendChild(b); }
 function menuCloseAll(){ document.querySelectorAll('#menu .mn.open').forEach(m=>m.classList.remove('open')); }
 function menuBuild(){
   const nav=$('menu'); if (!nav) return;
@@ -8739,10 +8746,10 @@ setInterval(()=>{ if ($('left').dataset.tab==='sky') skUI(); if (!$('skyV').hidd
 /* ---- the globe's summary box now lives in the SUMMARY pull-down ---- */
 function sumMenu(){
   const dd=document.querySelector('#menu .mn[data-tab="sum"] .mdd'); if (!dd) return; const im=$('nxSun'), src=im && im.getAttribute('src');
-  const h=(src ? `<div class="mh sumMh"><img src="${esc(src)}" alt="" class="sumSun">LIVE SUMMARY</div>` : '<div class="mh">LIVE SUMMARY</div>') + (NXL.length ? NXL.map((t, i)=>`<div data-nx="${i}">${esc(t.replace(/ · CLICK FOR DETAIL$/, ''))}</div>`).join('') : '<div class="mh">NO SUMMARY FEEDS ARE ON</div>') + '<div data-nx="tab" style="color:#9dffc4">◉ OPEN THE FULL SUMMARY TAB</div>';
+  const h=(src ? `<div class="mh sumMh"><img src="${esc(src)}" alt="" class="sumSun">LIVE SUMMARY</div>` : '<div class="mh">LIVE SUMMARY</div>') + (NXL.length ? NXL.map((t, i)=>`<div data-nx="${i}">${esc(t.replace(/ · CLICK FOR DETAIL$/, ''))}</div>`).join('') : '<div class="mh">NO SUMMARY FEEDS ARE ON</div>') + '<div data-nx="tab" style="color:#9dffc4">◉ OPEN THE FULL SUMMARY TAB</div><div data-nx="cl" style="color:#dfae6b">🕘 WHAT\'S NEW IN AEGIS</div>';
   if (dd.dataset.h!==h){ dd.dataset.h=h; dd.innerHTML=h; } }
 { const dd=document.querySelector('#menu .mn[data-tab="sum"] .mdd'); if (dd){ dd.addEventListener('click', e=>{ const d=e.target.closest('[data-nx]'); if (!d) return; e.stopPropagation(); e.stopImmediatePropagation(); document.querySelectorAll('#menu .mn').forEach(m=>m.classList.remove('open'));
-    if (d.dataset.nx==='tab'){ menuGo('sum'); return; } const t=NXL[+d.dataset.nx]; if (!t) return; const [a]=sumAct(t);
+    if (d.dataset.nx==='tab'){ menuGo('sum'); return; } if (d.dataset.nx==='cl'){ if (CL_OPEN) CL_OPEN(); return; } const t=NXL[+d.dataset.nx]; if (!t) return; const [a]=sumAct(t);
     if (a==='sun'){ if (state.intel.sw) $('nxBox').onclick(); } else if (a==='assess') assessGo(); else if (a==='warn') iwGo(); else menuGo(a); }, true); } }
 setInterval(sumMenu, 3000); setTimeout(sumMenu, 1500);
 
@@ -9073,6 +9080,7 @@ try {
    group to the top of CHANGELOG the next time something ships. */
 const CHANGELOG = [
   { date:'2026-12-10', items:[
+    `Header tidied: WHAT'S NEW now opens from SUMMARY ▾ (a red dot there means something new) and DISTANCE / BEARING from GLOBE ▾. Both are also on the SETTINGS page.`,
     `FEWER TABS: ▲ WARNINGS now holds everything that was on I&W and ASSESS (indicators, the home situation index, fused incidents, unusual activity, evacuation routes). Its HOME / USA / WORLD filter also hides the home-only sections. ◆ ANALYST gains MY WATCHES: your zones, starred tracks and standing questions in one place.`,
     `NEWS VERIFICATION: every outlet that carries a story is now kept with its own link; near-identical wire copies count once; each story is marked VERIFIED (3+ independent outlets), CORROBORATED (2) or SINGLE SOURCE. Single-source stories are drawn dimmer and no longer raise ESCALATION warnings or back other indicators. Click any ✦ story (globe, INTEL FEED or a news warning) for every outlet's article, a GDELT cross-check and ASK THE ANALYST.`,
     `UKRAINE and IRAN / HORMUZ buttons next to USA fly to those conflict areas and switch the conflict-news layer on. The UTC clock now sits next to ALT in the menu bar.`,
@@ -9121,10 +9129,10 @@ try {
     const clClose=()=>{ p.hidden=true; p.style.display='none'; };
     document.getElementById('clX').onclick=clClose;
     addEventListener('keydown', e=>{ if (e.key==='Escape' && !p.hidden) clClose(); });
-    const clBtn=document.createElement('button'); clBtn.id='clBtn'; clBtn.title="What's new in AEGIS";
-    clBtn.style.cssText='color:#dfae6b;border-color:rgba(223,174,107,.45);position:relative';
-    clBtn.innerHTML = "🕘 WHAT'S NEW" + (localStorage.getItem('aegis.clSeen')!==CL_LATEST ? '<span id="clDot" style="position:absolute;top:-3px;right:-3px;width:7px;height:7px;border-radius:50%;background:#ff5f7e;box-shadow:0 0 5px #ff5f7e"></span>' : '');
-    clBtn.onclick=clOpen; const tb2=document.getElementById('topbar'); if (tb2) tb2.appendChild(clBtn);
+    CL_OPEN=clOpen;   // opened from SUMMARY ▾ and the SETTINGS page, no longer from the header
+    railAction("🕘 WHAT'S NEW", clOpen, '#dfae6b');
+    const sb=document.querySelector('#menu .mn[data-tab="sum"] .mnB');
+    if (sb && localStorage.getItem('aegis.clSeen')!==CL_LATEST){ sb.style.position='relative'; sb.insertAdjacentHTML('beforeend', '<span id="clDot" title="New in AEGIS: see WHAT\'S NEW in this menu" style="position:absolute;top:4px;right:2px;width:9px;height:9px;border-radius:50%;background:#ff5f7e;box-shadow:0 0 5px #ff5f7e"></span>'); }
   }
 } catch(e){ console.warn('changelog', e); }
 
@@ -9302,9 +9310,9 @@ try {
     document.getElementById('toolsBHere').onclick=()=>hereInto('toolsB');
     document.getElementById('toolsGo').onclick=toolsRun;
     ['toolsA','toolsB'].forEach(id=>$(id).addEventListener('keydown', e=>{ e.stopPropagation(); if (e.key==='Enter') toolsRun(); }));
-    const toolsBtn=document.createElement('button'); toolsBtn.id='toolsBtn'; toolsBtn.title='Great-circle distance and bearing between two points';
-    toolsBtn.textContent='▸ DISTANCE/BEARING'; toolsBtn.style.cssText='color:#9dffc4;border-color:rgba(157,255,196,.4)';
-    toolsBtn.onclick=toolsOpen; const tb=document.getElementById('topbar'); if (tb) tb.appendChild(toolsBtn);
+    TOOLS_OPEN=toolsOpen;   // opened from GLOBE ▾ and the SETTINGS page, no longer from the header
+    mddAction('view', 'TOOLS', '▸ DISTANCE / BEARING BETWEEN TWO POINTS', toolsOpen, '#9dffc4');
+    railAction('▸ DISTANCE / BEARING', toolsOpen, '#9dffc4');
   }
 } catch(e){ console.warn('tools panel', e); }
 
