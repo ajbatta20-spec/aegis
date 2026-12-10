@@ -8613,7 +8613,7 @@ function gsRender(rows, label){
 try {
   if (!document.getElementById('gsPanel')){
     const p=document.createElement('div'); p.id='gsPanel'; p.className='panel'; p.hidden=true;
-    p.style.cssText='position:fixed;left:50%;top:12vh;transform:translateX(-50%);width:min(680px,60vw);z-index:10;padding:0;max-height:calc(100vh - 16vh);overflow:hidden;display:flex;flex-direction:column';
+    p.style.cssText='position:fixed;left:50%;top:12vh;transform:translateX(-50%);width:min(680px,60vw);z-index:10;padding:0;max-height:calc(100vh - 16vh);overflow:hidden;flex-direction:column;display:none';
     p.innerHTML = `<h3>⌕ SEARCH AEGIS <small id="gsLabel">TRACKS · PLACES · WILDLIFE · ACTIVITY</small><span><button id="gsX" style="color:#ff8c8c;border-color:rgba(255,120,120,.6);padding:3px 9px;font-size:10px">✕ CLOSE</button></span></h3>
       <div style="padding:14px 16px 4px">
         <input id="gsIn" placeholder="Search sharks, planes over Japan, ships near Hormuz, activity in the last hour…" autocomplete="off" spellcheck="false" style="width:100%;box-sizing:border-box;font-size:16px;padding:12px 14px;background:rgba(0,0,0,.45);border:1px solid var(--line);color:#dfffea;outline:none;letter-spacing:.02em">
@@ -8623,8 +8623,8 @@ try {
     document.body.appendChild(p);
     const CHIPS=['sharks near me','planes over Japan','ships near the Strait of Hormuz','military aircraft right now','activity in the last hour','satellites overhead','surprise me'];
     $('gsChips').innerHTML = CHIPS.map(c=>`<button data-gc="${esc(c)}" style="font-size:10.5px;padding:4px 8px;color:#9dffc4;border-color:rgba(157,255,196,.35)">${esc(c)}</button>`).join('');
-    const gsOpen=()=>{ p.hidden=false; $('gsIn').value=''; $('gsIn').focus(); $('gsLabel').textContent='TRACKS · PLACES · WILDLIFE · ACTIVITY'; $('gsOut').innerHTML=''; };
-    const gsClose=()=>{ p.hidden=true; };
+    const gsOpen=()=>{ p.hidden=false; p.style.display='flex'; $('gsIn').value=''; $('gsIn').focus(); $('gsLabel').textContent='TRACKS · PLACES · WILDLIFE · ACTIVITY'; $('gsOut').innerHTML=''; };
+    const gsClose=()=>{ p.hidden=true; p.style.display='none'; };
     document.getElementById('gsX').onclick=gsClose;
     $('gsIn').addEventListener('keydown', e=>{ e.stopPropagation(); if (e.key==='Escape'){ gsClose(); } else if (e.key==='Enter') gsQuery(e.target.value); });
     $('gsChips').addEventListener('click', e=>{ const b=e.target.closest('[data-gc]'); if (!b) return; $('gsIn').value=b.dataset.gc; gsQuery(b.dataset.gc); });
