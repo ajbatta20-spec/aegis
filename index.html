@@ -1284,6 +1284,7 @@ scene.add(atmo);
 
 /* ==================== Moon ==================== */
 const MOON_R = 1737.4/RE;   // true mean radius, Earth-radii units -- shown at true relative size and distance, not compressed like the Sun sprite
+let moonRotY = 0;   // tidal-lock approximation: rotation about Y so the sub-Earth point (lat 0, lon 0) always faces Earth
 const moonUniforms = { map:{value:null}, sunDir:{value:sunDir}, uReady:{value:0} };
 const moonMat = new THREE.ShaderMaterial({
   uniforms: moonUniforms,
@@ -2193,6 +2194,7 @@ function updateSim(){
   clouds.rotation.y = tSec*2e-6;
   const mEci=moonEci(ms); state.moonDistKm=Math.hypot(mEci.x, mEci.y, mEci.z);
   moon.position.set(mEci.x, mEci.z, -mEci.y).multiplyScalar(1/RE);
+  moonRotY = Math.atan2(moon.position.z, -moon.position.x); moon.rotation.y = moonRotY;   // keep the near side facing Earth (ignores libration, same approximation level as the orbit itself)
   // satellites
   const sp=L.sat.pos;
   const sel=state.selected, baseStride = state.warp<=10 ? 4 : state.warp<=60 ? 2 : 1, stride = (!state.layers.sat ? 8 : state.perf ? 2 : 1) * baseStride;   // real-time motion per frame is sub-pixel, so update a rolling share; slower still when the SAT layer is off or Performance Mode is on
@@ -2344,7 +2346,9 @@ var liftK = 1, liftShips = 1;   // close to the ground, markers and overlays com
 function minAlt(){ return state.intel.terrain ? 0.0025 : MIN_ALT; }   // 3D terrain raises the ground (exaggerated): keep the camera above the mountains
 function zoomBy(f){
   const cur = zoomTarget ?? camera.position.length();
-  zoomTarget = 1 + clamp((cur-1)*f, minAlt(), MAX_DIST-1);
+  const moonD = moon.position.length(), nearMoon = isFinite(moonD) && (cur-moonD) > -1 && (cur-moonD) < 15;   // zoom relative to the Moon's own surface when already out near it, instead of Earth's -- otherwise the same wheel step is a huge jump at lunar distance
+  const base = nearMoon ? moonD+MOON_R : 1;
+  zoomTarget = base + clamp((cur-base)*f, minAlt(), MAX_DIST-base);
   state.followDist = -1;                         // keep the track lock, but at the new height
 }
 renderer.domElement.addEventListener('wheel', e=>{ e.preventDefault(); zoomBy(Math.exp(clamp(e.deltaY,-300,300)*0.0016)); }, { passive:false });
@@ -5324,7 +5328,7 @@ $('notamSecret').addEventListener('keydown', e=>{ e.stopPropagation(); if (e.key
 
 /* ---- drawing, cards, status box ---- */
 function drawExtra(M, now){
-  drawDrone(M); drawNews(M); drawX(M); drawLaw(M); drawAssess(M); drawOcearch(M); drawBuoyTide(M); drawNfl(M);
+  drawDrone(M); drawNews(M); drawX(M); drawLaw(M); drawAssess(M); drawOcearch(M); drawBuoyTide(M); drawNfl(M); drawMoonSites(M);
   if (state.intel.ash) for (const a of ASH.list){ fillRing(a.ring, 'rgba(201,162,122,.22)', 'rgba(201,162,122,.85)', [4,3]);
     const q=scr(a.lat, a.lon, 1.0009); if (!q) continue; octx.fillStyle='#e0c4a4'; octx.fillText('▲ ASH · '+a.name, q[0]+6, q[1]); M.push(Object.assign(ashMarker(a), { x:q[0], y:q[1] })); }
   if (state.intel.flood){ const close=camera.position.length()-1 < 0.15;
@@ -5364,6 +5368,16 @@ function cardNew(m, row, L2){
     row('KICKOFF', esc(it.sub));
     row('WHAT THIS IS', 'The next (or most recent) 49ers game and its stadium, from ESPN\'s public team-schedule feed. Stadium coordinates are an approximate fixed table in this app, for marker placement only.', 1);
     row('SOURCE', 'ESPN (UNOFFICIAL, PUBLIC)');
+  }
+  if (m.type==='moonsite'){
+    row('MISSION', esc(it.name));
+    row('COUNTRY', esc(it.country.toUpperCase()));
+    row('YEAR', String(it.year));
+    row('TYPE', it.crewed ? 'CREWED LANDING' : 'ROBOTIC MISSION');
+    row('COORDINATES', `${Math.abs(it.lat).toFixed(2)}°${it.lat>=0?'N':'S'}, ${Math.abs(it.lon).toFixed(2)}°${it.lon>=0?'E':'W'}`);
+    row('NOTE', esc(it.note), 1);
+    row('WHAT THIS IS', 'A fixed, hand-curated list of notable Moon landings, not a live feed. Coordinates are approximate (selenographic, east-positive) -- for marker placement, not survey precision.', 1);
+    row('SOURCE', 'PUBLIC MISSION RECORDS (NASA, ROSCOSMOS/USSR, CNSA, ISRO, JAXA)');
   }
   if (m.type==='buoy'){
     const b=it;
@@ -8789,6 +8803,7 @@ const CHANGELOG = [
   { date:'2026-12-10', items:[
     `GDELT GLOBAL EVENTS, MY NETWORK EXPOSURE and CUSTOM FEEDS added under INTEL ▾; a DISTANCE/BEARING tool, a METEOR SHOWER TRACKER (DOORSTEP SKY ▾), and a 49ERS GAME LOCATION layer (INTEL LAYERS).`,
     `MOON now has a real, bundled surface texture (Solar System Scope, CC BY 4.0) instead of the procedural fallback. GDELT now also feeds the INDICATORS & WARNINGS engine as a CONFLICT signal when a country gets corroborated coverage.`,
+    `Fixed: zooming near the Moon jumped by huge steps -- zoom now scales to the Moon's own surface once you're out there. Added MOON LANDING SITES (INTEL LAYERS): Apollo, Luna, Chang'e, Chandrayaan-3 and SLIM, with the Moon now correctly tidally locked (near side always faces Earth).`,
     `SEARCH (⌕, or press "/"): a Google-style box for sharks, planes, ships, satellites, buoys/tide stations, places, and time windows like "activity in the last hour" or "surprise me".`,
     `FAA NOTAMS layer added under INTEL ▾ (bring your own free FAA API key to turn it on).`,
     `Fixed: the SEARCH panel's ✕ CLOSE button and Escape key not actually closing the panel.`,
@@ -9049,6 +9064,58 @@ function meteorUI(){
     ${moonNote ? `<div style="color:#6fae88;font-size:11px;margin-top:2px">${esc(moonNote)}</div>` : ''}`;
 }
 try { meteorUI(); setInterval(meteorUI, 3600000); } catch(e){ console.warn('meteor tracker', e); }
+
+/* ==================== MOON LANDING SITES: a curated, fixed list of notable crewed/robotic landings ====================
+   Selenographic coordinates (east longitude positive), approximate -- not survey precision, for marker placement
+   only. A fixed, hand-curated list, not a live feed; limited to well-documented missions. */
+try { if (state.intel && state.intel.moonsites===undefined) state.intel.moonsites = 1; } catch(e){}
+const MOON_SITES = [
+  { name:'Apollo 11', country:'USA', year:1969, crewed:true, lat:0.67408, lon:23.47297, note:'First crewed landing (Armstrong, Aldrin) -- Mare Tranquillitatis.' },
+  { name:'Apollo 12', country:'USA', year:1969, crewed:true, lat:-3.01239, lon:-23.42157, note:'Oceanus Procellarum, near the robotic Surveyor 3 probe.' },
+  { name:'Apollo 14', country:'USA', year:1971, crewed:true, lat:-3.64530, lon:-17.47136, note:'Fra Mauro highlands.' },
+  { name:'Apollo 15', country:'USA', year:1971, crewed:true, lat:26.13222, lon:3.63386, note:'Hadley-Apennine -- first use of the Lunar Roving Vehicle.' },
+  { name:'Apollo 16', country:'USA', year:1972, crewed:true, lat:-8.97341, lon:15.49859, note:'Descartes highlands.' },
+  { name:'Apollo 17', country:'USA', year:1972, crewed:true, lat:20.19080, lon:30.77168, note:'Taurus-Littrow -- last crewed Moon landing to date.' },
+  { name:'Luna 9', country:'USSR', year:1966, crewed:false, lat:7.08, lon:-64.37, note:'First successful soft landing on another world.' },
+  { name:'Luna 13', country:'USSR', year:1966, crewed:false, lat:18.87, lon:-62.05, note:'Oceanus Procellarum.' },
+  { name:'Luna 16', country:'USSR', year:1970, crewed:false, lat:-0.68, lon:56.30, note:'First robotic sample return from the Moon.' },
+  { name:'Luna 17 / Lunokhod 1', country:'USSR', year:1970, crewed:false, lat:38.28, lon:-35.0, note:'First rover on another world.' },
+  { name:'Luna 20', country:'USSR', year:1972, crewed:false, lat:3.53, lon:56.50, note:'Robotic sample return.' },
+  { name:'Luna 21 / Lunokhod 2', country:'USSR', year:1973, crewed:false, lat:25.85, lon:30.45, note:'Le Monnier crater -- second Soviet rover.' },
+  { name:'Luna 24', country:'USSR', year:1976, crewed:false, lat:12.25, lon:62.20, note:'Last Soviet lunar sample return.' },
+  { name:"Chang'e 3", country:'China', year:2013, crewed:false, lat:44.12, lon:-19.51, note:'With the Yutu rover.' },
+  { name:"Chang'e 4", country:'China', year:2019, crewed:false, lat:-45.46, lon:177.6, note:"First landing on the Moon's far side (Von Karman crater)." },
+  { name:"Chang'e 5", country:'China', year:2020, crewed:false, lat:43.06, lon:-51.92, note:'Robotic sample return, Oceanus Procellarum.' },
+  { name:"Chang'e 6", country:'China', year:2024, crewed:false, lat:-41.64, lon:-153.98, note:'First-ever sample return from the far side (South Pole-Aitken Basin).' },
+  { name:'Chandrayaan-3 (Vikram)', country:'India', year:2023, crewed:false, lat:-69.37, lon:32.32, note:'First landing near the lunar south pole.' },
+  { name:'SLIM', country:'Japan', year:2024, crewed:false, lat:-13.3, lon:25.2, note:'Shioli crater -- precision-landing demonstration.' },
+];
+const SITE_COL = { USA:'#3fd0ff', USSR:'#ff5a5a', China:'#ffd84a', India:'#ff9d4d', Japan:'#e8e8ff' };
+function siteMarker(s){ return { type:'moonsite', item:s, col:SITE_COL[s.country]||'#dfe6ef', icon:'🚩', title:`${esc(s.name.toUpperCase())} (${s.year}) · ${esc(s.country.toUpperCase())}`, sub: s.crewed ? 'CREWED LANDING' : 'ROBOTIC MISSION' }; }
+function drawMoonSites(M){
+  if (!state.intel.moonsites) return;
+  const distToMoon = camera.position.distanceTo(moon.position);
+  if (distToMoon > 3) return;   // only draw once reasonably close to the Moon
+  const close = distToMoon < 0.6;
+  for (const s of MOON_SITES){
+    latLonToVec(s.lat, s.lon, MOON_R*1.004, _iw); rotY(_iw, moonRotY, _iw); _iw.add(moon.position);
+    const q=projW(_iw); if (!q) continue;
+    const col=SITE_COL[s.country]||'#dfe6ef';
+    octx.fillStyle=col; octx.strokeStyle=col; octx.lineWidth=1.2;
+    octx.beginPath(); octx.arc(q[0], q[1], 2.6, 0, 7); octx.fill();
+    if (close) octx.fillText(cut(s.name, 26), q[0]+7, q[1]);
+    M.push(Object.assign(siteMarker(s), { x:q[0], y:q[1] }));
+  }
+}
+try {
+  const tg4=document.getElementById('intelTg');
+  if (tg4 && !document.getElementById('msTog')){
+    const el=document.createElement('div'); el.id='msTog'; el.className='tog'; el.dataset.i='moonsites';
+    el.textContent='🚩 MOON LANDING SITES'; el.classList.toggle('on', !!state.intel.moonsites);
+    el.onclick=()=>{ state.intel.moonsites = state.intel.moonsites ? 0 : 1; el.classList.toggle('on', !!state.intel.moonsites); };
+    tg4.appendChild(el);
+  }
+} catch(e){ console.warn('moon sites toggle', e); }
 
 /* ==================== 49ERS GAME LOCATION: where the next/current SF game is being played ====================
    ESPN's public, unofficial team-schedule endpoint; no key needed, but the shape could change without notice,
