@@ -43,7 +43,7 @@ button:hover{background:var(--gd);border-color:var(--g)}
 #tcBars i{width:9px;height:18px;border:1px solid #2c4;opacity:.35}
 #tcBars i.on{opacity:1}
 #tcLabel{min-width:78px;font-weight:400}
-#liveBtn{border-color:#38ff8b;color:#eafff1;background:rgba(56,255,139,.16);font-size:11px;white-space:nowrap} #liveBtn[hidden]{display:none}
+#liveBtn{border-color:#38ff8b;color:#eafff1;background:rgba(56,255,139,.16);white-space:nowrap} #liveBtn[hidden]{display:none}
 
 /* left panel */
 #left{top:58px;left:12px;right:12px;width:auto;max-height:calc(100vh - 70px);overflow:auto;display:flex;flex-wrap:wrap;align-content:flex-start;z-index:7}
@@ -290,7 +290,7 @@ body.ops #left,body.ops #tele,body.ops #legend,body.ops #shipLegend,body.ops #in
 #menu .mn[data-tab="air"] .mdd div:not(.mh):not(.mddHd){flex:1 1 200px;white-space:normal;border-right:1px solid rgba(56,255,139,.1)}
 .cvB{font-size:16px;border:1px solid;padding:0 3px;margin-left:3px;letter-spacing:.05em;white-space:nowrap;font-weight:600} .cvRow{display:flex;flex-wrap:wrap;gap:3px 10px;font-size:20px;margin:2px 0} @media (max-width:1150px){ #menu .mnB{padding:0 6px;font-size:29px;letter-spacing:.03em} }
 #ltabs{flex-wrap:wrap} #ltabs button{flex:1 0 18%} #left[data-tab="warn"] .sec[data-tab="warn"]{display:block}
-#iwBar{cursor:pointer;font-size:11px;border:1px solid #38ff8b;padding:3px 9px;max-width:42vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:rgba(0,0,0,.35);letter-spacing:.04em}
+#iwBar{cursor:pointer;font-size:inherit;border:1px solid #38ff8b;padding:4px 8px;max-width:42vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:rgba(0,0,0,.35);letter-spacing:.04em}
 #iwBar.hot{animation:iwPulse 1.2s ease-in-out infinite} @keyframes iwPulse{50%{background:rgba(255,43,78,.25)}} body.cine #iwBar{display:none}
 .iwH{color:#6fae88;margin-top:9px;border-top:1px solid rgba(56,255,139,.15);padding-top:4px;letter-spacing:.1em} .iwJ{border-left:3px solid;padding:2px 0 2px 6px;margin-top:4px;color:#d8f5e2}
 #iwFlt button{font-size:9px;padding:2px 6px} #iwFlt button.on{background:rgba(63,208,255,.18);border-color:var(--cy);color:#fff} .iwSc{font-size:8.5px;border:1px solid currentColor;padding:0 3px;opacity:.85}
@@ -383,6 +383,15 @@ body.ops #left,body.ops #tele,body.ops #legend,body.ops #shipLegend,body.ops #in
 .setAbout{margin-top:12px;border-top:1px solid rgba(157,255,196,.2);padding-top:7px}
 .setAbout summary{cursor:pointer;color:#7fbf98;font-size:var(--fsC);letter-spacing:.08em}
 .setAbout[open] summary{color:#d8f5e2;margin-bottom:6px}
+#menu .mn[data-tab="admin"]{display:none}
+#left .ntA{display:inline-block;font:var(--fsC) var(--mono);padding:7px 12px;border-radius:5px;border:1px solid rgba(63,208,255,.6);color:#bfefff;background:rgba(63,208,255,.1);text-decoration:none;letter-spacing:.05em}
+#left .ntA:hover{background:rgba(63,208,255,.22);color:#fff}
+#setBtn{background:#ff2d2d;color:#38ff8b;border-color:#ff2d2d;font-weight:700;white-space:nowrap}
+#setBtn:hover{background:#ff5555;border-color:#ff5555;color:#38ff8b}
+#topbar>button,#topbar .clock,#topbar .stats{flex:none;white-space:nowrap}
+#topbar #iwBar{flex:0 1 auto;min-width:140px}
+#topbar .brand{flex:none} #topbar .brand small{max-width:min(320px,15vw)}
+#setBtn.on{background:#c40000;border-color:#38ff8b;color:#eafff1}
 #menu .mn[data-tab="admin"] .mnB{background:#ff2d2d;color:#38ff8b;border:2px solid #ff2d2d;border-radius:5px}
 #menu .mn[data-tab="admin"] .mnB:hover{background:#ff5555;border-color:#ff5555;color:#38ff8b}
 #menu .mn[data-tab="admin"].on .mnB{background:#c40000;border-color:#38ff8b;color:#eafff1}
@@ -430,7 +439,7 @@ setTimeout(()=>{ if (!window.__aegisStarted){ const l=document.getElementById('b
 <div id="hovertag"></div>
 
 <header id="topbar">
-  <div class="brand"><span class="dot"></span>AEGIS <b>//</b> <span class="bsub">GLOBAL INTELLIGENCE GRID</span><small id="feedSrc">CONNECTING…</small></div><button id="liveBtn" hidden></button>
+  <div class="brand"><span class="dot"></span>AEGIS <b>//</b> <span class="bsub">GLOBAL INTELLIGENCE GRID</span><small id="feedSrc">CONNECTING…</small></div><button id="liveBtn" hidden></button><button id="setBtn" type="button" title="Every on/off switch, in one place. Click again to close">⚙ SETTINGS</button>
   <div class="stats"><span hidden><b id="cSat">0</b><b id="cAir">0</b><b id="cSea">0</b></span>ALERTS <b id="cAlerts">0</b> KP <b id="cKp">–</b></div>
   <div id="iwBar" title="Indicators and warnings. Click for the full analysis"></div>
   <div class="clock"><span id="utc">--:--:--Z</span><small id="warpLabel">REAL TIME</small></div>
@@ -587,6 +596,10 @@ setTimeout(()=>{ if (!window.__aegisStarted){ const l=document.getElementById('b
     <div id="ffStat"><span style="color:#4f8a68">TYPE AN AIRLINE FLIGHT NUMBER, A CALLSIGN OR A US TAIL NUMBER. A CHASE CAMERA FLIES BEHIND IT.</span></div>
     <div id="ffBtns" hidden><div class="r"><button id="ffChase">🎥 CHASE CAM</button><button id="ffNear" title="Closer">＋</button><button id="ffFar" title="Further back">－</button><button id="ffRec">● RECORD 30 S CLIP</button></div>
       <div class="r"><button id="ffCopy">⧉ COPY STATUS TEXT</button><button id="ffStop">✕ STOP</button></div></div></div>
+  <div class="sec" data-tab="air"><div class="sec-t">FAA NOTAMS <span id="ntStat"></span></div>
+    <div id="ntAp" class="drO"></div>
+    <div class="luh" style="margin-top:6px"><a id="ntOpen" class="ntA" href="https://notams.aim.faa.gov/notamSearch/nsapp.html#/" target="_blank" rel="noopener noreferrer" title="Opens the FAA's own public NOTAM Search in your browser. No account needed">OPEN FAA NOTAM SEARCH ↗</a><button id="ntCopy" type="button" title="Copy the airport code, then paste it into the FAA page's Location box">⧉ COPY AIRPORT CODE</button></div>
+    <div class="catN">THE FAA'S PUBLIC SEARCH PAGE, OPENED IN YOUR BROWSER. PASTE THE CODE INTO ITS LOCATION BOX. AEGIS SENDS THE FAA NOTHING. THE FLIGHT RESTRICTIONS (TFRS) ON THE GLOBE ALREADY COME FROM THE FAA WITH NO KEY.</div></div>
   <div class="sec" data-tab="drone"><div class="sec-t">CAN I FLY HERE? <span id="drStat"></span></div>
     <div class="warp" id="drWhere"><button data-w="home" class="on">⌂ HOME</button><button data-w="view" title="Zoom to a spot first">⌖ CENTRE OF VIEW</button><button title="Check again now">↻ CHECK</button></div>
     <div id="drOut" class="drO" style="margin-top:5px"><div style="color:#4f8a68">CHECKING…</div></div></div>
@@ -4230,6 +4243,13 @@ function nearestAirport(lat, lon){   // [code, lat, lon, place, size, country] r
   }
   return best ? { icao:best[0], name:best[3], lat:best[1], lon:best[2], d:bd } : null;
 }
+function ntUI(){   // FAA NOTAMS card: the nearest large or medium airport to home, for the FAA's own search page
+  const el=$('ntAp'); if (!el) return; const H=LU.home, a=H ? nearestAirport(H.lat, H.lon) : null;
+  const h = !H ? '<span style="color:#ffb347">SET A HOME LOCATION TO SEE YOUR NEAREST AIRPORT.</span>' : !a ? '<span style="color:#6fae88">LOADING THE AIRPORT LIST…</span>'
+    : `NEAREST AIRPORT TO HOME: <b style="color:#fff">${esc(a.icao)}</b> · ${esc(String(a.name||'').toUpperCase())} · ${uDist(a.d)}`;
+  if (el.innerHTML!==h) el.innerHTML=h; el.dataset.code = a ? a.icao : ''; }
+$('ntCopy').onclick=async()=>{ ntUI(); const c=$('ntAp').dataset.code; if (!c) return; try { await navigator.clipboard.writeText(c); $('ntStat').textContent='COPIED '+c; } catch(e){ $('ntStat').textContent='CODE: '+c; } setTimeout(()=>{ $('ntStat').textContent=''; }, 4000); };
+setTimeout(ntUI, 6000); setInterval(()=>{ if ($('left').dataset.tab==='air') ntUI(); }, 5000);
 function onSelectSix(o){ showFeed(o); showATC(o); gtk.s=null; showInfo(o); }
 
 /* ---- cards ---- */
@@ -7661,6 +7681,9 @@ function setBuild(){
   try { new MutationObserver(redirect).observe(L, { attributes:true, attributeFilter:['data-tab'] }); } catch(e){}
   { const t=L.dataset.tab; if (SET_TAB_CAT[t] && !L.querySelector(`.sec[data-tab="${t}"]`)) L.dataset.tab='admin'; }
   { const tb=document.querySelector('#ltabs button[data-tab="admin"]'); if (tb) tb.addEventListener('click', ()=>setTimeout(setRefresh, 0)); }
+  { const sb=$('setBtn'); if (sb){ const open=()=>L.dataset.tab==='admin' && !L.classList.contains('lpClosed'), sync=()=>sb.classList.toggle('on', open());
+      sb.onclick=e=>{ e.stopPropagation(); if (open()){ L.classList.add('lpClosed'); document.querySelectorAll('#menu .mn').forEach(m=>m.classList.remove('on')); } else menuGo('admin'); sync(); };
+      try { new MutationObserver(sync).observe(L, { attributes:true, attributeFilter:['data-tab','class'] }); } catch(e){} sync(); } }
   setInterval(()=>{ if (L.classList.contains('lpClosed')) return; setBadges(); if (L.dataset.tab==='admin') setCounts(); }, 2000);
   // the MAP KEY: one box, foldable, remembers whether it was folded
   const kb=$('keyBox'); if (kb){ for (const id of ['intelLegend','wxLbl']){ const e=$(id); if (e) kb.appendChild(e); }
@@ -9005,6 +9028,7 @@ const CHANGELOG = [
     `Every tab now uses one card style: a bordered card per section, a bold title bar with a colour stripe per subject, one font family in three sizes, slider switches for on/off and plain buttons for actions, and colour-coded status chips.`,
     `The map key (bottom right) is now one larger, labelled box -- shapes, colours, vessel types and the overlays you have on -- and folds away from its header.`,
     `The app now starts on the clean globe. The panel uses the full screen height, tabs with 3+ sections flow into columns, and SETTINGS shows every category at once (the chips on top jump to one). ⌂ USA + − 3D moved into the menu bar. The day/night line is much fainter (then 30% fainter again). FAA NOTAMS removed (it needed an FAA developer account); the no-key FAA TFR layer stays.`,
+    `⚙ SETTINGS moved to the top row, next to GO LIVE; GO LIVE and the warnings bar now match the other top-row buttons. FAA NOTAMS is back as a link card on the AIR tab: your nearest airport code and the FAA's own public search page, no account.`,
   ]},
   { date:'Earlier', items:[
     `THREAT REPORT (⚠): a fact-check-style digest of AEGIS's own flagged live tracks and security indicators, with why each was flagged.`,
