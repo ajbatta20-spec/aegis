@@ -542,7 +542,7 @@ setTimeout(()=>{ if (!window.__aegisStarted){ const l=document.getElementById('b
 <div id="skyV" class="panel" hidden><div class="eyeH"><b>✦ DOORSTEP SKY</b><span id="skyLoc"></span><button id="skyVX" title="Close the sky view (Esc)">✕ CLOSE</button></div><canvas id="skyCv" width="560" height="560"></canvas><div id="skyTm" class="catN"></div><input type="range" id="skyR" min="0" max="720" step="5" value="0" title="Hours from now"><div class="luh"><button id="skyNow">NOW</button><button id="skyX2" title="Close the sky view (Esc)">✕ CLOSE</button><button id="skyPlay">▶ PLAY TONIGHT</button><span class="warp" id="skyTg2"><button data-sh="lines" class="on">LINES</button><button data-sh="dso" class="on">DEEP SKY</button><button data-sh="names" class="on">STAR NAMES</button></span></div><div class="catN">LOOKING STRAIGHT UP: NORTH AT THE TOP, EAST ON THE LEFT. THE EDGE IS THE HORIZON. FAINT GREY STARS ARE BELOW WHAT YOUR SKY SHOWS.</div></div>
 <div id="tourCap" hidden><b id="tourT"></b><span id="tourS"></span><small id="tourN"></small><span id="tourCtl"><button id="tourPrev" title="Previous stop">◀ PREV</button><button id="tourPause" title="Stay on this stop [P]">❚❚ PAUSE HERE</button><button id="tourNext" title="Next stop">NEXT ▶</button></span></div><div id="opsCap" hidden><span id="opsK"></span><span id="opsT"></span><span id="opsS"></span><span id="opsN"></span></div><button id="opsExit" hidden title="Exit Ops Center [Esc]">✕ EXIT OPS CENTER</button><div id="wxLbl" hidden></div><div id="elevLbl" hidden></div><div id="ltLbl" hidden></div><div id="nxBox" hidden title="Click for the Sun and space weather"><img id="nxSun" alt="" style="display:none"><div id="nxTxt"></div></div>
 <div id="replay"><button id="tourBtn" title="The camera visits what is happening right now, with captions">▶ TOUR</button><button id="orbBtn" title="Slowly circle the camera around what you have selected, or the middle of the view. Great for screen recordings. [Esc] or a click stops it">◎ ORBIT</button><button id="opsBtn" title="Ops Center: the camera auto-cycles through world hotspots, chokepoints and key judgments, full screen, with captions and spoken narration">⛶ OPS CENTER</button><button id="rpBtn" title="Play back positions recorded in this browser tab since it was opened. Session only -- nothing is kept once you close or reload the tab">⟲ TIME WARP</button><div id="rpCtl" hidden><input type="range" id="rpSlider" min="0" max="0" value="0"><span id="rpLbl"></span><button id="rpLive">● BACK TO LIVE</button></div></div>
-<div id="hint">DRAG ROTATE · WHEEL / [+][−] ZOOM · CLICK TRACK · [C] CRT · [R] SWEEP · [T] 3D TILT · [H] HOME · [U] USA · [SPACE] PAUSE · [ESC] RELEASE</div>
+<div id="hint">DRAG ROTATE · WHEEL / [+][−] ZOOM · CLICK TRACK · [/] SEARCH · [C] CRT · [R] SWEEP · [T] 3D TILT · [H] HOME · [U] USA · [SPACE] PAUSE · [ESC] RELEASE</div>
 <div id="crt"><div class="roll"></div></div>
 
 <script type="module">
@@ -8507,6 +8507,135 @@ try {
   }
 } catch(e){ console.warn('threat report', e); }
 
+/* ==================== SEARCH AEGIS: one Google-style box over everything the app already tracks ====================
+   Not a new data source -- a query parser in front of what's already live: aircraft, vessels, satellites, OCEARCH
+   tagged animals, buoys/tide stations, and the Indicators & Warnings / news engines. Understands a handful of plain-
+   English shapes ("sharks", "planes over Japan", "activity in the last hour", "surprise me") before falling back to
+   the exact track/place/coordinate search the sidebar SEARCH box already does. Purely additive. */
+let gsRows = [];
+function gsCol(o){ return o.kind==='air' ? (o.mil?'#ff8c2e':'#3fd0ff') : o.kind==='sea' ? '#38ff8b' : '#ffd84a'; }
+function gsRowTrack(o){
+  const sub = o.kind==='air' ? `${o.type||'AIRCRAFT'} · ${o.ground?'ON THE GROUND':Math.round(o.altFt||0)+' FT'} · ${Math.round(o.gs||0)} KT`
+    : o.kind==='sea' ? `${o.vtype||'VESSEL'} · ${Math.round(o.kn||0)} KT` : `${o.cls||'SATELLITE'}`;
+  return { col:gsCol(o), icon: o.kind==='air'?'◆':o.kind==='sea'?'■':'●', title:esc(String(o.name||o.hex||o.mmsi||'UNKNOWN').toUpperCase()), sub, go:()=>select(o) };
+}
+function gsOcearch(q){
+  const Q=String(q||'').toUpperCase(), SP={ SHARK:/SHARK/, WHALE:/WHALE/, TURTLE:/TURTLE/, SEAL:/SEAL|SEA LION/, DOLPHIN:/DOLPHIN/ };
+  let rx=null; for (const k in SP) if (Q.includes(k)) { rx=SP[k]; break; }
+  return (OCE.list||[]).filter(a=>!rx || rx.test(String(a.species||'').toUpperCase())).slice(0,30)
+    .map(a=>({ col:oceCol(a.species), icon:'◈', title:`${esc((a.species||'TAGGED ANIMAL').toUpperCase())} · ${esc(a.name||'UNNAMED')}`,
+      sub:`${a.t && isFinite(a.t) ? agoShort(a.t) : 'LAST PING UNKNOWN'} · OCEARCH`, go:()=>{ if (!state.intel.ocearch){ state.intel.ocearch=1; try{ ocePoll(); }catch(e){} } flyTo(a.lat, a.lon, 0.04); } }));
+}
+function gsInteresting(){
+  const rows=[];
+  try { rows.push(...threatRows().slice(0,3).map(r=>({ col:IW_SEV[Math.min(3,Math.max(0,r.sev))]||'#8fb3d9', icon:r.kind==='track'?'◆':'▲', title:r.title,
+    sub:(r.ev||'')+(r.d!=null?' · '+uDist(Math.round(r.d))+' AWAY':''), go:r.kind==='track' ? ()=>{ const o=liveIdx.get(r.id)||seaIdx.get(+r.id)||seaIdx.get(r.id); if (o) select(o); } : null }))); } catch(e){}
+  try { const a=[...(OCE.list||[])].filter(x=>x.t && isFinite(x.t)).sort((x,y)=>y.t-x.t)[0];
+    if (a) rows.push({ col:oceCol(a.species), icon:'◈', title:`FRESH PING · ${esc((a.species||'TAGGED ANIMAL').toUpperCase())} ${esc(a.name||'')}`, sub:agoShort(a.t)+' · OCEARCH', go:()=>flyTo(a.lat, a.lon, 0.04) }); } catch(e){}
+  try { const n=(NEWS.list||[]).find(x=>x.spike) || (NEWS.list||[])[0];
+    if (n) rows.push({ col:'#3fd0ff', icon:'✦', title:esc(cut(n.title||'', 90)), sub:(n.src||'NEWS')+(n.corroborated?' · MULTIPLE OUTLETS':''), go: n.lat!=null ? ()=>flyTo(n.lat, n.lon, 0.3) : null }); } catch(e){}
+  if (!rows.length) rows.push({ col:'#6fae88', icon:'·', title:'QUIET RIGHT NOW', sub:'NOTHING FLAGGED. TRY A SPECIES, A PLACE, OR “LAST HOUR”.', go:null });
+  return rows.sort(()=>Math.random()-0.5);
+}
+function gsRecent(ms){
+  const now=Date.now(), rows=[];
+  try { for (const x of (typeof IW!=='undefined' && IW && IW.list || [])) if (x.t && now-x.t<=ms) rows.push({ col:IW_SEV[Math.min(3,Math.max(0,x.sev))]||'#8fb3d9', icon:'▲', title:x.title, sub:(cut(x.ev||'', 140))+' · '+agoShort(x.t), go:x.lat!=null ? ()=>flyTo(x.lat, x.lon, x.scope==='home'?0.03:0.35) : null }); } catch(e){}
+  try { for (const n of (NEWS.list||[])) if (n.t && now-n.t<=ms) rows.push({ col:'#3fd0ff', icon:'✦', title:esc(cut(n.title||'', 90)), sub:(n.src||'NEWS')+' · '+agoShort(n.t), go:n.lat!=null ? ()=>flyTo(n.lat, n.lon, 0.3) : null }); } catch(e){}
+  try { for (const a of (OCE.list||[])) if (a.t && isFinite(a.t) && now-a.t<=ms) rows.push({ col:oceCol(a.species), icon:'◈', title:`${esc((a.species||'TAGGED ANIMAL').toUpperCase())} · ${esc(a.name||'')}`, sub:'PINGED '+agoShort(a.t), go:()=>flyTo(a.lat, a.lon, 0.04) }); } catch(e){}
+  return rows.slice(0,40);
+}
+const GS_KIND = [[/\b(PLANES?|AIRCRAFT|FLIGHTS?|JETS?)\b/,'air'],[/\b(SHIPS?|BOATS?|VESSELS?|TANKERS?|CARGO)\b/,'sea'],[/\b(SATELLITES?|SATS?)\b/,'sat'],[/\bBUOYS?\b/,'buoy'],[/\bTIDE\s*STATIONS?\b|\bTIDES?\b/,'tide']];
+async function gsByKindPlace(q){
+  const Q=String(q||'').toUpperCase();
+  let kind=null; for (const [rx,k] of GS_KIND) if (rx.test(Q)){ kind=k; break; }
+  if (!kind) return null;
+  let place=Q.replace(/\b(PLANES?|AIRCRAFT|FLIGHTS?|JETS?|SHIPS?|BOATS?|VESSELS?|TANKERS?|CARGO|SATELLITES?|SATS?|BUOYS?|TIDE\s*STATIONS?|TIDES?)\b/g,'')
+    .replace(/\b(IN|NEAR|OVER|AROUND|OFF|AT|CLOSE TO|OVERHEAD)\b/g,'').trim();
+  let center=null, label='';
+  if (place && !/^(ME|HOME|HERE)$/.test(place)){
+    try { const r=(await geoBoth(place, u=>getJ(u, 20000)))[0]; if (r){ center=[r.lat, r.lon]; label=r.name.split(',')[0]; } } catch(e){}
+    if (!center) return { rows:[{ col:'#ff8c8c', icon:'?', title:'PLACE NOT FOUND', sub:`COULD NOT LOCATE “${esc(place)}”`, go:null }], label:'' };
+  } else if (LU.home) center=[LU.home.lat, LU.home.lon];
+  const radius = center ? 600 : 1e9;
+  const within = (lat,lon) => !center || (isFinite(lat) && isFinite(lon) && gcKm(center[0], center[1], lat, lon)<=radius);
+  let rows=[];
+  if (kind==='air') rows=airs.filter(o=>o.live && within(o.lat,o.lon)).slice(0,30).map(gsRowTrack);
+  else if (kind==='sea') rows=ships.filter(o=>o.live && within(o.lat,o.lon)).slice(0,30).map(gsRowTrack);
+  else if (kind==='sat') rows=sats.filter(o=>within(o.lat,o.lon)).slice(0,30).map(gsRowTrack);
+  else if (kind==='buoy') rows=(BUOY.list||[]).filter(b=>within(b.lat,b.lon)).slice(0,30).map(b=>({ col:buoySev(b), icon:'⚓', title:'BUOY '+esc(b.id),
+    sub:[b.wspd!=null?'WIND '+Math.round(b.wspd*1.94384)+' KT':null, b.wvht!=null?'WAVES '+(b.wvht*3.28084).toFixed(1)+' FT':null].filter(Boolean).join(' · ')||'NO RECENT READING', go:()=>flyTo(b.lat, b.lon, 0.02) }));
+  else if (kind==='tide') rows=(TIDE.list||[]).filter(s=>within(s.lat,s.lon)).slice(0,30).map(s=>({ col:'#9dffc4', icon:'〜', title:esc(s.name), sub:'TIDE STATION · NOAA CO-OPS', go:()=>flyTo(s.lat, s.lon, 0.02) }));
+  return { rows, label, kind };
+}
+async function gsFallback(q){
+  try { $('left').classList.remove('lpClosed','lpMin'); } catch(e){}
+  try { await runSearch(q); } catch(e){}
+}
+async function gsQuery(raw){
+  const q=String(raw||'').trim(); if (!q) return;
+  const Q=q.toUpperCase();
+  const out=$('gsOut'); if (out) out.innerHTML='<div style="color:#6fae88;padding:10px">SEARCHING…</div>';
+  let rows=null, label=Q;
+  if (/\b(SURPRISE|SOMETHING COOL|SOMETHING INTERESTING|COOL THINGS?|INTERESTING THINGS?|ANYTHING COOL|RANDOM)\b/.test(Q) || /WHAT.?S (COOL|INTERESTING|HAPPENING)/.test(Q)){
+    rows=gsInteresting(); label='SOMETHING INTERESTING, RIGHT NOW';
+  }
+  if (!rows){
+    const tw=Q.match(/LAST\s+(\d+)?\s*(HOUR|MIN(?:UTE)?)S?/);
+    const now24=!tw && /\b(RIGHT NOW|HAPPENING NOW|TODAY|RECENTLY)\b/.test(Q) && /\b(ACTIVITY|EVENTS?|NEWS|GOING ON)\b/.test(Q);
+    if (tw || now24){
+      const n=tw ? (+tw[1]||1) : 24, unit=tw ? tw[2] : 'HOUR', ms = unit.startsWith('MIN') ? n*60e3 : n*3600e3;
+      rows=gsRecent(ms); label=`ACTIVITY IN THE LAST ${n} ${unit.startsWith('MIN') ? 'MINUTE' : 'HOUR'}${n===1?'':'S'}`;
+    }
+  }
+  if (!rows && /\b(MILITARY|WARSHIPS?|FIGHTER JETS?|BOMBERS?|EMERGENC(Y|IES)|HIJACK|DISTRESS|SQUAWK)\b/.test(Q)){
+    rows=[...airs,...ships].filter(o=>o.live && o.threat>=2).slice(0,30).map(gsRowTrack); label='MILITARY / EMERGENCY TRACKS, RIGHT NOW';
+  }
+  if (!rows){
+    const sp=Q.match(/\b(SHARKS?|WHALES?|TURTLES?|SEALS?|SEA LIONS?|DOLPHINS?|TAGGED ANIMALS?)\b/);
+    if (sp && !/\b(PLANE|AIRCRAFT|SHIP|BOAT|VESSEL|SATELLITE)\b/.test(Q)){ rows=gsOcearch(q); label='OCEARCH: '+sp[0]; }
+  }
+  if (!rows){
+    try { const kp=await gsByKindPlace(q); if (kp){ rows=kp.rows; label = kp.label ? Q.replace(/\b(IN|NEAR|OVER|AROUND|OFF|AT|CLOSE TO|OVERHEAD)\b.*$/,'').trim()+' NEAR '+kp.label.toUpperCase() : Q; } } catch(e){}
+  }
+  if (!rows){ await gsFallback(q); rows=[{ col:'#6fae88', icon:'→', title:'OPENED IN THE SIDEBAR SEARCH', sub:'EXACT TRACK, PLACE, ADDRESS OR COORDINATE MATCHES SHOW IN THE CONTROL PANEL’S SEARCH BOX.', go:null }]; label=Q; }
+  gsRender(rows, label);
+}
+function gsRender(rows, label){
+  const out=$('gsOut'); if (!out) return;
+  $('gsLabel').textContent = label || '';
+  gsRows = rows||[];
+  if (!gsRows.length){ out.innerHTML='<div style="color:#7dffb0;padding:10px">NO MATCHES. TRY A SPECIES, A PLACE (“SHIPS NEAR TOKYO”), OR A TIME WINDOW (“ACTIVITY IN THE LAST HOUR”).</div>'; return; }
+  out.innerHTML = gsRows.map((r,i)=>`<div class="gsRow"${r.go ? ' data-gi="'+i+'"' : ''} style="border-left:3px solid ${r.col||'#3fd0ff'};padding:6px 9px;margin:5px 0;background:rgba(255,255,255,.02);cursor:${r.go?'pointer':'default'}">
+    <div style="color:${r.col||'#3fd0ff'};font-weight:700">${r.icon||'·'} ${r.title}</div>
+    ${r.sub?`<div style="color:#cfe;font-size:11px;margin-top:2px">${r.sub}</div>`:''}
+  </div>`).join('');
+}
+try {
+  if (!document.getElementById('gsPanel')){
+    const p=document.createElement('div'); p.id='gsPanel'; p.className='panel'; p.hidden=true;
+    p.style.cssText='position:fixed;left:50%;top:12vh;transform:translateX(-50%);width:min(680px,60vw);z-index:10;padding:0;max-height:calc(100vh - 16vh);overflow:hidden;display:flex;flex-direction:column';
+    p.innerHTML = `<h3>⌕ SEARCH AEGIS <small id="gsLabel">TRACKS · PLACES · WILDLIFE · ACTIVITY</small><span><button id="gsX" style="color:#ff8c8c;border-color:rgba(255,120,120,.6);padding:3px 9px;font-size:10px">✕ CLOSE</button></span></h3>
+      <div style="padding:14px 16px 4px">
+        <input id="gsIn" placeholder="Search sharks, planes over Japan, ships near Hormuz, activity in the last hour…" autocomplete="off" spellcheck="false" style="width:100%;box-sizing:border-box;font-size:16px;padding:12px 14px;background:rgba(0,0,0,.45);border:1px solid var(--line);color:#dfffea;outline:none;letter-spacing:.02em">
+        <div id="gsChips" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px"></div>
+      </div>
+      <div id="gsOut" style="padding:6px 16px 16px;overflow:auto;flex:1"></div>`;
+    document.body.appendChild(p);
+    const CHIPS=['sharks near me','planes over Japan','ships near the Strait of Hormuz','military aircraft right now','activity in the last hour','satellites overhead','surprise me'];
+    $('gsChips').innerHTML = CHIPS.map(c=>`<button data-gc="${esc(c)}" style="font-size:10.5px;padding:4px 8px;color:#9dffc4;border-color:rgba(157,255,196,.35)">${esc(c)}</button>`).join('');
+    const gsOpen=()=>{ p.hidden=false; $('gsIn').value=''; $('gsIn').focus(); $('gsLabel').textContent='TRACKS · PLACES · WILDLIFE · ACTIVITY'; $('gsOut').innerHTML=''; };
+    const gsClose=()=>{ p.hidden=true; };
+    document.getElementById('gsX').onclick=gsClose;
+    $('gsIn').addEventListener('keydown', e=>{ e.stopPropagation(); if (e.key==='Escape'){ gsClose(); } else if (e.key==='Enter') gsQuery(e.target.value); });
+    $('gsChips').addEventListener('click', e=>{ const b=e.target.closest('[data-gc]'); if (!b) return; $('gsIn').value=b.dataset.gc; gsQuery(b.dataset.gc); });
+    p.addEventListener('click', e=>{ const d=e.target.closest('[data-gi]'); if (!d) return; const r=gsRows[+d.dataset.gi]; if (r && r.go){ try { r.go(); } catch(e){} gsClose(); } });
+    const gsBtn=document.createElement('button'); gsBtn.id='gsBtn'; gsBtn.title='Search everything AEGIS tracks: species, places, kinds, time windows [/]';
+    gsBtn.textContent='⌕ SEARCH'; gsBtn.style.cssText='color:#9dffc4;border-color:rgba(157,255,196,.4)';
+    gsBtn.onclick=gsOpen; const tb=document.getElementById('topbar'); if (tb) tb.appendChild(gsBtn);
+    addEventListener('keydown', e=>{ if (e.key==='/' && !/INPUT|TEXTAREA|SELECT/.test((e.target && e.target.tagName)||'')){ e.preventDefault(); gsOpen(); } });
+  }
+} catch(e){ console.warn('search aegis', e); }
+
 /* ==================== MASTER CONTROL PANEL: every toggle, gathered in one dashboard ====================
    Purely additive: nothing below modifies any existing element, handler or CSS rule. Every control in
    this panel is a thin proxy over the real, already-wired toggle elsewhere in the app -- clicking a proxy
@@ -8528,6 +8657,7 @@ try {
     { title:'DISPLAY MODES', ids:['tourBtn','orbBtn','opsBtn'] },
     { title:'ANALYST', ids:['aiAuto'] },
     { title:'THREAT REPORT', ids:['threatBtn'] },
+    { title:'SEARCH', ids:['gsBtn'] },
   ];
   const seen = new Set();
   const groups = [];
