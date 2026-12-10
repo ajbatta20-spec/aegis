@@ -8397,6 +8397,56 @@ try {
   }
 } catch(e){ console.warn('buoy/tide toggle', e); }
 
+/* ==================== THREAT REPORT: a fact-check-style digest of AEGIS's own already-computed threat data ====================
+   Not a new data source -- pulls together what the app already works out: live threat-tier aircraft/vessels (catOf's
+   own "why" reasoning) and the Indicators & Warnings engine's SECURITY/CONFLICT entries (iwEval(), with its own
+   corroborated-by-more-than-one-source flag where it has one). Purely additive: a floating panel plus one button. */
+function threatRows(){
+  const rows=[], H=LU.home;
+  const flagged=[...airs, ...ships].filter(o=>o.threat>=2).sort((a,b)=>b.threat-a.threat);
+  for (const o of flagged.slice(0,40)){
+    const d = (H && isFinite(o.lat) && isFinite(o.lon)) ? gcKm(H.lat, H.lon, o.lat, o.lon) : null;
+    let why=''; try { catOf(o); why=o._why||''; } catch(e){}
+    rows.push({ sev:o.threat, title:`${o.threat>=3 ? 'EMERGENCY' : 'MILITARY'} · ${esc(String(o.name||o.hex||o.mmsi||'UNKNOWN').toUpperCase())}${o.kind==='air' ? ' ('+esc(o.type||'AIRCRAFT')+')' : ''}`,
+      ev: why || (o.kind==='air' ? 'FLAGGED BY ADS-B DATA' : 'FLAGGED VESSEL TYPE/SIGNAL'), src:'AEGIS LIVE TRACK', d, kind:'track', id:o.hex||o.mmsi });
+  }
+  if (typeof IW!=='undefined' && IW && IW.list){
+    for (const x of IW.list.filter(x=>(x.cat==='SECURITY' || x.cat==='CONFLICT'))) rows.push({ sev:x.sev, title:x.title, ev:x.ev, src:x.src, corr:!!x.corr, kind:'iw' });
+  }
+  return rows.sort((a,b)=>b.sev-a.sev);
+}
+function threatUI(){
+  const rows=threatRows(), el=document.getElementById('threatBody'); if (!el) return;
+  if (!rows.length){ el.innerHTML='<div style="color:#7dffb0;padding:10px">NO FLAGGED TRACKS OR SECURITY INDICATORS RIGHT NOW.</div>'; return; }
+  el.innerHTML = rows.map(r=>{
+    const col = IW_SEV[Math.min(3, Math.max(0, r.sev))] || '#8fb3d9';
+    return `<div style="border-left:3px solid ${col};padding:5px 8px;margin:5px 0;background:rgba(255,255,255,.02)"${r.kind==='track' ? ' data-ttrk="'+esc(String(r.id))+'"' : ''}>
+      <div style="color:${col};font-weight:700">${r.title}</div>
+      <div style="color:#cfe;font-size:11px;margin-top:2px">${esc(cut(String(r.ev||''), 220))}</div>
+      <div style="color:#6fae88;font-size:10px;margin-top:2px">${esc(r.src||'')}${r.corr ? ' · CORROBORATED BY MORE THAN ONE SOURCE' : ''}${r.d!=null ? ' · '+uDist(Math.round(r.d))+' AWAY' : ''}</div>
+    </div>`;
+  }).join('');
+}
+try {
+  if (!document.getElementById('threatPanel')){
+    const p=document.createElement('div'); p.id='threatPanel'; p.className='panel'; p.hidden=true;
+    p.style.cssText='position:fixed;left:50%;top:92px;transform:translateX(-50%);width:min(640px,50vw);z-index:9;padding:8px 10px;max-height:calc(100vh - 110px);overflow:auto';
+    p.innerHTML = `<h3 style="position:sticky;top:-8px">⚠ THREAT REPORT <small>FACT-CHECKED AGAINST AEGIS'S OWN LIVE DATA, NOT A THIRD-PARTY FEED</small><span><button id="threatX" style="color:#ff8c8c;border-color:rgba(255,120,120,.6);padding:3px 9px;font-size:10px">✕ CLOSE</button></span></h3>
+      <div style="color:#6fae88;font-size:10px;padding:6px 8px 0">LIVE MILITARY/EMERGENCY TRACKS AND SECURITY INDICATORS, EACH WITH WHY IT WAS FLAGGED. REFRESHES WHILE OPEN.</div>
+      <div id="threatBody" style="padding:4px 2px"></div>`;
+    document.body.appendChild(p);
+    let tIvl=0;
+    document.getElementById('threatX').onclick=()=>{ p.hidden=true; clearInterval(tIvl); };
+    p.addEventListener('click', e=>{ const d=e.target.closest('[data-ttrk]'); if (!d) return; const id=d.dataset.ttrk;
+      const o=liveIdx.get(id) || seaIdx.get(+id) || seaIdx.get(id); if (o){ select(o); p.hidden=true; clearInterval(tIvl); } });
+    const openBtn=document.createElement('button'); openBtn.id='threatBtn';
+    openBtn.title='A fact-check-style digest: live flagged aircraft/vessels and security indicators, with why each was flagged';
+    openBtn.textContent='⚠ THREAT REPORT'; openBtn.style.cssText='color:#ff8c8c;border-color:rgba(255,120,120,.5);grid-column:1 / -1';
+    openBtn.onclick=()=>{ p.hidden=!p.hidden; clearInterval(tIvl); if (!p.hidden){ threatUI(); tIvl=setInterval(threatUI, 5000); } };
+    const tg3=document.getElementById('intelTg'); if (tg3) tg3.insertBefore(openBtn, tg3.firstChild);
+  }
+} catch(e){ console.warn('threat report', e); }
+
 /* ==================== MASTER CONTROL PANEL: every toggle, gathered in one dashboard ====================
    Purely additive: nothing below modifies any existing element, handler or CSS rule. Every control in
    this panel is a thin proxy over the real, already-wired toggle elsewhere in the app -- clicking a proxy
@@ -8417,6 +8467,7 @@ try {
     { title:'TEXT ALERTS', ids:['txOn','txQuiet'] },
     { title:'DISPLAY MODES', ids:['tourBtn','orbBtn','opsBtn'] },
     { title:'ANALYST', ids:['aiAuto'] },
+    { title:'THREAT REPORT', ids:['threatBtn'] },
   ];
   const seen = new Set();
   const groups = [];
