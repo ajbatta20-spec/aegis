@@ -535,7 +535,7 @@ setTimeout(()=>{ if (!window.__aegisStarted){ const l=document.getElementById('b
 <div id="eyeV" class="panel" hidden><div class="eyeH"><b>🛰 BEFORE / AFTER</b><span id="eyeName"></span><button id="eyeX" title="Close">✕</button></div><div class="warp" id="eyeK"></div><div class="warp" id="eyeB"></div><div class="warp" id="eyeS"></div><div id="eyeCmp"><img id="eyeA" alt=""><img id="eyeBi" alt=""><div id="eyeLine"></div><span id="eyeLb" class="eyeL"></span><span id="eyeLa" class="eyeL"></span><input type="range" id="eyeR" min="0" max="100" value="50" title="Drag to compare"></div><div id="eyeSt" class="catN"></div><div id="eyeAi"></div><div class="luh"><button id="eyeAsk">◆ ASK THE ANALYST WHAT CHANGED</button><a id="eyeWv" href="https://worldview.earthdata.nasa.gov/" target="_blank" rel="noopener noreferrer">OPEN IN NASA WORLDVIEW ↗</a></div></div>
 <div id="skyV" class="panel" hidden><div class="eyeH"><b>✦ DOORSTEP SKY</b><span id="skyLoc"></span><button id="skyVX" title="Close the sky view (Esc)">✕ CLOSE</button></div><canvas id="skyCv" width="560" height="560"></canvas><div id="skyTm" class="catN"></div><input type="range" id="skyR" min="0" max="720" step="5" value="0" title="Hours from now"><div class="luh"><button id="skyNow">NOW</button><button id="skyX2" title="Close the sky view (Esc)">✕ CLOSE</button><button id="skyPlay">▶ PLAY TONIGHT</button><span class="warp" id="skyTg2"><button data-sh="lines" class="on">LINES</button><button data-sh="dso" class="on">DEEP SKY</button><button data-sh="names" class="on">STAR NAMES</button></span></div><div class="catN">LOOKING STRAIGHT UP: NORTH AT THE TOP, EAST ON THE LEFT. THE EDGE IS THE HORIZON. FAINT GREY STARS ARE BELOW WHAT YOUR SKY SHOWS.</div></div>
 <div id="tourCap" hidden><b id="tourT"></b><span id="tourS"></span><small id="tourN"></small><span id="tourCtl"><button id="tourPrev" title="Previous stop">◀ PREV</button><button id="tourPause" title="Stay on this stop [P]">❚❚ PAUSE HERE</button><button id="tourNext" title="Next stop">NEXT ▶</button></span></div><div id="opsCap" hidden><span id="opsK"></span><span id="opsT"></span><span id="opsS"></span><span id="opsN"></span></div><button id="opsExit" hidden title="Exit Ops Center [Esc]">✕ EXIT OPS CENTER</button><div id="wxLbl" hidden></div><div id="elevLbl" hidden></div><div id="ltLbl" hidden></div><div id="nxBox" hidden title="Click for the Sun and space weather"><img id="nxSun" alt="" style="display:none"><div id="nxTxt"></div></div>
-<div id="replay"><button id="tourBtn" title="The camera visits what is happening right now, with captions">▶ TOUR</button><button id="orbBtn" title="Slowly circle the camera around what you have selected, or the middle of the view. Great for screen recordings. [Esc] or a click stops it">◎ ORBIT</button><button id="opsBtn" title="Ops Center: the camera auto-cycles through world hotspots, chokepoints and key judgments, full screen, with captions and spoken narration">⛶ OPS CENTER</button><button id="rpBtn" title="Play back the last 24 h the helper has recorded">⟲ 24H REPLAY</button><div id="rpCtl" hidden><input type="range" id="rpSlider" min="0" max="0" value="0"><span id="rpLbl"></span><button id="rpLive">● BACK TO LIVE</button></div></div>
+<div id="replay"><button id="tourBtn" title="The camera visits what is happening right now, with captions">▶ TOUR</button><button id="orbBtn" title="Slowly circle the camera around what you have selected, or the middle of the view. Great for screen recordings. [Esc] or a click stops it">◎ ORBIT</button><button id="opsBtn" title="Ops Center: the camera auto-cycles through world hotspots, chokepoints and key judgments, full screen, with captions and spoken narration">⛶ OPS CENTER</button><button id="rpBtn" title="Play back positions recorded in this browser tab since it was opened. Session only -- nothing is kept once you close or reload the tab">⟲ TIME WARP</button><div id="rpCtl" hidden><input type="range" id="rpSlider" min="0" max="0" value="0"><span id="rpLbl"></span><button id="rpLive">● BACK TO LIVE</button></div></div>
 <div id="hint">DRAG ROTATE · WHEEL / [+][−] ZOOM · CLICK TRACK · [C] CRT · [R] SWEEP · [T] 3D TILT · [H] HOME · [U] USA · [SPACE] PAUSE · [ESC] RELEASE</div>
 <div id="crt"><div class="roll"></div></div>
 
@@ -3210,12 +3210,26 @@ function drawIntel(now){
   octx.restore();
 }
 
-/* ---- 24-hour replay of what the helper recorded ---- */
+/* ---- Time Warp: session-only replay, recorded in this browser tab's own memory (no server, nothing kept after a reload) ----
+   SESSREC snapshots the live aircraft/vessel arrays every 90 s while the tab is open, capped at 360 snapshots (about 9 h).
+   The player below is unchanged from the original 24 h design -- only where it gets its snapshots from has changed. */
+const SESSREC = { snaps:[], max:360, everyMs:90e3, t:0 };
+function sessRecTick(){
+  if (state.replayOn || !booted) return;
+  const now=Date.now(); if (now-SESSREC.t < SESSREC.everyMs) return; SESSREC.t=now;
+  const air=[], sea=[];
+  if (liveAir) for (const o of airs){ if (!o.live || o.replay) continue; air.push([o.hex, o.name||'', o.lat, o.lon, o.track||0, o.gs||0, o.altFt||0, !!o.mil, o.type||'', o.reg||'', Math.round((o.fix && o.fix.ts || now)/1000), !!o.ground]); }
+  for (const o of ships){ if (!o.live || o.replay) continue; sea.push([o.mmsi, o.name||'', o.lat, o.lon, o.cog||0, o.kn||0, o.vtype||'', o.threat||0, Math.round((o.fix && o.fix.ts || now)/1000)]); }
+  if (!air.length && !sea.length) return;
+  SESSREC.snaps.push({ t:Math.round(now/1000), air, sea });
+  if (SESSREC.snaps.length > SESSREC.max) SESSREC.snaps.shift();
+}
+setInterval(sessRecTick, 5000);
 const replay = { times:[], idx:0, loading:false, deb:0 };
 $('rpBtn').onclick = async ()=>{
   if (state.replayOn) return exitReplay();
-  try { replay.times=(await getJ('/api/replay/index')).times||[]; } catch(e){ replay.times=[]; }
-  if (!replay.times.length){ intelToast('#ffb347','⟲','NO RECORDING YET','The helper saves every aircraft and vessel position every 5 minutes while it runs and keeps 24 hours. Try again in a few minutes.'); return; }
+  replay.times = SESSREC.snaps.map(s=>s.t);
+  if (replay.times.length < 2){ intelToast('#ffb347','⟲','NOT ENOUGH RECORDED YET','This records positions in your browser every 90 seconds while this tab stays open -- session only, nothing is kept once you close or reload it. Leave it open a few minutes, then try again.'); return; }
   state.replayOn=true; document.body.classList.add('replay'); $('rpCtl').hidden=false; $('rpBtn').textContent='⟲ REPLAY';
   const s=$('rpSlider'); s.max=replay.times.length-1; s.value=Math.max(0, replay.times.length-13);
   setWarp(60); await rpLoad(+s.value, true);
@@ -3224,7 +3238,7 @@ $('rpSlider').oninput = e=>{ clearTimeout(replay.deb); replay.deb=setTimeout(()=
 $('rpLive').onclick = ()=>exitReplay();
 async function rpLoad(i, jump){
   i=clamp(i, 0, replay.times.length-1); replay.loading=true;
-  try { const d=await getJ('/api/replay?t='+replay.times[i], 30000); if (d.t && state.replayOn){ replay.idx=i; ingestReplay(d); if (jump) state.simMs=d.t*1000; $('rpSlider').value=i; } } catch(e){}
+  try { const d=SESSREC.snaps[i]; if (d && d.t && state.replayOn){ replay.idx=i; ingestReplay(d); if (jump) state.simMs=d.t*1000; $('rpSlider').value=i; } } catch(e){}
   replay.loading=false; rpLabel();
 }
 function rpLabel(){ const m=Math.max(0, Math.round((Date.now()-state.simMs)/60000)); $('rpLbl').textContent=`${utcTxt(state.simMs)} · ${m>=60?Math.floor(m/60)+' H ':''}${m%60} MIN AGO`; }
@@ -3253,7 +3267,7 @@ function ingestReplay(d){
   rebuildObjects(); refreshLayer('air'); refreshLayer('sea'); updateFeedLabel();
 }
 function exitReplay(){
-  state.replayOn=false; document.body.classList.remove('replay'); $('rpCtl').hidden=true; $('rpBtn').textContent='⟲ 24H REPLAY';
+  state.replayOn=false; document.body.classList.remove('replay'); $('rpCtl').hidden=true; $('rpBtn').textContent='⟲ TIME WARP';
   if (state.selected && state.selected.kind!=='sat') deselect();
   liveIdx.clear(); seaIdx.clear(); airs.length=0; ships.length=0; seaFeed.now=0; rebuildObjects(); refreshLayer('air'); refreshLayer('sea');
   intel.quietUntil=Date.now()+30e3;   // the feeds refill from scratch: nothing has really appeared or vanished
