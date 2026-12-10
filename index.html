@@ -8636,6 +8636,51 @@ try {
   }
 } catch(e){ console.warn('search aegis', e); }
 
+/* ==================== CHANGELOG: a short, in-app "what's new" panel ====================
+   Hand-maintained list of recent additions, newest group first. Purely additive: a floating panel, a
+   topbar button, and a small unseen-update dot driven by one localStorage key. Add a new { date, items }
+   group to the top of CHANGELOG the next time something ships. */
+const CHANGELOG = [
+  { date:'2026-12-10', items:[
+    `SEARCH (⌕, or press "/"): a Google-style box for sharks, planes, ships, satellites, buoys/tide stations, places, and time windows like "activity in the last hour" or "surprise me".`,
+    `FAA NOTAMS layer added under INTEL ▾ (bring your own free FAA API key to turn it on).`,
+    `Fixed: the SEARCH panel's ✕ CLOSE button and Escape key not actually closing the panel.`,
+    `CONTROL PANEL defaults: SCANNER LISTENING now on by default, AUTO-PLAY off; TEXT ALERTS now on by default, QUIET NIGHTS off.`,
+  ]},
+  { date:'Earlier', items:[
+    `THREAT REPORT (⚠): a fact-check-style digest of AEGIS's own flagged live tracks and security indicators, with why each was flagged.`,
+    `TIME WARP: session-only replay of what AEGIS has already recorded, nothing saved server-side.`,
+    `NOAA buoy and tide-station layers.`,
+    `OCEARCH tagged-wildlife tracking layer.`,
+  ]},
+];
+function clRender(){
+  const out=$('clOut'); if (!out) return;
+  out.innerHTML = CHANGELOG.map(g=>`<div style="margin-bottom:14px">
+    <div style="color:#7fbf98;font-size:10px;letter-spacing:.1em;border-bottom:1px solid rgba(127,191,152,.25);padding-bottom:4px;margin-bottom:6px">${esc(g.date.toUpperCase())}</div>
+    ${g.items.map(t=>`<div style="color:#cfe;font-size:12px;padding:4px 0;line-height:1.5">▸ ${t}</div>`).join('')}
+  </div>`).join('');
+}
+try {
+  if (!document.getElementById('clPanel')){
+    const CL_LATEST = CHANGELOG[0].date;
+    const p=document.createElement('div'); p.id='clPanel'; p.className='panel'; p.hidden=true;
+    p.style.cssText='position:fixed;left:50%;top:10vh;transform:translateX(-50%);width:min(560px,55vw);z-index:10;padding:0;max-height:calc(100vh - 14vh);overflow:hidden;flex-direction:column;display:none';
+    p.innerHTML = `<h3 style="position:sticky;top:-8px">🕘 WHAT'S NEW IN AEGIS<span><button id="clX" style="color:#ff8c8c;border-color:rgba(255,120,120,.6);padding:3px 9px;font-size:10px">✕ CLOSE</button></span></h3>
+      <div id="clOut" style="padding:10px 16px 16px;overflow:auto;flex:1"></div>`;
+    document.body.appendChild(p);
+    clRender();
+    const clOpen=()=>{ p.hidden=false; p.style.display='flex'; localStorage.setItem('aegis.clSeen', CL_LATEST); const dot=document.getElementById('clDot'); if (dot) dot.remove(); };
+    const clClose=()=>{ p.hidden=true; p.style.display='none'; };
+    document.getElementById('clX').onclick=clClose;
+    addEventListener('keydown', e=>{ if (e.key==='Escape' && !p.hidden) clClose(); });
+    const clBtn=document.createElement('button'); clBtn.id='clBtn'; clBtn.title="What's new in AEGIS";
+    clBtn.style.cssText='color:#dfae6b;border-color:rgba(223,174,107,.45);position:relative';
+    clBtn.innerHTML = "🕘 WHAT'S NEW" + (localStorage.getItem('aegis.clSeen')!==CL_LATEST ? '<span id="clDot" style="position:absolute;top:-3px;right:-3px;width:7px;height:7px;border-radius:50%;background:#ff5f7e;box-shadow:0 0 5px #ff5f7e"></span>' : '');
+    clBtn.onclick=clOpen; const tb2=document.getElementById('topbar'); if (tb2) tb2.appendChild(clBtn);
+  }
+} catch(e){ console.warn('changelog', e); }
+
 /* ==================== MASTER CONTROL PANEL: every toggle, gathered in one dashboard ====================
    Purely additive: nothing below modifies any existing element, handler or CSS rule. Every control in
    this panel is a thin proxy over the real, already-wired toggle elsewhere in the app -- clicking a proxy
@@ -8658,6 +8703,7 @@ try {
     { title:'ANALYST', ids:['aiAuto'] },
     { title:'THREAT REPORT', ids:['threatBtn'] },
     { title:'SEARCH', ids:['gsBtn'] },
+    { title:'CHANGELOG', ids:['clBtn'] },
   ];
   const seen = new Set();
   const groups = [];
