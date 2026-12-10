@@ -1316,7 +1316,7 @@ const TEX = {
   night: ['tex/night.jpg','https://unpkg.com/three-globe@2.31.0/example/img/earth-night.jpg','https://threejs.org/examples/textures/planets/earth_lights_2048.png'],
   water: ['tex/water.png','https://unpkg.com/three-globe@2.31.0/example/img/earth-water.png','https://threejs.org/examples/textures/planets/earth_specular_2048.jpg'],
   clouds:['tex/clouds4k.jpg','tex/clouds.png','https://threejs.org/examples/textures/planets/earth_clouds_1024.png'],
-  moon:  ['https://threejs.org/examples/textures/planets/moon_1024.jpg','https://cdn.jsdelivr.net/gh/mrdoob/three.js@r128/examples/textures/planets/moon_1024.jpg','https://raw.githubusercontent.com/mrdoob/three.js/r128/examples/textures/planets/moon_1024.jpg'],
+  moon:  [...(renderer.capabilities.maxTextureSize>=8192 ? ['tex/moon8k.jpg'] : []), 'tex/moon.jpg', 'https://threejs.org/examples/textures/planets/moon_1024.jpg'],
 };
 const texLoader = new THREE.TextureLoader(); texLoader.setCrossOrigin('anonymous');
 function loadAny(urls){
@@ -5347,7 +5347,7 @@ function cardNew(m, row, L2){
     row('DISTANCE FROM EARTH', `${Math.round(state.moonDistKm||0).toLocaleString()} KM · ${((state.moonDistKm||0)/RE).toFixed(1)} EARTH RADII`);
     row('ILLUMINATION', `${Math.round(sk.illum*100)}% LIT · ${sk.wax ? 'WAXING' : 'WANING'}`);
     row('WHAT THIS IS', 'Rendered at true relative size and distance from orbital elements (Paul Schlyter\'s method, roughly 2 arcminutes of accuracy), lit by the same sun direction as the Earth shader.', 1);
-    row('SOURCE', 'POSITION: CALCULATED ON THIS DEVICE · TEXTURE: THREE.JS EXAMPLE ASSETS');
+    row('SOURCE', 'POSITION: CALCULATED ON THIS DEVICE · TEXTURE: SOLAR SYSTEM SCOPE (CC BY 4.0), BUNDLED IN THIS APP · FALLS BACK TO A PROCEDURAL TEXTURE IF IT FAILS TO LOAD');
   }
   if (m.type==='ocearch'){
     row('SPECIES', esc((it.species||'UNKNOWN').toUpperCase()));
@@ -8788,6 +8788,7 @@ try {
 const CHANGELOG = [
   { date:'2026-12-10', items:[
     `GDELT GLOBAL EVENTS, MY NETWORK EXPOSURE and CUSTOM FEEDS added under INTEL ▾; a DISTANCE/BEARING tool, a METEOR SHOWER TRACKER (DOORSTEP SKY ▾), and a 49ERS GAME LOCATION layer (INTEL LAYERS).`,
+    `MOON now has a real, bundled surface texture (Solar System Scope, CC BY 4.0) instead of the procedural fallback. GDELT now also feeds the INDICATORS & WARNINGS engine as a CONFLICT signal when a country gets corroborated coverage.`,
     `SEARCH (⌕, or press "/"): a Google-style box for sharks, planes, ships, satellites, buoys/tide stations, places, and time windows like "activity in the last hour" or "surprise me".`,
     `FAA NOTAMS layer added under INTEL ▾ (bring your own free FAA API key to turn it on).`,
     `Fixed: the SEARCH panel's ✕ CLOSE button and Escape key not actually closing the panel.`,
