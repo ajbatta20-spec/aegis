@@ -2344,10 +2344,11 @@ function drawOverlay(now, dt){
 let zoomTarget = null, tileT = 0;
 var liftK = 1, liftShips = 1;   // close to the ground, markers and overlays come down from their display height so they stay below the camera
 function minAlt(){ return state.intel.terrain ? 0.0025 : MIN_ALT; }   // 3D terrain raises the ground (exaggerated): keep the camera above the mountains
+function nearMoonBand(cur){ const moonD = moon.position.length(); return isFinite(moonD) && (cur-moonD) > -1 && (cur-moonD) < 15; }   // true once close enough to the Moon that its own surface, not Earth's, should anchor zoom/orbit
 function zoomBy(f){
   const cur = zoomTarget ?? camera.position.length();
-  const moonD = moon.position.length(), nearMoon = isFinite(moonD) && (cur-moonD) > -1 && (cur-moonD) < 15;   // zoom relative to the Moon's own surface when already out near it, instead of Earth's -- otherwise the same wheel step is a huge jump at lunar distance
-  const base = nearMoon ? moonD+MOON_R : 1;
+  const nearMoon = nearMoonBand(cur);   // zoom relative to the Moon's own surface when already out near it, instead of Earth's -- otherwise the same wheel step is a huge jump at lunar distance
+  const base = nearMoon ? moon.position.length()+MOON_R : 1;
   zoomTarget = base + clamp((cur-base)*f, minAlt(), MAX_DIST-base);
   state.followDist = -1;                         // keep the track lock, but at the new height
 }
@@ -2362,6 +2363,7 @@ function updateZoom(dt){
     d = 1 + Math.exp(a + (b-a)*k); camera.position.setLength(d);
     if (Math.abs(b-a) < 0.003) zoomTarget = null;
   }
+  if (nearMoonBand(d)) controls.target.copy(moon.position); else if (controls.target.x || controls.target.y || controls.target.z) controls.target.set(0,0,0);   // orbit around the Moon once close to it, so dragging doesn't swing the view around distant Earth instead
   const alt = d-1, f = Math.min(1, alt/1.5), lo = minAlt();
   controls.minDistance = 1 + lo*0.9;
   if (zoomTarget != null && zoomTarget < 1+lo) zoomTarget = 1+lo;
@@ -5328,7 +5330,7 @@ $('notamSecret').addEventListener('keydown', e=>{ e.stopPropagation(); if (e.key
 
 /* ---- drawing, cards, status box ---- */
 function drawExtra(M, now){
-  drawDrone(M); drawNews(M); drawX(M); drawLaw(M); drawAssess(M); drawOcearch(M); drawBuoyTide(M); drawNfl(M); drawMoonSites(M);
+  drawDrone(M); drawNews(M); drawX(M); drawLaw(M); drawAssess(M); drawOcearch(M); drawBuoyTide(M); drawNfl(M); drawMoonSites(M); drawMoonFeatures(M);
   if (state.intel.ash) for (const a of ASH.list){ fillRing(a.ring, 'rgba(201,162,122,.22)', 'rgba(201,162,122,.85)', [4,3]);
     const q=scr(a.lat, a.lon, 1.0009); if (!q) continue; octx.fillStyle='#e0c4a4'; octx.fillText('▲ ASH · '+a.name, q[0]+6, q[1]); M.push(Object.assign(ashMarker(a), { x:q[0], y:q[1] })); }
   if (state.intel.flood){ const close=camera.position.length()-1 < 0.15;
@@ -5378,6 +5380,14 @@ function cardNew(m, row, L2){
     row('NOTE', esc(it.note), 1);
     row('WHAT THIS IS', 'A fixed, hand-curated list of notable Moon landings, not a live feed. Coordinates are approximate (selenographic, east-positive) -- for marker placement, not survey precision.', 1);
     row('SOURCE', 'PUBLIC MISSION RECORDS (NASA, ROSCOSMOS/USSR, CNSA, ISRO, JAXA)');
+  }
+  if (m.type==='moonfeat'){
+    row('FEATURE', esc(it.name));
+    row('TYPE', FEAT_LABEL[it.kind]||'');
+    row('COORDINATES', `${Math.abs(it.lat).toFixed(1)}°${it.lat>=0?'N':'S'}, ${Math.abs(it.lon).toFixed(1)}°${it.lon>=0?'E':'W'}`);
+    if (it.note) row('NOTE', esc(it.note), 1);
+    row('WHAT THIS IS', 'A fixed, hand-curated list of major named lunar surface features, not a live feed. Coordinates are approximate (selenographic, east-positive), within roughly a degree or two -- for marker placement, not survey precision.', 1);
+    row('SOURCE', 'PUBLIC LUNAR NOMENCLATURE (IAU GAZETTEER OF PLANETARY NOMENCLATURE)');
   }
   if (m.type==='buoy'){
     const b=it;
@@ -8804,6 +8814,7 @@ const CHANGELOG = [
     `GDELT GLOBAL EVENTS, MY NETWORK EXPOSURE and CUSTOM FEEDS added under INTEL ▾; a DISTANCE/BEARING tool, a METEOR SHOWER TRACKER (DOORSTEP SKY ▾), and a 49ERS GAME LOCATION layer (INTEL LAYERS).`,
     `MOON now has a real, bundled surface texture (Solar System Scope, CC BY 4.0) instead of the procedural fallback. GDELT now also feeds the INDICATORS & WARNINGS engine as a CONFLICT signal when a country gets corroborated coverage.`,
     `Fixed: zooming near the Moon jumped by huge steps -- zoom now scales to the Moon's own surface once you're out there. Added MOON LANDING SITES (INTEL LAYERS): Apollo, Luna, Chang'e, Chandrayaan-3 and SLIM, with the Moon now correctly tidally locked (near side always faces Earth).`,
+    `Fixed: Earth stayed centered and dragging swung the view away from the Moon -- the camera now orbits the Moon itself once you're out there. Moon landing-site markers now scale continuously with zoom instead of a fixed size. Added MOON SURFACE FEATURES (INTEL LAYERS): major maria, craters, mountain ranges and the South Pole-Aitken Basin. Fixed GDELT's status readout masking a real fetch failure behind a generic "press refresh" message.`,
     `SEARCH (⌕, or press "/"): a Google-style box for sharks, planes, ships, satellites, buoys/tide stations, places, and time windows like "activity in the last hour" or "surprise me".`,
     `FAA NOTAMS layer added under INTEL ▾ (bring your own free FAA API key to turn it on).`,
     `Fixed: the SEARCH panel's ✕ CLOSE button and Escape key not actually closing the panel.`,
@@ -8868,7 +8879,7 @@ async function gdRun(){
 }
 function gdUI(){
   const el=$('gdOut'); if (!el) return; const stEl=$('gdStat'); if (stEl) stEl.textContent=GD.st;
-  if (!GD.items.length){ el.innerHTML = `<div style="color:#4f8a68">${GD.busy ? 'LOADING…' : 'PRESS REFRESH'}</div>`; return; }
+  if (!GD.items.length){ const msg = GD.busy ? 'LOADING…' : (/UNAVAILABLE/.test(GD.st) ? GD.st : 'PRESS REFRESH'); el.innerHTML = `<div style="color:#4f8a68">${esc(msg)}</div>`; return; }
   el.innerHTML = GD.items.map(a=>`<div style="border-left:3px solid #ff9d4d;padding:4px 8px;margin:4px 0;background:rgba(255,255,255,.02)">
     <a href="${esc(a.url)}" target="_blank" rel="noopener noreferrer" style="color:#ffcf9d">${esc(cut(a.title,100))}</a>
     <div style="color:#a8b8a0;font-size:10px">${esc(a.domain)}${a.country ? ' · '+esc(a.country) : ''}</div></div>`).join('');
@@ -9095,15 +9106,17 @@ function siteMarker(s){ return { type:'moonsite', item:s, col:SITE_COL[s.country
 function drawMoonSites(M){
   if (!state.intel.moonsites) return;
   const distToMoon = camera.position.distanceTo(moon.position);
-  if (distToMoon > 3) return;   // only draw once reasonably close to the Moon
-  const close = distToMoon < 0.6;
+  if (distToMoon > 10) return;   // draw across a much wider range than before, shrinking with distance instead of popping in/out
+  const prox = clamp(1 - distToMoon/10, 0, 1);
+  const rad = 3.5 + prox*9;      // 3.5px far out, up to 12.5px right at the surface -- bigger overall, and now continuous with zoom
+  const close = distToMoon < 2.5;
   for (const s of MOON_SITES){
     latLonToVec(s.lat, s.lon, MOON_R*1.004, _iw); rotY(_iw, moonRotY, _iw); _iw.add(moon.position);
     const q=projW(_iw); if (!q) continue;
     const col=SITE_COL[s.country]||'#dfe6ef';
     octx.fillStyle=col; octx.strokeStyle=col; octx.lineWidth=1.2;
-    octx.beginPath(); octx.arc(q[0], q[1], 2.6, 0, 7); octx.fill();
-    if (close) octx.fillText(cut(s.name, 26), q[0]+7, q[1]);
+    octx.beginPath(); octx.arc(q[0], q[1], rad, 0, 7); octx.fill();
+    if (close) octx.fillText(cut(s.name, 26), q[0]+rad+4, q[1]);
     M.push(Object.assign(siteMarker(s), { x:q[0], y:q[1] }));
   }
 }
@@ -9116,6 +9129,66 @@ try {
     tg4.appendChild(el);
   }
 } catch(e){ console.warn('moon sites toggle', e); }
+
+/* ==================== MOON SURFACE FEATURES: major named maria, craters and mountain ranges ====================
+   A fixed, hand-curated list of famous lunar geological features for labeling on the Moon. Coordinates are
+   approximate (selenographic, east-positive) -- good for marker placement, not survey precision. */
+try { if (state.intel && state.intel.moonfeat===undefined) state.intel.moonfeat = 1; } catch(e){}
+const MOON_FEATURES = [
+  { name:'Mare Imbrium', kind:'mare', lat:32.8, lon:-15.6, note:'Sea of Showers -- one of the largest lunar maria, rimmed by the Montes Apenninus.' },
+  { name:'Mare Serenitatis', kind:'mare', lat:28.0, lon:17.5, note:'Sea of Serenity.' },
+  { name:'Mare Tranquillitatis', kind:'mare', lat:8.5, lon:31.4, note:'Sea of Tranquility -- Apollo 11 landed near its southwestern edge.' },
+  { name:'Mare Crisium', kind:'mare', lat:17.0, lon:59.1, note:'Sea of Crises -- an isolated, nearly circular mare near the eastern limb.' },
+  { name:'Mare Fecunditatis', kind:'mare', lat:-7.8, lon:51.3, note:'Sea of Fecundity.' },
+  { name:'Mare Nectaris', kind:'mare', lat:-15.2, lon:35.5, note:'Sea of Nectar.' },
+  { name:'Oceanus Procellarum', kind:'mare', lat:18.4, lon:-57.4, note:'Ocean of Storms -- the largest dark patch on the Moon, not a classic circular basin.' },
+  { name:'Mare Humorum', kind:'mare', lat:-19.0, lon:-39.0, note:'Sea of Moisture.' },
+  { name:'Mare Nubium', kind:'mare', lat:-21.3, lon:-16.6, note:'Sea of Clouds.' },
+  { name:'Mare Frigoris', kind:'mare', lat:56.0, lon:1.4, note:'Sea of Cold -- a long, narrow mare near the north pole.' },
+  { name:'Mare Orientale', kind:'mare', lat:-19.4, lon:-92.8, note:'Eastern Sea -- a dramatic multi-ring basin, mostly on the far side.' },
+  { name:'Tycho', kind:'crater', lat:-43.3, lon:-11.2, note:'A young, sharply-defined crater with a bright, far-reaching ray system.' },
+  { name:'Copernicus', kind:'crater', lat:9.7, lon:-20.1, note:'A prominent rayed crater -- a textbook "young" impact feature.' },
+  { name:'Kepler', kind:'crater', lat:8.1, lon:-38.0, note:'A bright rayed crater in Oceanus Procellarum.' },
+  { name:'Aristarchus', kind:'crater', lat:23.7, lon:-47.4, note:'The brightest large feature on the lunar surface.' },
+  { name:'Plato', kind:'crater', lat:51.6, lon:-9.3, note:'A large crater with a smooth, dark, lava-flooded floor.' },
+  { name:'Clavius', kind:'crater', lat:-58.8, lon:-14.1, note:'One of the largest craters visible from Earth.' },
+  { name:'Archimedes', kind:'crater', lat:29.7, lon:-4.0, note:'A large, lava-flooded crater on the edge of Mare Imbrium.' },
+  { name:'Eratosthenes', kind:'crater', lat:14.5, lon:-11.3, note:'' },
+  { name:'Grimaldi', kind:'crater', lat:-5.5, lon:-68.6, note:'A dark-floored basin near the western limb.' },
+  { name:'Langrenus', kind:'crater', lat:-8.9, lon:61.0, note:'A large, terraced crater near the eastern limb.' },
+  { name:'Montes Apenninus', kind:'mountain', lat:18.9, lon:3.7, note:'The Apennine Mountains -- rim the southeastern edge of Mare Imbrium.' },
+  { name:'Montes Carpatus', kind:'mountain', lat:14.5, lon:-24.2, note:'The Carpathian Mountains, south of Mare Imbrium.' },
+  { name:'South Pole-Aitken Basin', kind:'basin', lat:-53, lon:-169, note:'The largest and oldest confirmed impact basin in the solar system -- mostly on the far side.' },
+];
+const FEAT_COL = { mare:'#5ec8ff', crater:'#ffb15e', mountain:'#b9ffb0', basin:'#d79bff' };
+const FEAT_LABEL = { mare:'LUNAR MARE / OCEAN', crater:'IMPACT CRATER', mountain:'MOUNTAIN RANGE', basin:'IMPACT BASIN' };
+function featMarker(ft){ return { type:'moonfeat', item:ft, col:FEAT_COL[ft.kind]||'#dfe6ef', icon:'🌑', title:esc(ft.name.toUpperCase()), sub:FEAT_LABEL[ft.kind]||'' }; }
+function drawMoonFeatures(M){
+  if (!state.intel.moonfeat) return;
+  const distToMoon = camera.position.distanceTo(moon.position);
+  if (distToMoon > 10) return;
+  const prox = clamp(1 - distToMoon/10, 0, 1);
+  const rad = 3 + prox*7;
+  const close = distToMoon < 3;
+  for (const ft of MOON_FEATURES){
+    latLonToVec(ft.lat, ft.lon, MOON_R*1.004, _iw); rotY(_iw, moonRotY, _iw); _iw.add(moon.position);
+    const q=projW(_iw); if (!q) continue;
+    const col=FEAT_COL[ft.kind]||'#dfe6ef';
+    octx.strokeStyle=col; octx.fillStyle=col; octx.lineWidth=1.4;
+    octx.beginPath(); octx.arc(q[0], q[1], rad, 0, 7); octx.stroke();
+    if (close) octx.fillText(cut(ft.name, 28), q[0]+rad+4, q[1]);
+    M.push(Object.assign(featMarker(ft), { x:q[0], y:q[1] }));
+  }
+}
+try {
+  const tg5=document.getElementById('intelTg');
+  if (tg5 && !document.getElementById('mfTog')){
+    const el=document.createElement('div'); el.id='mfTog'; el.className='tog'; el.dataset.i='moonfeat';
+    el.textContent='🌑 MOON SURFACE FEATURES'; el.classList.toggle('on', !!state.intel.moonfeat);
+    el.onclick=()=>{ state.intel.moonfeat = state.intel.moonfeat ? 0 : 1; el.classList.toggle('on', !!state.intel.moonfeat); };
+    tg5.appendChild(el);
+  }
+} catch(e){ console.warn('moon features toggle', e); }
 
 /* ==================== 49ERS GAME LOCATION: where the next/current SF game is being played ====================
    ESPN's public, unofficial team-schedule endpoint; no key needed, but the shape could change without notice,
