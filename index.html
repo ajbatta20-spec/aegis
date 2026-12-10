@@ -442,6 +442,20 @@ setTimeout(()=>{ if (!window.__aegisStarted){ const l=document.getElementById('b
     <a href="https://www.defconlevel.com" target="_blank" rel="noopener noreferrer">DEFCONLEVEL ↗</a> AN UNOFFICIAL ESTIMATE: THE REAL DEFCON LEVEL IS CLASSIFIED</div>
     <div class="catN">THEY USE THE SAME PUBLIC FEEDS AS AEGIS (ADS-B, AIS, NASA FIRMS, NEWS). AEGIS ALREADY HAS MILITARY AIRCRAFT (BY ROLE IN THE AIR TAB), NAVY SHIPS, FIRES, WEBCAMS AND CONFLICT NEWS.</div></div>
   <div class="sec" data-tab="intel"><div class="sec-t">INTEL FEED <span id="ifStat"></span></div><div id="ifeed"><div style="color:#4f8a68">WAITING FOR FEEDS…</div></div></div>
+  <div class="sec" data-tab="intel"><div class="sec-t">GDELT GLOBAL EVENTS <span id="gdStat"></span></div>
+    <div class="luh"><button id="gdNow">↻ REFRESH NOW</button></div>
+    <div id="gdOut" class="drO" style="margin-top:4px;max-height:280px;overflow:auto"></div>
+    <div class="catN">UNREST, CONFLICT, COUPS AND SANCTIONS FROM GDELT'S FREE ARTICLE SEARCH (LAST 3 HOURS, ENGLISH-LANGUAGE SOURCES, NO KEY NEEDED). COUNTRY TAGGING IS BY SOURCE OUTLET, NOT EVENT LOCATION -- A ROUGH POINTER, NOT GROUND TRUTH.</div></div>
+  <div class="sec" data-tab="intel"><div class="sec-t">MY NETWORK EXPOSURE <span id="netStat"></span></div>
+    <div class="luh"><button id="netNow">↻ CHECK NOW</button></div>
+    <div id="netOut" class="drO" style="margin-top:4px"></div>
+    <div class="luh" style="margin-top:4px"><input id="netKey" type="password" autocomplete="off" placeholder="ABUSEIPDB KEY (OPTIONAL) ↵" spellcheck="false" style="flex:1;min-width:0"><button id="netSave">SAVE</button></div>
+    <div class="catN">IP AND LOCATION FROM IPAPI.CO (FREE, NO KEY). ADD A FREE ABUSEIPDB KEY FOR AN ABUSE-CONFIDENCE SCORE ON YOUR OWN PUBLIC IP. NOTHING LEAVES THIS DEVICE EXCEPT THE LOOKUP ITSELF.</div></div>
+  <div class="sec" data-tab="intel"><div class="sec-t">CUSTOM FEEDS <span id="fdStat"></span></div>
+    <div class="luh"><input id="fdName" type="text" autocomplete="off" spellcheck="false" placeholder="FEED NAME" style="flex:1;min-width:0"><input id="fdUrl" type="text" autocomplete="off" spellcheck="false" placeholder="RSS/ATOM URL" style="flex:2;min-width:0"><button id="fdAdd">+ ADD</button></div>
+    <div class="warp" style="margin-top:3px"><button data-fdp="SANS ISC (SECURITY)|https://isc.sans.edu/rssfeed_full.xml">+ SANS ISC (SECURITY)</button><button id="fdLocal">+ LOCAL GOVERNMENT…</button></div>
+    <div id="fdList" style="margin-top:4px"></div>
+    <div class="catN">FETCHED THROUGH THIS DEVICE WHEN THE DESKTOP APP IS RUNNING; MOST RSS SERVERS BLOCK PLAIN BROWSER FETCHES OTHERWISE. FEEDS AND URLS STAY ON THIS COMPUTER.</div></div>
   <div class="sec" data-tab="space"><div class="sec-t">LOOK UP TONIGHT <span>WHAT YOU CAN SEE FROM HOME</span></div>
     <div id="luHome"></div>
     <div class="luh"><button id="luGeo">◎ USE MY LOCATION</button><button id="luSky">✦ OPEN SKY VIEW</button><button id="luAlert" title="A heads-up 10 minutes before each pass, and the sky view opens as it starts (this page must be open)">🔔 ALERT ME</button></div>
@@ -7396,7 +7410,7 @@ document.querySelectorAll('[data-ctryclr]').forEach(b=>b.addEventListener('click
 
 /* ==================== admin: settings and housekeeping shared by every module ==================== */
 const adminOpen = ()=>$('left').dataset.tab==='admin';
-const AD_KEYS = [['SHIP FEED (AISSTREAM.IO)','aegis.aisKey','sea','aisKey'],['NC ROAD INCIDENTS (DRIVENC)','aegis.driveNcKey','intel','rdKey'],['WEBCAMS (WINDY)','aegis.windyKey','intel','wcKey'],['MY SCANNER (SDRTRUNK FOLDER)','aegis.sdDir','intel','sdDir'],['FAA NOTAMS','aegis.faaKey','intel','notamId']];
+const AD_KEYS = [['SHIP FEED (AISSTREAM.IO)','aegis.aisKey','sea','aisKey'],['NC ROAD INCIDENTS (DRIVENC)','aegis.driveNcKey','intel','rdKey'],['WEBCAMS (WINDY)','aegis.windyKey','intel','wcKey'],['MY SCANNER (SDRTRUNK FOLDER)','aegis.sdDir','intel','sdDir'],['FAA NOTAMS','aegis.faaKey','intel','notamId'],['ABUSEIPDB (NETWORK EXPOSURE)','aegis.abuseKey','intel','netKey']];
 function adFeeds(){
   const R=[], ok=(n, good, txt)=>R.push([n, good, txt]), T=x=>String(x||'').toUpperCase();
   try { ok('AIRCRAFT', !airFeed.error, airFeed.error ? T(airFeed.error) : `${airs.filter(o=>o.live).length.toLocaleString()} LIVE`); } catch(e){}
@@ -8755,6 +8769,7 @@ try {
    group to the top of CHANGELOG the next time something ships. */
 const CHANGELOG = [
   { date:'2026-12-10', items:[
+    `GDELT GLOBAL EVENTS, MY NETWORK EXPOSURE and CUSTOM FEEDS added under INTEL ▾; a DISTANCE/BEARING tool, a METEOR SHOWER TRACKER (DOORSTEP SKY ▾), and a 49ERS GAME LOCATION layer (INTEL LAYERS).`,
     `SEARCH (⌕, or press "/"): a Google-style box for sharks, planes, ships, satellites, buoys/tide stations, places, and time windows like "activity in the last hour" or "surprise me".`,
     `FAA NOTAMS layer added under INTEL ▾ (bring your own free FAA API key to turn it on).`,
     `Fixed: the SEARCH panel's ✕ CLOSE button and Escape key not actually closing the panel.`,
@@ -8796,6 +8811,125 @@ try {
   }
 } catch(e){ console.warn('changelog', e); }
 
+/* ==================== GDELT GLOBAL EVENTS: a free, no-key world-events ticker ====================
+   GDELT's DOC 2.0 article-search API only -- not the raw event database, which needs server-side
+   unzipping this app can't do. Country tagging is by the source outlet, not the event's location. */
+const GD = { items:[], st:'', busy:false };
+const GD_Q = '(unrest OR coup OR insurgency OR "state of emergency" OR sanctions OR "martial law" OR clashes OR airstrike)';
+async function gdRun(){
+  if (GD.busy) return; GD.busy=true; GD.st='…'; gdUI();
+  try {
+    const u='https://api.gdeltproject.org/api/v2/doc/doc?query='+encodeURIComponent(GD_Q+' sourcelang:english')+'&mode=artlist&format=json&maxrecords=40&sort=datedesc&timespan=3h';
+    const j = await getJx(u, 25);
+    const arts = (j && j.articles) || [];
+    const seen=new Set(), out=[];
+    for (const a of arts){
+      const key=(a.title||'')+'|'+(a.domain||''); if (seen.has(key)) continue; seen.add(key);
+      out.push({ title:a.title||'(no title)', domain:a.domain||'', country:a.sourcecountry||'', url:a.url||'' });
+      if (out.length>=30) break;
+    }
+    GD.items=out; GD.st=out.length ? out.length+' ARTICLES' : 'NO MATCHES';
+  } catch(e){ GD.st='UNAVAILABLE'; }
+  GD.busy=false; gdUI();
+}
+function gdUI(){
+  const el=$('gdOut'); if (!el) return; const stEl=$('gdStat'); if (stEl) stEl.textContent=GD.st;
+  if (!GD.items.length){ el.innerHTML = `<div style="color:#4f8a68">${GD.busy ? 'LOADING…' : 'PRESS REFRESH'}</div>`; return; }
+  el.innerHTML = GD.items.map(a=>`<div style="border-left:3px solid #ff9d4d;padding:4px 8px;margin:4px 0;background:rgba(255,255,255,.02)">
+    <a href="${esc(a.url)}" target="_blank" rel="noopener noreferrer" style="color:#ffcf9d">${esc(cut(a.title,100))}</a>
+    <div style="color:#a8b8a0;font-size:10px">${esc(a.domain)}${a.country ? ' · '+esc(a.country) : ''}</div></div>`).join('');
+}
+try {
+  const gdB=document.getElementById('gdNow'); if (gdB) gdB.onclick=()=>gdRun();
+  gdRun(); setInterval(gdRun, 15*60*1000);
+} catch(e){ console.warn('gdelt init', e); }
+
+/* ==================== MY NETWORK EXPOSURE: what this device looks like from outside ==================== */
+const NET = { ip:'', info:null, abuse:null, key:'', busy:false, err:'' };
+try { NET.key=localStorage.getItem('aegis.abuseKey')||''; } catch(e){}
+async function netRun(){
+  if (NET.busy) return; NET.busy=true; NET.err=''; netUI();
+  try {
+    const info = await getJx('https://ipapi.co/json/', 15);
+    if (!info || info.error) throw new Error((info && info.reason) || 'lookup failed');
+    NET.info=info; NET.ip=info.ip||'';
+    if (NET.key && NET.ip){
+      try { NET.abuse = await getJx('https://api.abuseipdb.com/api/v2/check?ipAddress='+encodeURIComponent(NET.ip)+'&maxAgeInDays=90', 15, { Key:NET.key, Accept:'application/json' }); }
+      catch(e){ NET.abuse=null; }
+    } else NET.abuse=null;
+  } catch(e){ NET.err='UNAVAILABLE'; }
+  NET.busy=false; netUI();
+}
+function netUI(){
+  const el=$('netOut'); if (!el) return; const stEl=$('netStat'); if (stEl) stEl.textContent = NET.busy ? '…' : (NET.err || (NET.ip ? 'OK' : ''));
+  const nk=$('netKey'); if (nk) nk.placeholder = NET.key ? 'KEY SAVED ····'+NET.key.slice(-4)+' (EMPTY + SAVE TO REMOVE)' : 'ABUSEIPDB KEY (OPTIONAL) ↵';
+  if (NET.busy){ el.innerHTML='<div style="color:#4f8a68">CHECKING…</div>'; return; }
+  if (NET.err){ el.innerHTML=`<div style="color:#ff8c2e">${esc(NET.err)}</div>`; return; }
+  if (!NET.info){ el.innerHTML='<div style="color:#4f8a68">PRESS CHECK NOW</div>'; return; }
+  const i=NET.info;
+  let h = `<div><b style="color:#3fd0ff">${esc(i.ip||'?')}</b></div>
+    <div style="color:#cfe">${esc([i.city,i.region,i.country_name].filter(Boolean).join(', '))}</div>
+    <div style="color:#a8b8a0">${esc(i.org||i.asn||'')}</div>`;
+  if (NET.abuse && NET.abuse.data){
+    const d=NET.abuse.data, sc=d.abuseConfidenceScore||0;
+    h += `<div style="margin-top:6px;color:${sc>25?'#ff8c2e':'#7dffb0'}">ABUSE CONFIDENCE: ${sc}% (${d.totalReports||0} REPORTS)</div>`;
+  } else if (!NET.key){
+    h += `<div style="margin-top:6px;color:#4f8a68">ADD AN ABUSEIPDB KEY BELOW FOR AN ABUSE SCORE.</div>`;
+  }
+  el.innerHTML = h;
+}
+function netSave(){ const v=$('netKey').value.trim(); NET.key=v; $('netKey').value=''; try { if (v) localStorage.setItem('aegis.abuseKey', v); else localStorage.removeItem('aegis.abuseKey'); } catch(e){} netUI(); if (v) netRun(); }
+try {
+  const nb=document.getElementById('netNow'); if (nb) nb.onclick=()=>netRun();
+  const sv=document.getElementById('netSave'); if (sv) sv.onclick=netSave;
+  const nk2=document.getElementById('netKey'); if (nk2) nk2.addEventListener('keydown', e=>{ if (e.key==='Enter') netSave(); });
+  netUI();
+} catch(e){ console.warn('network exposure init', e); }
+
+/* ==================== CUSTOM FEEDS: add any RSS/Atom URL ==================== */
+const FD = { list:[] };
+try { FD.list = JSON.parse(localStorage.getItem('aegis.feeds')||'[]'); } catch(e){ FD.list=[]; }
+function fdPersist(){ try { localStorage.setItem('aegis.feeds', JSON.stringify(FD.list.map(f=>({name:f.name,url:f.url})))); } catch(e){} }
+function parseFeedXml(xml){
+  const doc = new DOMParser().parseFromString(xml, 'text/xml');
+  if (doc.querySelector('parsererror')) throw new Error('bad xml');
+  return [...doc.querySelectorAll('item, entry')].slice(0, 8).map(n=>{
+    const t = n.querySelector('title');
+    const link = n.querySelector('link');
+    const href = link ? (link.getAttribute('href') || link.textContent || '') : '';
+    return { title:(t && t.textContent || '').trim(), url:href.trim() };
+  });
+}
+async function fdLoad(f){
+  f._busy=true; f._err=''; fdUI();
+  try { const xml = await bigText(f.url, 20); f._items = parseFeedXml(xml); f._err=''; }
+  catch(e){ f._err='UNAVAILABLE'; f._items=f._items||[]; }
+  f._busy=false; fdUI();
+}
+function fdUI(){
+  const el=$('fdList'); if (!el) return;
+  if (!FD.list.length){ el.innerHTML='<div style="color:#4f8a68">NO FEEDS ADDED YET.</div>'; return; }
+  el.innerHTML = FD.list.map((f,i)=>`<div class="sec" style="margin:6px 0;padding:8px">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <b style="color:#3fd0ff">${esc(f.name||f.url)}</b>
+      <button data-fdrm="${i}" style="color:#ff8c8c;border-color:rgba(255,120,120,.5);padding:2px 7px;font-size:10px">✕</button>
+    </div>
+    ${f._busy ? '<div style="color:#4f8a68">LOADING…</div>' : f._err ? `<div style="color:#ff8c2e">${esc(f._err)}</div>` :
+      ((f._items && f._items.length) ? f._items.map(it=>`<div style="padding:2px 0;font-size:11px">${it.url ? `<a href="${esc(it.url)}" target="_blank" rel="noopener noreferrer" style="color:#cfe">${esc(cut(it.title,90))}</a>` : esc(cut(it.title,90))}</div>`).join('') : '<div style="color:#4f8a68">NO ITEMS</div>')}
+  </div>`).join('');
+}
+function fdAddFeed(name, url){ if (!url) return; const f={ name:name||url, url }; FD.list.push(f); fdPersist(); fdUI(); fdLoad(f); }
+try {
+  const addB=document.getElementById('fdAdd');
+  if (addB) addB.onclick=()=>{ const n=$('fdName').value.trim(), u=$('fdUrl').value.trim(); if (!u) return; fdAddFeed(n, u); $('fdName').value=''; $('fdUrl').value=''; };
+  document.querySelectorAll('[data-fdp]').forEach(b=>b.addEventListener('click', ()=>{ const [n,u]=b.dataset.fdp.split('|'); fdAddFeed(n, u); }));
+  const locB=document.getElementById('fdLocal'); if (locB) locB.onclick=()=>{ $('fdName').value='LOCAL GOVERNMENT'; $('fdUrl').focus(); };
+  const listEl=document.getElementById('fdList');
+  if (listEl) listEl.addEventListener('click', e=>{ const rm=e.target.closest('[data-fdrm]'); if (!rm) return; FD.list.splice(+rm.dataset.fdrm, 1); fdPersist(); fdUI(); });
+  FD.list.forEach(f=>fdLoad(f));
+  fdUI();
+} catch(e){ console.warn('custom feeds init', e); }
+
 /* ==================== MASTER CONTROL PANEL: every toggle, gathered in one dashboard ====================
    Purely additive: nothing below modifies any existing element, handler or CSS rule. Every control in
    this panel is a thin proxy over the real, already-wired toggle elsewhere in the app -- clicking a proxy
@@ -8821,6 +8955,9 @@ try {
     { title:'CHANGELOG', ids:['clBtn'] },
     { title:'HOME IMAGERY WATCH', ids:['imgwOn'] },
     { title:'MOON', ids:['moonFly'] },
+    { title:'GDELT GLOBAL EVENTS', ids:['gdNow'] },
+    { title:'MY NETWORK EXPOSURE', ids:['netNow'] },
+    { title:'CUSTOM FEEDS', ids:['fdAdd'] },
   ];
   const seen = new Set();
   const groups = [];
