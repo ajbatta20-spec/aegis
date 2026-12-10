@@ -1288,13 +1288,19 @@ const moonMat = new THREE.ShaderMaterial({
     }`
 });
 const moon = new THREE.Mesh(new THREE.SphereGeometry(MOON_R, 64, 48), moonMat);
-moon.visible = false;
+moon.visible = true;   // shown right away as a flat, correctly lit/sized/positioned sphere even before (or if) a surface texture ever loads
 scene.add(moon);
 {
   const moonLoader = new THREE.TextureLoader(); moonLoader.setCrossOrigin('anonymous');
-  moonLoader.load('https://threejs.org/examples/textures/planets/moon_1024.jpg', t => {
-    t.colorSpace = THREE.SRGBColorSpace; moonUniforms.map.value = t; moonUniforms.uReady.value = 1; moon.visible = true;
-  }, undefined, err => console.warn('moon texture', err));
+  const MOON_TEX_URLS = [
+    'https://threejs.org/examples/textures/planets/moon_1024.jpg',
+    'https://cdn.jsdelivr.net/gh/mrdoob/three.js@r128/examples/textures/planets/moon_1024.jpg',
+    'https://raw.githubusercontent.com/mrdoob/three.js/r128/examples/textures/planets/moon_1024.jpg',
+  ];
+  const tryMoonTex = i => { if (i>=MOON_TEX_URLS.length) return;
+    moonLoader.load(MOON_TEX_URLS[i], t => { t.colorSpace = THREE.SRGBColorSpace; moonUniforms.map.value = t; moonUniforms.uReady.value = 1; },
+      undefined, () => tryMoonTex(i+1)); };
+  tryMoonTex(0);
 }
 function moonMarker(){ return { type:'moon', item:{}, col:'#dfe6ef', icon:'🌕', title:'THE MOON' }; }
 function moonSelect(){ if (state.selected) deselect(); card.m = moonMarker(); flyToMoon(); renderCard(); }
