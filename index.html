@@ -297,7 +297,7 @@ body.ops #left,body.ops #tele,body.ops #legend,body.ops #shipLegend,body.ops #in
 .iwT{width:100%;border-collapse:collapse;font-size:20px} .iwT th{color:#6fae88;text-align:left;font-weight:normal} .iwT td,.iwT th{padding:1px 3px} #iwOut .it{cursor:pointer;margin-top:4px}
 #tourCtl{display:flex;gap:6px;justify-content:center;margin-top:7px;pointer-events:auto} #tourCtl button{font-size:10px;padding:3px 10px} #tourPause.on{background:rgba(255,216,74,.2);border-color:#ffd84a;color:#fff}
 #rdKey,#sdWatch,#sdDir,#txTopicIn,#twSid,#twTok,#twFrom,#twTo{flex:1 1 150px!important;min-width:150px!important;width:auto!important}
-#left[data-tab="assess"] .sec[data-tab="assess"]{display:block} #txOn.on,#txQuiet.on,#txVia button.on,#txCats button.on,#fuKm button.on{background:rgba(63,208,255,.18);border-color:var(--cy);color:#fff} #txCats button{font-size:9px;padding:2px 4px} #fuOut .it,#rtOut .it,#iwOut .it{cursor:pointer} #iwOut .it{margin-top:3px}
+#left[data-tab="warn"].wfAway .sec.homeSec{display:none!important} #txOn.on,#txQuiet.on,#txVia button.on,#txCats button.on,#fuKm button.on{background:rgba(63,208,255,.18);border-color:var(--cy);color:#fff} #txCats button{font-size:9px;padding:2px 4px} #fuOut .it,#rtOut .it,#iwOut .it{cursor:pointer} #iwOut .it{margin-top:3px}
 #sdOn.on,#sdAuto.on{background:rgba(79,140,255,.2);border-color:#4f8cff;color:#fff} #sdList .it{cursor:pointer} #sdList .it:hover{background:var(--gd)} #sdHelp ol{margin:3px 0 0 16px;padding:0} #sdHelp li{margin-bottom:3px} #sdHelp summary{cursor:pointer;color:var(--cy)}
 #leTag.on,#leOrb.on,#leKm button.on,#crPer button.on,#crRad button.on{background:rgba(79,140,255,.2);border-color:#4f8cff;color:#fff} #leAir .it,#rdList .it,#crOut .it{cursor:pointer}
 .flyH{display:flex;align-items:flex-end;gap:1px;height:34px;margin-top:4px;border-bottom:1px solid #2a5a40} .flyH i{flex:1;background:#3fd0ff;opacity:.75;min-height:2px} .flyH i:hover{opacity:1}
@@ -456,7 +456,7 @@ setTimeout(()=>{ if (!window.__aegisStarted){ const l=document.getElementById('b
 <aside id="left" class="panel" data-tab="view">
   <h3>CONTROL <span class="lpR"><small>OPS-01</small><span class="mddMin" id="lpScrollUp" title="Scroll up">▲</span><span class="mddMin" id="lpScrollDn" title="Scroll down">▼</span><span class="mddMin" id="lpMin" title="Minimize">−</span><span class="mddX" id="lpX" title="Close">✕</span></span></h3>
   <div class="sec"><div class="sec-t">SEARCH</div><input id="search" placeholder="TRACK · PLACE · ADDRESS · LAT,LON ↵" spellcheck="false" title="Callsign, ship, satellite (e.g. ISS), coordinates, or any country, state, region, landmark or address. Places are looked up on OpenStreetMap."><div id="sres"></div></div>
-  <div class="tabs" id="ltabs"><button data-tab="view" class="on" title="Globe display, categories, time">GLOBE</button><button data-tab="air" title="Aircraft: filters, ATC, follow a flight">AIR</button><button data-tab="drone" title="Drones: can I fly here, how high, weather, low aircraft, TFRs and no-drone zones">DRONE</button><button data-tab="assess" title="Assess: home situation index, unusual activity, fused incidents, safe routes, text alerts">ASSESS</button><button data-tab="warn" title="Indicators and warnings: outages, attacks, crime trends, world hotspots, military posture">▲ I&amp;W</button><button data-tab="sea" title="Vessels: filters and ship feed">SEA</button><button data-tab="space" title="Satellites: filters, live feeds, what you can see tonight">SPACE</button><button data-tab="intel">INTEL</button><button data-tab="watch">WATCH</button><button data-tab="admin">ADMIN</button><button data-tab="sum">SUMMARY</button><button data-tab="ai">ANALYST</button><button data-tab="sky">SKY</button></div>
+  <div class="tabs" id="ltabs"><button data-tab="view" class="on" title="Globe display, categories, time">GLOBE</button><button data-tab="air" title="Aircraft: filters, ATC, follow a flight">AIR</button><button data-tab="drone" title="Drones: can I fly here, how high, weather, low aircraft, TFRs and no-drone zones">DRONE</button><button data-tab="warn" title="Warnings: indicators for home, the USA and the world, plus the home situation index, fused incidents, unusual activity and evacuation routes">▲ WARNINGS</button><button data-tab="sea" title="Vessels: filters and ship feed">SEA</button><button data-tab="space" title="Satellites: filters, live feeds, what you can see tonight">SPACE</button><button data-tab="intel">INTEL</button><button data-tab="admin">ADMIN</button><button data-tab="sum">SUMMARY</button><button data-tab="ai">ANALYST</button><button data-tab="sky">SKY</button></div>
   <div class="sec" data-tab="view"><div class="sec-t">GLOBE</div>
     <div class="tg" id="layers">
       <div class="tog on" data-l="grid">GRATICULE</div><div class="tog" data-l="clouds" title="Live clouds from weather satellites, updated every 3 hours. They fade out as you zoom in close">CLOUDS</div>
@@ -562,11 +562,11 @@ setTimeout(()=>{ if (!window.__aegisStarted){ const l=document.getElementById('b
     <div id="luHome"></div>
     <div class="luh"><button id="luGeo">◎ USE MY LOCATION</button><button id="luSky">✦ OPEN SKY VIEW</button><button id="luAlert" title="A heads-up 10 minutes before each pass, and the sky view opens as it starts (this page must be open)">🔔 ALERT ME</button></div>
     <div id="luList"></div></div>
-  <div class="sec" data-tab="assess"><div class="sec-t">HOME SITUATION INDEX <span id="hsiStat"></span></div><div id="hsiOut" class="drO"></div></div>
   <div class="sec" data-tab="warn"><div class="sec-t">INDICATORS &amp; WARNINGS <span id="iwStat"></span></div><div id="iwOut" class="drO"></div></div>
-  <div class="sec" data-tab="assess"><div class="sec-t">INCIDENTS (FUSED) <span id="fuStat"></span></div><div class="warp" id="fuKm" title="Alert radius around home"></div><div id="fuOut" class="drO" style="margin-top:4px;max-height:300px;overflow:auto"></div></div>
-  <div class="sec" data-tab="assess"><div class="sec-t">UNUSUAL ACTIVITY <span id="anStat"></span></div><div id="anOut" class="drO" style="max-height:340px;overflow:auto"></div></div>
-  <div class="sec" data-tab="assess"><div class="sec-t">ROUTES AND EVACUATION</div><div id="rtOut" class="drO" style="max-height:420px;overflow:auto"></div></div>
+  <div class="sec homeSec" data-tab="warn"><div class="sec-t">HOME · SITUATION INDEX <span id="hsiStat"></span></div><div id="hsiOut" class="drO"></div></div>
+  <div class="sec homeSec" data-tab="warn"><div class="sec-t">HOME · INCIDENTS (FUSED) <span id="fuStat"></span></div><div class="warp" id="fuKm" title="Alert radius around home"></div><div id="fuOut" class="drO" style="margin-top:4px;max-height:300px;overflow:auto"></div></div>
+  <div class="sec" data-tab="warn"><div class="sec-t">UNUSUAL ACTIVITY <span id="anStat"></span></div><div id="anOut" class="drO" style="max-height:340px;overflow:auto"></div></div>
+  <div class="sec homeSec" data-tab="warn"><div class="sec-t">HOME · ROUTES AND EVACUATION</div><div id="rtOut" class="drO" style="max-height:420px;overflow:auto"></div></div>
   <div class="sec" data-tab="admin"><div class="sec-t">TEXT ALERTS <span id="txStat"></span></div>
     <div class="warp"><button id="txOn">○ TEXT ALERTS OFF</button><button id="txQuiet" title="10 pm to 7 am: only storms, flooding, incidents and situation changes">QUIET NIGHTS</button><button id="txTest">SEND TEST</button></div>
     <div class="warp" id="txVia" style="margin-top:3px"><button data-v="ntfy">PHONE PUSH (NTFY, FREE)</button><button data-v="twilio">SMS (TWILIO)</button></div>
@@ -623,7 +623,9 @@ setTimeout(()=>{ if (!window.__aegisStarted){ const l=document.getElementById('b
     <span style="color:#6fae88">NORTH CAROLINA:</span> COMMERCIAL AND GOVERNMENT PILOTS ALSO NEED AN <a href="https://www.ncdot.gov/divisions/aviation/uas/" target="_blank" rel="noopener noreferrer">NCDOT UAS PERMIT ↗</a>; MANY STATE AND LOCAL PARKS BAN TAKE-OFF WITHOUT A PERMIT. REMOTE ID IS REQUIRED FOR DRONES OVER 250 G.</div></div>
   <div class="sec" data-tab="ai"><div class="sec-t">ASK THE ANALYST <span id="aiStat"></span></div><div class="warp" id="aiChips"><button data-q="What is going on near my home right now, and is there anything I should do?">WHAT'S GOING ON NEAR ME?</button><button data-q="Give me the world situation in 60 seconds: the most important things happening right now and why they matter.">WORLD IN 60 SECONDS</button><button data-q="What should I prepare for in the next 48 hours, at home and in the wider region?">NEXT 48 HOURS</button><button data-q="What changed since yesterday? Use the timeline.">WHAT CHANGED?</button><button data-q="Which single item on the board worries you most right now, and how confident are you?">MOST WORRYING</button></div><div id="aiLog"></div><div class="luh"><textarea id="aiIn" rows="2" placeholder="ASK ANYTHING ABOUT WHAT AEGIS IS SEEING ↵" spellcheck="true"></textarea></div><div class="luh"><button id="aiGoB">◆ ASK</button><button id="aiStop" hidden>■ STOP</button><button id="aiClr">CLEAR</button></div><div class="catN" id="aiErr" style="color:#ff8c2e"></div></div>
   <div class="sec" data-tab="ai"><div class="sec-t">DAILY BRIEF <span id="aiBStat"></span></div><div id="aiBrief"></div><div class="luh"><button id="aiBNow">◆ WRITE IT NOW</button><button id="aiSpeak" hidden>🔊 READ IT TO ME</button></div><div class="luh"><button id="aiAuto">EVERY MORNING AT</button><select id="aiHr"></select></div><div class="luh"><button id="sitrepBtn" title="Builds a printable situation report from the current board and downloads it as an HTML file">⎙ EXPORT SITREP</button></div><div class="catN">IF TEXT ALERTS ARE ON, A 3-LINE VERSION IS TEXTED TO YOU (CATEGORY: DAILY ANALYST BRIEF).</div></div>
-  <div class="sec" data-tab="ai"><div class="sec-t">STANDING WATCHES <span id="aiWStat"></span></div><div class="luh"><input id="aiWIn" placeholder="E.G. TELL ME IF THE TAIWAN STRAIT ESCALATES ↵" spellcheck="false" style="flex:1;min-width:0"><button id="aiWAdd">ADD</button></div><div id="aiWList"></div><div class="luh"><span style="color:#6fae88;font-size:9.5px;align-self:center">CHECK EVERY</span><select id="aiEvery"></select><button id="aiWNow">CHECK NOW</button></div><div class="catN">THE ANALYST RE-CHECKS EACH QUESTION AGAINST THE LIVE DATA AND ONLY ALERTS (AND TEXTS) WHEN THE ANSWER CHANGES. UP TO 5.</div></div>
+  <div class="sec" data-tab="ai"><div class="sec-t">MY WATCHES · STANDING QUESTIONS <span id="aiWStat"></span></div><div class="luh"><input id="aiWIn" placeholder="E.G. TELL ME IF THE TAIWAN STRAIT ESCALATES ↵" spellcheck="false" style="flex:1;min-width:0"><button id="aiWAdd">ADD</button></div><div id="aiWList"></div><div class="luh"><span style="color:#6fae88;font-size:9.5px;align-self:center">CHECK EVERY</span><select id="aiEvery"></select><button id="aiWNow">CHECK NOW</button></div><div class="catN">THE ANALYST RE-CHECKS EACH QUESTION AGAINST THE LIVE DATA AND ONLY ALERTS (AND TEXTS) WHEN THE ANSWER CHANGES. UP TO 5.</div></div>
+  <div class="sec" data-tab="ai"><div class="sec-t">MY WATCHES · ZONES</div><button id="zAdd">+ PLACE ZONE ON GLOBE</button><div id="zlist"></div></div>
+  <div class="sec" data-tab="ai"><div class="sec-t">MY WATCHES · TRACKS</div><div id="wlist"><div style="color:#4f8a68">☆ WATCH A TRACK FROM ITS TELEMETRY PANEL</div></div></div>
   <div class="sec" data-tab="ai"><div class="sec-t">ABOUT THE ANALYST</div><div class="catN">THE ANALYST IS CLAUDE. IT READS THE APP'S LIVE DATA THROUGH TOOLS (INDICATORS, HOME CONDITIONS, WORLD PICTURE, NEWS, TIMELINE, TRACKS, NIGHT LIGHTS) EACH TIME YOU ASK. YOUR ADDRESS AND COORDINATES ARE NEVER SENT: IT ONLY SEES DISTANCES FROM “HOME”. IT CAN BE WRONG, SO CHECK THE FEEDS IT NAMES. THE FIRST QUESTION ASKS YOUR PERMISSION.</div></div>
   <div class="sec" data-tab="sky"><div class="sec-t">DOORSTEP SKY <span id="skyStat"></span></div><div class="luh"><button id="skyOpen">✦ OPEN THE SKY CHART</button><button id="skyHome">⌂ HOME</button><button id="skyHere" title="Use the place in the middle of the globe">◎ WHERE I'M LOOKING</button><button id="skyAsk">◆ PLAN MY NIGHT</button><button id="moonFly" title="Fly the camera out to a realistic, phase-lit 3D Moon at its true relative size and distance">🌕 FLY TO MOON</button></div><div id="skyOut"></div><div class="catN">POSITIONS ARE CALCULATED ON THIS DEVICE. NOTHING ABOUT YOUR LOCATION IS SENT FOR THE CHART.</div></div>
 <div class="sec" data-tab="sky"><div class="sec-t">TONIGHT'S PLANETS & SIGHTS</div><div id="skyTg"></div></div>
@@ -633,8 +635,6 @@ setTimeout(()=>{ if (!window.__aegisStarted){ const l=document.getElementById('b
 <div class="sec" data-tab="sum"><div class="sec-t">AT A GLANCE</div><div id="sumOut"></div></div>
   <div class="sec" data-tab="admin"><div class="sec-t">HOME LOCATION</div><div id="adHome"></div><div class="luh" style="margin-top:4px"><button id="adGeo">◎ USE MY LOCATION</button><button id="adFly">⌂ FLY HOME [H]</button></div></div>
   <div class="sec" data-tab="admin"><div class="sec-t">SETTINGS AND DATA</div><div id="adOut" class="drO"></div></div>
-  <div class="sec" data-tab="watch"><div class="sec-t">WATCH ZONES</div><button id="zAdd">+ PLACE ZONE ON GLOBE</button><div id="zlist"></div></div>
-  <div class="sec" data-tab="watch"><div class="sec-t">WATCH LIST</div><div id="wlist"><div style="color:#4f8a68">☆ WATCH A TRACK FROM ITS TELEMETRY PANEL</div></div></div>
 </aside>
 
 <div id="chaseBar"><button id="cbRec">● RECORD 30 S</button><button id="cbNear">＋ CLOSER</button><button id="cbFar">－ FURTHER</button><button id="cbCopy">⧉ COPY STATUS</button><button id="cbExit">✕ EXIT CHASE</button><div id="cbMsg" hidden></div></div>
@@ -3488,7 +3488,7 @@ function startIntel(){
   every(pollTC, 900e3, 7600); every(pollUS, 300e3, 8400); every(pollLive, 300e3, 9200);
   setTimeout(()=>{ pollTC(); pollUS(); pollLive(); }, 40000);
   document.querySelectorAll('#ltabs button').forEach(b=>b.onclick=()=>{ $('left').dataset.tab=b.dataset.tab; document.querySelectorAll('#ltabs button').forEach(x=>x.classList.toggle('on', x===b)); localStorage.setItem('aegis.tab', b.dataset.tab); });
-  const t0=localStorage.getItem('aegis.tab'); if (t0) { const b=document.querySelector(`#ltabs button[data-tab="${t0}"]`); if (b) b.click(); }
+  let t0=localStorage.getItem('aegis.tab'); if (t0==='assess') t0='warn'; else if (t0==='watch') t0='ai'; if (t0) { const b=document.querySelector(`#ltabs button[data-tab="${t0}"]`); if (b) b.click(); }
   // the helper fetches its feeds on demand: the first replies can be empty, so look again soon after start
   setTimeout(()=>{ pollEvents(); pollLaunches(); pollConj(); pollAurora(); }, 25000);
   setInterval(intelTick, 1000);
@@ -6733,7 +6733,7 @@ const lsS = (k, v)=>{ try { localStorage.setItem(k, typeof v==='string' ? v : JS
 function ringHasLL(ring, lat, lon){ let ins=false; for (let i=0, j=ring.length-1; i<ring.length; j=i++){ const [xi,yi]=ring[i], [xj,yj]=ring[j]; if ((yi>lat)!==(yj>lat) && lon < (xj-xi)*(lat-yi)/(yj-yi)+xi) ins=!ins; } return ins; }   // GeoJSON ring [lon,lat]
 function geoHas(g, lat, lon){ if (!g) return false; const P = g.type==='Polygon' ? [g.coordinates] : g.type==='MultiPolygon' ? g.coordinates : [];
   return P.some(p=>p[0] && ringHasLL(p[0], lat, lon) && !p.slice(1).some(h=>ringHasLL(h, lat, lon))); }
-const assessOpen = ()=>$('left').dataset.tab==='assess';
+const assessOpen = ()=>$('left').dataset.tab==='warn';   // the home assessment sections now sit on the WARNINGS tab
 const hereDir = (lat, lon)=>{ const H=LU.home; if (!H) return ''; const d=gcKm(H.lat, H.lon, lat, lon); return d<0.5 ? 'AT HOME' : `${uDist(d,1)} ${compass(bearing(H.lat, H.lon, lat, lon))} OF HOME`; };
 const heliOf = o => o.cat==='A7' || HELI_RX.test(String(o.type||'').toUpperCase());
 
@@ -7113,7 +7113,7 @@ function drawRoutes(){
 setInterval(()=>{ if (!LU.home) return; for (const d of RT.dests){ const r=RT.res.get(d.id); if (!r || (!r.busy && Date.now()-(r.t||0)>10*60e3)){ rtCheck(d); break; } } if (assessOpen()){ rtHelp(); rtUI(); } }, 20e3);
 
 /* ---- shared ---- */
-function assessGo(){ $('left').dataset.tab='assess'; document.querySelectorAll('#ltabs button').forEach(x=>x.classList.toggle('on', x.dataset.tab==='assess')); hsiUI(); anUI(); fuUI(); rtUI(); txUI(); }
+function assessGo(){ if (typeof IW!=='undefined' && IW && (IW.flt==='us' || IW.flt==='world')){ IW.flt='home'; lsS('aegis.iwFlt', 'home'); } if (typeof menuGo==='function') menuGo('warn', document.querySelector('#left .sec.homeSec')); else $('left').dataset.tab='warn'; hsiUI(); anUI(); fuUI(); rtUI(); txUI(); if (typeof iwUI==='function') setTimeout(iwUI, 0); }
 function drawAssess(M){ drawFusion(M); drawRoutes(); }
 function cardAssess(m, row, L2){
   const it=m.item; if (m.type!=='fusion') return;
@@ -7126,7 +7126,7 @@ function cardAssess(m, row, L2){
 }
 setInterval(()=>{ if (assessOpen()){ hsiUI(); anUI(); fuUI(); txUI(); } if (typeof iwOpen==='function' && iwOpen()) iwUI(); }, 10e3);
 setTimeout(()=>{ if (LU.home){ hsiFetch().then(hsiTick); rtHelp(); } anEval(); }, 9000);
-$('ltabs').addEventListener('click', e=>{ if (e.target.dataset && e.target.dataset.tab==='assess') setTimeout(()=>{ hsiUI(); anUI(); fuUI(); rtUI(); txUI(); rtHelp(); }, 0); });
+$('ltabs').addEventListener('click', e=>{ if (e.target.dataset && e.target.dataset.tab==='warn') setTimeout(()=>{ hsiUI(); anUI(); fuUI(); rtUI(); txUI(); rtHelp(); }, 0); });
 
 /* ==================== indicators & warnings: public signals that may point to outages, crime, attacks ==================== */
 var IW = { list:[], fired:new Map(), html:'', lvl:0, sum:'', quietTxt:'', t:0, src:{}, ioda:[], faa:null, svc:[], news:[], nat:[], gm:{ ac:[], sq:[], seen:new Set() }, crt:null, wxr:null,
@@ -7444,7 +7444,7 @@ function iwJudge(I){   // bottom line up front: a few plain sentences, each with
   return J;
 }
 const iwOpen = ()=>$('left').dataset.tab==='warn';
-function iwGo(){ $('left').dataset.tab='warn'; document.querySelectorAll('#ltabs button').forEach(x=>x.classList.toggle('on', x.dataset.tab==='warn')); try { localStorage.setItem('aegis.tab', 'warn'); } catch(e){} iwUI(); }
+function iwGo(){ try { hsiUI(); anUI(); fuUI(); rtUI(); } catch(e){} $('left').dataset.tab='warn'; document.querySelectorAll('#ltabs button').forEach(x=>x.classList.toggle('on', x.dataset.tab==='warn')); try { localStorage.setItem('aegis.tab', 'warn'); } catch(e){} iwUI(); }
 function iwBarUI(){
   const el=$('iwBar'); if (!el) return; if (!IW.t){ el.innerHTML='<span style="color:#4f8a68">▲ I&amp;W …</span>'; return; }
   const n=[0,0,0,0]; for (const x of IW.list) n[x.sev]++; const L=IW_LVL[IW.lvl], t=IW.list.find(x=>x.sev>=2);
@@ -7483,6 +7483,7 @@ function iwUI(){
   if (IW.crt) h += `<div style="color:#4f8a68">CRIME TREND: ${IW.crt.n} REPORTS IN 37 DAYS WITHIN ${uDist(IW.crt.km)} (${esc(IW.crt.src)}).</div>`;
   else if (LU.home && (typeof CR==='undefined' || !CR || !CR.src)) h += '<div style="color:#4f8a68">CRIME TREND: NO OPEN POLICE FEED COVERS HOME (RALEIGH AND CHARLOTTE ONLY).</div>';
   h += '<div style="color:#4f8a68;margin-top:3px">THESE ARE PUBLIC SIGNALS AND STATISTICAL INFERENCES, NOT CONFIRMED EVENTS. ▲ ADVISORY · ▲▲ WATCH · ▲▲▲ WARNING. ONLY YOUR STATE NAME, A ROUNDED AREA AND ROUNDED COORDINATES LEAVE THIS COMPUTER.</div>';
+  $('left').classList.toggle('wfAway', IW.flt==='us' || IW.flt==='world');   // USA / WORLD: the home-only sections step aside
   if (h!==IW.html){ IW.html=h; const op=new Set([...el.querySelectorAll('details[open]')].map(d=>d.dataset.c)); el.innerHTML=h; el.querySelectorAll('details').forEach(d=>{ if (op.has(d.dataset.c)) d.open=true; }); }
 }
 $('iwOut').addEventListener('click', e=>{ if (e.target.closest('a') || e.target.closest('summary')) return;
@@ -7502,7 +7503,7 @@ function cloudLive(force){
 }
 setTimeout(()=>{ if (state.layers.clouds) cloudLive(); }, 8000); setInterval(()=>{ if (state.layers.clouds) cloudLive(); }, 5*60e3);
 /* ==================== header menu: every module as a pull-down of its sections ==================== */
-const MENU = [['sum','◉ SUMMARY'],['view','GLOBE'],['air','AIR','cAir'],['sea','SEA','cSea'],['space','SPACE','cSat'],['drone','DRONE'],['intel','INTEL'],['watch','WATCH'],['assess','ASSESS'],['warn','▲ I&W'],['ai','◆ ANALYST'],['sky','✦ SKY'],['admin','⚙ SETTINGS']];
+const MENU = [['sum','◉ SUMMARY'],['view','GLOBE'],['air','AIR','cAir'],['sea','SEA','cSea'],['space','SPACE','cSat'],['drone','DRONE'],['intel','INTEL'],['warn','▲ WARNINGS'],['ai','◆ ANALYST'],['sky','✦ SKY'],['admin','⚙ SETTINGS']];
 function secTitle(sec){ const t=sec.querySelector('.sec-t'); if (!t) return ''; let s=''; for (const n of t.childNodes) if (n.nodeType===3) s+=n.textContent; return s.replace(/\s+/g,' ').trim(); }
 function menuGo(tab, sec){
   $('left').classList.remove('lpClosed','lpMin');
@@ -7767,8 +7768,8 @@ for (const t of ['air','sea','space']){ const tb=document.querySelector(`#ltabs 
 /* ==================== SUMMARY tab: the globe's summary box, larger, clickable, with the live picture ==================== */
 var NXL = [];
 function sumAct(t){   // which tab or detail each summary line leads to
-  if (/^◉ HOME /.test(t)) return ['assess', 'OPEN THE HOME ASSESSMENT'];
-  if (typeof IW_LVL!=='undefined' && IW_LVL.some(l=>t.startsWith('▲ '+l[0]+':'))) return ['warn', 'OPEN INDICATORS & WARNINGS'];
+  if (/^◉ HOME /.test(t)) return ['assess', 'OPEN HOME WARNINGS'];
+  if (typeof IW_LVL!=='undefined' && IW_LVL.some(l=>t.startsWith('▲ '+l[0]+':'))) return ['warn', 'OPEN WARNINGS'];
   if (/^☀ SUN/.test(t)) return ['sun', 'OPEN THE SPACE WEATHER DETAIL'];
   if (/WEBCAMS/.test(t)) return ['intel', 'OPEN THE WEBCAMS SECTION'];
   return ['view', 'OPEN THE GLOBE LAYERS (TURN THIS FEED ON OR OFF)'];
@@ -9072,6 +9073,7 @@ try {
    group to the top of CHANGELOG the next time something ships. */
 const CHANGELOG = [
   { date:'2026-12-10', items:[
+    `FEWER TABS: ▲ WARNINGS now holds everything that was on I&W and ASSESS (indicators, the home situation index, fused incidents, unusual activity, evacuation routes). Its HOME / USA / WORLD filter also hides the home-only sections. ◆ ANALYST gains MY WATCHES: your zones, starred tracks and standing questions in one place.`,
     `NEWS VERIFICATION: every outlet that carries a story is now kept with its own link; near-identical wire copies count once; each story is marked VERIFIED (3+ independent outlets), CORROBORATED (2) or SINGLE SOURCE. Single-source stories are drawn dimmer and no longer raise ESCALATION warnings or back other indicators. Click any ✦ story (globe, INTEL FEED or a news warning) for every outlet's article, a GDELT cross-check and ASK THE ANALYST.`,
     `UKRAINE and IRAN / HORMUZ buttons next to USA fly to those conflict areas and switch the conflict-news layer on. The UTC clock now sits next to ALT in the menu bar.`,
     `GDELT GLOBAL EVENTS, MY NETWORK EXPOSURE and CUSTOM FEEDS added under INTEL ▾; a DISTANCE/BEARING tool, a METEOR SHOWER TRACKER (DOORSTEP SKY ▾), and a 49ERS GAME LOCATION layer (INTEL LAYERS).`,
