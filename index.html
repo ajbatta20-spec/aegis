@@ -55,7 +55,7 @@ button:hover{background:var(--gd);border-color:var(--g)}
 .lpR{display:flex;align-items:center;gap:6px}
 .tabs{display:flex;gap:4px;padding:6px 10px;border-bottom:1px solid rgba(56,255,139,.12);position:sticky;top:0;background:rgba(0,14,8,.96);z-index:2}
 .tabs{gap:3px;padding:6px 8px} .tabs button{flex:1 1 0;min-width:0;font-size:9.5px;padding:4px 0;letter-spacing:.02em;white-space:nowrap;overflow:hidden} .tabs button.on{background:rgba(56,255,139,.2);color:#fff;border-color:var(--g)}
-#left .sec[data-tab]{display:none} #left[data-tab="view"] .sec[data-tab="view"],#left[data-tab="air"] .sec[data-tab="air"],#left[data-tab="sea"] .sec[data-tab="sea"],#left[data-tab="space"] .sec[data-tab="space"],#left[data-tab="intel"] .sec[data-tab="intel"],#left[data-tab="watch"] .sec[data-tab="watch"]{display:block}
+#left .sec[data-tab]{display:none} #left[data-tab="view"] .sec[data-tab="view"],#left[data-tab="air"] .sec[data-tab="air"],#left[data-tab="sea"] .sec[data-tab="sea"],#left[data-tab="space"] .sec[data-tab="space"],#left[data-tab="intel"] .sec[data-tab="intel"],#left[data-tab="local"] .sec[data-tab="local"]{display:block}
 .cm{display:grid;grid-template-columns:46px repeat(5,1fr);gap:3px;margin-bottom:3px;font-size:10px;align-items:center}
 .cm b{font-weight:400;text-align:center;cursor:pointer;font-size:9.5px;letter-spacing:.06em} .cm b[data-row]{text-align:left;color:#9dffc4}
 .cm i{font-style:normal;text-align:center;padding:3px 0;border:1px solid var(--cc);color:var(--cc);opacity:.32;cursor:pointer;font-size:10px}
@@ -331,7 +331,7 @@ body.ops #left,body.ops #tele,body.ops #legend,body.ops #shipLegend,body.ops #in
 @media (max-width:1600px){ #menu .mnB{font-size:15px;padding:0 4px} #menu .mnB i{display:none} #menu #zoomBox button{font-size:15px!important;min-width:28px;padding:0 5px} #menu #zoomBox button.zReg{font-size:12px!important} #menu #zoomBox .clock small{display:none} }
 #left .sec{margin:6px;padding:0 14px 12px;border:2px solid rgba(157,255,196,.38);border-radius:8px;background:rgba(0,18,10,.62);font-family:var(--mono);font-size:var(--fsB);color:#d8f5e2}
 #left .sec[data-tab="view"]{--st:#38ff8b} #left .sec[data-tab="air"]{--st:#3fd0ff} #left .sec[data-tab="sea"]{--st:#4f8cff} #left .sec[data-tab="space"]{--st:#c38bff}
-#left .sec[data-tab="sky"]{--st:#ffd84a} #left .sec[data-tab="intel"]{--st:#ffb347} #left .sec[data-tab="assess"]{--st:#ff5a6e} #left .sec[data-tab="warn"]{--st:#ffd84a}
+#left .sec[data-tab="sky"]{--st:#ffd84a} #left .sec[data-tab="intel"]{--st:#ffb347} #left .sec[data-tab="local"]{--st:#ff7ad9} .mn[data-tab="local"] .mnB{color:#ff9fe6} #left .sec[data-tab="assess"]{--st:#ff5a6e} #left .sec[data-tab="warn"]{--st:#ffd84a}
 #left .sec[data-tab="drone"]{--st:#aaff78} #left .sec[data-tab="ai"]{--st:#c38bff} #left .sec[data-tab="sum"]{--st:#ffe2b8} #left .sec[data-tab="watch"]{--st:#38ff8b}
 #left .sec>.sec-t:first-child{display:flex;align-items:center;justify-content:space-between;gap:6px 12px;flex-wrap:wrap;margin:0 -14px 12px;padding:9px 14px 8px 12px;font:700 var(--fsT)/1.15 var(--head);letter-spacing:.1em;color:#f2fff7;background:linear-gradient(90deg,rgba(56,255,139,.15),rgba(56,255,139,.02));border-bottom:2px solid rgba(157,255,196,.38);border-left:7px solid var(--st,#38ff8b);border-radius:6px 6px 0 0}
 #left .sec>.sec-t:first-child>span{float:none;font:400 var(--fsC)/1.25 var(--mono);letter-spacing:.04em;color:#8fbfa3;padding:3px 8px;border-radius:4px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -457,7 +457,7 @@ setTimeout(()=>{ if (!window.__aegisStarted){ const l=document.getElementById('b
 <aside id="left" class="panel" data-tab="view">
   <h3>CONTROL <span class="lpR"><small>OPS-01</small><span class="mddMin" id="lpScrollUp" title="Scroll up">▲</span><span class="mddMin" id="lpScrollDn" title="Scroll down">▼</span><span class="mddMin" id="lpMin" title="Minimize">−</span><span class="mddX" id="lpX" title="Close">✕</span></span></h3>
   <div class="sec"><div class="sec-t">SEARCH</div><input id="search" placeholder="TRACK · PLACE · ADDRESS · LAT,LON ↵" spellcheck="false" title="Callsign, ship, satellite (e.g. ISS), coordinates, or any country, state, region, landmark or address. Places are looked up on OpenStreetMap."><div id="sres"></div></div>
-  <div class="tabs" id="ltabs"><button data-tab="view" class="on" title="Globe display, categories, time">GLOBE</button><button data-tab="air" title="Aircraft: filters, ATC, follow a flight">AIR</button><button data-tab="drone" title="Drones: can I fly here, how high, weather, low aircraft, TFRs and no-drone zones">DRONE</button><button data-tab="warn" title="Warnings: indicators for home, the USA and the world, plus the home situation index, fused incidents, unusual activity and evacuation routes">▲ WARNINGS</button><button data-tab="sea" title="Vessels: filters and ship feed">SEA</button><button data-tab="space" title="Satellites: filters, live feeds, what you can see tonight">SPACE</button><button data-tab="intel">INTEL</button><button data-tab="admin">ADMIN</button><button data-tab="sum">SUMMARY</button><button data-tab="ai">ANALYST</button><button data-tab="sky">SKY</button></div>
+  <div class="tabs" id="ltabs"><button data-tab="view" class="on" title="Globe display, categories, time">GLOBE</button><button data-tab="air" title="Aircraft: filters, ATC, follow a flight">AIR</button><button data-tab="drone" title="Drones: can I fly here, how high, weather, low aircraft, TFRs and no-drone zones">DRONE</button><button data-tab="warn" title="Warnings: indicators for home, the USA and the world, plus the home situation index, fused incidents, unusual activity and evacuation routes">▲ WARNINGS</button><button data-tab="sea" title="Vessels: filters and ship feed">SEA</button><button data-tab="space" title="Satellites: filters, live feeds, what you can see tonight">SPACE</button><button data-tab="intel">INTEL</button><button data-tab="local" title="Around home: police aircraft, road incidents, police reports, your scanner">LOCAL</button><button data-tab="admin">ADMIN</button><button data-tab="sum">SUMMARY</button><button data-tab="ai">ANALYST</button><button data-tab="sky">SKY</button></div>
   <div class="sec" data-tab="view"><div class="sec-t">GLOBE</div>
     <div class="tg" id="layers">
       <div class="tog on" data-l="grid">GRATICULE</div><div class="tog" data-l="clouds" title="Live clouds from weather satellites, updated every 3 hours. They fade out as you zoom in close">CLOUDS</div>
@@ -519,24 +519,24 @@ setTimeout(()=>{ if (!window.__aegisStarted){ const l=document.getElementById('b
   <div class="sec" data-tab="intel"><div class="sec-t">WEBCAMS <span id="wcStat"></span></div>
     <div class="luh"><input id="wcKey" type="password" autocomplete="off" placeholder="WINDY WEBCAMS API KEY ↵" spellcheck="false" style="flex:1;min-width:0"><button id="wcSave">SAVE</button></div>
     <div class="catN" id="wcNote">FREE KEY: SIGN IN AT <a href="https://api.windy.com/keys" target="_blank" rel="noopener noreferrer">API.WINDY.COM/KEYS</a>, CREATE A WEBCAMS KEY AND PASTE IT HERE. IT STAYS ON THIS COMPUTER. THEN TURN ON WEBCAMS ABOVE AND ZOOM IN.</div></div>
-  <div class="sec" data-tab="intel"><div class="sec-t">LAW ENFORCEMENT AIRCRAFT <span id="leStat"></span></div>
+  <div class="sec" data-tab="local"><div class="sec-t">LAW ENFORCEMENT AIRCRAFT <span id="leStat"></span></div>
     <div class="warp"><button id="leTag" title="Ring and label police, sheriff, state patrol and federal aircraft on the globe">TAG ON GLOBE</button><button id="leOrb" title="Alert when one circles near home">CIRCLING ALERTS</button></div>
     <div class="warp" id="leKm" style="margin-top:3px" title="How close to home a circling aircraft must be to alert"></div>
     <div id="leAir" class="drO" style="margin-top:4px;max-height:230px;overflow:auto"></div>
     <div class="catN">FOUND BY THE REGISTERED OWNER (POLICE, SHERIFF, STATE PATROL, FBI, DEA, MARSHALS, CBP) AND A FEW CALLSIGNS. AIRCRAFT REGISTERED TO PRIVATE OR FRONT COMPANIES, OR WITH POSITION HIDDEN, ARE MISSED. CIRCLING = 1.5 LOOPS WITHIN 8 KM IN 10 MIN.</div></div>
-  <div class="sec" data-tab="intel"><div class="sec-t">NC ROAD INCIDENTS <span id="rdStat"></span></div>
+  <div class="sec" data-tab="local"><div class="sec-t">NC ROAD INCIDENTS <span id="rdStat"></span></div>
     <div class="luh"><input id="rdKey" type="password" autocomplete="off" placeholder="DRIVENC DEVELOPER KEY ↵" spellcheck="false" style="flex:1;min-width:0"><button id="rdSave">SAVE</button></div>
     <div id="rdList" class="drO" style="margin-top:4px;max-height:260px;overflow:auto"></div></div>
-  <div class="sec" data-tab="intel"><div class="sec-t">POLICE REPORTS NEAR HOME <span id="crStat"></span></div>
+  <div class="sec" data-tab="local"><div class="sec-t">POLICE REPORTS NEAR HOME <span id="crStat"></span></div>
     <div class="warp" id="crPer"></div><div class="warp" id="crRad" style="margin-top:3px"></div>
     <div id="crOut" class="drO" style="margin-top:4px;max-height:300px;overflow:auto"></div></div>
-  <div class="sec" data-tab="intel"><div class="sec-t">MY SCANNER (SDRTRUNK) <span id="sdStat"></span></div>
+  <div class="sec" data-tab="local"><div class="sec-t">MY SCANNER (SDRTRUNK) <span id="sdStat"></span></div>
     <div class="warp"><button id="sdOn" title="Watch the SDRTrunk recordings folder for new calls">● LISTEN</button><button id="sdAuto" title="Play every new call in order (alert-word calls always play)">AUTO-PLAY</button><button id="sdStop" title="Stop the call playing and clear the queue">■ STOP AUDIO</button></div>
     <div class="luh" style="margin-top:3px"><input id="sdWatch" type="text" autocomplete="off" spellcheck="false" style="flex:1;min-width:0"><button id="sdWatchB">SET</button></div>
     <div class="luh"><input id="sdDir" type="text" autocomplete="off" spellcheck="false" style="flex:1;min-width:0" title="Where SDRTrunk saves recordings"><button id="sdDirB">SET</button></div>
     <div id="sdList" class="drO" style="margin-top:4px;max-height:320px;overflow:auto"></div>
     <div id="sdHelp" class="drO" style="margin-top:4px"><details><summary>SETUP: NOOELEC DONGLE + SDRTRUNK (ABOUT 30 MIN, ONCE)</summary><ol><li><b>DRIVER.</b> PLUG IN THE DONGLE. RUN <a href="https://zadig.akeo.ie/" target="_blank" rel="noopener noreferrer">ZADIG ↗</a>, OPTIONS › LIST ALL DEVICES, PICK <b>BULK-IN, INTERFACE (INTERFACE 0)</b>, CHOOSE <b>WINUSB</b>, PRESS REPLACE DRIVER. (DON'T PICK YOUR KEYBOARD OR MOUSE.)</li><li><b>SDRTRUNK.</b> DOWNLOAD THE WINDOWS X86_64 ZIP FROM <a href="https://github.com/DSheirer/sdrtrunk/releases" target="_blank" rel="noopener noreferrer">SDRTRUNK RELEASES ↗</a> (JAVA IS INCLUDED), UNZIP, RUN <b>BIN › SDR-TRUNK.BAT</b>. THE DONGLE SHOWS UNDER TUNERS.</li><li><b>YOUR SYSTEM.</b> ON <a href="https://www.radioreference.com/db/browse/stid/37" target="_blank" rel="noopener noreferrer">RADIOREFERENCE ↗</a> OPEN YOUR COUNTY, FIND THE TRUNKED SYSTEM YOUR AGENCIES USE (OFTEN VIPER) AND THE NEAREST SITE'S CONTROL-CHANNEL FREQUENCIES. IN SDRTRUNK: PLAYLIST EDITOR › CHANNELS › NEW › P25 PHASE 1 (OR 2), ENTER THEM, ENABLE, SAVE.</li><li><b>NAMES AND RECORDING.</b> PLAYLIST EDITOR › ALIASES: ADD THE TALKGROUPS YOU CARE ABOUT WITH THEIR NAMES (SHERIFF DISPATCH, FIRE OPS…) AND TICK <b>RECORD</b>. SDRTRUNK THEN SAVES EACH CALL AS AN MP3 IN <b>SDRTRUNK › RECORDINGS</b> IN YOUR USER FOLDER, TAGGED WITH THE NAME.</li><li><b>HERE.</b> PRESS <b>LISTEN</b>. NEW CALLS APPEAR AND PLAY WITHIN A FEW SECONDS. ADD ALERT WORDS (E.G. <i>SHERIFF, PURSUIT, 4501</i>) TO GET A POP-UP AND HEAR MATCHING CALLS FIRST, EVEN WITH AUTO-PLAY OFF.</li></ol><div style="margin-top:3px">TIPS: COLLAPSE THE WHIP TO ABOUT 9 CM (3.5 IN) FOR 800 MHZ AND PUT IT NEAR A WINDOW. IF CALLS ARE CHOPPY OR MISSING, THE SYSTEM'S CHANNELS MAY SPAN MORE THAN ONE DONGLE CAN HEAR (~2.4 MHZ); A SECOND DONGLE FIXES THAT. TALKGROUPS MARKED <b>E</b> ON RADIOREFERENCE ARE ENCRYPTED AND STAY SILENT. AEGIS ONLY READS THE RECORDINGS FOLDER: NOTHING IS SENT ANYWHERE.</div></details></div></div>
-  <div class="sec" data-tab="intel"><div class="sec-t">SCANNER AUDIO</div><div id="scLinks" class="drO"></div></div>
+  <div class="sec" data-tab="local"><div class="sec-t">SCANNER AUDIO</div><div id="scLinks" class="drO"></div></div>
   <div class="sec" data-tab="intel"><div class="sec-t">OTHER OPEN-SOURCE TRACKERS</div><div class="drO">
     <a href="https://livewar3d.com" target="_blank" rel="noopener noreferrer">LIVEWAR3D ↗</a> 3D GLOBE: MILITARY AIRCRAFT, WARSHIPS, ACLED CONFLICT ZONES<br>
     <a href="https://skyforcenow.com" target="_blank" rel="noopener noreferrer">SKYFORCENOW ↗</a> MILITARY AIRCRAFT BY ROLE, CLOSED AIRSPACE<br>
@@ -6459,7 +6459,7 @@ setInterval(()=>{
         queueAlert(()=>{ intelToast(le.col, '⚑', `${le.who.split(' (')[0]} ${heli?'HELICOPTER':'AIRCRAFT'} CIRCLING ${uDist(d,1)} ${dir} OF HOME`, `${o.name||o.hex} · ${o.type||''} · ${uAltFt(o.altFt||0)} · ${orb.turns.toFixed(1)} loops in ${Math.round(orb.mins)} min, about ${uDist(orb.r*2,1)} across · usually a search, a pursuit, an incident or surveillance`, orb.lat, orb.lon, ()=>mrGo(o.hex));
           alertsEl.lastChild.classList.add('keep'); if (state.audio) say(`${le.who.split(' (')[0].toLowerCase()} ${heli?'helicopter':'aircraft'} circling ${sayDist(d)} ${dir.split('').map(c=>({N:'north',S:'south',E:'east',W:'west'})[c]).join('-')} of home`); }); } } }
   for (const h of LE.hist.keys()){ const o=airs.find(a=>a.hex===h && a.live); if (!o || now-LE.hist.get(h).slice(-1)[0].t>5*60e3){ LE.hist.delete(h); LE.orbits.delete(h); } }
-  leLookup(); if ($('left').dataset.tab==='intel') leUI();
+  leLookup(); if ($('left').dataset.tab==='local') leUI();
 }, 5000);
 function leUI(){
   const el=$('leAir'); if (!el) return; $('leTag').classList.toggle('on', LE.tag); $('leOrb').classList.toggle('on', LE.orb);
@@ -6529,7 +6529,7 @@ function drawRoad(M){
     if (alt<0.06) octx.fillText(`${rdPolice(r)?'⚑ ':''}${r.road} · ${cut(r.sub||r.type, 28)}`, q[0]+7, q[1]);
     M.push(Object.assign(rdMarker(r), { x:q[0], y:q[1] })); }
 }
-setInterval(()=>{ pollRoad(); if ($('left').dataset.tab==='intel') rdUI(); }, 30e3);
+setInterval(()=>{ pollRoad(); if ($('left').dataset.tab==='local') rdUI(); }, 30e3);
 
 /* ---- 3 · police reports near home from city open data (block-level addresses as the cities publish them) ---- */
 const CR_SRC = [
@@ -6581,7 +6581,7 @@ function drawCrime(M){
   for (const c of CR.list){ const q=scr(c.lat, c.lon, 1.0009); if (!q) continue; octx.fillStyle=CR_COL[c.cls]; octx.globalAlpha=.8; octx.fillRect(q[0]-2.5, q[1]-2.5, 5, 5); octx.globalAlpha=1; M.push(Object.assign(crMarker(c), { x:q[0], y:q[1] })); }
   if (LU.home){ octx.strokeStyle='rgba(255,79,109,.5)'; octx.lineWidth=1; octx.setLineDash([3,3]); ringKm(LU.home.lat, LU.home.lon, CR.km); octx.setLineDash([]); }
 }
-setInterval(()=>{ pollCrime(); if ($('left').dataset.tab==='intel') crUI(); }, 60e3);
+setInterval(()=>{ pollCrime(); if ($('left').dataset.tab==='local') crUI(); }, 60e3);
 
 /* ---- 4 · scanner audio: where to listen for your county (the streams themselves can't be played inside other apps) ---- */
 var SCN = { key:'', c:null, html:'' };
@@ -6600,7 +6600,8 @@ async function scnUI(){
     + `<div style="color:#4f8a68;margin-top:3px">THESE SERVICES DON'T ALLOW THEIR STREAMS TO BE PLAYED INSIDE OTHER APPS, SO THEY OPEN IN YOUR BROWSER. ENCRYPTED CHANNELS (COMMON FOR CITY POLICE AND FEDERAL AGENCIES) CAN'T BE HEARD ANYWHERE. TO HEAR CALLS IN AEGIS ITSELF, A USB SDR RECEIVER RUNNING <a href="https://github.com/TrunkRecorder/trunk-recorder" target="_blank" rel="noopener noreferrer">TRUNK-RECORDER ↗</a> ON THIS PC COULD BE CONNECTED LATER. LISTENING IS LEGAL IN MOST OF THE US; USING WHAT YOU HEAR TO HELP A CRIME OR INTERFERE WITH POLICE IS NOT.</div>`;
   if (h!==SCN.html){ SCN.html=h; el.innerHTML=h; }
 }
-setInterval(()=>{ if ($('left').dataset.tab==='intel') scnUI(); }, 15e3);
+setInterval(()=>{ if ($('left').dataset.tab==='local') scnUI(); }, 15e3);
+{ const tb=document.querySelector('#ltabs button[data-tab="local"]'); if (tb) tb.addEventListener('click', ()=>setTimeout(()=>{ try { leUI(); rdUI(); crUI(); scnUI(); } catch(e){} }, 0)); }   // LOCAL opens fresh
 
 function drawLaw(M){ drawLE(); drawRoad(M); drawCrime(M); }
 function cardLaw(m, row, L2){
@@ -7504,7 +7505,7 @@ function cloudLive(force){
 }
 setTimeout(()=>{ if (state.layers.clouds) cloudLive(); }, 8000); setInterval(()=>{ if (state.layers.clouds) cloudLive(); }, 5*60e3);
 /* ==================== header menu: every module as a pull-down of its sections ==================== */
-const MENU = [['sum','◉ SUMMARY'],['view','GLOBE'],['air','AIR','cAir'],['sea','SEA','cSea'],['space','SPACE','cSat'],['drone','DRONE'],['intel','INTEL'],['warn','▲ WARNINGS'],['ai','◆ ANALYST'],['sky','✦ SKY'],['admin','⚙ SETTINGS']];
+const MENU = [['sum','◉ SUMMARY'],['view','GLOBE'],['air','AIR','cAir'],['sea','SEA','cSea'],['space','SPACE','cSat'],['drone','DRONE'],['intel','INTEL'],['local','⌂ LOCAL'],['warn','▲ WARNINGS'],['ai','◆ ANALYST'],['sky','✦ SKY'],['admin','⚙ SETTINGS']];
 function secTitle(sec){ const t=sec.querySelector('.sec-t'); if (!t) return ''; let s=''; for (const n of t.childNodes) if (n.nodeType===3) s+=n.textContent; return s.replace(/\s+/g,' ').trim(); }
 function menuGo(tab, sec){
   $('left').classList.remove('lpClosed','lpMin');
@@ -7574,7 +7575,7 @@ document.querySelectorAll('[data-ctryclr]').forEach(b=>b.addEventListener('click
 
 /* ==================== admin: settings and housekeeping shared by every module ==================== */
 const adminOpen = ()=>$('left').dataset.tab==='admin';
-const AD_KEYS = [['SHIP FEED (AISSTREAM.IO)','aegis.aisKey','sea','aisKey'],['NC ROAD INCIDENTS (DRIVENC)','aegis.driveNcKey','intel','rdKey'],['WEBCAMS (WINDY)','aegis.windyKey','intel','wcKey'],['MY SCANNER (SDRTRUNK FOLDER)','aegis.sdDir','intel','sdDir'],['ABUSEIPDB (NETWORK EXPOSURE)','aegis.abuseKey','intel','netKey']];
+const AD_KEYS = [['SHIP FEED (AISSTREAM.IO)','aegis.aisKey','sea','aisKey'],['NC ROAD INCIDENTS (DRIVENC)','aegis.driveNcKey','local','rdKey'],['WEBCAMS (WINDY)','aegis.windyKey','intel','wcKey'],['MY SCANNER (SDRTRUNK FOLDER)','aegis.sdDir','local','sdDir'],['ABUSEIPDB (NETWORK EXPOSURE)','aegis.abuseKey','intel','netKey']];
 function adFeeds(){
   const R=[], ok=(n, good, txt)=>R.push([n, good, txt]), T=x=>String(x||'').toUpperCase();
   try { ok('AIRCRAFT', !airFeed.error, airFeed.error ? T(airFeed.error) : `${airs.filter(o=>o.live).length.toLocaleString()} LIVE`); } catch(e){}
@@ -7633,7 +7634,7 @@ var SET_CATS = [
   ['display','DISPLAY & SOUND','#9fd9ff','SCREEN EFFECTS, SOUND, PERFORMANCE AND UNITS.'],
   ['data','HOME, KEYS & DATA','#d8f5e2','YOUR HOME LOCATION, EVERY API KEY AT A GLANCE, FEED HEALTH AND STORAGE.'],
 ];
-var SET_TAB_CAT = { view:['map'], air:['air'], sea:['sea'], space:['space'], sky:['sky'], intel:['intel','local'], drone:['drone'], ai:['alerts'] };
+var SET_TAB_CAT = { view:['map'], air:['air'], sea:['sea'], space:['space'], sky:['sky'], intel:['intel'], local:['local'], drone:['drone'], ai:['alerts'] };
 var SET_CARDS = [   // [category, key, card title, how]: sec = move a whole section; i/late = a grid of layer switches; parts = a card built from pieces of a section
   ['map','globe','GLOBE LAYERS',{ sec:['view','GLOBE'] }],
   ['map','gx','GLOBE EXTRAS',{ i:['terrain','today','shadow','los'] }],
@@ -7657,9 +7658,9 @@ var SET_CARDS = [   // [category, key, card title, how]: sec = move a whole sect
   ['intel','net','NETWORK EXPOSURE KEY',{ from:[['intel','MY NETWORK EXPOSURE']], mirror:'netStat', parts:[['cap','ABUSEIPDB KEY (OPTIONAL)'],['p','netKey']] }],
   ['intel','fd','CUSTOM FEEDS',{ sec:['intel','CUSTOM FEEDS'] }],
   ['local','locl','LOCAL MAP LAYERS',{ i:['road','crime'] }],
-  ['local','le','LAW ENFORCEMENT AIRCRAFT',{ from:[['intel','LAW ENFORCEMENT AIRCRAFT']], mirror:'leStat', parts:[['p','leTag'],['cap','CIRCLING ALERT WITHIN'],['el','leKm']] }],
-  ['local','rd','NC ROAD INCIDENTS KEY (DRIVENC)',{ from:[['intel','NC ROAD INCIDENTS']], mirror:'rdStat', parts:[['p','rdKey']] }],
-  ['local','sd','MY SCANNER (SDRTRUNK)',{ from:[['intel','MY SCANNER (SDRTRUNK)']], mirror:'sdStat', parts:[['row',['sdOn','sdAuto']],['cap','ALERT WORDS OR TALKGROUPS'],['p','sdWatch'],['cap','RECORDINGS FOLDER'],['p','sdDir'],['el','sdHelp']] }],
+  ['local','le','LAW ENFORCEMENT AIRCRAFT',{ from:[['local','LAW ENFORCEMENT AIRCRAFT']], mirror:'leStat', parts:[['p','leTag'],['cap','CIRCLING ALERT WITHIN'],['el','leKm']] }],
+  ['local','rd','NC ROAD INCIDENTS KEY (DRIVENC)',{ from:[['local','NC ROAD INCIDENTS']], mirror:'rdStat', parts:[['p','rdKey']] }],
+  ['local','sd','MY SCANNER (SDRTRUNK)',{ from:[['local','MY SCANNER (SDRTRUNK)']], mirror:'sdStat', parts:[['row',['sdOn','sdAuto']],['cap','ALERT WORDS OR TALKGROUPS'],['p','sdWatch'],['cap','RECORDINGS FOLDER'],['p','sdDir'],['el','sdHelp']] }],
   ['alerts','tx','TEXT ALERTS TO YOUR PHONE',{ sec:['admin','TEXT ALERTS'] }],
   ['alerts','imgw','HOME IMAGERY WATCH',{ sec:['intel','HOME IMAGERY WATCH'] }],
   ['alerts','brief','DAILY ANALYST BRIEF',{ from:[['ai','DAILY BRIEF']], mirror:'aiBStat', parts:[['p','aiAuto']] }],
@@ -9080,6 +9081,7 @@ try {
    group to the top of CHANGELOG the next time something ships. */
 const CHANGELOG = [
   { date:'2026-12-10', items:[
+    `⌂ LOCAL tab: police aircraft, NC road incidents, police reports near home, your scanner and scanner audio moved out of INTEL, which now holds the world-wide feeds (satellite eyes, GDELT, the intel feed, network exposure, other trackers).`,
     `Header tidied: WHAT'S NEW now opens from SUMMARY ▾ (a red dot there means something new) and DISTANCE / BEARING from GLOBE ▾. Both are also on the SETTINGS page.`,
     `FEWER TABS: ▲ WARNINGS now holds everything that was on I&W and ASSESS (indicators, the home situation index, fused incidents, unusual activity, evacuation routes). Its HOME / USA / WORLD filter also hides the home-only sections. ◆ ANALYST gains MY WATCHES: your zones, starred tracks and standing questions in one place.`,
     `NEWS VERIFICATION: every outlet that carries a story is now kept with its own link; near-identical wire copies count once; each story is marked VERIFIED (3+ independent outlets), CORROBORATED (2) or SINGLE SOURCE. Single-source stories are drawn dimmer and no longer raise ESCALATION warnings or back other indicators. Click any ✦ story (globe, INTEL FEED or a news warning) for every outlet's article, a GDELT cross-check and ASK THE ANALYST.`,
