@@ -5176,7 +5176,7 @@ $('wcSave').onclick = wcSave; $('wcKey').addEventListener('keydown', e=>{ e.stop
 
 /* ---- drawing, cards, status box ---- */
 function drawExtra(M, now){
-  drawDrone(M); drawNews(M); drawX(M); drawLaw(M); drawAssess(M); drawOcearch(M);
+  drawDrone(M); drawNews(M); drawX(M); drawLaw(M); drawAssess(M); drawOcearch(M); drawBuoyTide(M);
   if (state.intel.ash) for (const a of ASH.list){ fillRing(a.ring, 'rgba(201,162,122,.22)', 'rgba(201,162,122,.85)', [4,3]);
     const q=scr(a.lat, a.lon, 1.0009); if (!q) continue; octx.fillStyle='#e0c4a4'; octx.fillText('▲ ASH · '+a.name, q[0]+6, q[1]); M.push(Object.assign(ashMarker(a), { x:q[0], y:q[1] })); }
   if (state.intel.flood){ const close=camera.position.length()-1 < 0.15;
@@ -5203,6 +5203,22 @@ function cardNew(m, row, L2){
     row('LAST PING', it.t && isFinite(it.t) ? esc(utcTxt(it.t))+' · '+esc(agoShort(it.t)) : 'UNKNOWN · TAGS ONLY REPORT WHEN THE ANIMAL SURFACES');
     row('WHAT THIS IS', 'A satellite/acoustic tag deployed by OCEARCH, a non-profit shark and marine-life research group. Position updates only when the animal surfaces and the tag gets a fix, which can be rare for weeks at a time.', 1);
     row('SOURCE', 'OCEARCH GLOBAL TRACKER · PUBLIC, UNOFFICIAL FEED: MAY CHANGE OR GO DOWN WITHOUT NOTICE');
+  }
+  if (m.type==='buoy'){
+    const b=it;
+    if (b.wdir!=null) row('WIND', `${compass(b.wdir)} ${Math.round(b.wspd*1.94384)} KT${b.gst!=null ? ' · GUST '+Math.round(b.gst*1.94384)+' KT' : ''}`);
+    if (b.wvht!=null) row('WAVE HEIGHT', (b.wvht*3.28084).toFixed(1)+' FT');
+    if (b.wtmp!=null) row('WATER TEMP', Math.round(b.wtmp*9/5+32)+'°F');
+    if (b.atmp!=null) row('AIR TEMP', Math.round(b.atmp*9/5+32)+'°F');
+    if (b.pres!=null) row('PRESSURE', b.pres.toFixed(1)+' HPA');
+    row('SOURCE', 'NOAA NATIONAL DATA BUOY CENTER · PUBLIC FEED, LATEST OBSERVATION PER STATION');
+  }
+  if (m.type==='tide'){
+    row('STATION', esc(it.name));
+    if (it.state) row('STATE', esc(String(it.state).toUpperCase()));
+    row('STATION ID', esc(it.id));
+    row('WHAT THIS IS', 'A NOAA CO-OPS tide gauge location. This layer shows where the gauges are, not a live reading -- search this station\'s ID at tidesandcurrents.noaa.gov for current height and predictions.', 1);
+    row('SOURCE', 'NOAA CO-OPS');
   }
   if (m.type==='sw'){
     if (SW.img) L2.push(`<div style="text-align:center"><img src="${esc(SW.img)}" alt="" style="width:200px;height:200px;border-radius:50%"></div>`);
@@ -8288,6 +8304,84 @@ try {
     setInterval(()=>{ const t=`◈ ${OCE.st}${OCE.err?' · '+OCE.err:''} · UNOFFICIAL PUBLIC FEED (MAPOTIC/OCEARCH), MAY CHANGE OR GO DOWN WITHOUT NOTICE`; if (stat.textContent!==t) stat.textContent=t; }, 3000);
   }
 } catch(e){ console.warn('ocearch toggle', e); }
+
+/* ==================== NOAA BUOYS & TIDES: live marine weather buoys (NDBC) and tide-station locations (CO-OPS), both public, no key ====================
+   Buoys: NDBC's bulk "latest observations" file, one line per active station, parsed by its own header so a column
+   reorder cannot silently misread a value. Tides: NOAA CO-OPS's station list (locations only -- a live water-level
+   reading needs one request per station, too many to poll in bulk, so a marker's card just names the station).
+   Fetched directly from the browser; if CORS or the service refuses, this fails closed and the status line says so. */
+var BUOY = { list:[], st:'OFF', t:0, busy:false };
+var TIDE = { list:[], st:'OFF', t:0, busy:false };
+try { if (state.intel && state.intel.buoy===undefined) state.intel.buoy = 0; if (state.intel && state.intel.tide===undefined) state.intel.tide = 0; } catch(e){}
+function buoySev(b){ const w=Math.max(b.wspd||0, (b.gst||0)*0.8), h=b.wvht||0; return (w>=18 || h>=4) ? '#ff5a5a' : (w>=10 || h>=2) ? '#ffd84a' : '#3fd0ff'; }
+function buoyMarker(b){ const parts=[]; if (b.wdir!=null && b.wspd!=null) parts.push(`WIND ${compass(b.wdir)} ${Math.round(b.wspd*1.94384)} KT`); if (b.gst!=null) parts.push(`GUST ${Math.round(b.gst*1.94384)} KT`);
+  if (b.wvht!=null) parts.push(`WAVES ${(b.wvht*3.28084).toFixed(1)} FT`); if (b.wtmp!=null) parts.push(`WATER ${Math.round(b.wtmp*9/5+32)}°F`);
+  return { type:'buoy', item:b, col:buoySev(b), icon:'⚓', title:`BUOY ${esc(b.id)}`, sub:(parts.join(' · ')||'NO RECENT READING')+' · NDBC' }; }
+async function buoyPoll(){
+  if (!state.intel.buoy || BUOY.busy) return; if (BUOY.list.length && Date.now()-BUOY.t < 20*60e3) return;
+  BUOY.busy=true; if (!BUOY.list.length) BUOY.st='LOADING…';
+  try {
+    const txt = await bigText('https://www.ndbc.noaa.gov/data/latest_obs/latest_obs.txt', 25);
+    const lines = txt.split('\n'), head = (lines.find(l=>/^#STN/i.test(l))||'').replace(/^#/,'').trim().split(/\s+/);
+    const out=[];
+    for (const l of lines){
+      if (!l || l[0]==='#') continue;
+      const v = l.trim().split(/\s+/); if (v.length<head.length) continue;
+      const row={}; head.forEach((h,i)=>row[h]=v[i]);
+      const lat=+row.LAT, lon=+row.LON; if (!isFinite(lat) || !isFinite(lon)) continue;
+      const num=x=>(x==null || x==='MM') ? null : +x;
+      out.push({ id:row.STN, lat, lon, wdir:num(row.WDIR), wspd:num(row.WSPD), gst:num(row.GST), wvht:num(row.WVHT), pres:num(row.PRES), atmp:num(row.ATMP), wtmp:num(row.WTMP), t:Date.now() });
+    }
+    if (!out.length) throw new Error('no stations parsed');
+    BUOY.list=out; BUOY.st=`${out.length} BUOYS · NDBC`;
+  } catch(e){ BUOY.st='UNAVAILABLE (NDBC DID NOT RESPOND AS EXPECTED)'; BUOY.t=Date.now()-16*60e3; BUOY.busy=false; return; }
+  BUOY.t=Date.now(); BUOY.busy=false;
+}
+async function tidePoll(){
+  if (!state.intel.tide || TIDE.busy) return; if (TIDE.list.length && Date.now()-TIDE.t < 24*3600e3) return;
+  TIDE.busy=true; if (!TIDE.list.length) TIDE.st='LOADING…';
+  try {
+    const d = await getJx('https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations.json?type=waterlevels', 25);
+    const out=(d.stations||[]).map(s=>({ id:s.id, name:String(s.name||'').toUpperCase(), lat:+s.lat, lon:+s.lng, state:s.state||'' })).filter(s=>isFinite(s.lat) && isFinite(s.lon));
+    if (!out.length) throw new Error('no stations');
+    TIDE.list=out; TIDE.st=`${out.length} TIDE STATIONS · NOAA CO-OPS`;
+  } catch(e){ TIDE.st='UNAVAILABLE (CO-OPS DID NOT RESPOND AS EXPECTED)'; TIDE.t=Date.now()-23*3600e3; TIDE.busy=false; return; }
+  TIDE.t=Date.now(); TIDE.busy=false;
+}
+function drawBuoyTide(M){
+  if (state.intel.buoy && BUOY.list.length){
+    const close=camera.position.length()-1 < 0.3;
+    for (const b of BUOY.list){ const q=scr(b.lat, b.lon, 1.0009); if (!q) continue; const col=buoySev(b);
+      octx.fillStyle=col; octx.beginPath(); octx.arc(q[0], q[1], 2.8, 0, 7); octx.fill();
+      if (close) octx.fillText('⚓ '+b.id, q[0]+7, q[1]);
+      M.push(Object.assign(buoyMarker(b), { x:q[0], y:q[1] })); }
+  }
+  if (state.intel.tide && TIDE.list.length){
+    const close=camera.position.length()-1 < 0.08;
+    for (const s of TIDE.list){ const q=scr(s.lat, s.lon, 1.0009); if (!q) continue;
+      octx.fillStyle='#9dffc4'; octx.strokeStyle='#9dffc4'; octx.lineWidth=1.1;
+      octx.beginPath(); octx.arc(q[0], q[1], 2.2, 0, 7); octx.stroke();
+      if (close) octx.fillText('〜 '+cut(s.name, 22), q[0]+6, q[1]);
+      M.push({ type:'tide', item:s, col:'#9dffc4', icon:'〜', title:esc(s.name), sub:'TIDE STATION · NOAA CO-OPS', x:q[0], y:q[1] }); }
+  }
+}
+setInterval(()=>{ if (state.intel.buoy) buoyPoll(); if (state.intel.tide) tidePoll(); }, 4000);
+try {
+  const tg2=document.getElementById('intelTg');
+  if (tg2 && !document.getElementById('buoyTog')){
+    const el=document.createElement('div'); el.id='buoyTog'; el.className='tog'; el.dataset.i='buoy';
+    el.textContent='⚓ NOAA MARINE BUOYS (WIND, WAVES, TEMP)'; el.classList.toggle('on', !!state.intel.buoy);
+    el.onclick=()=>{ state.intel.buoy = state.intel.buoy ? 0 : 1; el.classList.toggle('on', !!state.intel.buoy); try { buoyPoll(); } catch(e){} };
+    tg2.appendChild(el);
+    const el2=document.createElement('div'); el2.id='tideTog'; el2.className='tog'; el2.dataset.i='tide';
+    el2.textContent='〜 NOAA TIDE STATIONS (LOCATIONS)'; el2.classList.toggle('on', !!state.intel.tide);
+    el2.onclick=()=>{ state.intel.tide = state.intel.tide ? 0 : 1; el2.classList.toggle('on', !!state.intel.tide); try { tidePoll(); } catch(e){} };
+    tg2.appendChild(el2);
+    const stat=document.createElement('div'); stat.id='buoyStat'; stat.style.cssText='color:#6fae88;font-size:10px;margin:2px 0 8px';
+    tg2.appendChild(stat);
+    setInterval(()=>{ const t=`⚓ ${BUOY.st} · 〜 ${TIDE.st} · PUBLIC NOAA FEEDS, MAY CHANGE OR GO DOWN WITHOUT NOTICE`; if (stat.textContent!==t) stat.textContent=t; }, 3000);
+  }
+} catch(e){ console.warn('buoy/tide toggle', e); }
 
 /* ==================== MASTER CONTROL PANEL: every toggle, gathered in one dashboard ====================
    Purely additive: nothing below modifies any existing element, handler or CSS rule. Every control in
