@@ -320,7 +320,14 @@ body.ops #left,body.ops #tele,body.ops #legend,body.ops #shipLegend,body.ops #in
 #menu #zoomBox button{width:auto;height:calc(100% - 6px);min-width:56px;padding:0 14px;font:700 31px/1 var(--mono)!important;color:#3fd0ff;background:rgba(0,20,10,.75);border:2px solid rgba(56,255,139,.5);border-radius:5px;letter-spacing:.06em}
 #menu #zoomBox button:hover{background:rgba(56,255,139,.18);color:#fff}
 #menu #zAlt{writing-mode:horizontal-tb;transform:none;margin:0 0 0 6px;font-size:16px;color:#8fbfa3;white-space:nowrap}
-@media (max-width:1150px){ #menu #zoomBox button{font-size:24px!important;min-width:40px;padding:0 8px} #menu #zAlt{display:none} }
+#menu #zoomBox .clock{display:flex;flex-direction:column;justify-content:center;text-align:left;margin-left:12px;padding-left:12px;border-left:1px solid rgba(56,255,139,.35);white-space:nowrap;line-height:1.15}
+#menu #zoomBox .clock span{font-size:16px} #menu #zoomBox .clock small{font-size:11px}
+#menu #zoomBox button.zReg{font-size:22px!important;color:#ff8a8a;border-color:rgba(255,106,106,.55)} #menu #zoomBox button.zReg:hover{background:rgba(255,106,106,.18);color:#fff}
+/* the menu bar steps down in size so tabs, ⌂ USA UKRAINE IRAN + − 3D, ALT and the clock always fit on one line */
+@media (max-width:3100px){ #menu .mnB{padding:0 9px} #menu #zoomBox{gap:4px} #menu #zoomBox button{padding:0 10px;min-width:48px} }
+@media (max-width:2600px){ #menu .mnB{font-size:25px;letter-spacing:.05em;padding:0 7px} #menu #zoomBox button{font-size:24px!important} #menu #zoomBox button.zReg{font-size:17px!important} #menu #zAlt{font-size:13px} #menu #zoomBox .clock span{font-size:13px} #menu #zoomBox .clock{margin-left:6px;padding-left:8px} }
+@media (max-width:2100px){ #menu .mnB{font-size:19px;letter-spacing:.03em;padding:0 5px} #menu .mnB i{font-size:11px} #menu #zoomBox button{font-size:19px!important;min-width:34px;padding:0 7px} #menu #zoomBox button.zReg{font-size:14px!important;padding:0 6px} #menu #zAlt{display:none} }
+@media (max-width:1600px){ #menu .mnB{font-size:15px;padding:0 4px} #menu .mnB i{display:none} #menu #zoomBox button{font-size:15px!important;min-width:28px;padding:0 5px} #menu #zoomBox button.zReg{font-size:12px!important} #menu #zoomBox .clock small{display:none} }
 #left .sec{margin:6px;padding:0 14px 12px;border:2px solid rgba(157,255,196,.38);border-radius:8px;background:rgba(0,18,10,.62);font-family:var(--mono);font-size:var(--fsB);color:#d8f5e2}
 #left .sec[data-tab="view"]{--st:#38ff8b} #left .sec[data-tab="air"]{--st:#3fd0ff} #left .sec[data-tab="sea"]{--st:#4f8cff} #left .sec[data-tab="space"]{--st:#c38bff}
 #left .sec[data-tab="sky"]{--st:#ffd84a} #left .sec[data-tab="intel"]{--st:#ffb347} #left .sec[data-tab="assess"]{--st:#ff5a6e} #left .sec[data-tab="warn"]{--st:#ffd84a}
@@ -651,7 +658,7 @@ setTimeout(()=>{ if (!window.__aegisStarted){ const l=document.getElementById('b
 <div id="alerts"></div>
 <div id="keyBox" title="What the shapes and colours on the map mean. Click the header to fold it away"><div id="keyHd"><span>▣ MAP KEY</span><small id="keyTg">▾ HIDE</small></div><div id="legend"><span class="kL">SHAPE = WHAT IT IS</span><span>● SATELLITE</span><span>◆ AIRCRAFT</span><span>■ VESSEL</span><span class="kL">COLOUR = WHO IT IS (AIRCRAFT &amp; SATELLITES)</span><span><i style="background:var(--t0)"></i>COMMERCIAL</span><span><i style="background:var(--t1)"></i>CIVIL GOV · NAV · CREWED</span><span><i style="background:var(--t2)"></i>MILITARY</span><span><i style="background:var(--t3)"></i>RECON SAT · AIR EMERGENCY</span></div>
 <div id="shipLegend"></div></div>
-<div id="zoomBox"><button id="goHome" title="Fly to my home [H]" style="font-size:20px">⌂</button><button id="goUSA" title="Fly to the USA [U]" style="font-size:13px">USA</button><button id="zIn" title="Zoom in (+)">+</button><button id="zOut" title="Zoom out (−)">−</button><button id="z3d" title="Tilt to a 3D horizon view when close [T]" style="font-size:15px">3D</button><span id="zAlt"></span></div>
+<div id="zoomBox"><button id="goHome" title="Fly to my home [H]" style="font-size:20px">⌂</button><button id="goUSA" title="Fly to the USA [U]" style="font-size:13px">USA</button><button id="goUA" class="zReg" title="Fly to Ukraine: the front lines and the conflict headlines pinned there">UKRAINE</button><button id="goIR" class="zReg" title="Fly to Iran and the Strait of Hormuz: the conflict headlines pinned there">IRAN / HORMUZ</button><button id="zIn" title="Zoom in (+)">+</button><button id="zOut" title="Zoom out (−)">−</button><button id="z3d" title="Tilt to a 3D horizon view when close [T]" style="font-size:15px">3D</button><span id="zAlt"></span></div>
 <div id="imgCredit">IMAGERY: ESRI, MAXAR, EARTHSTAR GEOGRAPHICS · LABELS: ESRI</div>
 <div id="intelLegend"></div>
 <div id="pp" class="panel hidden"><div class="ich"><span id="ppT"></span><span><button id="ppEl" title="Minimum elevation above the horizon">MIN EL 30°</button> <button id="ppX">✕</button></span></div><canvas id="ppC" width="1080" height="150"></canvas><div id="ppS"></div><div id="ppL"></div><div id="ppN"></div></div>
@@ -3241,6 +3248,7 @@ function buildFeed(){
   if (state.intel.loiter) for (const l of intel.loiter.filter(l=>l.kind!=='HOLDING').slice(0,3)) it.push(loiterMarker(l));
   if (state.intel.choke) for (const c of intel.chokes.filter(chokeQueue).slice(0,2)) it.push(chokeMarker(c));
   if (state.intel.events) for (const e of intel.events.filter(e=>e.level==='red'||e.level==='orange'||(e.mag||0)>=4.5||e.src==='NASA EONET').sort((a,b)=>b.t-a.t).slice(0,8)) it.push(evMarker(e));
+  try { if (state.intel.news && NEWS && NEWS.list.length) for (const n of NEWS.list.filter(n=>(n.indep||1)>=2 && now-n.t<12*3600e3).slice(0,5)) it.push(newsMarker(n)); } catch(e){}   // corroborated headlines only
   feedList=it;
   const html = it.map((m,i)=>`<div class="if" data-n="${i}" style="border-color:${m.col}"><i style="color:${m.col}">${m.icon}</i><b>${esc(m.title)}</b><span></span><small>${esc(m.sub)}</small></div>`).join('') || '<div style="color:#4f8a68">NOTHING TO REPORT IN THE ENABLED LAYERS</div>';
   if (html!==feedHTML){ feedHTML=html; $('ifeed').innerHTML=html; }
@@ -3272,6 +3280,7 @@ function openIntel(m){
   else if (m.type==='zone') flyTo(it.lat, it.lon, clamp(it.km/RE*4, 0.03, 1.2));
   else if (NX_FLY && NX_FLY[m.type]) flyTo(it.lat, it.lon, NX_FLY[m.type]);
   else if (m.type==='conj'){ const a=satBy(it.a)||satBy(it.b); if (a) select(a); intel.selConj=it; }
+  else if (m.type==='news') flyTo(it.lat, it.lon, 0.3);
   renderCard();
 }
 function renderCard(){
@@ -5134,7 +5143,16 @@ function goHome(){
   flyTo(LU.home.lat, LU.home.lon, 0.0016);
 }
 function goUSA(){ if (ORB.on) stopOrbit(); if (TOUR.on) stopTour(); if (FOL && FOL.chase) stopChase(); flyTo(39.5, -98.35, 0.75); }
-$('goHome').onclick = goHome; $('goUSA').onclick = goUSA;
+// conflict regions: fly there, make sure the conflict-news layer is on, and say what is pinned there
+function goRegion(lat, lon, alt, name, box){ if (ORB.on) stopOrbit(); if (TOUR.on) stopTour(); if (FOL && FOL.chase) stopChase();
+  const t=document.querySelector('#intelTg .tog[data-i="news"]'); if (t && !state.intel.news) t.click();
+  flyTo(lat, lon, alt);
+  try { const now=Date.now(), L=(typeof NEWS!=='undefined' && NEWS ? NEWS.list : []).filter(n=>now-n.t<24*3600e3 && n.lat>=box[0] && n.lat<=box[1] && n.lon>=box[2] && n.lon<=box[3]), v=L.filter(n=>(n.indep||1)>=2).length;
+    intelToast('#ff6a6a', '✦', name, L.length ? `${L.length} conflict headline${L.length>1 ? 's' : ''} pinned here in the last 24 h, ${v} of them reported by 2+ independent outlets. Click any ✦ marker for the full story, every outlet that carried it and a GDELT cross-check.` : 'No conflict headlines pinned here yet. The news feed refreshes every 15 minutes.'); } catch(e){}
+}
+function goUA(){ goRegion(48.4, 35.8, 0.32, 'UKRAINE · FRONT LINES', [44, 53, 22, 41]); }
+function goIR(){ goRegion(29.5, 54.0, 0.45, 'IRAN · STRAIT OF HORMUZ', [24, 40, 43, 64]); }
+$('goHome').onclick = goHome; $('goUSA').onclick = goUSA; $('goUA').onclick = goUA; $('goIR').onclick = goIR;
 addEventListener('keydown', e=>{
   if (e.target.tagName==='INPUT') return;
   if (e.key==='h' || e.key==='H') goHome(); else if (e.key==='u' || e.key==='U') goUSA(); else if (e.key==='Escape' && ORB.on) stopOrbit();
@@ -5857,17 +5875,30 @@ function cardDr(m, row, L2){
       row('MEANS', 'A FAA-RECOGNISED IDENTIFICATION AREA / FIXED SITE FOR MODEL AIRCRAFT: EXPECT RC AIRCRAFT AT LOW LEVEL', 1); }
     row('WHERE', `${fmtLat(f.lat)} ${fmtLon(f.lon)}`); row('SOURCE', 'FAA UAS DATA DELIVERY SYSTEM (ADDS)');
   } else if (m.type==='news'){
-    row('SOURCE', esc(it.src||'?') + (it.corroborated ? ` · ${it.srcN} OUTLETS REPORTING THE SAME STORY` : ' · SINGLE OUTLET SO FAR'));
+    const [vl, vc]=nwVer(it), k=it.indep||1, g=NWGD.get(it.id), O=it.outlets || [{ src:it.src, url:it.url, title:it.title, t:it.t }];
+    row('VERIFICATION', `<b style="color:${vc}">${vl}</b> · ${k} INDEPENDENT OUTLET${k>1 ? 'S' : ''}${it.wire ? ` (+${it.wire} NEAR-IDENTICAL COP${it.wire>1 ? 'IES' : 'Y'} OF THE SAME WIRE TEXT, COUNTED ONCE)` : ''}${g && g.st==='ok' && g.other.length ? ` · ${g.other.length} MORE SITE${g.other.length>1 ? 'S' : ''} FOUND IN GDELT` : ''}`, 1);
+    row('OUTLETS', O.slice(0, 12).map(o=>{ const u=safeUrl(o.url); return `<div>${u ? `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(o.src||'?')} ↗</a>` : esc(o.src||'?')} <span style="color:#a8b8a0">${esc(cut(o.title, 110))}</span> <span style="color:#4f8a68">· ${agoShort(o.t)}</span></div>`; }).join('') + (O.length>12 ? `<div style="color:#4f8a68">+${O.length-12} MORE</div>` : ''), 1);
+    row('CROSS-CHECK', !g || g.st==='…' ? 'SEARCHING GDELT (A SEPARATE INDEX OF WORLD NEWS) FOR THE SAME STORY…'
+      : g.st==='err' ? `GDELT CHECK FAILED: ${esc(g.err)}`
+      : g.n ? `GDELT: ${g.n} ARTICLE${g.n>1 ? 'S' : ''} FROM ${g.doms.length} SITE${g.doms.length>1 ? 'S' : ''} IN 48 H, ${g.other.length} NOT ALREADY LISTED ABOVE <span style="color:#4f8a68">(SEARCHED: ${esc(g.q)})</span>` + g.arts.slice(0, 6).map(a=>{ const u=safeUrl(a.url); return `<div>${u ? `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(a.domain)} ↗</a>` : esc(a.domain)} <span style="color:#a8b8a0">${esc(cut(a.title, 100))}</span></div>`; }).join('')
+      : `GDELT FOUND NO MATCHING ARTICLES IN 48 H <span style="color:#4f8a68">(SEARCHED: ${esc(g.q)})</span>`, 1);
+    if (!g) setTimeout(()=>nwGd(it), 0);
     row('CATEGORY', esc(it.cat||'CONFLICT'));
     row('PUBLISHED', `${utcTxt(it.t)} · ${agoShort(it.t)}`);
     row('PINNED AT', `${esc(it.place)} (THE FIRST PLACE NAMED IN THE HEADLINE: APPROXIMATE, NOT THE EXACT SPOT)`, 1);
     if (it.spike) row('VOLUME', '<b style="color:#ff2b4e">▲ HEADLINE VOLUME FOR THIS PLACE IS WELL ABOVE ITS RECENT BASELINE</b>', 1);
-    row('NOTE', 'HEADLINES FROM GOOGLE NEWS, CLUSTERED BY WORDING AND PLACE: REPORTS, NOT VERIFIED EVENTS. OPEN THE ARTICLE TO READ IT.', 1);
+    row('NOTE', 'HEADLINES COME FROM GOOGLE NEWS AND ARE GROUPED BY WORDING AND PLACE. VERIFIED MEANS 3 OR MORE OUTLETS REPORTED IT INDEPENDENTLY (OR 2 PLUS OTHER SITES IN GDELT): REPORTS AGREE, NOT PROOF THE EVENT HAPPENED AS DESCRIBED. SINGLE-SOURCE STORIES ARE DRAWN DIMMER AND CANNOT RAISE A WARNING ON THEIR OWN.', 1);
+    L2.push('<div style="margin-top:4px"><button data-c="nwgd">↻ RE-CHECK IN GDELT</button> <button data-c="nwask">◆ ASK THE ANALYST ABOUT THIS STORY</button></div>');
   }
 }
 
 /* ---- conflict and defence headlines, clustered by place and wording across outlets and categories, with a per-place volume baseline for surge detection (Google News RSS, every 15 min) ---- */
 var NEWS = { list:[], clusters:[], t:0, st:'…', busy:false, P:null, base:new Map() };
+var NWGD = new Map();   // story id → GDELT cross-check { st:'…'|'ok'|'err', q, n, doms, other, arts, err, t }
+const nwDom = u => { try { return new URL(u).hostname.replace(/^www\./, '').toLowerCase(); } catch(e){ return ''; } };
+// verification: VERIFIED = 3+ independent outlets (or 2 plus 2+ other sites in GDELT); CORROBORATED = 2 (or 1 plus GDELT); else SINGLE SOURCE
+function nwVer(n){ const g=NWGD.get(n.id), x=g && g.st==='ok' ? g.other.length : 0, k=n.indep||1;
+  return k>=3 || (k>=2 && x>=2) ? ['VERIFIED', '#38ff8b'] : k>=2 || x>=2 ? ['CORROBORATED', '#ffd34d'] : ['SINGLE SOURCE', '#ff8c2e']; }
 const NEWS_GAZ = [['STRAIT OF HORMUZ',26.6,56.3],['HORMUZ',26.6,56.3],['GAZA',31.45,34.4],['WEST BANK',31.95,35.25],['BEIRUT',33.89,35.5],['HEZBOLLAH',33.3,35.5],['HAMAS',31.45,34.4],['HOUTHIS?',15.4,44.2],
   ['KYIV',50.45,30.52],['KHARKIV',49.99,36.23],['ODESA',46.48,30.72],['ODESSA',46.48,30.72],['DONETSK',48.0,37.8],['DONBAS',48.2,38.0],['ZAPORIZHZHIA',47.84,35.14],['KHERSON',46.64,32.61],['CRIMEA',45.2,34.2],['SEVASTOPOL',44.6,33.5],
   ['BLACK SEA',43.4,34.0],['RED SEA',20,38.5],['BAB EL-MANDEB',12.6,43.3],['GULF OF ADEN',12.5,47.5],['PERSIAN GULF',27,51.5],['TAIWAN STRAIT',24.5,119.5],['SOUTH CHINA SEA',13,114],['EAST CHINA SEA',29,125],['BALTIC SEA',57,19],
@@ -5893,22 +5924,23 @@ function newsPlaces(){
     L.push([c.name, sa/n, so/n, new RegExp('\\b'+c.name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b')]); }
   NEWS.P={ list:L, c:!!geo.countries }; return L;
 }
-const newsMarker = n => ({ type:'news', item:n, col: n.spike ? '#ff2b4e' : '#ff6a6a', icon: n.spike ? '▲' : '✦', title:n.title.toUpperCase(), sub:`${String(n.src||'').toUpperCase()}${n.corroborated?' +'+(n.srcN-1)+' MORE OUTLET'+(n.srcN>2?'S':''):''} · ${agoShort(n.t)} · ${n.place}${n.spike?' · SURGE':''}` });
+const newsMarker = n => ({ type:'news', item:n, col: n.spike ? '#ff2b4e' : (n.indep||1)<2 ? '#c98a8a' : '#ff6a6a', icon: n.spike ? '▲' : '✦', title:n.title.toUpperCase(), sub:`${nwVer(n)[0]} · ${String(n.src||'').toUpperCase()}${(n.srcN||1)>1 ? ' +'+(n.srcN-1)+' MORE OUTLET'+(n.srcN>2 ? 'S' : '') : ''} · ${agoShort(n.t)} · ${n.place}${n.spike ? ' · SURGE' : ''}` });
 async function pollNews(force){
   if (!state.intel.news || NEWS.busy || (!force && Date.now()-NEWS.t < 15*60e3)) return;
   NEWS.busy=true; NEWS.t=Date.now(); if (!NEWS.list.length) NEWS.st='LOADING';
   try {
-    const P=newsPlaces(), raw=[];
+    const P=newsPlaces(), raw=[], skip={ lang:0, retro:0, place:0, all:0 };
     for (const [cat, q] of NEWS_Q){
       let x; try { x=new DOMParser().parseFromString(await getT('https://news.google.com/rss/search?hl=en-US&gl=US&ceid=US:en&q='+encodeURIComponent(q), 25000), 'application/xml'); } catch(e){ continue; }
       for (const it of x.getElementsByTagName('item')){
         const tx=n=>{ const e=it.getElementsByTagName(n)[0]; return e ? e.textContent.trim() : ''; };
-        const full=tx('title'), src=tx('source'), title=src && full.endsWith(' - '+src) ? full.slice(0, -(src.length+3)) : full;
-        if (!title || /[^\x20-\x7E\u00C0-\u017F\u2010-\u203A]/.test(title)) continue;   // English headlines only
-        const T=title.toUpperCase(); if (NEWS_RETRO.test(T)) continue;   // anniversary / retrospective pieces, not breaking events
+        const full=tx('title'), src=tx('source'), title=src && full.endsWith(' - '+src) ? full.slice(0, -(src.length+3)) : full, se=it.getElementsByTagName('source')[0];
+        skip.all++;
+        if (!title || /[^\x20-\x7E\u00C0-\u017F\u2010-\u203A]/.test(title)){ skip.lang++; continue; }   // English headlines only
+        const T=title.toUpperCase(); if (NEWS_RETRO.test(T)){ skip.retro++; continue; }   // anniversary / retrospective pieces, not breaking events
         let best=null, bi=1e9; for (const p of P){ const i=T.search(p[3]); if (i>=0 && i<bi){ bi=i; best=p; } }
-        if (!best) continue;
-        raw.push({ id:tx('guid')||tx('link'), title, src, url:tx('link'), t:Date.parse(tx('pubDate')), cat, place:best[0], plat:best[1], plon:best[2] });
+        if (!best){ skip.place++; continue; }   // nowhere to pin it on the globe
+        raw.push({ id:tx('guid')||tx('link'), title, src, dom:se ? nwDom(se.getAttribute('url')||'') : '', url:tx('link'), t:Date.parse(tx('pubDate')), cat, place:best[0], plat:best[1], plon:best[2] });
       }
     }
     // cluster: same place, within 8 h, similar wording across different outlets/categories = one corroborated story (several independent outlets, not one echoed)
@@ -5916,10 +5948,15 @@ async function pollNews(force){
     const clusters=[];
     for (const r of raw){
       const tok=newsTok(r.title);
-      const hit=clusters.find(c=>c.place===r.place && Math.abs(c.t-r.t)<8*3600e3 && newsSim(tok, c.tok)>=0.32);
+      r.tok=tok; const hit=clusters.find(c=>c.place===r.place && Math.abs(c.t-r.t)<8*3600e3 && c.items.some(x=>newsSim(tok, x.tok)>=0.32));   // against every headline already in the story, not just the first
       if (hit){ hit.srcs.add(r.src); hit.items.push(r); if (r.t>hit.t){ hit.title=r.title; hit.t=r.t; hit.url=r.url; } if (!hit.cats.includes(r.cat)) hit.cats.push(r.cat); }
       else clusters.push({ title:r.title, src:r.src, url:r.url, t:r.t, place:r.place, plat:r.plat, plon:r.plon, cats:[r.cat], srcs:new Set([r.src]), tok, items:[r] });
     }
+    // every outlet that carried each story is kept, with its own link; outlets running near-identical wire text count once, so echoes are not mistaken for independent confirmation
+    for (const c of clusters){ const per=new Map(); for (const r of c.items) if (!per.has(r.src || r.dom || r.url)) per.set(r.src || r.dom || r.url, r);
+      const outs=[...per.values()], grp=[];
+      for (const r of outs){ const tk=newsTok(r.title), g=grp.find(g=>newsSim(tk, g)>=0.8); if (!g) grp.push(tk); }
+      c.outlets=outs.map(r=>({ src:r.src, dom:r.dom, url:r.url, title:r.title, t:r.t })); c.indep=grp.length; c.wire=outs.length-grp.length; }
     // escalation: this poll's story count per place against a slow-moving baseline (same idea as the unusual-activity detector, simplified for bursty news volume)
     const now=Date.now(), cnt=new Map(); for (const c of clusters) cnt.set(c.place, (cnt.get(c.place)||0)+1);
     for (const [place, n] of cnt){
@@ -5931,22 +5968,43 @@ async function pollNews(force){
     const used=new Map(), out=[];
     for (const c of clusters.sort((a,b)=>b.t-a.t).slice(0,80)){
       const k=used.get(c.place)||0; used.set(c.place, k+1); const ang=k*2.4, r=k ? 0.3*Math.sqrt(k) : 0;   // several stories about one place fan out so each can be clicked
-      out.push({ id:c.items[0].id, title:c.title, src:c.src, url:c.url, t:c.t, place:c.place, cat:c.cats.join('/'), corroborated:c.srcs.size>=2, srcN:c.srcs.size, spike:!!c.spike,
+      out.push({ id:c.items[0].id, title:c.title, src:c.src, url:c.url, t:c.t, place:c.place, cat:c.cats.join('/'), corroborated:c.indep>=2, srcN:c.srcs.size, indep:c.indep, wire:c.wire, outlets:c.outlets, spike:!!c.spike,
         lat:c.plat+r*Math.sin(ang), lon:c.plon+r*Math.cos(ang)/Math.max(Math.cos(c.plat*DEG), 0.3) });
     }
     NEWS.list=out; NEWS.clusters=clusters;
-    NEWS.st=`${out.length} STORIES FROM ${raw.length} HEADLINES · ${out.filter(o=>o.corroborated).length} MULTI-OUTLET${out.some(o=>o.spike)?' · '+out.filter(o=>o.spike).length+' SURGING':''} · GOOGLE NEWS`;
+    const vc=k=>out.filter(o=>nwVer(o)[0]===k).length, nOut=new Set(raw.map(r=>r.src || r.dom)).size;
+    NEWS.skip=skip; NEWS.nOut=nOut;
+    NEWS.st=`${out.length} STORIES FROM ${raw.length} HEADLINES, ${nOut} OUTLETS · ${vc('VERIFIED')} VERIFIED · ${vc('CORROBORATED')} CORROBORATED · ${vc('SINGLE SOURCE')} SINGLE-SOURCE${out.some(o=>o.spike)?' · '+out.filter(o=>o.spike).length+' SURGING':''} · GOOGLE NEWS (${skip.place} WITH NO PLACE NAME, ${skip.lang} NON-ENGLISH SKIPPED)`;
   } catch(e){ NEWS.st='UNAVAILABLE'; NEWS.t=Date.now()-12*60e3; }
   NEWS.busy=false;
 }
 function drawNews(M){
   if (!state.intel.news) return; const close=camera.position.length()-1 < 0.6;
   for (const n of NEWS.list){ const q=scr(n.lat, n.lon, 1.0008); if (!q) continue; const fresh=Date.now()-n.t < 3*3600e3;
-    octx.fillStyle = n.spike ? '#ff2b4e' : fresh ? '#ff6a6a' : '#c98a8a'; octx.fillText(n.spike ? '▲' : '✦', q[0]-4, q[1]);
-    if (close) octx.fillText(cut(n.title.toUpperCase(), 44) + (n.corroborated ? ' ('+n.srcN+'×)' : ''), q[0]+8, q[1]);
+    const one=(n.indep||1)<2; octx.fillStyle = n.spike ? '#ff2b4e' : one ? '#9c7a7a' : fresh ? '#ff6a6a' : '#c98a8a'; octx.fillText(n.spike ? '▲' : '✦', q[0]-4, q[1]);
+    if (close) octx.fillText(cut(n.title.toUpperCase(), 44) + (one ? ' (1 SOURCE)' : ' ('+n.indep+' SOURCES)'), q[0]+8, q[1]);
     M.push(Object.assign(newsMarker(n), { x:q[0], y:q[1] })); }
 }
 setTimeout(()=>pollNews(), 5000); setInterval(()=>pollNews(), 60e3);
+// GDELT cross-check for one story: an independent index of world news, searched for the same place and key words over 48 h (on demand, when a story card opens)
+async function nwGd(n, force){
+  const c=NWGD.get(n.id); if (c && (c.st==='…' || (!force && Date.now()-c.t<30*60e3))) return;
+  const pw=String(n.place||'').toLowerCase(), pl=new Set(pw.toUpperCase().split(/\s+/));
+  const kw=[...newsTok(n.title)].filter(w=>!pl.has(w) && !/^\d+$/.test(w)).sort((a,b)=>b.length-a.length).slice(0,3).map(w=>w.toLowerCase());
+  const q=(pw.includes(' ') ? `"${pw}"` : pw)+' '+kw.join(' ');
+  const e={ st:'…', q, t:Date.now() }; NWGD.set(n.id, e);
+  try { const w=6000-(Date.now()-(NWGD.last||0)); if (w>0) await new Promise(r=>setTimeout(r, w)); NWGD.last=Date.now();   // GDELT allows one query every 5 s
+    const j=await getJx('https://api.gdeltproject.org/api/v2/doc/doc?query='+encodeURIComponent(q+' sourcelang:english')+'&mode=artlist&format=json&maxrecords=75&sort=datedesc&timespan=2d', 25);
+    const arts=(j && j.articles) || [], own=new Set((n.outlets||[]).map(o=>o.dom).filter(Boolean)), doms=new Map();
+    for (const a of arts){ const d=String(a.domain||nwDom(a.url||'')).replace(/^www\./, '').toLowerCase(); if (d && !doms.has(d)) doms.set(d, { title:a.title||'', domain:d, url:a.url||'', mine:own.has(d) }); }
+    const L=[...doms.values()];
+    Object.assign(e, { st:'ok', n:arts.length, doms:L.map(a=>a.domain), other:L.filter(a=>!a.mine).map(a=>a.domain), arts:L.filter(a=>!a.mine).slice(0,8), t:Date.now() });
+  } catch(err){ Object.assign(e, { st:'err', err:String((err && err.message) || err || '').slice(0, 80), t:Date.now()-25*60e3 }); }
+  if (card.m && card.m.type==='news' && card.m.item.id===n.id) renderCard();
+}
+$('icB').addEventListener('click', e=>{ const c=e.target.dataset && e.target.dataset.c, m=card.m; if (!m || m.type!=='news' || (c!=='nwgd' && c!=='nwask')) return; const it=m.item;
+  if (c==='nwgd'){ nwGd(it, true); renderCard(); return; }
+  if (typeof aiGo==='function'){ aiGo(); aiAsk(`Assess this news story for me: "${it.title}" (pinned at ${it.place}). Carried by: ${(it.outlets||[it]).map(o=>o.src).filter(Boolean).slice(0,8).join(', ')}. Verification: ${nwVer(it)[0]} (${it.indep||1} independent outlet${(it.indep||1)>1 ? 's' : ''}). Is it credible, what is the context, and what other live data backs it up or contradicts it? Check related data with the tools first.`); } });
 
 /* ==================== launches seen from home · storm cells with ETA · stations crossing the Sun/Moon · overnight flyover log ==================== */
 function destPt(lat, lon, brg, km){ const d=km/RE, p1=lat*DEG, l1=lon*DEG, b=brg*DEG;
@@ -7305,9 +7363,9 @@ function iwEval(){
       if (v>=4 && v>=2*lam && p<0.005) add({ id:'nwv:'+k, cat:k==='OUTAGE' || k==='CYBER' ? 'OUTAGE' : 'SECURITY', scope:'state', sev:2, title:`${IW.newsSt.toUpperCase()}: ${k} STORIES ${(v/lam).toFixed(1)}× NORMAL`, ev:`${v} distinct stories in 24 h vs ${lam.toFixed(1)} usual (${old.length}-day baseline).`, src:'GOOGLE NEWS' }); } }
   for (const c of IW.nat.filter(c=>now-c.t<=12*3600e3 && c.srcs.size>=3).slice(0,6)){ const n=c.srcs.size; const grave=/ACTIVE SHOOTER|MASS SHOOTING|TERROR|BOMBING|EXPLOSION|SUBSTATION|POWER GRID|NATIONWIDE|911/i.test(c.title);
     add({ id:'nat:'+c.kind+':'+[...c.tok].slice(0,4).join('-'), cat:c.kind==='OUTAGE' || c.kind==='CYBER' ? 'OUTAGE' : c.kind==='HAZMAT' ? 'HAZARD' : 'SECURITY', scope:'us', sev:n>=4 && grave ? 2 : 1, title:`US · ${c.kind}: ${cut(c.title.toUpperCase(), 90)}`, ev:`${n} outlets (${[...c.srcs].slice(0,4).join(', ')}).`, src:'GOOGLE NEWS', t:c.t, url:c.url }); }
-  if (typeof NEWS!=='undefined' && NEWS && NEWS.list.length){ const esc8=NEWS.list.filter(n=>now-n.t<6*3600e3 && /NUCLEAR|BALLISTIC|ICBM|HYPERSONIC|MOBILI[SZ]|DECLARES? WAR|MARTIAL LAW|INVASION|INVADES?|MASS CASUALT/i.test(n.title)), by=new Map();
+  if (typeof NEWS!=='undefined' && NEWS && NEWS.list.length){ const esc8=NEWS.list.filter(n=>now-n.t<6*3600e3 && (n.indep||1)>=2 && /NUCLEAR|BALLISTIC|ICBM|HYPERSONIC|MOBILI[SZ]|DECLARES? WAR|MARTIAL LAW|INVASION|INVADES?|MASS CASUALT/i.test(n.title)), by=new Map();
     for (const n of esc8){ if (!by.has(n.place)) by.set(n.place, []); by.get(n.place).push(n); }
-    for (const [pl, L] of by){ const srcs=new Set(L.map(n=>n.src)); add({ id:'cf:'+pl, cat:'CONFLICT', scope:'world', sev:srcs.size>=3 ? 2 : 1, title:`ESCALATION LANGUAGE: ${pl}`, ev:`${L.length} headline${L.length>1 ? 's' : ''} in 6 h from ${srcs.size} outlet${srcs.size>1 ? 's' : ''}: “${cut(L[0].title, 110)}”`, src:'GOOGLE NEWS', lat:L[0].lat, lon:L[0].lon, t:L[0].t, url:L[0].url }); }
+    for (const [pl, L] of by){ const srcs=new Set(L.flatMap(n=>(n.outlets||[n]).map(o=>o.src))), v=L.some(n=>(n.indep||1)>=3); add({ id:'cf:'+pl, cat:'CONFLICT', scope:'world', sev:v || srcs.size>=4 ? 2 : 1, title:`ESCALATION LANGUAGE: ${pl}`, ev:`${L.length} corroborated stor${L.length>1 ? 'ies' : 'y'} in 6 h from ${srcs.size} outlets (${[...srcs].slice(0,4).join(', ')}): “${cut(L[0].title, 110)}”`, src:'GOOGLE NEWS', lat:L[0].lat, lon:L[0].lon, t:L[0].t, url:L[0].url }); }
     const pc=new Map(); for (const n of NEWS.list) if (now-n.t<6*3600e3) pc.set(n.place, (pc.get(n.place)||0)+1);
     for (const [pl, n] of pc) if (n>=8 && !by.has(pl)){ const f=NEWS.list.find(x=>x.place===pl); add({ id:'cfv:'+pl, cat:'CONFLICT', scope:'world', sev:1, title:`HEAVY COVERAGE: ${pl} (${n} HEADLINES IN 6 H)`, ev:`Latest: “${cut(f.title, 110)}”`, src:'GOOGLE NEWS', lat:f.lat, lon:f.lon, t:f.t, url:f.url }); } }
   // --- GDELT: a country-level spike in unrest/conflict article coverage, corroborated by outlet count
@@ -7430,7 +7488,8 @@ function iwUI(){
 $('iwOut').addEventListener('click', e=>{ if (e.target.closest('a') || e.target.closest('summary')) return;
   const f=e.target.closest('[data-f]'); if (f){ IW.flt=f.dataset.f; lsS('aegis.iwFlt', IW.flt); iwUI(); return; }
   const ho=e.target.closest('[data-hot]'); if (ho){ const x=IW.hot[+ho.dataset.hot]; if (x) flyTo(x.lat, x.lon, 0.5); return; }
-  const d=e.target.closest('[data-iw]'); if (!d) return; const x=IW.list.find(v=>v.id===d.dataset.iw); if (x && x.lat!=null && isFinite(x.lat)) flyTo(x.lat, x.lon, x.scope==='home' ? 0.02 : 0.3); });
+  const d=e.target.closest('[data-iw]'); if (!d) return; const x=IW.list.find(v=>v.id===d.dataset.iw); if (x && x.lat!=null && isFinite(x.lat)) flyTo(x.lat, x.lon, x.scope==='home' ? 0.02 : 0.3);
+  if (x && x.url && /^cf/.test(x.id) && typeof NEWS!=='undefined'){ const n=NEWS.list.find(n=>n.url===x.url || (n.outlets||[]).some(o=>o.url===x.url)); if (n) openIntel(newsMarker(n)); } });
 $('iwBar').addEventListener('click', iwGo); { const tb=document.querySelector('#ltabs button[data-tab="warn"]'); if (tb) tb.addEventListener('click', ()=>setTimeout(iwUI, 0)); }
 setTimeout(iwTick, 15e3); setInterval(iwTick, 60e3); iwBarUI();
 
@@ -7694,7 +7753,8 @@ function setBuild(){
 try { setBuild(); } catch(e){ console.warn('settings: build failed', e); }
 
 menuBuild();
-{ const z=$('zoomBox'), m=$('menu'); if (z && m) m.appendChild(z); }   // ⌂ USA + − 3D sit in the menu bar, right of SETTINGS
+{ const z=$('zoomBox'), m=$('menu'); if (z && m) m.appendChild(z); }
+{ const c=document.querySelector('#topbar .clock'), z=$('zoomBox'); if (c && z) z.appendChild(c); }   // the UTC clock and REAL TIME label sit right of ALT   // ⌂ USA + − 3D sit in the menu bar, right of SETTINGS
 { const mn=$('lpMin'), mx=$('lpX'), su=$('lpScrollUp'), sd=$('lpScrollDn'); if (mn) mn.addEventListener('click', e=>{ e.stopPropagation(); $('left').classList.toggle('lpMin'); }); if (mx) mx.addEventListener('click', e=>{ e.stopPropagation(); $('left').classList.add('lpClosed'); document.querySelectorAll('#menu .mn').forEach(m=>m.classList.remove('on')); });
   if (su) su.addEventListener('click', e=>{ e.stopPropagation(); $('left').scrollBy({ top:-260, behavior:'smooth' }); });
   if (sd) sd.addEventListener('click', e=>{ e.stopPropagation(); $('left').scrollBy({ top:260, behavior:'smooth' }); }); }
@@ -7841,7 +7901,7 @@ function iwCorr(I){
     if (x.corr) for (const s of x.corr) ev(cvFam(s), 'also reported by '+String(s).toLowerCase());
     if (x.lat!=null && isFinite(x.lat) && isFinite(x.lon)){
       const la=x.lat, lo=x.lon, home=x.scope==='home', R=home ? 60 : 350, near=(a, b, km)=>a!=null && gcKm(la, lo, a, b)<=km, c=nm(iwCountry(la, lo));
-      if (typeof NEWS!=='undefined' && NEWS){ const n=NEWS.list.filter(h=>now-h.t<24*3600e3 && near(h.lat, h.lon, R)).length; if (n) ev('NEWS', `${n} conflict headline${n>1 ? 's' : ''} placed within ${uDist(R)}`); }
+      if (typeof NEWS!=='undefined' && NEWS){ const n=NEWS.list.filter(h=>now-h.t<24*3600e3 && (h.indep||1)>=2 && near(h.lat, h.lon, R)).length; if (n) ev('NEWS', `${n} corroborated conflict headline${n>1 ? 's' : ''} placed within ${uDist(R)}`); }
       for (const e of intel.events||[]){ if (e.lat==null || now-e.t>48*3600e3) continue;
         if (e.kind==='quake' && e.mag>=2.5 && near(e.lat, e.lon, Math.min(R, 200))) ev('SEISMIC', `M${(+e.mag).toFixed(1)} seismic event ${agoShort(e.t)} ago`);
         else if (e.src==='GDACS' && (e.level==='red' || e.level==='orange') && near(e.lat, e.lon, R)) ev('DISASTER', `GDACS ${e.level} ${e.kind} alert nearby`); }
@@ -8106,7 +8166,7 @@ function aiWorld(){
 }
 function aiNews(i){
   const q=String(i && i.query || '').toUpperCase(), lim=Math.min(40, +(i && i.limit) || 20), now=Date.now(), m=s=>!q || String(s||'').toUpperCase().includes(q);
-  return { conflict_headlines_24h:(typeof NEWS!=='undefined' ? NEWS.list : []).filter(n=>now-n.t<24*3600e3 && (m(n.title) || m(n.place))).slice(0, lim).map(n=>({ title:n.title, place:n.place, outlet:n.src, ago:agoShort(n.t) })),
+  return { conflict_headlines_24h:(typeof NEWS!=='undefined' ? NEWS.list : []).filter(n=>now-n.t<24*3600e3 && (m(n.title) || m(n.place))).slice(0, lim).map(n=>({ title:n.title, place:n.place, outlet:n.src, verification:nwVer(n)[0], independent_outlets:n.indep||1, outlets:(n.outlets||[]).map(o=>o.src).slice(0,8), ago:agoShort(n.t) })),
     home_state_stories:(IW.news||[]).filter(c=>m(c.title)).slice(0, 10).map(c=>({ kind:c.kind, title:c.title, outlets:c.srcs.size, ago:agoShort(c.t) })),
     national_stories:(IW.nat||[]).filter(c=>m(c.title)).slice(0, 10).map(c=>({ kind:c.kind, title:c.title, outlets:c.srcs.size, ago:agoShort(c.t) })) };
 }
@@ -8181,8 +8241,8 @@ function aiCorroborate(i){
   if (byId) return mk(byId);
   const ql=q.toUpperCase(), iw=IW.list.find(x=>x.title.toUpperCase().includes(ql)); if (iw) return mk(iw);
   const news=(typeof NEWS!=='undefined' ? NEWS.list : []).find(n=>n.title.toUpperCase().includes(ql));
-  if (news) return { kind:'NEWS STORY', title:news.title, place:news.place, outlets_reporting:news.srcN, corroborated:!!news.corroborated, surging:!!news.spike,
-    note:news.corroborated ? 'Reported by multiple independent outlets.' : 'Reported by one outlet so far: treat it with caution until others confirm it.' };
+  if (news) return { kind:'NEWS STORY', title:news.title, place:news.place, outlets_reporting:news.srcN, independent_outlets:news.indep||1, verification:nwVer(news)[0], outlets:(news.outlets||[]).map(o=>({ outlet:o.src, headline:o.title, ago:agoShort(o.t) })).slice(0,10), surging:!!news.spike,
+    note:(news.indep||1)>=2 ? 'Reported by multiple independent outlets.' : 'Reported by one outlet so far (copies of the same wire text count once): treat it with caution until others confirm it.' };
   if (typeof FU!=='undefined' && FU){ const fu=[...FU.inc.values(), ...(FU.past||[])].find(x=>x.type && x.type.toUpperCase().includes(ql));
     if (fu) return { kind:'FUSED INCIDENT', likely_cause:fu.type, confidence_percent:Math.round(fu.conf*100), independent_signal_kinds:(fu.types||[]).map(k=>FU_TXT[k] || k),
       note:(fu.types||[]).length>=2 ? 'Backed by multiple independent kinds of signal.' : 'Resting on only one kind of signal so far.' }; }
@@ -9012,6 +9072,8 @@ try {
    group to the top of CHANGELOG the next time something ships. */
 const CHANGELOG = [
   { date:'2026-12-10', items:[
+    `NEWS VERIFICATION: every outlet that carries a story is now kept with its own link; near-identical wire copies count once; each story is marked VERIFIED (3+ independent outlets), CORROBORATED (2) or SINGLE SOURCE. Single-source stories are drawn dimmer and no longer raise ESCALATION warnings or back other indicators. Click any ✦ story (globe, INTEL FEED or a news warning) for every outlet's article, a GDELT cross-check and ASK THE ANALYST.`,
+    `UKRAINE and IRAN / HORMUZ buttons next to USA fly to those conflict areas and switch the conflict-news layer on. The UTC clock now sits next to ALT in the menu bar.`,
     `GDELT GLOBAL EVENTS, MY NETWORK EXPOSURE and CUSTOM FEEDS added under INTEL ▾; a DISTANCE/BEARING tool, a METEOR SHOWER TRACKER (DOORSTEP SKY ▾), and a 49ERS GAME LOCATION layer (INTEL LAYERS).`,
     `MOON now has a real, bundled surface texture (Solar System Scope, CC BY 4.0) instead of the procedural fallback. GDELT now also feeds the INDICATORS & WARNINGS engine as a CONFLICT signal when a country gets corroborated coverage.`,
     `Fixed: zooming near the Moon jumped by huge steps -- zoom now scales to the Moon's own surface once you're out there. Added MOON LANDING SITES (INTEL LAYERS): Apollo, Luna, Chang'e, Chandrayaan-3 and SLIM, with the Moon now correctly tidally locked (near side always faces Earth).`,
