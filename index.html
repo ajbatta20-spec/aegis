@@ -310,6 +310,17 @@ body.ops #left,body.ops #tele,body.ops #legend,body.ops #shipLegend,body.ops #in
    One font family (Share Tech Mono; Rajdhani bold only for card titles) and three sizes: titles, body, captions. */
 #left{--fsT:24px;--fsS:20px;--fsB:19px;--fsC:16px}
 #left>.sec[data-tab]{flex:1 1 400px}
+#left,#left[data-tab]{max-height:calc(100vh - 138px)}
+#lpBody{flex:0 0 100%;display:flex;flex-wrap:wrap;align-items:flex-start}
+#lpBody>.sec[data-tab]{flex:1 1 400px}
+#lpBody.cols{display:block;columns:400px;column-gap:0}
+#lpBody.cols>.sec[data-tab]{break-inside:avoid}
+#left.lpMin>#lpBody{display:none!important}
+#menu #zoomBox{position:static;transform:none;flex-direction:row;align-items:center;gap:6px;margin-left:10px;z-index:auto;flex:none}
+#menu #zoomBox button{width:auto;height:calc(100% - 6px);min-width:56px;padding:0 14px;font:700 31px/1 var(--mono)!important;color:#3fd0ff;background:rgba(0,20,10,.75);border:2px solid rgba(56,255,139,.5);border-radius:5px;letter-spacing:.06em}
+#menu #zoomBox button:hover{background:rgba(56,255,139,.18);color:#fff}
+#menu #zAlt{writing-mode:horizontal-tb;transform:none;margin:0 0 0 6px;font-size:16px;color:#8fbfa3;white-space:nowrap}
+@media (max-width:1150px){ #menu #zoomBox button{font-size:24px!important;min-width:40px;padding:0 8px} #menu #zAlt{display:none} }
 #left .sec{margin:6px;padding:0 14px 12px;border:2px solid rgba(157,255,196,.38);border-radius:8px;background:rgba(0,18,10,.62);font-family:var(--mono);font-size:var(--fsB);color:#d8f5e2}
 #left .sec[data-tab="view"]{--st:#38ff8b} #left .sec[data-tab="air"]{--st:#3fd0ff} #left .sec[data-tab="sea"]{--st:#4f8cff} #left .sec[data-tab="space"]{--st:#c38bff}
 #left .sec[data-tab="sky"]{--st:#ffd84a} #left .sec[data-tab="intel"]{--st:#ffb347} #left .sec[data-tab="assess"]{--st:#ff5a6e} #left .sec[data-tab="warn"]{--st:#ffd84a}
@@ -345,25 +356,25 @@ body.ops #left,body.ops #tele,body.ops #legend,body.ops #shipLegend,body.ops #in
 #left .sec .tog:hover,#left .sec .swB:hover{border-color:rgba(157,255,196,.75)}
 #threatBtn{margin-bottom:10px}
 /* SETTINGS page: category list on the left, that category's cards on the right */
-#setPanel{display:none;flex:0 0 100%;gap:10px;align-items:flex-start;padding:4px 2px}
-#left[data-tab="admin"] #setPanel{display:flex} #left.lpMin>#setPanel{display:none!important}
-#setRail{flex:0 0 250px;position:sticky;top:0;display:flex;flex-direction:column;gap:6px;padding:6px 0 6px 6px;z-index:2}
-#setFind{width:100%;background:rgba(0,0,0,.45);border:2px solid rgba(157,255,196,.4);border-radius:6px;color:#eafff1;font:var(--fsC) var(--mono);padding:9px 10px;outline:none;letter-spacing:.05em}
+#setPanel{display:none;flex:0 0 100%;padding:0 2px 4px}
+#left[data-tab="admin"] #setPanel{display:block} #left.lpMin>#setPanel{display:none!important}
+#setRail{position:sticky;top:0;display:flex;flex-wrap:wrap;align-items:stretch;gap:6px;padding:6px;z-index:3;background:rgba(0,14,8,.97);border-bottom:2px solid rgba(157,255,196,.3)}
+#setFind{flex:0 0 260px;background:rgba(0,0,0,.45);border:2px solid rgba(157,255,196,.4);border-radius:6px;color:#eafff1;font:var(--fsC) var(--mono);padding:9px 10px;outline:none;letter-spacing:.05em}
 #setFind:focus{border-color:#38ff8b}
-#setRail button{display:flex;align-items:center;gap:10px;text-align:left;padding:10px 12px;font:700 var(--fsS)/1.15 var(--head);letter-spacing:.08em;color:#cfeedd;border:2px solid rgba(157,255,196,.25);border-radius:6px;background:rgba(0,18,10,.75)}
+#setRail button{display:flex;align-items:center;gap:8px;text-align:left;padding:7px 11px;font:700 var(--fsS)/1.15 var(--head);letter-spacing:.08em;color:#cfeedd;border:2px solid rgba(157,255,196,.25);border-radius:6px;background:rgba(0,18,10,.75)}
 #setRail button i{width:13px;height:13px;border-radius:3px;flex:none}
 #setRail button b{font-weight:700}
 #setRail button .setN{margin-left:auto;font:400 var(--fsC) var(--mono);color:#6fae88;white-space:nowrap}
 #setRail button.on{border-color:var(--rc);background:rgba(56,255,139,.14);color:#fff;box-shadow:inset 6px 0 0 var(--rc)}
 #setRail button.on .setN{color:#d8f5e2}
-#setBody{flex:1;min-width:0}
-#left #setPanel .setCat{display:none!important;border:none;background:none;margin:0;padding:0}
-#left #setPanel .setCat.on,#left #setPanel.srch .setCat{display:block!important}
+#setBody{columns:420px;column-gap:0;padding-top:4px}
+#left #setPanel .setCat{display:block!important;border:none;background:none;margin:0;padding:0;scroll-margin-top:70px}
 #left #setPanel.srch .setCat.setEmpty,#left #setPanel .setCard.setHide{display:none!important}
-#left #setPanel .setCat>.sec-t:first-child{margin:6px 6px 4px;border:2px solid var(--st);border-left-width:10px;border-radius:8px;font-size:30px;background:linear-gradient(90deg,rgba(255,255,255,.08),transparent)}
-#left #setPanel .setNote{margin:0 8px 8px}
-#setPanel.srch .setNote{display:none}
-.setGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:0;align-items:start}
+#left #setPanel .setCat>.sec-t:first-child{margin:8px 6px 2px;padding:5px 12px;border:2px solid var(--st);border-left-width:10px;border-radius:8px;font-size:var(--fsT);background:linear-gradient(90deg,rgba(255,255,255,.1),transparent);break-after:avoid}
+#left #setPanel .setNote{display:none}
+#left #setPanel .setCat.on>.sec-t:first-child{box-shadow:0 0 14px var(--st)}
+.setGrid{display:block}
+#left #setPanel .setCard{break-inside:avoid}
 .setCap{margin:12px 0 5px;color:#9dffc4!important;letter-spacing:.08em}
 #left .sec .setGo{display:block;margin-top:12px;background:rgba(63,208,255,.1);border-color:rgba(63,208,255,.6);color:#bfefff}
 #left .sec .setGo:hover{background:rgba(63,208,255,.22);color:#fff}
@@ -479,7 +490,6 @@ setTimeout(()=>{ if (!window.__aegisStarted){ const l=document.getElementById('b
       <div class="tog on" data-i="sw" title="The Sun right now (NOAA GOES picture), solar flares and space-weather alerts. Click the sun box at the bottom left">SPACE WEATHER</div><div class="tog on" data-i="ash" title="Volcanic ash clouds that aircraft must avoid (aviation SIGMETs)">VOLCANIC ASH</div>
       <div class="tog on" data-i="flood" title="US river gauges at or above flood stage (NOAA)">US RIVER FLOODS</div><div class="tog on" data-i="tsu" title="Tsunami warnings, watches and bulletins (NOAA tsunami.gov)">TSUNAMI</div>
       <div class="tog" data-i="aq" title="Air quality index on a grid around the view (model estimate, Open-Meteo / Copernicus)">AIR QUALITY</div><div class="tog" data-i="cams" title="Public webcams near the view (Windy.com, needs a free key below)">WEBCAMS</div>
-      <div class="tog" data-i="notam" title="FAA NOTAMs near the view, as a list (not the TFR outlines above). Needs your own free FAA API key below">FAA NOTAMS</div>
       <div class="tog on" data-i="news" title="Defence and conflict headlines from the last day (Google News), pinned at the first place each headline names">CONFLICT NEWS</div>
       <div class="tog on" data-i="cells" title="Thunderstorm cells tracked by every NWS radar: hail size, rotation, tornado signatures and where each is heading in the next hour, with a time to your home">STORM CELLS</div>
       <div class="tog on" data-i="road" title="NC crashes, closures and police activity on roads (NCDOT DriveNC, needs a free key in the LAW ENFORCEMENT section)">NC ROAD INCIDENTS</div><div class="tog on" data-i="crime" title="Police reports near home from city open data (Raleigh, Charlotte)">POLICE REPORTS</div>
@@ -492,11 +502,6 @@ setTimeout(()=>{ if (!window.__aegisStarted){ const l=document.getElementById('b
   <div class="sec" data-tab="intel"><div class="sec-t">WEBCAMS <span id="wcStat"></span></div>
     <div class="luh"><input id="wcKey" type="password" autocomplete="off" placeholder="WINDY WEBCAMS API KEY ↵" spellcheck="false" style="flex:1;min-width:0"><button id="wcSave">SAVE</button></div>
     <div class="catN" id="wcNote">FREE KEY: SIGN IN AT <a href="https://api.windy.com/keys" target="_blank" rel="noopener noreferrer">API.WINDY.COM/KEYS</a>, CREATE A WEBCAMS KEY AND PASTE IT HERE. IT STAYS ON THIS COMPUTER. THEN TURN ON WEBCAMS ABOVE AND ZOOM IN.</div></div>
-  <div class="sec" data-tab="intel"><div class="sec-t">FAA NOTAMS <span id="notamStat"></span></div>
-    <div class="luh"><input id="notamId" type="text" autocomplete="off" placeholder="FAA API CLIENT ID ↵" spellcheck="false" style="flex:1;min-width:0"></div>
-    <div class="luh" style="margin-top:3px"><input id="notamSecret" type="password" autocomplete="off" placeholder="FAA API CLIENT SECRET ↵" spellcheck="false" style="flex:1;min-width:0"><button id="notamSave">SAVE</button></div>
-    <div id="notamOut" class="drO" style="margin-top:4px;max-height:230px;overflow:auto"></div>
-    <div class="catN">FREE DEVELOPER ACCOUNT: SIGN UP AT <a href="https://api.faa.gov" target="_blank" rel="noopener noreferrer">API.FAA.GOV</a>, REGISTER FOR THE NOTAM API AND PASTE ITS CLIENT ID + SECRET HERE. THEY STAY ON THIS COMPUTER. THIS CALLS FAA'S API DIRECTLY FROM YOUR BROWSER -- IF THEIR SERVER DOESN'T ALLOW THAT (CORS), OR THEIR RESPONSE SHAPE HAS CHANGED, THIS WILL SHOW UNAVAILABLE RATHER THAN GUESS.</div></div>
   <div class="sec" data-tab="intel"><div class="sec-t">LAW ENFORCEMENT AIRCRAFT <span id="leStat"></span></div>
     <div class="warp"><button id="leTag" title="Ring and label police, sheriff, state patrol and federal aircraft on the globe">TAG ON GLOBE</button><button id="leOrb" title="Alert when one circles near home">CIRCLING ALERTS</button></div>
     <div class="warp" id="leKm" style="margin-top:3px" title="How close to home a circling aircraft must be to alert"></div>
@@ -1324,7 +1329,7 @@ const earthMat = new THREE.ShaderMaterial({
       vec3 nightCol=day*0.018 + vec3(1.0,0.72,0.38)*lights*2.4*uReady;
       vec3 col=mix(nightCol,dayCol,dayAmt);
       float term=exp(-pow(d/0.03,2.0));
-      col+=vec3(1.0,0.42,0.12)*term*0.28 + vec3(0.2,1.0,0.55)*exp(-pow(d/0.006,2.0))*0.35;
+      col+=vec3(1.0,0.42,0.12)*term*0.06 + vec3(0.2,1.0,0.55)*exp(-pow(d/0.006,2.0))*0.10;   // day/night line kept faint so it does not wash out the imagery under it
       vec2 gc=vec2(vUv.x*360.0, vUv.y*180.0)/15.0;
       vec2 gw=abs(fract(gc-0.5)-0.5)/max(fwidth(gc),1e-4);
       float line=1.0-min(min(gw.x,gw.y),1.0);
@@ -2493,7 +2498,7 @@ const tileFS = `uniform sampler2D map, labels, nightMap, elev, dayMap; uniform v
     float dayAmt=smoothstep(-0.10,0.20,d);
     vec3 night=texture2D(nightMap,vG).rgb; float lights=pow(dot(night,vec3(0.3,0.5,0.2)),1.4);
     vec3 col=mix(day*0.018 + vec3(1.0,0.72,0.38)*lights*2.4, day*(0.06+1.15*max(d,0.0)), dayAmt);
-    col+=vec3(1.0,0.42,0.12)*exp(-pow(d/0.03,2.0))*0.28;
+    col+=vec3(1.0,0.42,0.12)*exp(-pow(d/0.03,2.0))*0.06;
     vec4 l=texture2D(labels,vUv); col=mix(col, l.rgb*(0.55+0.45*dayAmt), l.a*uLabels);
     gl_FragColor=vec4(col, uReady);
     #include <colorspace_fragment>
@@ -2798,7 +2803,6 @@ function intelLayers(k){
   cloudUniforms.uOn.value = state.layers.clouds ? 1 : 0;   // live clouds draw over the daily picture too
   if (k==='terrain') for (const key of [...tiles.keys()]) dropTile(key);
   if (k==='los') computeLOS();
-  if (k==='notam') try { notamPoll(); } catch(e){}
   const lg=[];
   if (state.intel.jam && intel.jamOn) lg.push('<span>GPS (ADS-B NIC):</span><span><i style="background:#38ff8b;opacity:.5"></i>OK</span><span><i style="background:#ffc83c"></i>DEGRADED</span><span><i style="background:#ff2b4e"></i>LIKELY JAMMED</span>');
   if (state.intel.aurora && intel.aurora) lg.push(`<span style="color:#5fffa0">AURORA OVAL · NOAA OVATION${intel.kp?' · KP '+intel.kp.kp.toFixed(1):''}</span>`);
@@ -5357,57 +5361,6 @@ function wcSave(){
 function wcUI(){ $('wcKey').placeholder = CAM.key ? 'KEY SAVED ····'+CAM.key.slice(-4)+' (EMPTY + SAVE TO REMOVE)' : 'WINDY WEBCAMS API KEY ↵'; $('wcStat').textContent = CAM.key ? CAM.st : 'NO KEY'; }
 $('wcSave').onclick = wcSave; $('wcKey').addEventListener('keydown', e=>{ e.stopPropagation(); if (e.key==='Enter') wcSave(); });
 
-/* ==================== FAA NOTAMs (general, not just TFR): needs the user's own free FAA API key ====================
-   FAA's NOTAM Search API (external-api.faa.gov) takes a client_id/client_secret pair as headers, issued free at
-   api.faa.gov. Called directly from the browser; FAA's own CORS policy for this API, and its exact response
-   shape, are not confirmed from here -- if either does not match what this expects, this fails closed per NOTAM
-   (one bad item cannot break the rest) and the status line says UNAVAILABLE rather than show something wrong. */
-var NOTAM = { list:[], st:'OFF', t:0, busy:false };
-try { if (state.intel && state.intel.notam===undefined) state.intel.notam = 0; } catch(e){}
-function faaKeyGet(){ try { const v=JSON.parse(localStorage.getItem('aegis.faaKey')||'null'); return (v && v.id && v.secret) ? v : null; } catch(e){ return null; } }
-function notamSave(){
-  const id=$('notamId').value.trim(), sec=$('notamSecret').value.trim();
-  if (id || sec){ try { localStorage.setItem('aegis.faaKey', JSON.stringify({ id, secret:sec })); } catch(e){} }
-  else { try { localStorage.removeItem('aegis.faaKey'); } catch(e){} }
-  $('notamId').value=''; $('notamSecret').value=''; NOTAM.list=[]; NOTAM.t=0; notamUI(); notamPoll();
-}
-function notamUI(){
-  const key=faaKeyGet();
-  $('notamId').placeholder = key ? 'CLIENT ID SAVED ····'+key.id.slice(-4)+' (EMPTY BOTH + SAVE TO REMOVE)' : 'FAA API CLIENT ID ↵';
-  $('notamSecret').placeholder = key ? 'SECRET SAVED ···· (EMPTY BOTH + SAVE TO REMOVE)' : 'FAA API CLIENT SECRET ↵';
-  $('notamStat').textContent = key ? NOTAM.st : 'NO KEY';
-  const out=$('notamOut'); if (!out) return;
-  if (!state.intel.notam || !NOTAM.list.length){ out.innerHTML=''; return; }
-  out.innerHTML = NOTAM.list.slice(0,60).map(n=>`<div style="padding:3px 0;border-bottom:1px solid rgba(157,255,196,.12)">
-    <b>${esc(n.loc||'?')}${n.num ? ' · '+esc(n.num) : ''}</b> <span style="color:#6fae88">${esc(n.cls||'')}</span>
-    <div style="color:#cfe;font-size:10.5px">${esc(cut(n.text||'', 220))}</div></div>`).join('');
-}
-async function notamPoll(){
-  const key=faaKeyGet();
-  if (!state.intel.notam || NOTAM.busy) return;
-  if (!key){ NOTAM.st='NO FAA API KEY SET BELOW'; notamUI(); return; }
-  if (NOTAM.list.length && Date.now()-NOTAM.t < 10*60e3) return;
-  NOTAM.busy=true; if (!NOTAM.list.length) NOTAM.st='LOADING…';
-  try {
-    const [la, lo] = seaFocus();
-    const d = await getJx(`https://external-api.faa.gov/notamapi/v1/notams?locationLongitude=${lo.toFixed(2)}&locationLatitude=${la.toFixed(2)}&locationRadius=100&pageSize=50&responseFormat=geoJson`, 25, { client_id:key.id, client_secret:key.secret });
-    const out=[];
-    for (const it of (d.items||[])){
-      try {
-        const core=(it.properties && it.properties.coreNOTAMData) || {}, n=core.notam || {};
-        const tr=(core.notamTranslation||[])[0] || {};
-        out.push({ num:n.number||n.notamNumber||'', loc:n.icaoLocation||n.location||'', cls:n.classification||n.type||'',
-          text:tr.simpleText || n.text || '', start:n.effectiveStart||'', end:n.effectiveEnd||'' });
-      } catch(e){}
-    }
-    NOTAM.list=out; NOTAM.st=`${out.length} NOTAMS · FAA`;
-  } catch(e){ NOTAM.st='UNAVAILABLE ('+String(e && e.message || e).toUpperCase().slice(0,50)+')'; NOTAM.t=Date.now()-9*60e3; NOTAM.busy=false; notamUI(); return; }
-  NOTAM.t=Date.now(); NOTAM.busy=false; notamUI();
-}
-setInterval(()=>{ if (state.intel.notam) notamPoll(); }, 15000);
-$('notamSave').onclick = notamSave;
-$('notamId').addEventListener('keydown', e=>{ e.stopPropagation(); if (e.key==='Enter') notamSave(); });
-$('notamSecret').addEventListener('keydown', e=>{ e.stopPropagation(); if (e.key==='Enter') notamSave(); });
 
 /* ---- drawing, cards, status box ---- */
 function drawExtra(M, now){
@@ -5546,7 +5499,6 @@ function swBox(){
   if ((im.getAttribute('src')||'')!==want){ if (want) im.src=want; else im.removeAttribute('src'); } im.style.display = want ? '' : 'none';
   const h=L.map(t=>`<div>${esc(t)}</div>`).join(''); if ($('nxTxt').innerHTML!==h) $('nxTxt').innerHTML=h;
   if ($('wcStat')) wcUI();
-  if ($('notamStat')) notamUI();
 }
 $('nxBox').onclick = ()=>{ if (state.intel.sw) openIntel(swMarker()); };
 function nxApply(k){
@@ -7475,8 +7427,8 @@ const MENU = [['sum','◉ SUMMARY'],['view','GLOBE'],['air','AIR','cAir'],['sea'
 function secTitle(sec){ const t=sec.querySelector('.sec-t'); if (!t) return ''; let s=''; for (const n of t.childNodes) if (n.nodeType===3) s+=n.textContent; return s.replace(/\s+/g,' ').trim(); }
 function menuGo(tab, sec){
   $('left').classList.remove('lpClosed','lpMin');
-  if (sec && sec.closest && sec.closest('#setPanel')){ const cat=sec.closest('.setCat'); tab='admin'; setShow(cat); if (sec===cat) sec=null; }   // a card on the SETTINGS page: open its category
-  else if (!sec && tab!=='admin' && typeof SET_TAB_CAT!=='undefined' && SET_TAB_CAT && SET_TAB_CAT[tab] && !document.querySelector(`#left .sec[data-tab="${tab}"]`)){ setShow(SET_TAB_CAT[tab][0]); tab='admin'; }   // a module whose every section is a setting
+  if (sec && sec.closest && sec.closest('#setPanel')){ tab='admin'; setShow(sec.closest('.setCat')); }   // a card or category on the SETTINGS page: open Settings there
+  else if (!sec && tab!=='admin' && typeof SET_TAB_CAT!=='undefined' && SET_TAB_CAT && SET_TAB_CAT[tab] && !document.querySelector(`#left .sec[data-tab="${tab}"]`)){ setShow(SET_TAB_CAT[tab][0]); sec=document.querySelector(`#setPanel .setCat[data-cat="${SET_TAB_CAT[tab][0]}"]`); tab='admin'; }   // a module whose every section is a setting
   const b=document.querySelector(`#ltabs button[data-tab="${tab}"]`); if (b) b.click(); else $('left').dataset.tab=tab;
   if (sec){ setTimeout(()=>{ sec.scrollIntoView({ block:'start', behavior:'smooth' }); sec.classList.add('secHi'); setTimeout(()=>sec.classList.remove('secHi'), 1600); }, 30); }
   else $('left').scrollTop=0;
@@ -7535,7 +7487,7 @@ document.querySelectorAll('[data-ctryclr]').forEach(b=>b.addEventListener('click
 
 /* ==================== admin: settings and housekeeping shared by every module ==================== */
 const adminOpen = ()=>$('left').dataset.tab==='admin';
-const AD_KEYS = [['SHIP FEED (AISSTREAM.IO)','aegis.aisKey','sea','aisKey'],['NC ROAD INCIDENTS (DRIVENC)','aegis.driveNcKey','intel','rdKey'],['WEBCAMS (WINDY)','aegis.windyKey','intel','wcKey'],['MY SCANNER (SDRTRUNK FOLDER)','aegis.sdDir','intel','sdDir'],['FAA NOTAMS','aegis.faaKey','intel','notamId'],['ABUSEIPDB (NETWORK EXPOSURE)','aegis.abuseKey','intel','netKey']];
+const AD_KEYS = [['SHIP FEED (AISSTREAM.IO)','aegis.aisKey','sea','aisKey'],['NC ROAD INCIDENTS (DRIVENC)','aegis.driveNcKey','intel','rdKey'],['WEBCAMS (WINDY)','aegis.windyKey','intel','wcKey'],['MY SCANNER (SDRTRUNK FOLDER)','aegis.sdDir','intel','sdDir'],['ABUSEIPDB (NETWORK EXPOSURE)','aegis.abuseKey','intel','netKey']];
 function adFeeds(){
   const R=[], ok=(n, good, txt)=>R.push([n, good, txt]), T=x=>String(x||'').toUpperCase();
   try { ok('AIRCRAFT', !airFeed.error, airFeed.error ? T(airFeed.error) : `${airs.filter(o=>o.live).length.toLocaleString()} LIVE`); } catch(e){}
@@ -7601,7 +7553,7 @@ var SET_CARDS = [   // [category, key, card title, how]: sec = move a whole sect
   ['map','cats','TRACK CATEGORIES',{ sec:['view','CATEGORIES'] }],
   ['map','warp','TIME WARP',{ sec:['view','TIME WARP'] }],
   ['air','airf','AIRCRAFT FILTERS',{ sec:['air','AIRCRAFT'] }],
-  ['air','airl','AIR MAP LAYERS',{ i:['tfr','notam','jam'] }],
+  ['air','airl','AIR MAP LAYERS',{ i:['tfr','jam'] }],
   ['air','ov','OVERHEAD ALERTS',{ sec:['air','OVERHEAD ALERTS'] }],
   ['air','lf','LIFE FLIGHT ALERTS',{ sec:['air','LIFE FLIGHT ALERTS'] }],
   ['air','fly','FLYOVER LOG',{ from:[['air','WHAT FLEW OVER MY HOUSE']], mirror:'flyStat', parts:[['p','flyOn'],['cap','LOG AIRCRAFT PASSING WITHIN'],['el','flyRad']] }],
@@ -7615,7 +7567,6 @@ var SET_CARDS = [   // [category, key, card title, how]: sec = move a whole sect
   ['intel','hz','HAZARDS & WEATHER',{ i:['events','tc','wx','cells','lightning','fires','flood','tsu','ash','aq'] }],
   ['intel','il','NEWS, CAMERAS & EXTRAS',{ sec:['intel','INTEL LAYERS'] }],
   ['intel','wc','WEBCAMS KEY (WINDY)',{ sec:['intel','WEBCAMS'] }],
-  ['intel','notam','FAA NOTAMS KEY',{ from:[['intel','FAA NOTAMS']], mirror:'notamStat', about:1, parts:[['p','notamId'],['p','notamSecret']] }],
   ['intel','net','NETWORK EXPOSURE KEY',{ from:[['intel','MY NETWORK EXPOSURE']], mirror:'netStat', parts:[['cap','ABUSEIPDB KEY (OPTIONAL)'],['p','netKey']] }],
   ['intel','fd','CUSTOM FEEDS',{ sec:['intel','CUSTOM FEEDS'] }],
   ['local','locl','LOCAL MAP LAYERS',{ i:['road','crime'] }],
@@ -7630,6 +7581,7 @@ var SET_CARDS = [   // [category, key, card title, how]: sec = move a whole sect
   ['data','home','HOME LOCATION',{ sec:['admin','HOME LOCATION'] }],
   ['data','keys','KEYS, FEEDS AND STORAGE',{ sec:['admin','SETTINGS AND DATA'] }],
 ];
+try { localStorage.removeItem('aegis.faaKey'); } catch(e){}   // FAA NOTAMS was removed: drop any key it stored
 var SET_SWITCH_IDS = ['flyOn','flyMap','luAlert','lvAlert','leTag','leOrb','sdOn','sdAuto','imgwOn','txOn','txQuiet','aiAuto'];
 function setCardsFor(tab){ const ks=(typeof SET_TAB_CAT!=='undefined' && SET_TAB_CAT && SET_TAB_CAT[tab]) || []; return ks.flatMap(k=>[...document.querySelectorAll(`#setPanel .setCat[data-cat="${k}"] .setCard`)]).filter(c=>c.style.display!=='none'); }
 function setFindClear(){ const P=$('setPanel'), f=$('setFind'); if (!P || !f) return; f.value=''; P.classList.remove('srch'); P.querySelectorAll('.setHide,.setEmpty').forEach(x=>x.classList.remove('setHide','setEmpty')); }
@@ -7692,7 +7644,7 @@ function setBuild(){
   P.querySelectorAll('.setCard').forEach(c=>{   // long explanations fold away under ⓘ ABOUT; legends with colour swatches stay visible
     const ns=[...c.querySelectorAll(':scope > .catN:not([id])')].filter(n=>n.textContent.trim().length>130 && !n.querySelector('span[style]')); if (!ns.length) return;
     const d=document.createElement('details'); d.className='setAbout'; d.innerHTML='<summary>ⓘ ABOUT THIS</summary>'; ns.forEach(n=>d.appendChild(n)); c.insertBefore(d, c.querySelector(':scope > .setGo')); });
-  P.querySelector('#setRail').addEventListener('click', e=>{ const b=e.target.closest('button[data-cat]'); if (!b) return; setShow(b.dataset.cat); L.scrollTop=0; });
+  P.querySelector('#setRail').addEventListener('click', e=>{ const b=e.target.closest('button[data-cat]'); if (!b) return; setShow(b.dataset.cat); const c=P.querySelector(`.setCat[data-cat="${b.dataset.cat}"]`); if (c) c.scrollIntoView({ block:'start', behavior:'smooth' }); });
   const fi=P.querySelector('#setFind');
   fi.addEventListener('keydown', e=>e.stopPropagation());   // typing here must not trigger the globe's keyboard shortcuts
   fi.addEventListener('input', ()=>{ const q=fi.value.trim().toUpperCase(); P.classList.toggle('srch', !!q);
@@ -7702,6 +7654,10 @@ function setBuild(){
       cat.classList.toggle('setEmpty', !!q && !any); }); });
   let k0='map'; try { k0=localStorage.getItem('aegis.setCat')||'map'; } catch(e){} setShow(k0); if (!P.querySelector('.setCat.on')) setShow('map');
   const redirect=()=>{ const t=L.dataset.tab; if (t && t!=='admin' && SET_TAB_CAT[t] && !L.querySelector(`.sec[data-tab="${t}"]`)){ setShow(SET_TAB_CAT[t][0]); const b=document.querySelector('#ltabs button[data-tab="admin"]'); if (b) b.click(); else L.dataset.tab='admin'; } };
+  // every tab's sections go in one body: newspaper columns when there are 3 or more, so more fits on screen without scrolling
+  const LB=document.createElement('div'); LB.id='lpBody'; L.insertBefore(LB, P); L.querySelectorAll(':scope > .sec[data-tab]').forEach(x=>LB.appendChild(x));
+  const lay=()=>{ const t=L.dataset.tab, n=LB.querySelectorAll(`:scope > .sec[data-tab="${t}"]`).length; LB.classList.toggle('cols', n>=3); };
+  try { new MutationObserver(lay).observe(L, { attributes:true, attributeFilter:['data-tab'] }); } catch(e){} lay();
   try { new MutationObserver(redirect).observe(L, { attributes:true, attributeFilter:['data-tab'] }); } catch(e){}
   { const t=L.dataset.tab; if (SET_TAB_CAT[t] && !L.querySelector(`.sec[data-tab="${t}"]`)) L.dataset.tab='admin'; }
   { const tb=document.querySelector('#ltabs button[data-tab="admin"]'); if (tb) tb.addEventListener('click', ()=>setTimeout(setRefresh, 0)); }
@@ -7715,6 +7671,7 @@ function setBuild(){
 try { setBuild(); } catch(e){ console.warn('settings: build failed', e); }
 
 menuBuild();
+{ const z=$('zoomBox'), m=$('menu'); if (z && m) m.appendChild(z); }   // ⌂ USA + − 3D sit in the menu bar, right of SETTINGS
 { const mn=$('lpMin'), mx=$('lpX'), su=$('lpScrollUp'), sd=$('lpScrollDn'); if (mn) mn.addEventListener('click', e=>{ e.stopPropagation(); $('left').classList.toggle('lpMin'); }); if (mx) mx.addEventListener('click', e=>{ e.stopPropagation(); $('left').classList.add('lpClosed'); document.querySelectorAll('#menu .mn').forEach(m=>m.classList.remove('on')); });
   if (su) su.addEventListener('click', e=>{ e.stopPropagation(); $('left').scrollBy({ top:-260, behavior:'smooth' }); });
   if (sd) sd.addEventListener('click', e=>{ e.stopPropagation(); $('left').scrollBy({ top:260, behavior:'smooth' }); }); }
@@ -9040,7 +8997,6 @@ const CHANGELOG = [
     `GDELT and MY NETWORK EXPOSURE now show the real reason when a check fails (an HTTP status or network error) instead of a bare UNAVAILABLE, and MY NETWORK EXPOSURE's status now shows your IP and city (and abuse score, if you've added a key) instead of just OK.`,
     `Fixed: a flight's looked-up route (where it's from/to) was cached forever by its callsign. Airlines reuse the same flight number for a different city pair on a different day, so a long-running session could show OVERHEAD ALERTS and flight cards a stale, wrong route for a plane that's really on a different, nearby trip. Routes now refresh every few hours.`,
     `SEARCH (⌕, or press "/"): a Google-style box for sharks, planes, ships, satellites, buoys/tide stations, places, and time windows like "activity in the last hour" or "surprise me".`,
-    `FAA NOTAMS layer added under INTEL ▾ (bring your own free FAA API key to turn it on).`,
     `Fixed: the SEARCH panel's ✕ CLOSE button and Escape key not actually closing the panel.`,
     `CONTROL PANEL defaults: SCANNER LISTENING now on by default, AUTO-PLAY off; TEXT ALERTS now on by default, QUIET NIGHTS off.`,
     `HOME IMAGERY WATCH (INTEL ▾): alerts (and texts, if on) when Esri's hi-res imagery for home gets a newer capture date than last time.`,
@@ -9048,6 +9004,7 @@ const CHANGELOG = [
     `New ⚙ SETTINGS page: every on/off switch now has exactly one home, grouped by subject (MAP, AIR, SEA, SPACE, SKY & MOON, INTEL FEEDS, LOCAL, ALERTS & TEXTS, DRONE, DISPLAY & SOUND, HOME, KEYS & DATA) with a FIND box. The old CONTROL PANEL of copies is gone. Lists and tools stay on their tabs, linked both ways.`,
     `Every tab now uses one card style: a bordered card per section, a bold title bar with a colour stripe per subject, one font family in three sizes, slider switches for on/off and plain buttons for actions, and colour-coded status chips.`,
     `The map key (bottom right) is now one larger, labelled box -- shapes, colours, vessel types and the overlays you have on -- and folds away from its header.`,
+    `The app now starts on the clean globe. The panel uses the full screen height, tabs with 3+ sections flow into columns, and SETTINGS shows every category at once (the chips on top jump to one). ⌂ USA + − 3D moved into the menu bar. The day/night line is much fainter. FAA NOTAMS removed (it needed an FAA developer account); the no-key FAA TFR layer stays.`,
   ]},
   { date:'Earlier', items:[
     `THREAT REPORT (⚠): a fact-check-style digest of AEGIS's own flagged live tracks and security indicators, with why each was flagged.`,
@@ -9491,7 +9448,7 @@ try {
   if (tb && fs){ tb.style.gridColumn=''; fs.insertBefore(tb, $('ifeed')); }   // an action, not a switch: it lives with the feed it summarises
   const il=document.querySelector('#setPanel [data-key="il"]'), itg=$('intelTg'); if (il && itg && !itg.children.length) il.style.display='none';
   setCounts();
-  const openSet=()=>{ try { menuGo('admin'); } catch(e){} };   // open on SETTINGS after boot, as the old CONTROL PANEL did
+  const openSet=()=>{ try { $('left').classList.add('lpClosed'); document.querySelectorAll('#menu .mn').forEach(m=>m.classList.remove('on')); } catch(e){} };   // start on the clean globe: the panel opens from the menu
   const bootEl=$('boot');
   if (bootEl){ if (bootEl.classList.contains('done')) openSet(); else { const mo=new MutationObserver(()=>{ if (bootEl.classList.contains('done')){ mo.disconnect(); openSet(); } }); mo.observe(bootEl, { attributes:true, attributeFilter:['class'] }); } }
 } catch(e){ console.warn('settings: late pass failed', e); }
