@@ -30,7 +30,7 @@ button:hover{background:var(--gd);border-color:var(--g)}
 #topbar{position:fixed;top:0;left:0;right:0;height:70px;z-index:6;display:flex;align-items:center;gap:22px;padding:0 16px;
   background:linear-gradient(180deg,rgba(0,12,6,.9),rgba(0,12,6,.55));border-bottom:1px solid var(--line)}
 .brand{font:700 31px var(--head);letter-spacing:.18em;color:#3fd0ff;white-space:nowrap}
-.brand b{color:#3fd0ff} .brand small{font:33px var(--mono);color:#6fae88;margin-left:10px;letter-spacing:.1em}
+.brand b{color:#3fd0ff} .brand small{font:33px var(--mono);color:#6fae88;margin-left:10px;letter-spacing:.1em;max-width:min(430px,32vw);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-block;vertical-align:bottom}
 .brand .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--t3);margin-right:10px;box-shadow:0 0 10px var(--t3);animation:blink 1.2s infinite}
 @keyframes blink{50%{opacity:.25}}
 .stats{display:flex;gap:16px;color:#7fbf98;margin-left:auto}
