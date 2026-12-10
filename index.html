@@ -2897,13 +2897,13 @@ function intelTele(o){
 }
 const routeLine = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineDashedMaterial({ color:0xffd84a, dashSize:.008, gapSize:.006, transparent:true, opacity:.85, depthWrite:false }));
 routeLine.frustumCulled=false; routeLine.visible=false; earthGroup.add(routeLine);
-const routeCache = new Map();
+const routeCache = new Map(); const ROUTE_TTL = 4*3600e3;   // a flight number (callsign) can fly a different city pair the next day, so a route never looked up again could show a stale, wrong one for days
 function slerpV(a, b, t){ const w=Math.acos(clamp(a.dot(b),-1,1)); if (w<1e-6) return a.clone(); const s=Math.sin(w); return a.clone().multiplyScalar(Math.sin((1-t)*w)/s).add(b.clone().multiplyScalar(Math.sin(t*w)/s)); }
 async function loadRoute(o){
   const cs=(o.name||'').trim().toUpperCase();
   if (!/^[A-Z]{2,3}[0-9][0-9A-Z]{0,4}$/.test(cs)){ o.routeInfo=null; return; }
-  let r=routeCache.get(cs);
-  if (r===undefined){ try { r=(await getJ('/api/route?cs='+encodeURIComponent(cs), 12000)).route || null; } catch(e){ r=null; } routeCache.set(cs, r); }
+  let c=routeCache.get(cs), r;
+  if (c===undefined || Date.now()-c.t>ROUTE_TTL){ try { r=(await getJ('/api/route?cs='+encodeURIComponent(cs), 12000)).route || null; } catch(e){ r=null; } routeCache.set(cs, { t:Date.now(), r }); } else r=c.r;
   o.routeInfo = r && r.origin && r.dest ? r : null;
   if (o.routeInfo){ const a=latLonToVec(r.origin.latitude, r.origin.longitude, 1), b=latLonToVec(r.dest.latitude, r.dest.longitude, 1);
     o.routePts=[]; for (let i=0;i<=96;i++){ const v=slerpV(a,b,i/96); o.routePts.push([vecLat(v), vecLon(v), v.multiplyScalar(1.0028)]); } }
@@ -8817,6 +8817,7 @@ const CHANGELOG = [
     `Fixed: Earth stayed centered and dragging swung the view away from the Moon -- the camera now orbits the Moon itself once you're out there. Moon landing-site markers now scale continuously with zoom instead of a fixed size. Added MOON SURFACE FEATURES (INTEL LAYERS): major maria, craters, mountain ranges and the South Pole-Aitken Basin. Fixed GDELT's status readout masking a real fetch failure behind a generic "press refresh" message.`,
     `Fixed: GDELT GLOBAL EVENTS and MY NETWORK EXPOSURE in the CONTROL PANEL looked like they did nothing when pressed -- they were working, but their result only showed in the INTEL tab, which the panel hides. Their live status now shows right there in the panel too.`,
     `GDELT and MY NETWORK EXPOSURE now show the real reason when a check fails (an HTTP status or network error) instead of a bare UNAVAILABLE, and MY NETWORK EXPOSURE's status now shows your IP and city (and abuse score, if you've added a key) instead of just OK.`,
+    `Fixed: a flight's looked-up route (where it's from/to) was cached forever by its callsign. Airlines reuse the same flight number for a different city pair on a different day, so a long-running session could show OVERHEAD ALERTS and flight cards a stale, wrong route for a plane that's really on a different, nearby trip. Routes now refresh every few hours.`,
     `SEARCH (⌕, or press "/"): a Google-style box for sharks, planes, ships, satellites, buoys/tide stations, places, and time windows like "activity in the last hour" or "surprise me".`,
     `FAA NOTAMS layer added under INTEL ▾ (bring your own free FAA API key to turn it on).`,
     `Fixed: the SEARCH panel's ✕ CLOSE button and Escape key not actually closing the panel.`,
