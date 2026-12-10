@@ -8816,6 +8816,7 @@ const CHANGELOG = [
     `Fixed: zooming near the Moon jumped by huge steps -- zoom now scales to the Moon's own surface once you're out there. Added MOON LANDING SITES (INTEL LAYERS): Apollo, Luna, Chang'e, Chandrayaan-3 and SLIM, with the Moon now correctly tidally locked (near side always faces Earth).`,
     `Fixed: Earth stayed centered and dragging swung the view away from the Moon -- the camera now orbits the Moon itself once you're out there. Moon landing-site markers now scale continuously with zoom instead of a fixed size. Added MOON SURFACE FEATURES (INTEL LAYERS): major maria, craters, mountain ranges and the South Pole-Aitken Basin. Fixed GDELT's status readout masking a real fetch failure behind a generic "press refresh" message.`,
     `Fixed: GDELT GLOBAL EVENTS and MY NETWORK EXPOSURE in the CONTROL PANEL looked like they did nothing when pressed -- they were working, but their result only showed in the INTEL tab, which the panel hides. Their live status now shows right there in the panel too.`,
+    `GDELT and MY NETWORK EXPOSURE now show the real reason when a check fails (an HTTP status or network error) instead of a bare UNAVAILABLE, and MY NETWORK EXPOSURE's status now shows your IP and city (and abuse score, if you've added a key) instead of just OK.`,
     `SEARCH (⌕, or press "/"): a Google-style box for sharks, planes, ships, satellites, buoys/tide stations, places, and time windows like "activity in the last hour" or "surprise me".`,
     `FAA NOTAMS layer added under INTEL ▾ (bring your own free FAA API key to turn it on).`,
     `Fixed: the SEARCH panel's ✕ CLOSE button and Escape key not actually closing the panel.`,
@@ -8875,7 +8876,7 @@ async function gdRun(){
       if (out.length>=30) break;
     }
     GD.items=out; GD.st=out.length ? out.length+' ARTICLES' : 'NO MATCHES';
-  } catch(e){ GD.st='UNAVAILABLE'; }
+  } catch(e){ GD.st='UNAVAILABLE: ' + String((e&&e.message)||e||'').slice(0,70); }
   GD.busy=false; gdUI();
 }
 function gdUI(){
@@ -8903,11 +8904,12 @@ async function netRun(){
       try { NET.abuse = await getJx('https://api.abuseipdb.com/api/v2/check?ipAddress='+encodeURIComponent(NET.ip)+'&maxAgeInDays=90', 15, { Key:NET.key, Accept:'application/json' }); }
       catch(e){ NET.abuse=null; }
     } else NET.abuse=null;
-  } catch(e){ NET.err='UNAVAILABLE'; }
+  } catch(e){ NET.err='UNAVAILABLE: ' + String((e&&e.message)||e||'').slice(0,70); }
   NET.busy=false; netUI();
 }
 function netUI(){
-  const el=$('netOut'); if (!el) return; const stEl=$('netStat'); if (stEl) stEl.textContent = NET.busy ? '…' : (NET.err || (NET.ip ? 'OK' : ''));
+  const el=$('netOut'); if (!el) return; const stEl=$('netStat');
+  if (stEl) stEl.textContent = NET.busy ? '…' : (NET.err || (NET.info ? `${NET.ip}${NET.info.city ? ' · '+NET.info.city : ''}${NET.abuse && NET.abuse.data ? ' · ABUSE '+(NET.abuse.data.abuseConfidenceScore||0)+'%' : ''}` : ''));
   const nk=$('netKey'); if (nk) nk.placeholder = NET.key ? 'KEY SAVED ····'+NET.key.slice(-4)+' (EMPTY + SAVE TO REMOVE)' : 'ABUSEIPDB KEY (OPTIONAL) ↵';
   if (NET.busy){ el.innerHTML='<div style="color:#4f8a68">CHECKING…</div>'; return; }
   if (NET.err){ el.innerHTML=`<div style="color:#ff8c2e">${esc(NET.err)}</div>`; return; }
