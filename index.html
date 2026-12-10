@@ -1329,7 +1329,7 @@ const earthMat = new THREE.ShaderMaterial({
       vec3 nightCol=day*0.018 + vec3(1.0,0.72,0.38)*lights*2.4*uReady;
       vec3 col=mix(nightCol,dayCol,dayAmt);
       float term=exp(-pow(d/0.03,2.0));
-      col+=vec3(1.0,0.42,0.12)*term*0.06 + vec3(0.2,1.0,0.55)*exp(-pow(d/0.006,2.0))*0.10;   // day/night line kept faint so it does not wash out the imagery under it
+      col+=vec3(1.0,0.42,0.12)*term*0.042 + vec3(0.2,1.0,0.55)*exp(-pow(d/0.006,2.0))*0.07;   // day/night line kept faint so it does not wash out the imagery under it
       vec2 gc=vec2(vUv.x*360.0, vUv.y*180.0)/15.0;
       vec2 gw=abs(fract(gc-0.5)-0.5)/max(fwidth(gc),1e-4);
       float line=1.0-min(min(gw.x,gw.y),1.0);
@@ -2498,7 +2498,7 @@ const tileFS = `uniform sampler2D map, labels, nightMap, elev, dayMap; uniform v
     float dayAmt=smoothstep(-0.10,0.20,d);
     vec3 night=texture2D(nightMap,vG).rgb; float lights=pow(dot(night,vec3(0.3,0.5,0.2)),1.4);
     vec3 col=mix(day*0.018 + vec3(1.0,0.72,0.38)*lights*2.4, day*(0.06+1.15*max(d,0.0)), dayAmt);
-    col+=vec3(1.0,0.42,0.12)*exp(-pow(d/0.03,2.0))*0.06;
+    col+=vec3(1.0,0.42,0.12)*exp(-pow(d/0.03,2.0))*0.042;
     vec4 l=texture2D(labels,vUv); col=mix(col, l.rgb*(0.55+0.45*dayAmt), l.a*uLabels);
     gl_FragColor=vec4(col, uReady);
     #include <colorspace_fragment>
@@ -9004,7 +9004,7 @@ const CHANGELOG = [
     `New ⚙ SETTINGS page: every on/off switch now has exactly one home, grouped by subject (MAP, AIR, SEA, SPACE, SKY & MOON, INTEL FEEDS, LOCAL, ALERTS & TEXTS, DRONE, DISPLAY & SOUND, HOME, KEYS & DATA) with a FIND box. The old CONTROL PANEL of copies is gone. Lists and tools stay on their tabs, linked both ways.`,
     `Every tab now uses one card style: a bordered card per section, a bold title bar with a colour stripe per subject, one font family in three sizes, slider switches for on/off and plain buttons for actions, and colour-coded status chips.`,
     `The map key (bottom right) is now one larger, labelled box -- shapes, colours, vessel types and the overlays you have on -- and folds away from its header.`,
-    `The app now starts on the clean globe. The panel uses the full screen height, tabs with 3+ sections flow into columns, and SETTINGS shows every category at once (the chips on top jump to one). ⌂ USA + − 3D moved into the menu bar. The day/night line is much fainter. FAA NOTAMS removed (it needed an FAA developer account); the no-key FAA TFR layer stays.`,
+    `The app now starts on the clean globe. The panel uses the full screen height, tabs with 3+ sections flow into columns, and SETTINGS shows every category at once (the chips on top jump to one). ⌂ USA + − 3D moved into the menu bar. The day/night line is much fainter (then 30% fainter again). FAA NOTAMS removed (it needed an FAA developer account); the no-key FAA TFR layer stays.`,
   ]},
   { date:'Earlier', items:[
     `THREAT REPORT (⚠): a fact-check-style digest of AEGIS's own flagged live tracks and security indicators, with why each was flagged.`,
