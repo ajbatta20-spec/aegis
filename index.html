@@ -521,6 +521,7 @@ setTimeout(()=>{ if (!window.__aegisStarted){ const l=document.getElementById('b
   <div class="sec" data-tab="ai"><div class="sec-t">ABOUT THE ANALYST</div><div class="catN">THE ANALYST IS CLAUDE. IT READS THE APP'S LIVE DATA THROUGH TOOLS (INDICATORS, HOME CONDITIONS, WORLD PICTURE, NEWS, TIMELINE, TRACKS, NIGHT LIGHTS) EACH TIME YOU ASK. YOUR ADDRESS AND COORDINATES ARE NEVER SENT: IT ONLY SEES DISTANCES FROM “HOME”. IT CAN BE WRONG, SO CHECK THE FEEDS IT NAMES. THE FIRST QUESTION ASKS YOUR PERMISSION.</div></div>
   <div class="sec" data-tab="sky"><div class="sec-t">DOORSTEP SKY <span id="skyStat"></span></div><div class="luh"><button id="skyOpen">✦ OPEN THE SKY CHART</button><button id="skyHome">⌂ HOME</button><button id="skyHere" title="Use the place in the middle of the globe">◎ WHERE I'M LOOKING</button><button id="skyAsk">◆ PLAN MY NIGHT</button><button id="moonFly" title="Fly the camera out to a realistic, phase-lit 3D Moon at its true relative size and distance">🌕 FLY TO MOON</button></div><div id="skyOut"></div><div class="catN">POSITIONS ARE CALCULATED ON THIS DEVICE. NOTHING ABOUT YOUR LOCATION IS SENT FOR THE CHART.</div></div>
 <div class="sec" data-tab="sky"><div class="sec-t">TONIGHT'S PLANETS & SIGHTS</div><div id="skyTg"></div></div>
+<div class="sec" data-tab="sky"><div class="sec-t">METEOR SHOWERS</div><div id="meteorOut"></div><div class="catN">FIXED ANNUAL PEAK DATES (ZHR = ZENITH HOURLY RATE UNDER A DARK SKY). MOON INTERFERENCE USES THE SAME ILLUMINATION CALC AS THE MOON CARD.</div></div>
 <div class="sec" data-tab="sky"><div class="sec-t">SKY QUALITY & LIGHT POLLUTION</div><div id="skyQ"></div><div class="catN">LIGHT POLLUTION FROM THE WORLD ATLAS 2025 (VIIRS SATELLITE DATA, D. LORENZ): ONLY THE 5° MAP TILE IS DOWNLOADED. CLOUDS AND SEEING FROM OPEN-METEO AT A ROUNDED POSITION.</div></div>
 <div class="sec" data-tab="sky"><div class="sec-t">CAMERA PLANNER · SONY A7</div><div class="skG"><label>BODY <select id="skyBody"></select></label><label>LENS MM <input id="skyF" type="number" min="8" max="5000" step="1"></label><label>f/ <select id="skyN"></select></label><label>MOUNT <select id="skyMount"></select></label></div><div id="skyCam"></div></div>
 <div class="sec" data-tab="sum"><div class="sec-t">AT A GLANCE</div><div id="sumOut"></div></div>
@@ -8989,6 +8990,47 @@ try {
     toolsBtn.onclick=toolsOpen; const tb=document.getElementById('topbar'); if (tb) tb.appendChild(toolsBtn);
   }
 } catch(e){ console.warn('tools panel', e); }
+
+/* ==================== METEOR SHOWER TRACKER: fixed annual almanac + existing moon-illumination calc ====================
+   Peak dates/ZHR are approximate and stable year to year (+/- about a day); not fetched from any API. */
+const METEORS = [
+  { name:'QUADRANTIDS', m:1, d:3, zhr:110 },
+  { name:'LYRIDS', m:4, d:22, zhr:18 },
+  { name:'ETA AQUARIIDS', m:5, d:6, zhr:50 },
+  { name:'DELTA AQUARIIDS', m:7, d:30, zhr:16 },
+  { name:'PERSEIDS', m:8, d:12, zhr:100 },
+  { name:'ORIONIDS', m:10, d:21, zhr:20 },
+  { name:'TAURIDS', m:11, d:12, zhr:10 },
+  { name:'LEONIDS', m:11, d:17, zhr:15 },
+  { name:'GEMINIDS', m:12, d:14, zhr:120 },
+  { name:'URSIDS', m:12, d:22, zhr:10 },
+];
+function meteorNext(ms){
+  const now=new Date(ms), y=now.getFullYear();
+  let best=null;
+  for (const s of METEORS) for (const yy of [y-1, y, y+1]){
+    const peakMs = new Date(yy, s.m-1, s.d, 12).getTime();
+    const dt = Math.abs(peakMs-ms);
+    if (!best || dt<best.dt) best = { ...s, peakMs, dt, signed: peakMs-ms };
+  }
+  return best;
+}
+function meteorUI(){
+  const el=$('meteorOut'); if (!el) return;
+  const s = meteorNext(Date.now());
+  if (!s){ el.innerHTML=''; return; }
+  const days = Math.round(s.signed/86400000);
+  const when = days===0 ? 'PEAKS TONIGHT' : days>0 ? `PEAKS IN ${days} DAY${days===1?'':'S'}` : `PEAKED ${-days} DAY${days===-1?'':'S'} AGO`;
+  let moonNote = '';
+  try {
+    const m = skMoon(s.peakMs), pct = Math.round(m.illum*100);
+    moonNote = pct<30 ? `${pct}% MOON -- DARK SKIES, GOOD VIEWING` : pct<60 ? `${pct}% MOON -- SOME INTERFERENCE` : `${pct}% MOON -- WILL WASH OUT FAINTER METEORS`;
+  } catch(e){}
+  el.innerHTML = `<div><b style="color:#3fd0ff">${esc(s.name)}</b> <span style="color:#a8b8a0">ZHR ~${s.zhr}/HR</span></div>
+    <div style="color:#cfe">${esc(when)}</div>
+    ${moonNote ? `<div style="color:#6fae88;font-size:11px;margin-top:2px">${esc(moonNote)}</div>` : ''}`;
+}
+try { meteorUI(); setInterval(meteorUI, 3600000); } catch(e){ console.warn('meteor tracker', e); }
 
 /* ==================== MASTER CONTROL PANEL: every toggle, gathered in one dashboard ====================
    Purely additive: nothing below modifies any existing element, handler or CSS rule. Every control in
