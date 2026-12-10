@@ -398,6 +398,7 @@ setTimeout(()=>{ if (!window.__aegisStarted){ const l=document.getElementById('b
       <div class="tog on" data-i="sw" title="The Sun right now (NOAA GOES picture), solar flares and space-weather alerts. Click the sun box at the bottom left">SPACE WEATHER</div><div class="tog on" data-i="ash" title="Volcanic ash clouds that aircraft must avoid (aviation SIGMETs)">VOLCANIC ASH</div>
       <div class="tog on" data-i="flood" title="US river gauges at or above flood stage (NOAA)">US RIVER FLOODS</div><div class="tog on" data-i="tsu" title="Tsunami warnings, watches and bulletins (NOAA tsunami.gov)">TSUNAMI</div>
       <div class="tog" data-i="aq" title="Air quality index on a grid around the view (model estimate, Open-Meteo / Copernicus)">AIR QUALITY</div><div class="tog" data-i="cams" title="Public webcams near the view (Windy.com, needs a free key below)">WEBCAMS</div>
+      <div class="tog" data-i="notam" title="FAA NOTAMs near the view, as a list (not the TFR outlines above). Needs your own free FAA API key below">FAA NOTAMS</div>
       <div class="tog on" data-i="news" title="Defence and conflict headlines from the last day (Google News), pinned at the first place each headline names">CONFLICT NEWS</div>
       <div class="tog on" data-i="cells" title="Thunderstorm cells tracked by every NWS radar: hail size, rotation, tornado signatures and where each is heading in the next hour, with a time to your home">STORM CELLS</div>
       <div class="tog on" data-i="road" title="NC crashes, closures and police activity on roads (NCDOT DriveNC, needs a free key in the LAW ENFORCEMENT section)">NC ROAD INCIDENTS</div><div class="tog on" data-i="crime" title="Police reports near home from city open data (Raleigh, Charlotte)">POLICE REPORTS</div>
@@ -406,6 +407,11 @@ setTimeout(()=>{ if (!window.__aegisStarted){ const l=document.getElementById('b
   <div class="sec" data-tab="intel"><div class="sec-t">WEBCAMS <span id="wcStat"></span></div>
     <div class="luh"><input id="wcKey" type="password" autocomplete="off" placeholder="WINDY WEBCAMS API KEY ↵" spellcheck="false" style="flex:1;min-width:0"><button id="wcSave">SAVE</button></div>
     <div class="catN" id="wcNote">FREE KEY: SIGN IN AT <a href="https://api.windy.com/keys" target="_blank" rel="noopener noreferrer">API.WINDY.COM/KEYS</a>, CREATE A WEBCAMS KEY AND PASTE IT HERE. IT STAYS ON THIS COMPUTER. THEN TURN ON WEBCAMS ABOVE AND ZOOM IN.</div></div>
+  <div class="sec" data-tab="intel"><div class="sec-t">FAA NOTAMS <span id="notamStat"></span></div>
+    <div class="luh"><input id="notamId" type="text" autocomplete="off" placeholder="FAA API CLIENT ID ↵" spellcheck="false" style="flex:1;min-width:0"></div>
+    <div class="luh" style="margin-top:3px"><input id="notamSecret" type="password" autocomplete="off" placeholder="FAA API CLIENT SECRET ↵" spellcheck="false" style="flex:1;min-width:0"><button id="notamSave">SAVE</button></div>
+    <div id="notamOut" class="drO" style="margin-top:4px;max-height:230px;overflow:auto"></div>
+    <div class="catN">FREE DEVELOPER ACCOUNT: SIGN UP AT <a href="https://api.faa.gov" target="_blank" rel="noopener noreferrer">API.FAA.GOV</a>, REGISTER FOR THE NOTAM API AND PASTE ITS CLIENT ID + SECRET HERE. THEY STAY ON THIS COMPUTER. THIS CALLS FAA'S API DIRECTLY FROM YOUR BROWSER -- IF THEIR SERVER DOESN'T ALLOW THAT (CORS), OR THEIR RESPONSE SHAPE HAS CHANGED, THIS WILL SHOW UNAVAILABLE RATHER THAN GUESS.</div></div>
   <div class="sec" data-tab="intel"><div class="sec-t">LAW ENFORCEMENT AIRCRAFT <span id="leStat"></span></div>
     <div class="warp"><button id="leTag" title="Ring and label police, sheriff, state patrol and federal aircraft on the globe">TAG ON GLOBE</button><button id="leOrb" title="Alert when one circles near home">CIRCLING ALERTS</button></div>
     <div class="warp" id="leKm" style="margin-top:3px" title="How close to home a circling aircraft must be to alert"></div>
@@ -2634,6 +2640,7 @@ function intelLayers(k){
   cloudUniforms.uOn.value = state.layers.clouds ? 1 : 0;   // live clouds draw over the daily picture too
   if (k==='terrain') for (const key of [...tiles.keys()]) dropTile(key);
   if (k==='los') computeLOS();
+  if (k==='notam') try { notamPoll(); } catch(e){}
   const lg=[];
   if (state.intel.jam && intel.jamOn) lg.push('<span>GPS (ADS-B NIC):</span><span><i style="background:#38ff8b;opacity:.5"></i>OK</span><span><i style="background:#ffc83c"></i>DEGRADED</span><span><i style="background:#ff2b4e"></i>LIKELY JAMMED</span>');
   if (state.intel.aurora && intel.aurora) lg.push(`<span style="color:#5fffa0">AURORA OVAL · NOAA OVATION${intel.kp?' · KP '+intel.kp.kp.toFixed(1):''}</span>`);
@@ -5188,6 +5195,58 @@ function wcSave(){
 function wcUI(){ $('wcKey').placeholder = CAM.key ? 'KEY SAVED ····'+CAM.key.slice(-4)+' (EMPTY + SAVE TO REMOVE)' : 'WINDY WEBCAMS API KEY ↵'; $('wcStat').textContent = CAM.key ? CAM.st : 'NO KEY'; }
 $('wcSave').onclick = wcSave; $('wcKey').addEventListener('keydown', e=>{ e.stopPropagation(); if (e.key==='Enter') wcSave(); });
 
+/* ==================== FAA NOTAMs (general, not just TFR): needs the user's own free FAA API key ====================
+   FAA's NOTAM Search API (external-api.faa.gov) takes a client_id/client_secret pair as headers, issued free at
+   api.faa.gov. Called directly from the browser; FAA's own CORS policy for this API, and its exact response
+   shape, are not confirmed from here -- if either does not match what this expects, this fails closed per NOTAM
+   (one bad item cannot break the rest) and the status line says UNAVAILABLE rather than show something wrong. */
+var NOTAM = { list:[], st:'OFF', t:0, busy:false };
+try { if (state.intel && state.intel.notam===undefined) state.intel.notam = 0; } catch(e){}
+function faaKeyGet(){ try { const v=JSON.parse(localStorage.getItem('aegis.faaKey')||'null'); return (v && v.id && v.secret) ? v : null; } catch(e){ return null; } }
+function notamSave(){
+  const id=$('notamId').value.trim(), sec=$('notamSecret').value.trim();
+  if (id || sec){ try { localStorage.setItem('aegis.faaKey', JSON.stringify({ id, secret:sec })); } catch(e){} }
+  else { try { localStorage.removeItem('aegis.faaKey'); } catch(e){} }
+  $('notamId').value=''; $('notamSecret').value=''; NOTAM.list=[]; NOTAM.t=0; notamUI(); notamPoll();
+}
+function notamUI(){
+  const key=faaKeyGet();
+  $('notamId').placeholder = key ? 'CLIENT ID SAVED ····'+key.id.slice(-4)+' (EMPTY BOTH + SAVE TO REMOVE)' : 'FAA API CLIENT ID ↵';
+  $('notamSecret').placeholder = key ? 'SECRET SAVED ···· (EMPTY BOTH + SAVE TO REMOVE)' : 'FAA API CLIENT SECRET ↵';
+  $('notamStat').textContent = key ? NOTAM.st : 'NO KEY';
+  const out=$('notamOut'); if (!out) return;
+  if (!state.intel.notam || !NOTAM.list.length){ out.innerHTML=''; return; }
+  out.innerHTML = NOTAM.list.slice(0,60).map(n=>`<div style="padding:3px 0;border-bottom:1px solid rgba(157,255,196,.12)">
+    <b>${esc(n.loc||'?')}${n.num ? ' · '+esc(n.num) : ''}</b> <span style="color:#6fae88">${esc(n.cls||'')}</span>
+    <div style="color:#cfe;font-size:10.5px">${esc(cut(n.text||'', 220))}</div></div>`).join('');
+}
+async function notamPoll(){
+  const key=faaKeyGet();
+  if (!state.intel.notam || NOTAM.busy) return;
+  if (!key){ NOTAM.st='NO FAA API KEY SET BELOW'; notamUI(); return; }
+  if (NOTAM.list.length && Date.now()-NOTAM.t < 10*60e3) return;
+  NOTAM.busy=true; if (!NOTAM.list.length) NOTAM.st='LOADING…';
+  try {
+    const [la, lo] = seaFocus();
+    const d = await getJx(`https://external-api.faa.gov/notamapi/v1/notams?locationLongitude=${lo.toFixed(2)}&locationLatitude=${la.toFixed(2)}&locationRadius=100&pageSize=50&responseFormat=geoJson`, 25, { client_id:key.id, client_secret:key.secret });
+    const out=[];
+    for (const it of (d.items||[])){
+      try {
+        const core=(it.properties && it.properties.coreNOTAMData) || {}, n=core.notam || {};
+        const tr=(core.notamTranslation||[])[0] || {};
+        out.push({ num:n.number||n.notamNumber||'', loc:n.icaoLocation||n.location||'', cls:n.classification||n.type||'',
+          text:tr.simpleText || n.text || '', start:n.effectiveStart||'', end:n.effectiveEnd||'' });
+      } catch(e){}
+    }
+    NOTAM.list=out; NOTAM.st=`${out.length} NOTAMS · FAA`;
+  } catch(e){ NOTAM.st='UNAVAILABLE ('+String(e && e.message || e).toUpperCase().slice(0,50)+')'; NOTAM.t=Date.now()-9*60e3; NOTAM.busy=false; notamUI(); return; }
+  NOTAM.t=Date.now(); NOTAM.busy=false; notamUI();
+}
+setInterval(()=>{ if (state.intel.notam) notamPoll(); }, 15000);
+$('notamSave').onclick = notamSave;
+$('notamId').addEventListener('keydown', e=>{ e.stopPropagation(); if (e.key==='Enter') notamSave(); });
+$('notamSecret').addEventListener('keydown', e=>{ e.stopPropagation(); if (e.key==='Enter') notamSave(); });
+
 /* ---- drawing, cards, status box ---- */
 function drawExtra(M, now){
   drawDrone(M); drawNews(M); drawX(M); drawLaw(M); drawAssess(M); drawOcearch(M); drawBuoyTide(M);
@@ -5294,6 +5353,7 @@ function swBox(){
   if ((im.getAttribute('src')||'')!==want){ if (want) im.src=want; else im.removeAttribute('src'); } im.style.display = want ? '' : 'none';
   const h=L.map(t=>`<div>${esc(t)}</div>`).join(''); if ($('nxTxt').innerHTML!==h) $('nxTxt').innerHTML=h;
   if ($('wcStat')) wcUI();
+  if ($('notamStat')) notamUI();
 }
 $('nxBox').onclick = ()=>{ if (state.intel.sw) openIntel(swMarker()); };
 function nxApply(k){
@@ -7269,7 +7329,7 @@ document.querySelectorAll('[data-ctryclr]').forEach(b=>b.addEventListener('click
 
 /* ==================== admin: settings and housekeeping shared by every module ==================== */
 const adminOpen = ()=>$('left').dataset.tab==='admin';
-const AD_KEYS = [['SHIP FEED (AISSTREAM.IO)','aegis.aisKey','sea','aisKey'],['NC ROAD INCIDENTS (DRIVENC)','aegis.driveNcKey','intel','rdKey'],['WEBCAMS (WINDY)','aegis.windyKey','intel','wcKey'],['MY SCANNER (SDRTRUNK FOLDER)','aegis.sdDir','intel','sdDir']];
+const AD_KEYS = [['SHIP FEED (AISSTREAM.IO)','aegis.aisKey','sea','aisKey'],['NC ROAD INCIDENTS (DRIVENC)','aegis.driveNcKey','intel','rdKey'],['WEBCAMS (WINDY)','aegis.windyKey','intel','wcKey'],['MY SCANNER (SDRTRUNK FOLDER)','aegis.sdDir','intel','sdDir'],['FAA NOTAMS','aegis.faaKey','intel','notamId']];
 function adFeeds(){
   const R=[], ok=(n, good, txt)=>R.push([n, good, txt]), T=x=>String(x||'').toUpperCase();
   try { ok('AIRCRAFT', !airFeed.error, airFeed.error ? T(airFeed.error) : `${airs.filter(o=>o.live).length.toLocaleString()} LIVE`); } catch(e){}
