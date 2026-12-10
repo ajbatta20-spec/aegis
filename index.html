@@ -7233,6 +7233,16 @@ function iwEval(){
     for (const [pl, L] of by){ const srcs=new Set(L.map(n=>n.src)); add({ id:'cf:'+pl, cat:'CONFLICT', scope:'world', sev:srcs.size>=3 ? 2 : 1, title:`ESCALATION LANGUAGE: ${pl}`, ev:`${L.length} headline${L.length>1 ? 's' : ''} in 6 h from ${srcs.size} outlet${srcs.size>1 ? 's' : ''}: “${cut(L[0].title, 110)}”`, src:'GOOGLE NEWS', lat:L[0].lat, lon:L[0].lon, t:L[0].t, url:L[0].url }); }
     const pc=new Map(); for (const n of NEWS.list) if (now-n.t<6*3600e3) pc.set(n.place, (pc.get(n.place)||0)+1);
     for (const [pl, n] of pc) if (n>=8 && !by.has(pl)){ const f=NEWS.list.find(x=>x.place===pl); add({ id:'cfv:'+pl, cat:'CONFLICT', scope:'world', sev:1, title:`HEAVY COVERAGE: ${pl} (${n} HEADLINES IN 6 H)`, ev:`Latest: “${cut(f.title, 110)}”`, src:'GOOGLE NEWS', lat:f.lat, lon:f.lon, t:f.t, url:f.url }); } }
+  // --- GDELT: a country-level spike in unrest/conflict article coverage, corroborated by outlet count
+  if (typeof GD!=='undefined' && GD && GD.items && GD.items.length){
+    const gc=new Map();
+    for (const a of GD.items) if (a.country){ const k=a.country; if (!gc.has(k)) gc.set(k, { domains:new Set(), items:[] }); const g=gc.get(k); g.domains.add(a.domain); g.items.push(a); }
+    for (const [country, g] of gc) if (g.domains.size>=3 && g.items.length>=4){
+      const ctr=iwCtr(country);
+      add({ id:'gd:'+country, cat:'CONFLICT', scope:'world', sev:g.domains.size>=6 ? 2 : 1,
+        title:`UNREST/CONFLICT COVERAGE · ${country.toUpperCase()}`,
+        ev:`${g.items.length} articles from ${g.domains.size} outlets in the last 3 h. Latest: “${cut(g.items[0].title, 100)}”. Country is the source outlet's, not the event's -- a rough pointer.`,
+        src:'GDELT', lat:ctr ? ctr[0] : null, lon:ctr ? ctr[1] : null }); } }
   // --- corroboration: independent sources agreeing about an outage at home or in your state raise the top item
   for (const cat of ['OUTAGE']){ const L=I.filter(x=>x.cat===cat && (x.scope==='home' || x.scope==='state')), srcs=new Set(L.map(x=>x.src.split(' ')[0]));
     if (srcs.size>=2){ const top=L.sort((a,b)=>b.sev-a.sev)[0]; top.corr=[...srcs]; if (top.sev<3 && L.filter(x=>x.sev>=1).length>=2) top.sev++; } }
@@ -7425,6 +7435,7 @@ function adFeeds(){
   try { ok('SATELLITES', sats.length>0, `${sats.length.toLocaleString()} TRACKED · ${SATO.m.size ? 'OWNERS KNOWN' : 'OWNERS NOT LOADED'}`); } catch(e){}
   try { ok('SPACE WEATHER', !SW.err, SW.err || (SW.flare ? 'LATEST FLARE '+(SW.flare.max_class||'') : 'OK')); } catch(e){}
   try { ok('CONFLICT NEWS', !/UNAVAILABLE/.test(NEWS.st), T(NEWS.st)); } catch(e){}
+  try { if (typeof GD!=='undefined' && GD.st) ok('GDELT GLOBAL EVENTS', !/UNAVAILABLE/.test(GD.st), T(GD.st)); } catch(e){}
   try { if (RD.st) ok('NC ROADS', !/UNAVAILABLE|ERROR|KEY/.test(RD.st), T(RD.st)); } catch(e){}
   try { if (CR.st) ok('POLICE REPORTS', !/UNAVAILABLE/.test(CR.st), T(CR.st)); } catch(e){}
   try { if (AQ.st) ok('AIR QUALITY', !/UNAVAILABLE|OFF/.test(AQ.st), T(AQ.st)); } catch(e){}
