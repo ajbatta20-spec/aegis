@@ -404,6 +404,10 @@ setTimeout(()=>{ if (!window.__aegisStarted){ const l=document.getElementById('b
       <div class="tog on" data-i="road" title="NC crashes, closures and police activity on roads (NCDOT DriveNC, needs a free key in the LAW ENFORCEMENT section)">NC ROAD INCIDENTS</div><div class="tog on" data-i="crime" title="Police reports near home from city open data (Raleigh, Charlotte)">POLICE REPORTS</div>
     </div></div>
   <div class="sec" data-tab="intel"><div class="sec-t">SATELLITE EYES <span id="eyeStat"></span></div><div class="luh"><button id="eyeHereB" title="Before / after images of the place in the middle of the globe">🛰 WHERE I'M LOOKING</button><button id="eyeHomeB">🛰 HOME</button></div><div id="eyeOut" class="drO"></div><div class="catN">EVERY INDICATOR, HOTSPOT AND CHOKEPOINT WITH A PLACE HAS A 🛰 BUTTON TOO.</div></div>
+  <div class="sec" data-tab="intel"><div class="sec-t">HOME IMAGERY WATCH</div>
+    <div class="luh"><button id="imgwOn" title="Checks every few hours whether Esri's hi-res World Imagery for home has a newer capture date than last time, and alerts (and texts, if that category is on) only when it changes">○ ALERT ON NEW IMAGERY OF HOME</button><button id="imgwNow" title="Check right now instead of waiting">↻ CHECK NOW</button></div>
+    <div id="imgwOut" class="catN">OFF</div>
+    <div class="catN">USES THE SAME ESRI WORLD IMAGERY SERVICE THE GLOBE'S OWN HI-RES IMAGERY LAYER ALREADY USES. ESRI REFRESHES TILES ON ITS OWN SCHEDULE, OFTEN MONTHS OR YEARS APART, AND SOME SPOTS HAVE NO CAPTURE DATE IN ITS METADATA AT ALL.</div></div>
   <div class="sec" data-tab="intel"><div class="sec-t">WEBCAMS <span id="wcStat"></span></div>
     <div class="luh"><input id="wcKey" type="password" autocomplete="off" placeholder="WINDY WEBCAMS API KEY ↵" spellcheck="false" style="flex:1;min-width:0"><button id="wcSave">SAVE</button></div>
     <div class="catN" id="wcNote">FREE KEY: SIGN IN AT <a href="https://api.windy.com/keys" target="_blank" rel="noopener noreferrer">API.WINDY.COM/KEYS</a>, CREATE A WEBCAMS KEY AND PASTE IT HERE. IT STAYS ON THIS COMPUTER. THEN TURN ON WEBCAMS ABOVE AND ZOOM IN.</div></div>
@@ -7692,6 +7696,51 @@ $('iwOut').addEventListener('click', e=>{ const b=e.target.closest('[data-eye]')
 { const tb=document.querySelector('#ltabs button[data-tab="intel"]'); if (tb) tb.addEventListener('click', ()=>setTimeout(eyeUI, 0)); }
 setTimeout(eyeTick, 40e3); setInterval(eyeTick, 10*60e3); setInterval(()=>{ if ($('left').dataset.tab==='intel') eyeUI(); }, 5e3);
 
+/* ==================== HOME IMAGERY WATCH: alerts when Esri's hi-res imagery for home gets a newer capture ====================
+   Not a new data source -- the same World Imagery service the globe's own HI-RES IMAGERY layer already uses.
+   Periodically asks Esri's own identify/metadata for the capture date at home and compares it with the last
+   one seen, alerting (and texting, if that category is on) only when it actually changes. Purely additive. */
+var IMGW = { on: lsG('aegis.imgwOn','0')==='1', last: lsG('aegis.imgwDate',''), st:'OFF', busy:false, t:0 };
+try { TX_CATS.unshift(['imagery','NEW SATELLITE IMAGE OF HOME', /^NEW SATELLITE IMAGE/]); TX_HOMEONLY.add('imagery');
+  if (lsG('aegis.txImgw','')!=='1'){ TX.cats.add('imagery'); lsS('aegis.txCats', [...TX.cats]); lsS('aegis.txImgw', '1'); } } catch(e){}
+function imgwFmt(d){ return /^\d{8}$/.test(d) ? `${d.slice(4,6)}/${d.slice(6,8)}/${d.slice(0,4)}` : d; }
+function imgwUI(){
+  const b=$('imgwOn'), el=$('imgwOut'); if (!b || !el) return;
+  b.classList.toggle('on', IMGW.on); b.textContent = (IMGW.on ? '●' : '○') + ' ALERT ON NEW IMAGERY OF HOME';
+  el.textContent = IMGW.st;
+}
+async function imgwCheck(force){
+  const H=LU.home;
+  if (!IMGW.on && !force) return;
+  if (!H){ IMGW.st='SET A HOME LOCATION FIRST (ADMIN TAB)'; imgwUI(); return; }
+  if (IMGW.busy || (!force && Date.now()-IMGW.t < 3*3600e3)) return;
+  IMGW.busy=true; IMGW.t=Date.now(); IMGW.st='CHECKING…'; imgwUI();
+  try {
+    const geom=encodeURIComponent(JSON.stringify({ x:H.lon, y:H.lat, spatialReference:{ wkid:4326 } }));
+    const ext=`${(H.lon-0.01).toFixed(4)},${(H.lat-0.01).toFixed(4)},${(H.lon+0.01).toFixed(4)},${(H.lat+0.01).toFixed(4)}`;
+    const d = await getJ(`https://services.arcgisonline.com/arcgis/rest/services/World_Imagery/MapServer/identify?geometry=${geom}&geometryType=esriGeometryPoint&sr=4326&layers=all&tolerance=5&mapExtent=${ext}&imageDisplay=400,400,96&returnGeometry=false&f=json`, 20);
+    let found='';
+    for (const r of (d.results||[])){ const at=r.attributes||{};
+      for (const k in at){ if (/DATE/i.test(k)){ const v=String(at[k]||'').replace(/\D/g,''); if (/^\d{8}$/.test(v) && v!=='99999999'){ found=v; break; } } }
+      if (found) break; }
+    if (!found){ IMGW.st='NO CAPTURE DATE IN ESRI’S METADATA FOR THIS SPOT'; return; }
+    const prior=IMGW.last;
+    IMGW.st = `CURRENT CAPTURE: ${imgwFmt(found)}`;
+    if (prior && prior!==found){
+      try { intelToast('#9dffc4', '🛰', 'NEW SATELLITE IMAGE OF HOME', `Esri's hi-res imagery for home now shows a ${imgwFmt(found)} capture (was ${imgwFmt(prior)}).`, H.lat, H.lon,
+        ()=>eyeOpen(Math.round(H.lat*100)/100, Math.round(H.lon*100)/100, 'HOME', null, 'city'), 'home'); } catch(e){}
+    }
+    IMGW.last=found; lsS('aegis.imgwDate', found);
+  } catch(e){ IMGW.st='UNAVAILABLE (ESRI SERVER OR NETWORK)'; }
+  finally { IMGW.busy=false; imgwUI(); }
+}
+try {
+  $('imgwOn').onclick=()=>{ IMGW.on=!IMGW.on; lsS('aegis.imgwOn', IMGW.on?'1':'0'); imgwUI(); if (IMGW.on) imgwCheck(true); };
+  $('imgwNow').onclick=()=>imgwCheck(true);
+  imgwUI();
+  setTimeout(()=>imgwCheck(), 20e3); setInterval(()=>imgwCheck(), 3*3600e3);
+} catch(e){ console.warn('home imagery watch', e); }
+
 /* ==================== AEGIS ANALYST: Claude as the household's intelligence officer, reading the live data through tools ==================== */
 var AI = { s:undefined, t:undefined, msgs:[], busy:false, ctl:null, ok:lsG('aegis.aiOk','0')==='1', brief:lsJ('aegis.aiBrief', null), auto:lsG('aegis.aiAuto','1')==='1', hr:+lsG('aegis.aiHr','7'),
   w:lsJ('aegis.aiWatch', []), every:+lsG('aegis.aiEvery','30'), wT:0, wBusy:false, back:0, err:'', html:'', speaking:false };
@@ -8646,6 +8695,7 @@ const CHANGELOG = [
     `FAA NOTAMS layer added under INTEL ▾ (bring your own free FAA API key to turn it on).`,
     `Fixed: the SEARCH panel's ✕ CLOSE button and Escape key not actually closing the panel.`,
     `CONTROL PANEL defaults: SCANNER LISTENING now on by default, AUTO-PLAY off; TEXT ALERTS now on by default, QUIET NIGHTS off.`,
+    `HOME IMAGERY WATCH (INTEL ▾): alerts (and texts, if on) when Esri's hi-res imagery for home gets a newer capture date than last time.`,
   ]},
   { date:'Earlier', items:[
     `THREAT REPORT (⚠): a fact-check-style digest of AEGIS's own flagged live tracks and security indicators, with why each was flagged.`,
@@ -8704,6 +8754,7 @@ try {
     { title:'THREAT REPORT', ids:['threatBtn'] },
     { title:'SEARCH', ids:['gsBtn'] },
     { title:'CHANGELOG', ids:['clBtn'] },
+    { title:'HOME IMAGERY WATCH', ids:['imgwOn'] },
   ];
   const seen = new Set();
   const groups = [];
