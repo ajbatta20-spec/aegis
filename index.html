@@ -8930,6 +8930,66 @@ try {
   fdUI();
 } catch(e){ console.warn('custom feeds init', e); }
 
+/* ==================== DISTANCE / BEARING / COORDINATES: a two-point tool ====================
+   Great-circle distance and bearing between any two points, plus decimal-degree <-> DMS conversion.
+   Reuses parseCoords(), gcKm(), uDist() and compass() already built for the rest of the app. */
+function initBearing(a1,o1,a2,o2){
+  const p1=a1*DEG, p2=a2*DEG, dl=(o2-o1)*DEG;
+  const y=Math.sin(dl)*Math.cos(p2), x=Math.cos(p1)*Math.sin(p2)-Math.sin(p1)*Math.cos(p2)*Math.cos(dl);
+  return (Math.atan2(y,x)/DEG+360)%360;
+}
+function toDMS(v, pos, neg){
+  const h = v>=0 ? pos : neg, a=Math.abs(v), d=Math.floor(a), mf=(a-d)*60, m=Math.floor(mf), s=(mf-m)*60;
+  return `${d}°${String(m).padStart(2,'0')}'${s.toFixed(1)}"${h}`;
+}
+const dmsLat = v => toDMS(v, 'N', 'S');
+const dmsLon = v => toDMS(v, 'E', 'W');
+function toolsRun(){
+  const out=$('toolsOut'); if (!out) return;
+  const A=parseCoords($('toolsA').value||''), B=parseCoords($('toolsB').value||'');
+  if (!A || !B){ out.innerHTML='<div style="color:#ff8c2e">ENTER BOTH POINTS (DECIMAL OR DMS, E.G. 35.78 N 78.64 W).</div>'; return; }
+  const [a1,o1]=A, [a2,o2]=B;
+  const km=gcKm(a1,o1,a2,o2), nm=km*0.5399568;
+  const bI=initBearing(a1,o1,a2,o2), bF=(initBearing(a2,o2,a1,o1)+180)%360;
+  out.innerHTML = `<div style="margin-bottom:8px">
+      <div style="color:#6fae88">POINT A</div><div>${fmtLat(a1)}, ${fmtLon(o1)}</div><div style="color:#6fae88;font-size:11px">${dmsLat(a1)} ${dmsLon(o1)}</div>
+    </div>
+    <div style="margin-bottom:8px">
+      <div style="color:#6fae88">POINT B</div><div>${fmtLat(a2)}, ${fmtLon(o2)}</div><div style="color:#6fae88;font-size:11px">${dmsLat(a2)} ${dmsLon(o2)}</div>
+    </div>
+    <div style="border-top:1px solid var(--line);padding-top:8px">
+      <div><b style="color:#3fd0ff">DISTANCE</b> ${uDist(km,1)} · ${nm.toFixed(1)} NM</div>
+      <div><b style="color:#3fd0ff">INITIAL BEARING</b> ${bI.toFixed(1)}° ${compass(bI)}</div>
+      <div><b style="color:#3fd0ff">FINAL BEARING</b> ${bF.toFixed(1)}° ${compass(bF)}</div>
+    </div>`;
+}
+try {
+  if (!document.getElementById('toolsPanel')){
+    const p=document.createElement('div'); p.id='toolsPanel'; p.className='panel'; p.hidden=true;
+    p.style.cssText='position:fixed;left:50%;top:12vh;transform:translateX(-50%);width:min(520px,58vw);z-index:10;padding:0;max-height:calc(100vh - 16vh);overflow:hidden;flex-direction:column;display:none';
+    p.innerHTML = `<h3>▸ DISTANCE / BEARING<span><button id="toolsX" style="color:#ff8c8c;border-color:rgba(255,120,120,.6);padding:3px 9px;font-size:10px">✕ CLOSE</button></span></h3>
+      <div style="padding:14px 16px 4px">
+        <div class="luh"><input id="toolsA" placeholder="POINT A: 35.78 N 78.64 W" autocomplete="off" spellcheck="false" style="flex:1;min-width:0"><button id="toolsAHere">◎ HERE</button></div>
+        <div class="luh" style="margin-top:6px"><input id="toolsB" placeholder="POINT B" autocomplete="off" spellcheck="false" style="flex:1;min-width:0"><button id="toolsBHere">◎ HERE</button></div>
+        <div class="luh" style="margin-top:6px"><button id="toolsGo">COMPUTE</button></div>
+      </div>
+      <div id="toolsOut" style="padding:6px 16px 16px;overflow:auto;flex:1"></div>`;
+    document.body.appendChild(p);
+    const toolsOpen=()=>{ p.hidden=false; p.style.display='flex'; };
+    const toolsClose=()=>{ p.hidden=true; p.style.display='none'; };
+    document.getElementById('toolsX').onclick=toolsClose;
+    addEventListener('keydown', e=>{ if (e.key==='Escape' && !p.hidden) toolsClose(); });
+    const hereInto = id => { try { const cv=viewGround(), la=vecLat(cv), lo=wrapLon(vecLon(cv)-state.gmst/DEG); $(id).value = fmtLat(la)+' '+fmtLon(lo); } catch(e){} };
+    document.getElementById('toolsAHere').onclick=()=>hereInto('toolsA');
+    document.getElementById('toolsBHere').onclick=()=>hereInto('toolsB');
+    document.getElementById('toolsGo').onclick=toolsRun;
+    ['toolsA','toolsB'].forEach(id=>$(id).addEventListener('keydown', e=>{ e.stopPropagation(); if (e.key==='Enter') toolsRun(); }));
+    const toolsBtn=document.createElement('button'); toolsBtn.id='toolsBtn'; toolsBtn.title='Great-circle distance and bearing between two points';
+    toolsBtn.textContent='▸ DISTANCE/BEARING'; toolsBtn.style.cssText='color:#9dffc4;border-color:rgba(157,255,196,.4)';
+    toolsBtn.onclick=toolsOpen; const tb=document.getElementById('topbar'); if (tb) tb.appendChild(toolsBtn);
+  }
+} catch(e){ console.warn('tools panel', e); }
+
 /* ==================== MASTER CONTROL PANEL: every toggle, gathered in one dashboard ====================
    Purely additive: nothing below modifies any existing element, handler or CSS rule. Every control in
    this panel is a thin proxy over the real, already-wired toggle elsewhere in the app -- clicking a proxy
@@ -8958,6 +9018,7 @@ try {
     { title:'GDELT GLOBAL EVENTS', ids:['gdNow'] },
     { title:'MY NETWORK EXPOSURE', ids:['netNow'] },
     { title:'CUSTOM FEEDS', ids:['fdAdd'] },
+    { title:'TOOLS (DISTANCE/BEARING)', ids:['toolsBtn'] },
   ];
   const seen = new Set();
   const groups = [];
