@@ -6576,7 +6576,7 @@ async function pollRoad(force){
   if (!state.intel.road || !RD.key || RD.busy || (!force && Date.now()-RD.t<5*60e3)) return; RD.busy=true; RD.t=Date.now();
   try { const d=await getJx('https://www.drivenc.gov/api/v2/get/event?format=json&key='+encodeURIComponent(RD.key), 40);
     if (!Array.isArray(d)) throw new Error(d && (d.Message||d.message) || 'unexpected reply');
-    RD.list=d.filter(e=>isFinite(+e.Latitude) && isFinite(+e.Longitude) && +e.Latitude).map(e=>({ id:String(e.ID), road:String(e.RoadwayName||''), dir:String(e.DirectionOfTravel||''), desc:String(e.Description||''),
+    (self.DQF ||= {}).road=Date.now(); RD.list=d.filter(e=>isFinite(+e.Latitude) && isFinite(+e.Longitude) && +e.Latitude).map(e=>({ id:String(e.ID), road:String(e.RoadwayName||''), dir:String(e.DirectionOfTravel||''), desc:String(e.Description||''),
       t:rdT(e.Reported), upd:rdT(e.LastUpdated), end:rdT(e.PlannedEndDate), lanes:String(e.LanesAffected||''), lat:+e.Latitude, lon:+e.Longitude, type:String(e.EventType||''), sub:String(e.EventSubType||''),
       orig:String(e.OriginalEventType||''), full:!!e.IsFullClosure, sev:String(e.Severity||''), county:String(e.County||''), detour:String(e.DetourInstructions||''), comment:String(e.Comment||'') }));
     const inc=RD.list.filter(rdLive); RD.st=`${inc.length} LIVE INCIDENTS · ${RD.list.length-inc.length} PLANNED / ROADWORK`;
@@ -8798,13 +8798,54 @@ var DQ_STATIC={
   sts:[30,'FROM THE AIS POSITIONS OF BOTH SHIPS (±10–30 M EACH)','AS AIS ARRIVES'],
   pin:[null,'A PLACE YOU PICKED OR SEARCHED (A GEOCODED ADDRESS IS USUALLY WITHIN ≈10–50 M, A TOWN NAME WITHIN ≈1–5 KM)',''],
   zone:[0,'A WATCH AREA YOU SET',''],
+  drz:[0,'DRONE AIRSPACE AS PUBLISHED BY THE FAA OR DOD (A LEGAL BOUNDARY; FAA FACILITY-MAP GRID SQUARES ARE ABOUT 1 ARC-MINUTE, ≈1.5 KM)','FAA DATA UPDATES EVERY 56 DAYS; PART-TIME RESTRICTIONS CAN BE ACTIVE OR NOT'],
   flow:[50000,'MODEL WIND OR CURRENT FIELD ON A GRID (ROUGHLY 25–100 KM CELLS), NOT OBSERVATIONS','MODEL RUNS EVERY 6 H']
 };
+
+function dqCell(c){
+  const now=Date.now(), R={ kind:'STORM CELL', notes:[] }, rk=(c.range||0)*1.852, beam=rk*1000*0.01745;
+  R.src='NWS NEXRAD STORM ATTRIBUTES (IOWA ENVIRONMENTAL MESONET)'; R.pos=Math.max(1000, 500+beam/2); R.typ=true;
+  R.posB=`CELL CENTROID FROM RADAR: THE 1° BEAM IS ≈${(beam/1000).toFixed(1)} KM WIDE AT ${Math.round(rk)} KM FROM RADAR ${c.radar}, SO THE CENTRE IS GOOD TO ROUGHLY HALF THAT; THE STORM ITSELF IS SEVERAL KM ACROSS`;
+  R.data='MOTION, HAIL SIZE AND ROTATION ARE RADAR ALGORITHM ESTIMATES (NOT GROUND TRUTH); MOTION IS FROM RECENT SCANS AND CHANGES IF THE STORM TURNS';
+  R.age=c.t ? (now-c.t)/1000 : null; R.ageLab='SINCE THE RADAR SCAN';
+  if (R.age!=null && c.kt){ R.ex=c.kt*0.5144*R.age*0.25; R.notes.push(`IT HAS MOVED ≈${(c.kt*0.5144*R.age/1000).toFixed(1)} KM ${compass(c.to)} SINCE THE SCAN`); }
+  R.latB='RADARS SCAN EVERY 4–6 MIN (FASTER IN SEVERE WEATHER); AEGIS CHECKS EVERY 4 MIN'; return dqFinish(R);
+}
+function dqCrime(c){
+  const now=Date.now(), R={ kind:'CRIME REPORT', notes:[] };
+  R.src=`${c.src||'CITY'} OPEN POLICE DATA`; R.pos=150; R.typ=true;
+  R.posB='POLICE OPEN DATA IS USUALLY PLACED AT THE BLOCK OR NEAREST INTERSECTION (OFTEN ON PURPOSE, FOR PRIVACY), ROUGHLY 50–200 M FROM THE REAL SPOT';
+  R.data='A REPORT AS FIRST RECORDED: CATEGORIES CAN CHANGE AFTER INVESTIGATION, AND NOT EVERY CRIME IS REPORTED';
+  R.age=c.t ? (now-c.t)/1000 : null; R.ageLab='SINCE THE INCIDENT'; R.latB='CITIES PUBLISH THESE HOURS TO DAYS LATER; AEGIS CHECKS EVERY 30 MIN'; R.gAge=0; return dqFinish(R);
+}
+function dqRoad(r){
+  const now=Date.now(), R={ kind:'ROAD INCIDENT', notes:[] };
+  R.src='NCDOT DRIVENC'; R.pos=200; R.typ=true; R.posB='POINT ENTERED BY DOT OPERATORS ON THE ROAD; TYPICALLY WITHIN ≈100–300 M, AND A CLOSURE CAN STRETCH WELL BEYOND IT';
+  R.age=r.upd ? (now-r.upd)/1000 : r.t ? (now-r.t)/1000 : null; R.ageLab=r.upd ? 'SINCE THE LAST UPDATE' : 'SINCE IT WAS REPORTED';
+  R.latB='ENTERED AS DOT LEARNS OF IT (MINUTES TO AN HOUR); AEGIS CHECKS EVERY 5 MIN'; R.gAge=dqFeed('road') ?? 0; return dqFinish(R);
+}
+function dqTransit(x){
+  const R={ kind:'SUN / MOON CROSSING', notes:[] }, sp=TR_ST.find(t=>t[0]===x.st), o=sp && sats.find(q=>sp[1].test(q.name||''));
+  R.src='COMPUTED BY AEGIS FROM CELESTRAK ELEMENTS (SGP4) AND YOUR HOME POSITION';
+  if (o && o.live){ const ad=Math.abs(((x.t||Date.now())-o.epoch)/864e5), km=1.5+4*ad; R.pos=km*1000; R.typ=true;
+    R.posB=`CENTRE LINE ±${km.toFixed(1)} KM, FROM THE ${ad.toFixed(2)}-DAY-OLD ELEMENT SET (TYPICAL SGP4 ERROR FOR A ${Math.round(o.perigee||420)} KM ORBIT)`;
+    R.data=`TIMING ±${(km/7.66).toFixed(1)} S (ALONG-TRACK ERROR ÷ 7.66 KM/S ORBITAL SPEED) · RE-CHECK CLOSE TO THE TIME: A REBOOST MOVES IT`; R.age=ad*86400; R.ageLab='ELEMENT SET AGE AT THE CROSSING'; }
+  else { R.pos=null; R.posB='ELEMENT SET NOT LOADED, SO THE UNCERTAINTY CANNOT BE WORKED OUT'; }
+  R.gAge=0; R.latB='PREDICTION, RECOMPUTED WHEN NEW ELEMENTS ARRIVE'; return dqFinish(R);
+}
+function dqFusion(x){
+  const now=Date.now(), R={ kind:'FUSED INCIDENT', notes:[] };
+  R.src='AEGIS FUSION OF NEARBY SIGNALS ('+(x.types||[]).length+' KINDS)'; R.pos=2000; R.typ=true;
+  R.posB='THE AVERAGE POSITION OF THE SIGNALS THAT AGREE; EACH CAN BE A FEW KM APART, SO THIS IS AN AREA, NOT AN ADDRESS';
+  R.data=`CONFIDENCE ${Math.round((x.conf||0)*100)}% FROM HOW MANY INDEPENDENT KINDS OF SIGNAL AGREE; EACH SIGNAL KEEPS ITS OWN ACCURACY (SEE ITS OWN CARD)`;
+  R.age=x.last ? (now-x.last)/1000 : null; R.ageLab='SINCE THE NEWEST SIGNAL'; R.latB='RECOMPUTED AS SIGNALS ARRIVE'; return dqFinish(R);
+}
 function dqOfMarker(m){
   if (!m || !m.item) return null; const it=m.item;
   switch (m.type){
     case 'event': return dqEv(it); case 'tc': return dqTC(it); case 'news': return dqNews(it); case 'ocearch': return dqOce(it);
     case 'jam': return dqJam(it); case 'dark': return dqDark(it); case 'launch': return dqLaunch(it);
+    case 'cell': return dqCell(it); case 'crime': return dqCrime(it); case 'road': return dqRoad(it); case 'transit': return dqTransit(it); case 'fusion': return dqFusion(it);
   }
   const s=DQ_STATIC[m.type]; if (!s) return null;
   return dqFinish({ kind:String(m.type).toUpperCase(), notes:[], pos:s[0], typ:true, posB:s[1], latB:s[2], age:null, gAge:0, stat:true });
@@ -8872,6 +8913,11 @@ function dqLayers(W){
   add('ACTIVE SHOOTER REPORTS', 'GOOGLE NEWS', ((typeof AS!=='undefined' && AS.list)||[]).filter(n=>n.lat!=null && W(n.lat, n.lon)).map(dqNews), { gAge:dqFeed('news') });
   add('GPS JAMMING AREAS', 'ADS-B NIC', (intel.jamHot||[]).filter(h=>W(h.lat, h.lon)).map(dqJam), { gAge:dqFeed('jam') });
   add('SHIPS GONE DARK', 'AIS', ((intel.anom && intel.anom.dark)||[]).filter(v=>W(v.lat, v.lon)).map(dqDark));
+  if (typeof SC!=='undefined') add('RADAR STORM CELLS (US)', 'NEXRAD · IEM', SC.list.filter(c=>W(c.lat, c.lon)).map(dqCell), { chk:SC.t ? (now-SC.t)/1000 : null });
+  if (typeof CR!=='undefined') add('CRIME REPORTS (NEAR HOME)', 'CITY OPEN DATA', CR.list.filter(c=>W(c.lat, c.lon)).map(dqCrime), { chk:CR.t ? (now-CR.t)/1000 : null, gAge:0 });
+  if (typeof RD!=='undefined') add('ROAD INCIDENTS', 'NCDOT DRIVENC', RD.list.filter(r=>W(r.lat, r.lon)).map(dqRoad), { chk:RD.t ? (now-RD.t)/1000 : null, gAge:0 });
+  if (typeof FU!=='undefined') add('FUSED LOCAL INCIDENTS', 'AEGIS FUSION', [...FU.inc.values()].filter(x=>W(x.lat, x.lon)).map(dqFusion));
+  if (intel.aurora && intel.aurora.pts && intel.aurora.pts.length) out.push({ layer:'AURORA OVAL', src:'NOAA SWPC OVATION MODEL', n:intel.aurora.pts.length, acc:55600, typ:true, accB:'A MODEL ON A 1° GRID (≈111 KM CELLS), NOT AN OBSERVATION; THE EDGE OF THE OVAL IS UNCERTAIN BY ABOUT A GRID CELL', age:null, age90:null, ageLab:'A 30–90 MIN FORECAST, REFRESHED EVERY 5 MIN', note:'', g:dqGrade(55600, 0) });
   if (typeof FIRE!=='undefined' && FIRE.n && FIRE.ages){ const fa=FIRE.ages; out.push({ layer:'FIRES (SATELLITE HEAT DETECTIONS, 24 H, WORLDWIDE)', src:'NASA FIRMS · VIIRS NOAA-20', n:FIRE.n, acc:375, typ:false,
     accB:'VIIRS PIXEL 375 M AT THE CENTRE OF THE SWATH (≈800 M AT THE EDGES); THE DOT IS THE PIXEL CENTRE', age:fa.med, age90:fa.p90, ageLab:'SINCE THE SATELLITE SAW IT', chk:FIRE.t ? (now-FIRE.t)/1000 : null,
     note:`NEWEST ${dqS(fa.min)} OLD · NEAR-REAL-TIME FILES ARRIVE ≈3 H AFTER THE PASS`, g:dqGrade(375, dqFeed('fires') ?? 0) }); }
@@ -10377,7 +10423,7 @@ try {
    group to the top of CHANGELOG the next time something ships. */
 const CHANGELOG = [
   { date:'2026-12-11', items:[
-    `ACCURACY & LATENCY EVERYWHERE: every aircraft, ship, satellite, tagged shark or whale, hurricane, earthquake, hazard, news pin, GPS-jamming area, dark ship and launch now says how exact its position is and how old its data is, with the basis (the source's own 95% figure where it publishes one, such as ADS-B NACp, the AIS accuracy flag or USGS location errors, otherwise a labelled typical value) and an A–E grade. See the tracking panel, any intel card, Ask for Data results, ANALYST › DATA ACCURACY & LATENCY, and the Area Brief's new DATA QUALITY tab.`,
+    `ACCURACY & LATENCY EVERYWHERE: every aircraft, ship, satellite, tagged shark or whale, hurricane, earthquake, hazard, news pin, GPS-jamming area, dark ship, launch, radar storm cell, crime report, road incident, ISS Sun/Moon crossing, fused incident, drone zone and the aurora oval now says how exact its position is and how old its data is, with the basis (the source's own 95% figure where it publishes one, such as ADS-B NACp, the AIS accuracy flag or USGS location errors, otherwise a labelled typical value) and an A–E grade. See the tracking panel, any intel card, Ask for Data results, ANALYST › DATA ACCURACY & LATENCY, and the Area Brief's new DATA QUALITY tab.`,
     `AREA INTELLIGENCE: RIGHT-CLICK anywhere on the globe (or ANALYST › AREA BRIEF & STATISTICS, or GLOBE ▾ › TOOLS) for an AREA BRIEF: live counts versus usual, what stands out, a Claude summary, a STATISTICS page of charts (48-hour and 30-day trends, aircraft by kind, type and country, ships by type, news and hazards per day), a 7-day TIMELINE and LINKS for that area. Save it as a report or watch the area.`,
     `ASK FOR DATA (ANALYST tab): ask in plain English, e.g. "military tankers over the Black Sea". Claude turns it into a precise filter; AEGIS counts the matches from the live data, rings them on the globe and lists them.`,
     `AREA HISTORY: AEGIS now records hourly counts for every part of the world (48 hours, plus 30 days of daily averages), so briefs can say whether today is unusual. It fills in over the first day.`,
