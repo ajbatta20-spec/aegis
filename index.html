@@ -501,7 +501,7 @@ setTimeout(()=>{ if (!window.__aegisStarted){ const l=document.getElementById('b
       <div class="tog on" data-i="los">LINE OF SIGHT</div><div class="tog on" data-i="shadow">EARTH SHADOW</div>
       <div class="tog on" data-i="terrain">3D TERRAIN</div><div class="tog on" data-i="today">NASA TODAY</div>
       <div class="tog on" data-i="choke">CHOKEPOINTS</div><div class="tog on" data-i="loiter">LOITERING</div>
-      <div class="tog on" data-i="spoof">AIS SPOOFING</div><div class="tog on" data-i="tc">CYCLONES</div>
+      <div class="tog on" data-i="spoof">AIS SPOOFING</div><div class="tog on" data-i="tc">CYCLONES</div><div class="tog" data-i="jet" title="The jet stream: winds at 250 hPa (about 34,000 ft) as moving particles, coloured by speed">JET STREAM</div><div class="tog" data-i="ocur" title="Ocean surface currents as moving particles, coloured by speed. Zoom in for detail">OCEAN CURRENTS</div><div class="tog on" data-i="shoot" title="Breaking active-shooter reports from the news, checked across outlets and pinned at the city named in the headline">ACTIVE SHOOTER</div>
       <div class="tog on" data-i="wx">US WARNINGS</div><div class="tog on" data-i="tfr">FAA TFR AIRSPACE</div>
       <div class="tog on" data-i="lightning" title="Lightning strikes worldwide as they happen (Blitzortung.org volunteer network). With AUDIO on, thunder rolls in for strikes near home">LIGHTNING</div><div class="tog on" data-i="fires" title="Fire hotspots seen by NASA's NOAA-20 satellite in the last 24 h (FIRMS). Turn on NASA TODAY to see the smoke">WILDFIRES</div>
       <div class="tog on" data-i="sw" title="The Sun right now (NOAA GOES picture), solar flares and space-weather alerts. Click the sun box at the bottom left">SPACE WEATHER</div><div class="tog on" data-i="ash" title="Volcanic ash clouds that aircraft must avoid (aviation SIGMETs)">VOLCANIC ASH</div>
@@ -566,6 +566,7 @@ setTimeout(()=>{ if (!window.__aegisStarted){ const l=document.getElementById('b
   <div class="sec" data-tab="warn"><div class="sec-t">INDICATORS &amp; WARNINGS <span id="iwStat"></span></div><div id="iwOut" class="drO"></div></div>
   <div class="sec homeSec" data-tab="warn"><div class="sec-t">HOME · SITUATION INDEX <span id="hsiStat"></span></div><div id="hsiOut" class="drO"></div></div>
   <div class="sec homeSec" data-tab="warn"><div class="sec-t">HOME · INCIDENTS (FUSED) <span id="fuStat"></span></div><div class="warp" id="fuKm" title="Alert radius around home"></div><div id="fuOut" class="drO" style="margin-top:4px;max-height:300px;overflow:auto"></div></div>
+  <div class="sec" data-tab="warn"><div class="sec-t">ACTIVE SHOOTER REPORTS <span id="asStat"></span></div><div id="asOut" class="drO"><div style="color:#4f8a68">CHECKING THE NEWS…</div></div></div>
   <div class="sec" data-tab="warn"><div class="sec-t">UNUSUAL ACTIVITY <span id="anStat"></span></div><div id="anOut" class="drO" style="max-height:340px;overflow:auto"></div></div>
   <div class="sec homeSec" data-tab="warn"><div class="sec-t">HOME · ROUTES AND EVACUATION</div><div id="rtOut" class="drO" style="max-height:420px;overflow:auto"></div></div>
   <div class="sec" data-tab="admin"><div class="sec-t">TEXT ALERTS <span id="txStat"></span></div>
@@ -604,6 +605,7 @@ setTimeout(()=>{ if (!window.__aegisStarted){ const l=document.getElementById('b
     <div id="ffStat"><span style="color:#4f8a68">TYPE AN AIRLINE FLIGHT NUMBER, A CALLSIGN OR A US TAIL NUMBER. A CHASE CAMERA FLIES BEHIND IT.</span></div>
     <div id="ffBtns" hidden><div class="r"><button id="ffChase">🎥 CHASE CAM</button><button id="ffNear" title="Closer">＋</button><button id="ffFar" title="Further back">－</button><button id="ffRec">● RECORD 30 S CLIP</button></div>
       <div class="r"><button id="ffCopy">⧉ COPY STATUS TEXT</button><button id="ffStop">✕ STOP</button></div></div></div>
+  <div class="sec" data-tab="air"><div class="sec-t">AIR EMERGENCIES <span id="emStat"></span></div><div id="emOut" class="drO"><div style="color:#4f8a68">WATCHING FOR EMERGENCY CODES…</div></div></div>
   <div class="sec" data-tab="air"><div class="sec-t">FAA NOTAMS <span id="ntStat"></span></div>
     <div id="ntAp" class="drO"></div>
     <div class="luh" style="margin-top:6px"><a id="ntOpen" class="ntA" href="https://notams.aim.faa.gov/notamSearch/nsapp.html#/" target="_blank" rel="noopener noreferrer" title="Opens the FAA's own public NOTAM Search in your browser. No account needed">OPEN FAA NOTAM SEARCH ↗</a><button id="ntCopy" type="button" title="Copy the airport code, then paste it into the FAA page's Location box">⧉ COPY AIRPORT CODE</button></div>
@@ -1833,7 +1835,7 @@ const state = {
   layers:{ sat:1, air:1, sea:1, orbits:0, corridors:0, lanes:1, grid:1, clouds:0, imagery:1, labels:1, feedonly:0, atconly:1, wxradar:0, depth:0, relief:0 },
   threat:[1,1,1,1], crt:false, radar:true, rotate:true, audio:false,
   alerts:0, sweep:0, palette:0, zoom:2, lastSim:0, cam:0, tilt:false, replayOn:false,
-  intel:{ events:1, launches:1, conj:0, anom:0, aurora:0, jam:1, los:1, shadow:0, terrain:0, today:0, choke:0, loiter:0, spoof:1, tc:0, wx:1, tfr:1, lightning:1, fires:1, sw:1, ash:1, flood:1, tsu:1, aq:0, cams:0, news:1, cells:1, road:1, crime:1 },
+  intel:{ events:1, launches:1, conj:0, anom:0, aurora:0, jam:1, los:1, shadow:0, terrain:0, today:0, choke:0, loiter:0, spoof:1, tc:1, wx:1, tfr:1, lightning:1, fires:1, sw:1, ash:1, flood:1, tsu:1, aq:0, cams:0, news:1, cells:1, road:1, crime:1, jet:0, ocur:0, shoot:1 },
   flags:true, paths:true, declutter:true,
   perf:(()=>{ try { return localStorage.getItem('aegis.perf')==='1'; } catch(e){ return false; } })(),
   cats:(()=>{ const d=()=>({mil:1,gov:1,civ:1,pax:1,com:1}); let c=null; try { c=JSON.parse(localStorage.getItem('aegis.cats')); } catch(e){}
@@ -2691,9 +2693,10 @@ function ingestAir(d){
     const em = EMERG.includes(o.squawk) || (o.emergency && o.emergency!=='none');
     o.threat = em ? 3 : o.mil ? 2 : (a.flags&2) ? 1 : 0;   // tiers from real data: emergency / military / flagged interesting / civil
     o.affil = o.mil ? 'MILITARY' : 'CIVIL';
+    if (EMX && (em || EMX.cur.has(o.hex))) try { emTrack(o, em); } catch(e){}
     if (em && o.emKey !== o.squawk+o.emergency){
       o.emKey = o.squawk+o.emergency;
-      if (booted) showAlert(o, `SQUAWK ${o.squawk||'EMERG'} · ${EMERG_TXT[o.squawk]||String(o.emergency).toUpperCase()}`, `${o.type} ${o.reg} · ${o.ground?'on ground':'FL'+Math.round(o.altFt/100)} · ${Math.round(o.gs)} kt · ${fmtLat(o.lat)} ${fmtLon(o.lon)}`);
+      if (booted) showAlert(o, `SQUAWK ${o.squawk||'EMERG'} · ${EMERG_TXT[o.squawk]||String(o.emergency).toUpperCase()}`, `${o.type} ${o.reg} · ${o.ground?'on ground':'FL'+Math.round(o.altFt/100)} · ${Math.round(o.gs)} kt · ${fmtLat(o.lat)} ${fmtLon(o.lon)}${typeof emNear==='function' ? emNear(o) : ''} · details: AIR › AIR EMERGENCIES`);
     }
   }
   for (const [h,o] of liveIdx) if (!seen.has(h)){ if (FOL && FOL.o===o && Date.now()-o.fix.ts < 300e3) continue;   // a followed flight survives a missed poll
@@ -3249,6 +3252,7 @@ function buildFeed(){
   if (state.intel.loiter) for (const l of intel.loiter.filter(l=>l.kind!=='HOLDING').slice(0,3)) it.push(loiterMarker(l));
   if (state.intel.choke) for (const c of intel.chokes.filter(chokeQueue).slice(0,2)) it.push(chokeMarker(c));
   if (state.intel.events) for (const e of intel.events.filter(e=>e.level==='red'||e.level==='orange'||(e.mag||0)>=4.5||e.src==='NASA EONET').sort((a,b)=>b.t-a.t).slice(0,8)) it.push(evMarker(e));
+  try { if (state.intel.shoot && AS && AS.list.length) for (const n of AS.list.filter(n=>now-n.t<6*3600e3).slice(0,3)) it.unshift(asMarker(n)); } catch(e){}
   try { if (state.intel.news && NEWS && NEWS.list.length) for (const n of NEWS.list.filter(n=>(n.indep||1)>=2 && now-n.t<12*3600e3).slice(0,5)) it.push(newsMarker(n)); } catch(e){}   // corroborated headlines only
   feedList=it;
   const html = it.map((m,i)=>`<div class="if" data-n="${i}" style="border-color:${m.col}"><i style="color:${m.col}">${m.icon}</i><b>${esc(m.title)}</b><span></span><small>${esc(m.sub)}</small></div>`).join('') || '<div style="color:#4f8a68">NOTHING TO REPORT IN THE ENABLED LAYERS</div>';
@@ -3281,7 +3285,8 @@ function openIntel(m){
   else if (m.type==='zone') flyTo(it.lat, it.lon, clamp(it.km/RE*4, 0.03, 1.2));
   else if (NX_FLY && NX_FLY[m.type]) flyTo(it.lat, it.lon, NX_FLY[m.type]);
   else if (m.type==='conj'){ const a=satBy(it.a)||satBy(it.b); if (a) select(a); intel.selConj=it; }
-  else if (m.type==='news') flyTo(it.lat, it.lon, 0.3);
+  else if (m.type==='news'){ if (it.lat!=null) flyTo(it.lat, it.lon, it.zoom || 0.3); }
+  else if (m.type==='flow') flyTo(it.lat, it.lon, 0.6);
   renderCard();
 }
 function renderCard(){
@@ -4061,13 +4066,17 @@ function tcTime(label, e){   // "04/12 00:00 UTC" -> ms (year from the storm's d
 const tcMarker = e => { const c=ssCat(e.wind||0); return { type:'tc', item:e, col:SS_COL[c], icon:'@', title:`${c>=1?'HURRICANE / TYPHOON':c===0?'TROPICAL STORM':'TROPICAL DEPRESSION'} ${e.name}`,
   sub:`${Math.round(e.wind||0)} KM/H (${Math.round((e.wind||0)/1.852)} KT) · ${c>=1?'CAT '+c+' · ':''}${e.country||regionOf(e.lat,e.lon)} · ${e.src}` }; };
 async function pollTC(){
-  try { const d=await getJ('/api/cyclones'); intel.tc=d.data||[];
-    for (const e of intel.tc){ e.pts=e.points.map(p=>({ ...p, t:tcTime(p.label, e) })); }
+  try { let d=null; try { d=await getJ('/api/cyclones'); } catch(e){}
+    intel.tc = d && d.data && d.data.length ? d.data : await tcGdacs(); intel.tcT=Date.now(); intel.tcErr='';
+    for (const e of intel.tc){ e.pts=e.points.map(p=>({ ...p, t:tcTime(p.label, e) })); try { tcLandfalls(e); } catch(err){} }
     if (card.m && card.m.type==='tc'){ const e=intel.tc.find(x=>x.id===card.m.item.id); if (e){ card.m.item=e; renderCard(); } }
     if (!state.intel.tc || state.replayOn) return;
     for (const e of intel.tc){ const c=ssCat(e.wind||0), k='tc:'+e.id+':'+c; if (intel.seen.has(k)) continue; intel.seen.add(k);
       if (c>=0 || e.level!=='green') queueAlert(()=>{ const m=tcMarker(e); intelToast(m.col,'@', `${m.title}`, `${e.sev||ssName(c)} · ${e.country||''} · forecast track and cone on the globe`, e.lat, e.lon, ()=>openIntel(m)); }); }
-  } catch(e){}
+    for (const e of intel.tc){ const m=tcMarker(e), L=(e.lf||[])[0];   // forecast landfall, and a close pass by home
+      if (L){ const k='tcl:'+e.id+':'+L.country+':'+Math.round(L.t/(6*3600e3)); if (!intel.seen.has(k)){ intel.seen.add(k); queueAlert(()=>intelToast(m.col, '⊗', `${e.name} · FORECAST LANDFALL ${L.country}`, `About ${utcTxt(L.t)}${L.near ? ' near '+L.near : ''}${L.w ? ', around '+Math.round(L.w)+' km/h' : ''}. Worked out from the forecast track: anywhere in the cone is possible.`, L.lat, L.lon, ()=>openIntel(m))); } }
+      if (e.home && e.home.d<400 && e.home.t>Date.now()){ const k='tch:'+e.id+':'+Math.round(e.home.d/100); if (!intel.seen.has(k)){ intel.seen.add(k); queueAlert(()=>intelToast('#ff2b4e', '@', `${e.name} FORECAST TO PASS ${uDist(e.home.d)} FROM HOME`, `Closest about ${utcTxt(e.home.t)}. Check the National Hurricane Center or your local weather service.`, e.home.lat, e.home.lon, ()=>openIntel(m), 'home')); } } }
+  } catch(e){ intel.tcErr=String((e && e.message) || e).slice(0, 70); }
 }
 function fillRing(ring, fill, stroke, dash){
   octx.beginPath(); let on=false, any=false;
@@ -4096,6 +4105,10 @@ function drawCyclones(M){
     octx.fillStyle=m.col; octx.beginPath(); octx.arc(q[0],q[1],3.5,0,7); octx.fill();
     octx.font='11px "Share Tech Mono",monospace'; octx.fillText(`${e.name} · ${Math.round(e.wind||0)} KM/H`, q[0]+13, q[1]-10);
     M.push(Object.assign(m, { x:q[0], y:q[1] }));
+    for (const L of e.lf||[]){ const p=scr(L.lat, L.lon, 1.001); if (!p) continue;   // forecast landfall spots
+      octx.strokeStyle='#ff5a6e'; octx.lineWidth=2; octx.beginPath(); octx.arc(p[0], p[1], 7, 0, 7); octx.moveTo(p[0]-5, p[1]-5); octx.lineTo(p[0]+5, p[1]+5); octx.moveTo(p[0]+5, p[1]-5); octx.lineTo(p[0]-5, p[1]+5); octx.stroke();
+      octx.fillStyle='#ffb3bd'; octx.fillText(`LANDFALL ~${utcTxt(L.t).slice(5)} · ${cut(L.near || L.country, 24)}`, p[0]+10, p[1]+12);
+      M.push(Object.assign(tcMarker(e), { x:p[0], y:p[1] })); }
   }
 }
 
@@ -4271,7 +4284,12 @@ function cardSix(m, row, L2){
     row('ADVISORY', `${esc(it.sev)} · ${esc(it.src||'?')} DATA VIA GDACS · UPDATED ${it.mod?utcTxt(it.mod):'?'}`, 1);
     row('POSITION', `${fmtLat(it.lat)} ${fmtLon(it.lon)} · ${esc(it.country||regionOf(it.lat,it.lon))}${last?' · AS OF '+esc(last.label):''}`);
     if (nxt.length) row('FORECAST', nxt.slice(0,5).map(p=>`${esc(p.label.replace(' UTC','Z'))} ${fmtLat(p.lat)} ${fmtLon(p.lon)}`).join(' → '), 1);
-    row('ON THE GLOBE', 'SOLID = OBSERVED TRACK · DASHED = FORECAST · WHITE CONE = UNCERTAINTY · ORANGE = GALE-FORCE (60 KM/H) WIND SWATH', 1);
+    const LF=it.lf||[];
+    row('LANDFALL FORECAST', nxt.length ? (LF.length ? LF.map(L=>`<b style="color:#ff8a96">~${utcTxt(L.t)}</b> (IN ${Math.max(0, Math.round((L.t-Date.now())/3600e3))} H) · ${esc(L.country)}${L.near ? ' · NEAR '+esc(L.near)+(L.nearD!=null ? ' ('+uDist(L.nearD)+')' : '') : ''}${L.w ? ' · ~'+Math.round(L.w)+' KM/H ('+tcCatLab(L.w)+')' : ''}`).join('<br>') : 'NONE ON THE FORECAST TRACK: IT STAYS OVER WATER (OR THE FORECAST ENDS FIRST)') : (it.geomErr ? 'NO FORECAST TRACK: '+esc(it.geomErr) : 'NO FORECAST TRACK IN THE FEED RIGHT NOW'), 1);
+    if (it.home) row('CLOSEST TO HOME', `${uDist(it.home.d)} · ABOUT ${utcTxt(it.home.t)}${it.home.d<400 ? ' · <b style="color:#ff2b4e">CLOSE: FOLLOW OFFICIAL ADVICE</b>' : ''}`, 1);
+    row('HOW', 'LANDFALL IS WORKED OUT BY AEGIS WHERE THE FORECAST TRACK FIRST CROSSES A COASTLINE (CHECKED EVERY ~12 KM). THE CENTRE CAN COME ASHORE ANYWHERE IN THE CONE, AND DAMAGING WINDS AND SURGE REACH FAR BEYOND IT.', 1);
+    row('OFFICIAL', `<a href="https://www.nhc.noaa.gov/" target="_blank" rel="noopener noreferrer">NATIONAL HURRICANE CENTER ↗</a> · <a href="https://www.metoc.navy.mil/jtwc/jtwc.html" target="_blank" rel="noopener noreferrer">JTWC (PACIFIC / INDIAN OCEAN) ↗</a>${safeUrl(it.url) ? ` · <a href="${esc(it.url)}" target="_blank" rel="noopener noreferrer">GDACS REPORT ↗</a>` : ''}`, 1);
+    row('ON THE GLOBE', 'SOLID = OBSERVED TRACK · DASHED = FORECAST · WHITE CONE = UNCERTAINTY · ORANGE = GALE-FORCE (60 KM/H) WIND SWATH · ⊗ = FORECAST LANDFALL', 1);
     L2.push('<div style="margin-top:4px"><button data-c="passes">◔ WHO IS OVERHEAD (24 H)</button></div>');
   } else if (m.type==='nws'){
     row('AREA', esc(cut(it.area, 200)), 1);
@@ -5403,7 +5421,7 @@ $('wcSave').onclick = wcSave; $('wcKey').addEventListener('keydown', e=>{ e.stop
 
 /* ---- drawing, cards, status box ---- */
 function drawExtra(M, now){
-  drawDrone(M); drawNews(M); drawX(M); drawLaw(M); drawAssess(M); drawOcearch(M); drawBuoyTide(M); drawNfl(M); drawMoonSites(M); drawMoonFeatures(M);
+  drawDrone(M); drawNews(M); drawShoot(M); drawFlow(M, now); drawX(M); drawLaw(M); drawAssess(M); drawOcearch(M); drawBuoyTide(M); drawNfl(M); drawMoonSites(M); drawMoonFeatures(M);
   if (state.intel.ash) for (const a of ASH.list){ fillRing(a.ring, 'rgba(201,162,122,.22)', 'rgba(201,162,122,.85)', [4,3]);
     const q=scr(a.lat, a.lon, 1.0009); if (!q) continue; octx.fillStyle='#e0c4a4'; octx.fillText('▲ ASH · '+a.name, q[0]+6, q[1]); M.push(Object.assign(ashMarker(a), { x:q[0], y:q[1] })); }
   if (state.intel.flood){ const close=camera.position.length()-1 < 0.15;
@@ -5420,7 +5438,7 @@ function drawExtra(M, now){
     for (const w of CAM.list){ const q=scr(w.lat, w.lon, 1.0008); if (!q) continue; octx.fillStyle='#3fd0ff'; octx.fillText('◉', q[0]-4, q[1]); if (close) octx.fillText(cut(w.title, 28), q[0]+8, q[1]); M.push(Object.assign(camMarker(w), { x:q[0], y:q[1] })); } }
 }
 function cardNew(m, row, L2){
-  const it=m.item; cardDr(m, row, L2); cardX(m, row, L2); cardLaw(m, row, L2); cardAssess(m, row, L2);
+  const it=m.item; cardDr(m, row, L2); cardX(m, row, L2); cardLaw(m, row, L2); cardAssess(m, row, L2); cardFan(m, row, L2);
   if (m.type==='moon'){
     const sk=skMoon(state.simMs);
     row('DISTANCE FROM EARTH', `${Math.round(state.moonDistKm||0).toLocaleString()} KM · ${((state.moonDistKm||0)/RE).toFixed(1)} EARTH RADII`);
@@ -5886,7 +5904,8 @@ function cardDr(m, row, L2){
     if (!g) setTimeout(()=>nwGd(it), 0);
     row('CATEGORY', esc(it.cat||'CONFLICT'));
     row('PUBLISHED', `${utcTxt(it.t)} · ${agoShort(it.t)}`);
-    row('PINNED AT', `${esc(it.place)} (THE FIRST PLACE NAMED IN THE HEADLINE: APPROXIMATE, NOT THE EXACT SPOT)`, 1);
+    row('PINNED AT', it.kind==='shoot' ? `${esc(it.place)}${it.lat==null ? ' (NOT ON THE MAP)' : ''}` : `${esc(it.place)} (THE FIRST PLACE NAMED IN THE HEADLINE: APPROXIMATE, NOT THE EXACT SPOT)`, 1);
+    if (it.loc) row('LOCATED BY', esc(it.loc), 1);
     if (it.spike) row('VOLUME', '<b style="color:#ff2b4e">▲ HEADLINE VOLUME FOR THIS PLACE IS WELL ABOVE ITS RECENT BASELINE</b>', 1);
     row('NOTE', 'HEADLINES COME FROM GOOGLE NEWS AND ARE GROUPED BY WORDING AND PLACE. VERIFIED MEANS 3 OR MORE OUTLETS REPORTED IT INDEPENDENTLY (OR 2 PLUS OTHER SITES IN GDELT): REPORTS AGREE, NOT PROOF THE EVENT HAPPENED AS DESCRIBED. SINGLE-SOURCE STORIES ARE DRAWN DIMMER AND CANNOT RAISE A WARNING ON THEIR OWN.', 1);
     L2.push('<div style="margin-top:4px"><button data-c="nwgd">↻ RE-CHECK IN GDELT</button> <button data-c="nwask">◆ ASK THE ANALYST ABOUT THIS STORY</button></div>');
@@ -7353,6 +7372,9 @@ function iwEval(){
   if (typeof AN!=='undefined' && AN) for (const a of AN.cur){ if (a.dir!=='HIGH') continue; const k=a.k;
     add({ id:'an:'+k, cat:k.startsWith('gm') ? 'CONFLICT' : /^(le|circ|scan)/.test(k) ? 'CRIME' : k==='road' ? 'TRAVEL' : /^(fly|heli|mil)$/.test(k) ? 'SECURITY' : 'HAZARD', scope:k.startsWith('gm') ? 'world' : 'home', sev:a.p<1e-5 ? 2 : 1,
       title:`${anLab(k)} ${a.ratio>=10 ? Math.round(a.ratio) : a.ratio.toFixed(1)}× NORMAL`, ev:`${a.c} in the last hour vs ${a.lam.toFixed(1)} usual for this hour and weekday.`, src:'AEGIS BASELINE', quiet:true }); }
+  if (typeof AS!=='undefined' && AS && state.intel.shoot) for (const n of AS.list){ if (now-n.t>12*3600e3) continue; const H0=LU.home, near=H0 && n.lat!=null && gcKm(H0.lat, H0.lon, n.lat, n.lon)<80, ok=n.indep>=2;
+    add({ id:'as:'+n.key, cat:'SECURITY', scope:near ? 'home' : n.lat!=null && iwUS(n.lat, n.lon) ? 'us' : 'world', sev:near ? (ok ? 3 : 2) : ok ? 2 : 1, title:`${ok ? '' : 'UNCONFIRMED '}ACTIVE SHOOTER REPORT · ${n.place}`, ev:`${n.indep} independent outlet${n.indep>1 ? 's' : ''}: “${cut(n.title, 110)}”`, src:'GOOGLE NEWS', lat:n.lat, lon:n.lon, t:n.t, url:n.url }); }
+  for (const c of intel.tc||[]) if (c.home && c.home.d<400 && c.home.t>now) add({ id:'tch:'+c.id, cat:'HAZARD', scope:'home', sev:c.home.d<150 ? 3 : 2, title:`${c.name} FORECAST TO PASS ${uDist(c.home.d)} FROM HOME`, ev:`Closest about ${utcTxt(c.home.t)}, from the forecast track.${(c.lf||[])[0] ? ' Landfall forecast: '+c.lf[0].country+(c.lf[0].near ? ' near '+c.lf[0].near : '')+' ~'+utcTxt(c.lf[0].t)+'.' : ''}`, src:'GDACS', lat:c.home.lat, lon:c.home.lon, t:now });
   // --- news: home state (clustered by story, corroborated by outlet count) and national
   const old=Object.keys(IW.hist).filter(d=>d<iwDay()).sort().slice(-21);
   const town=IW.st && IW.st.c ? new RegExp('\\b'+IW.st.c.toUpperCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')+'\\b') : null;   // the nearest town, from the same weather-service lookup
@@ -7617,6 +7639,295 @@ $('adOut').addEventListener('click', e=>{
 $('adGeo').onclick=()=>{ const b=$('luGeo'); if (b) b.click(); setTimeout(adUI, 4000); };
 $('adFly').onclick=()=>{ const b=$('goHome'); if (b) b.click(); };
 
+/* ==================== FAN FAVOURITES: jet stream & ocean currents · hurricane landfall · active shooter watch · aircraft emergencies ==================== */
+
+// ---------- shared: nearest airports of a given size (2 large, 1 medium, 0 small) ----------
+function nearAps(lat, lon, n=3, minSize=1){
+  if (typeof APS==='undefined' || !APS.grid || !isFinite(lat) || !isFinite(lon)) return [];
+  const cy=Math.floor(lat/2), cx=Math.floor(lon/2), out=[];
+  for (let dy=-4; dy<=4; dy++) for (let dx=-4; dx<=4; dx++){ const x=((cx+dx+90)%180+180)%180-90, c=APS.grid.get((cy+dy)+','+x); if (c) for (const p of c) if (p[4]>=minSize) out.push(p); }
+  return out.map(p=>({ icao:p[0], lat:p[1], lon:p[2], name:p[3], size:p[4], cc:p[5], d:gcKm(lat, lon, p[1], p[2]) })).sort((a,b)=>a.d-b.d).slice(0, n);
+}
+
+// ---------- 1. FLOW: the jet stream (winds at 250 hPa) and ocean surface currents, as moving particles ----------
+var FLOW = { jet:{ g:null, key:'', t:0, busy:false, st:'', last:0, P:[] }, ocur:{ g:null, key:'', t:0, busy:false, st:'', last:0, P:[] }, cache:new Map(), tPrev:0 };
+const FLOW_REF = { jet:150, ocur:2.5 };   // km/h that counts as "fast" for the colour scale
+const FLOW_COL = ['#3f7bff','#3fd0ff','#38ff8b','#ffe14a','#ff8c2e','#ff2b4e'];
+function flowView(){ try { const cv=viewGround(); return { lat:vecLat(cv), lon:wrapLon(vecLon(cv)-(state.gmst||0)/DEG), alt:camera.position.length()-1 }; } catch(e){ return { lat:30, lon:-40, alt:2 }; } }
+function flowBox(v){   // the area covered: most of a hemisphere from far out, a region when zoomed in
+  const h = v.alt<0.15 ? 8 : v.alt<0.35 ? 15 : v.alt<0.8 ? 30 : v.alt<1.5 ? 50 : 75, q=h/3;
+  const lat=clamp(Math.round(v.lat/q)*q, -80+h*0.5, 80-h*0.5), la0=Math.max(-80, lat-h), la1=Math.min(80, lat+h);
+  const hl=h/Math.max(Math.cos(lat*DEG), 0.35), full=hl>=150, lon=full ? 0 : wrapLon(Math.round(v.lon/q)*q);
+  return { la0, la1, lo0: full ? -180 : lon-hl, span: full ? 360 : 2*hl, full, h, key:`${h}:${lat.toFixed(1)}:${full ? 'F' : lon.toFixed(1)}` };
+}
+async function flowFetch(mode){
+  const F=FLOW[mode], b=flowBox(flowView()); if (F.busy || (F.key===b.key && Date.now()-F.t<3*3600e3)) return;
+  const c=FLOW.cache.get(mode+'|'+b.key); if (c && Date.now()-c.t<3*3600e3){ F.g=c.g; F.key=b.key; F.t=c.t; F.P=[]; return; }
+  if (Date.now()-F.last<8000) return; F.busy=true; F.last=Date.now(); F.st='LOADING…';
+  try {
+    const NX=b.full ? 24 : 18, NY=13, n=NX*NY, u=new Float32Array(n), v=new Float32Array(n), ok=new Uint8Array(n), pts=[];
+    for (let j=0;j<NY;j++) for (let i=0;i<NX;i++){ const la=b.la0+(b.la1-b.la0)*j/(NY-1), lo=wrapLon(b.lo0+b.span*i/(b.full ? NX : NX-1));
+      if (mode==='ocur' && typeof countryAt==='function' && countryAt(la, lo)) continue;   // currents only over water
+      pts.push([j*NX+i, la, lo]); }
+    let max=0, core=null, got=0;
+    for (let s=0; s<pts.length; s+=130){ const B=pts.slice(s, s+130);
+      const qs=`latitude=${B.map(p=>p[1].toFixed(2)).join(',')}&longitude=${B.map(p=>p[2].toFixed(2)).join(',')}`;
+      const url = mode==='jet' ? `https://api.open-meteo.com/v1/forecast?${qs}&current=wind_speed_250hPa,wind_direction_250hPa&wind_speed_unit=kmh`
+                               : `https://marine-api.open-meteo.com/v1/marine?${qs}&current=ocean_current_velocity,ocean_current_direction`;
+      let j=await getJx(url, 40); if (j && j.error) throw new Error(String(j.reason||'REFUSED').slice(0,60)); if (!Array.isArray(j)) j=[j];
+      B.forEach((p, k)=>{ const cur=(j[k] && j[k].current) || {}, spd = mode==='jet' ? cur.wind_speed_250hPa : cur.ocean_current_velocity, dir = mode==='jet' ? cur.wind_direction_250hPa : cur.ocean_current_direction;
+        if (spd==null || dir==null || !isFinite(spd) || !isFinite(dir)) return;
+        const to = mode==='jet' ? (dir+180)%360 : dir;   // winds are reported as where they come FROM, currents as where they flow TO
+        u[p[0]]=spd*Math.sin(to*DEG); v[p[0]]=spd*Math.cos(to*DEG); ok[p[0]]=1; got++;
+        if (spd>max){ max=spd; core={ lat:p[1], lon:p[2], spd, to }; } });
+      if (s+130<pts.length) await new Promise(r=>setTimeout(r, 400)); }
+    if (!got) throw new Error('NO DATA FOR THIS AREA');
+    const g={ ...b, NX, NY, u, v, ok, n:got, max, core };
+    F.g=g; F.key=b.key; F.t=Date.now(); F.P=[]; F.st=`${got} POINTS · FASTEST ${Math.round(max)} KM/H`;
+    FLOW.cache.set(mode+'|'+b.key, { g, t:F.t }); if (FLOW.cache.size>16) FLOW.cache.delete(FLOW.cache.keys().next().value);
+  } catch(e){ F.st='UNAVAILABLE: '+String((e && e.message) || e).slice(0,70); }
+  F.busy=false;
+}
+function flowAt(g, lat, lon){   // bilinear sample of the grid: [u, v] km/h, or null outside it / over missing cells
+  const fy=(lat-g.la0)/(g.la1-g.la0)*(g.NY-1); let dl=lon-g.lo0; dl=((dl%360)+360)%360; if (!g.full && dl>g.span) return null;
+  const fx=dl/g.span*(g.full ? g.NX : g.NX-1); if (fy<0 || fy>g.NY-1 || (!g.full && fx>g.NX-1)) return null;
+  const j0=Math.min(Math.floor(fy), g.NY-2), i0=Math.floor(fx), ty=fy-j0, tx=fx-i0, I=i=>g.full ? ((i%g.NX)+g.NX)%g.NX : Math.min(i, g.NX-1);
+  let su=0, sv=0, sw=0; for (const [i, j, w] of [[i0, j0, (1-tx)*(1-ty)], [i0+1, j0, tx*(1-ty)], [i0, j0+1, (1-tx)*ty], [i0+1, j0+1, tx*ty]]){ const k=j*g.NX+I(i); if (!g.ok[k] || w<=0) continue; su+=g.u[k]*w; sv+=g.v[k]*w; sw+=w; }
+  return sw>0.35 ? [su/sw, sv/sw] : null;
+}
+function flowSpawn(g){ for (let t=0;t<12;t++){ const lat=g.la0+Math.random()*(g.la1-g.la0), lon=wrapLon(g.lo0+Math.random()*g.span); if (flowAt(g, lat, lon)) return { lat, lon, age:0, life:1.5+Math.random()*3, tr:[] }; } return null; }
+function drawFlow(M, now){
+  const t=performance.now(), dt=Math.min(0.1, FLOW.tPrev ? (t-FLOW.tPrev)/1000 : 0.016); FLOW.tPrev=t;
+  for (const mode of ['jet','ocur']){
+    if (!state.intel[mode]) continue; const F=FLOW[mode], g=F.g; if (!g) continue;
+    const alt=camera.position.length()-1, N=mode==='jet' ? 1100 : 900, ref=FLOW_REF[mode], k=2.4*clamp(alt, 0.03, 2)/ref;   // degrees a second per km/h
+    while (F.P.length<N){ const p=flowSpawn(g); if (!p) break; F.P.push(p); }
+    const B=FLOW_COL.map(()=>[]);
+    for (let i=0;i<F.P.length;i++){ let p=F.P[i]; const w=flowAt(g, p.lat, p.lon);
+      p.age+=dt; if (!w || p.age>p.life){ const q=flowSpawn(g); if (q) F.P[i]=q; continue; }
+      const spd=Math.hypot(w[0], w[1]); p.lat+=w[1]*k*dt; p.lon=wrapLon(p.lon+w[0]*k*dt/Math.max(Math.cos(p.lat*DEG), 0.2));
+      p.tr.push(p.lat, p.lon); if (p.tr.length>12) p.tr.splice(0, 2);
+      const s=spd/ref, b=s<0.25 ? 0 : s<0.5 ? 1 : s<0.75 ? 2 : s<1 ? 3 : s<1.4 ? 4 : 5; B[b].push(p); }
+    octx.lineWidth = mode==='jet' ? 1.6 : 1.4; octx.globalAlpha=0.85;
+    B.forEach((L, b)=>{ if (!L.length) return; octx.strokeStyle=FLOW_COL[b]; octx.beginPath();
+      for (const p of L){ let first=true; for (let j=0;j<p.tr.length;j+=2){ const q=scr(p.tr[j], p.tr[j+1], 1.0015); if (!q){ first=true; continue; } if (first){ octx.moveTo(q[0], q[1]); first=false; } else octx.lineTo(q[0], q[1]); } }
+      octx.stroke(); });
+    octx.globalAlpha=1;
+    const c=g.core; if (c){ const q=scr(c.lat, c.lon, 1.002); if (q){ octx.strokeStyle='#fff'; octx.lineWidth=1.5; octx.beginPath(); octx.arc(q[0], q[1], 7+2*Math.sin(t/300), 0, 7); octx.stroke();
+      octx.fillStyle='#fff'; octx.fillText(`${mode==='jet' ? 'JET CORE' : 'FASTEST CURRENT'} ${mode==='jet' ? Math.round(c.spd) : c.spd.toFixed(1)} KM/H`, q[0]+11, q[1]-9);
+      M.push({ type:'flow', item:{ mode, ...c }, col:'#3fd0ff', icon:'≈', title: mode==='jet' ? 'JET STREAM · FASTEST IN VIEW' : 'OCEAN CURRENT · FASTEST IN VIEW', sub:`${mode==='jet' ? Math.round(c.spd) : c.spd.toFixed(1)} KM/H TOWARD ${compass(c.to)}`, x:q[0], y:q[1] }); } }
+  }
+  // legend, bottom centre: colour = speed
+  const on=['jet','ocur'].filter(m=>state.intel[m]); if (!on.length) return;
+  let y=H-78; for (const mode of on){ const F=FLOW[mode], x=W/2-230, ref=FLOW_REF[mode];
+    octx.fillStyle='rgba(0,14,8,.78)'; octx.fillRect(x-8, y-12, 470, 22);
+    octx.fillStyle='#cfeedd'; octx.fillText(mode==='jet' ? 'JET STREAM 250 hPa' : 'OCEAN CURRENTS', x, y);
+    FLOW_COL.forEach((c, i)=>{ octx.fillStyle=c; octx.fillRect(x+150+i*26, y-5, 24, 10); });
+    octx.fillStyle='#9fd9c0'; octx.fillText(`0 → ${mode==='jet' ? Math.round(ref*1.4)+'+' : (ref*1.4).toFixed(1)+'+'} KM/H · ${F.busy ? 'LOADING…' : F.st}`, x+312, y);
+    y-=26; }
+}
+setInterval(()=>{ for (const m of ['jet','ocur']) if (state.intel[m]) flowFetch(m); }, 1500);
+function cardFan(m, row, L2){
+  if (m.type!=='flow') return; const it=m.item, F=FLOW[it.mode], jet=it.mode==='jet';
+  row('WHAT', jet ? 'THE JET STREAM: THE FAST RIVER OF AIR AT 250 hPa (ABOUT 10.4 KM / 34,000 FT UP), WHERE AIRLINERS CRUISE' : 'OCEAN SURFACE CURRENTS (THE TOP LAYER OF THE SEA)', 1);
+  row('FASTEST IN VIEW', `<b>${jet ? Math.round(it.spd) : it.spd.toFixed(1)} KM/H · ${(it.spd/1.852).toFixed(jet ? 0 : 1)} KT · ${(it.spd*0.621371).toFixed(jet ? 0 : 1)} MPH</b> · FLOWING TOWARD THE ${dirWord(it.to)} (${Math.round(it.to)}°)`, 1);
+  row('WHERE', `${fmtLat(it.lat)} ${fmtLon(it.lon)} · ${esc(regionOf(it.lat, it.lon))}`, 1);
+  if (jet){ const save=1000/850*60-1000/(850+it.spd)*60, lose=1000/Math.max(850-it.spd, 300)*60-1000/850*60;
+    row('FLIGHTS', `PER 1,000 KM AT A TYPICAL 850 KM/H CRUISE: ABOUT ${Math.round(save)} MIN QUICKER WITH THIS AS A TAILWIND, ${Math.round(lose)} MIN SLOWER FLYING INTO IT. THE EDGES OF CORES ABOVE ~250 KM/H OFTEN HOLD CLEAR-AIR TURBULENCE.`, 1);
+    row('WEATHER', 'A WAVY, DIPPING JET STEERS STORMS AND PULLS COLD AIR SOUTH; A STRAIGHT, FAST ONE HURRIES WEATHER FROM WEST TO EAST.', 1); }
+  else row('WHAT IT MEANS', `${it.spd.toFixed(1)} KM/H CARRIES WATER ABOUT ${Math.round(it.spd*24)} KM A DAY. STRONG CURRENTS (GULF STREAM, KUROSHIO, AGULHAS) MOVE WARM WATER POLEWARD, SPEED UP OR SLOW SHIPS AND CAN FEED HURRICANES.`, 1);
+  row('DATA', `${jet ? 'OPEN-METEO FORECAST API (NATIONAL WEATHER MODELS), WIND AT 250 hPa' : 'OPEN-METEO MARINE API (OCEAN MODEL), SURFACE CURRENT'} · ${F.g ? F.g.n+' GRID POINTS FOR THIS VIEW' : ''} · UPDATED ${F.t ? agoShort(F.t) : '?'} · ZOOM IN FOR FINER DETAIL. PARTICLES MOVE IN PROPORTION TO THE REAL SPEED.`, 1);
+}
+
+// ---------- 2. HURRICANES: a working feed (GDACS) and forecast landfall spots ----------
+const gdT = s => { if (!s) return null; const t=Date.parse(/Z|[+-]\d\d:?\d\d$/.test(s) ? s : s+'Z'); return isFinite(t) ? t : null; };
+const tcLab = ms => { const d=new Date(ms), p=n=>String(n).padStart(2,'0'); return `${p(d.getUTCDate())}/${p(d.getUTCMonth()+1)} ${p(d.getUTCHours())}:${p(d.getUTCMinutes())} UTC`; };
+const tcCatLab = w => { const c=ssCat(w||0); return c>=1 ? 'Cat '+c : c===0 ? 'TS' : 'TD'; };
+function tcRing(g){ let r=null; if (g.type==='Polygon') r=g.coordinates && g.coordinates[0]; else if (g.type==='MultiPolygon') for (const p of g.coordinates||[]) if (p && p[0] && (!r || p[0].length>r.length)) r=p[0];
+  return r && r.length>3 ? r.map(c=>[c[1], c[0]]) : null; }
+function tcGeom(e, gj){   // GDACS track geometry: points (with times), forecast cone, gale-force wind buffer
+  const pts=[]; let cone=null, swath=null;
+  for (const f of (gj && gj.features) || []){ const g=f.geometry||{}, p=f.properties||{}, cls=[p.Class, p.class, p.polygonlabel, p.label, p.name, p.type, p.trackid].filter(Boolean).join(' ');
+    if (g.type==='Point' && Array.isArray(g.coordinates)){ if (/centroid/i.test(cls)) continue;
+      let t=null; for (const k of ['polygondate','datetime','date','validtime','time','todate']) if (p[k]){ t=gdT(String(p[k])); if (t) break; }
+      if (t==null && (p.polygonlabel || p.label)) t=tcTime(String(p.polygonlabel || p.label), e); if (t==null) continue;
+      let w=null; for (const k of ['windspeed','wind_speed','maxwind','windspeedkmh','wind','vmax']) if (p[k]!=null && isFinite(+p[k])){ w=+p[k]; break; }
+      pts.push({ lat:g.coordinates[1], lon:g.coordinates[0], t, w }); }
+    else if (/Polygon/.test(g.type||'')){ const ring=tcRing(g); if (!ring) continue;
+      if (/cone/i.test(cls)){ if (!cone || ring.length>cone.length) cone=ring; }
+      else if (/green|gale|\b60\b|39/i.test(cls)){ if (!swath || ring.length>swath.length) swath=ring; } } }
+  pts.sort((a,b)=>a.t-b.t); const P=pts.filter((p, i)=>!i || p.t!==pts[i-1].t);
+  if (P.length){ e.points=P.map(p=>({ lat:p.lat, lon:p.lon, label:tcLab(p.t), w:p.w })); e.track=P.slice(0, -1).map(p=>({ a:[p.lat, p.lon], cat:tcCatLab(p.w ?? e.wind), fc:p.t>e.to })); }
+  if (cone) e.cone=cone; if (swath) e.swath=swath;
+}
+async function tcGdacs(){
+  const j=await getJx('https://www.gdacs.org/gdacsapi/api/events/geteventlist/EVENTS4APP', 40), out=[];
+  for (const f of (j && j.features) || []){ const p=f.properties||{}, c=(f.geometry||{}).coordinates||[]; if (p.eventtype!=='TC' || c.length<2) continue;
+    const sd=p.severitydata||{}, to=gdT(p.todate) || Date.now(); if (Date.now()-to>3*864e5) continue;   // finished storms drop off
+    const wind=+sd.severity || +((/(\d+(?:\.\d+)?)\s*km\/h/i.exec(sd.severitytext||'')||[])[1]) || 0;
+    const e={ id:'gd'+p.eventid, name:String(p.eventname || p.name || 'STORM').replace(/^Tropical Cyclone\s+/i, '').toUpperCase(), lat:c[1], lon:c[0], wind, level:String(p.alertlevel||'').toLowerCase(),
+      country:String(p.country||'').toUpperCase(), src:String(p.source||'GDACS').toUpperCase(), sev:sd.severitytext||'', mod:gdT(p.datemodified) || to, to, points:[], track:[], url:(p.url && p.url.report) || '' };
+    try { tcGeom(e, await getJx((p.url && p.url.geometry) || `https://www.gdacs.org/gdacsapi/api/polygons/getgeometry?eventtype=TC&eventid=${p.eventid}&episodeid=${p.episodeid}`, 40)); }
+    catch(err){ e.geomErr=String((err && err.message) || err).slice(0, 60); }
+    if (!e.points.length) e.points=[{ lat:e.lat, lon:e.lon, label:tcLab(to) }];
+    out.push(e); }
+  return out;
+}
+function tcLandfalls(e){   // where the forecast track first crosses from sea onto land, in ~12 km steps against the coastline map
+  const now=Date.now(), P=(e.pts||[]).filter(p=>p.t!=null).sort((a,b)=>a.t-b.t); let i0=0;
+  for (let i=0;i<P.length;i++) if (P[i].t<=Math.max(e.to||0, now)) i0=i;
+  const F=P.slice(i0), out=[], H0=typeof LU!=='undefined' && LU.home; let best=null; e.lf=out; e.home=null; if (F.length<2) return out;
+  let wasLand=!!countryAt(F[0].lat, F[0].lon);
+  for (let i=0;i+1<F.length;i++){ const a=F[i], b=F[i+1], n=Math.max(2, Math.ceil(gcKm(a.lat, a.lon, b.lat, b.lon)/12)), dlo=wrapLon(b.lon-a.lon);
+    for (let k=1;k<=n;k++){ const f=k/n, la=a.lat+(b.lat-a.lat)*f, lo=wrapLon(a.lon+dlo*f), t=a.t+(b.t-a.t)*f, land=countryAt(la, lo);
+      if (H0){ const d=gcKm(H0.lat, H0.lon, la, lo); if (!best || d<best.d) best={ d, t, lat:la, lon:lo }; }
+      if (land && !wasLand && out.length<4){ const w=a.w!=null && b.w!=null ? a.w+(b.w-a.w)*f : null, ap=nearAps(la, lo, 1, 1)[0];
+        out.push({ lat:la, lon:lo, t, country:land, near:ap ? ap.name : '', nearD:ap ? ap.d : null, w }); }
+      wasLand=!!land; } }
+  e.home=best; return out;
+}
+
+// ---------- 3. ACTIVE SHOOTER WATCH: breaking reports, verified across outlets, pinned on the map ----------
+var AS = { list:[], t:0, busy:false, st:'…', seen:new Set(lsJ('aegis.asSeen', [])), geo:new Map(Object.entries(lsJ('aegis.asGeo', {}))) };
+const AS_Q = '("active shooter" OR "mass shooting" OR gunman OR "shots fired" OR "opened fire" OR "shooting at") when:1d';
+const AS_RX = /\b(ACTIVE SHOOTER|MASS SHOOTING|GUNMAN|GUNMEN|SHOTS FIRED|OPENED FIRE|SHOOTER|SHOOTING (AT|ON|IN|NEAR|OUTSIDE|INSIDE))\b/;
+const AS_NOT = /\b(FILM|MOVIE|TRAILER|VIDEO ?GAME|NETFLIX|SERIES|EPISODE|ALBUM|SONG|PHOTO ?SHOOT|PHOTOGRAPH|ANNIVERSARY|YEARS? AGO|MEMORIAL|VIGIL|REMEMBER|TRIAL|SENTENC\w*|VERDICT|CONVICT\w*|PLEADS?|PLEA|ACQUIT\w*|LAWSUIT|SUES|SUED|DRILL|TRAINING|EXERCISE|HOAX|BILL|LEGISLAT\w*|GUN CONTROL|NRA|NBA|NFL|MLB|NHL|WNBA|BASKETBALL|FOOTBALL|SOCCER|GOLF|HOCKEY|SHOOTING GUARD|3-POINT|FREE THROW|SHOOTING STAR|SHOOTING RANGE|DUCK|DEER|HUNTING)\b/;
+const AS_ST = [['ALABAMA','AL','ALA'],['ALASKA','AK',''],['ARIZONA','AZ','ARIZ'],['ARKANSAS','AR','ARK'],['CALIFORNIA','CA','CALIF'],['COLORADO','CO','COLO'],['CONNECTICUT','CT','CONN'],['DELAWARE','DE','DEL'],['FLORIDA','FL','FLA'],['GEORGIA','GA','GA'],
+  ['HAWAII','HI',''],['IDAHO','ID',''],['ILLINOIS','IL','ILL'],['INDIANA','IN','IND'],['IOWA','IA',''],['KANSAS','KS','KAN'],['KENTUCKY','KY','KY'],['LOUISIANA','LA','LA'],['MAINE','ME',''],['MARYLAND','MD','MD'],['MASSACHUSETTS','MA','MASS'],['MICHIGAN','MI','MICH'],
+  ['MINNESOTA','MN','MINN'],['MISSISSIPPI','MS','MISS'],['MISSOURI','MO','MO'],['MONTANA','MT','MONT'],['NEBRASKA','NE','NEB'],['NEVADA','NV','NEV'],['NEW HAMPSHIRE','NH','N.H'],['NEW JERSEY','NJ','N.J'],['NEW MEXICO','NM','N.M'],['NEW YORK','NY','N.Y'],
+  ['NORTH CAROLINA','NC','N.C'],['NORTH DAKOTA','ND','N.D'],['OHIO','OH',''],['OKLAHOMA','OK','OKLA'],['OREGON','OR','ORE'],['PENNSYLVANIA','PA','PA'],['RHODE ISLAND','RI','R.I'],['SOUTH CAROLINA','SC','S.C'],['SOUTH DAKOTA','SD','S.D'],['TENNESSEE','TN','TENN'],
+  ['TEXAS','TX',''],['UTAH','UT',''],['VERMONT','VT','VT'],['VIRGINIA','VA','VA'],['WASHINGTON','WA','WASH'],['WEST VIRGINIA','WV','W.VA'],['WISCONSIN','WI','WIS'],['WYOMING','WY','WYO'],['DISTRICT OF COLUMBIA','DC','D.C']];
+const AS_STN = (()=>{ const m=new Map(); for (const [n, p, ap] of AS_ST){ m.set(n, n); m.set(p, n); if (ap) m.set(ap, n); } return m; })();
+const AS_STRX = new RegExp(',\\s*(' + [...AS_STN.keys()].sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.]/g, '\\.')).join('|') + ')\\.?(?![A-Z])');
+const AS_LEAD = /^(.*\b(IN|AT|NEAR|OUTSIDE|OF|FROM|INSIDE)\s+)/;
+function asPlace(title){   // "… in Austin, Texas" → { city:'AUSTIN', state:'TEXAS' }; a state alone; or a world place the conflict-news list knows
+  const T=String(title).toUpperCase().replace(/[“”"]/g, ''), m=AS_STRX.exec(T);
+  if (m){ const P0=T.slice(0, m.index), lead=AS_LEAD.test(P0); let pre=P0.replace(AS_LEAD, '').replace(/^(THE|A|AN)\s+/, '').trim(); let w=pre.split(/\s+/).filter(Boolean); w = lead || w.length<=3 ? w.slice(-3) : [];
+    while (w.length && /^(SHOOTING|SHOOTER|GUNMAN|POLICE|SAY|SAYS|DEAD|KILLED|INJURED|HURT|WOUNDED|SCHOOL|HIGH|MALL|CHURCH|STORE|PARK|BAR|CLUB|DEPUTIES|OFFICERS|OFFICER|STUDENTS|MAN|WOMAN|TEEN)$/.test(w[0])) w.shift();
+    const st=AS_STN.get(m[1].replace(/\.$/, '')); if (w.length && st) return { city:w.join(' ').replace(/[^A-Z .'-]/g, '').trim(), state:st }; if (st) return { state:st }; }
+  for (const [n] of AS_ST) if (n.length>4 && new RegExp('\\b'+n+'\\b').test(T) && !(n==='WASHINGTON' && /WASHINGTON POST|WASHINGTON TIMES/.test(T))) return { state:n };
+  try { for (const p of newsPlaces()){ if (p[3].test(T)) return { world:p[0], lat:p[1], lon:p[2] }; } } catch(e){}
+  return null;
+}
+async function asGeo(pl){   // Open-Meteo geocoding (free, no key): a US city within its state, or the state itself
+  const key=(pl.city||'')+'|'+pl.state, c=AS.geo.get(key); if (c !== undefined) return c;
+  let r=null;
+  try { const j=await getJx('https://geocoding-api.open-meteo.com/v1/search?count=10&language=en&format=json&countryCode=US&name='+encodeURIComponent(pl.city || pl.state), 20), L=(j && j.results) || [];
+    const hit = pl.city ? L.filter(x=>String(x.admin1||'').toUpperCase()===pl.state).sort((a,b)=>(b.population||0)-(a.population||0))[0]
+                        : L.find(x=>x.feature_code==='ADM1' && String(x.name).toUpperCase()===pl.state) || L.find(x=>String(x.name).toUpperCase()===pl.state);
+    if (hit) r={ lat:hit.latitude, lon:hit.longitude, city:!!pl.city };
+  } catch(e){ return null; }   // not cached: try again next poll
+  AS.geo.set(key, r); if (AS.geo.size>400) AS.geo.delete(AS.geo.keys().next().value); lsS('aegis.asGeo', Object.fromEntries(AS.geo)); return r;
+}
+const asMarker = n => Object.assign(newsMarker(n), { col:(n.indep||1)>=2 ? '#ff2b4e' : '#ff8c2e', icon:'⌖', title:'ACTIVE SHOOTER · '+n.title.toUpperCase() });
+async function pollShoot(force){
+  if (!state.intel.shoot || AS.busy || (!force && Date.now()-AS.t<5*60e3)) return; AS.busy=true; AS.t=Date.now(); if (!AS.list.length) AS.st='LOADING';
+  try {
+    const x=new DOMParser().parseFromString(await getT('https://news.google.com/rss/search?hl=en-US&gl=US&ceid=US:en&q='+encodeURIComponent(AS_Q), 25000), 'application/xml'), raw=[];
+    for (const it of x.getElementsByTagName('item')){ const tx=n=>{ const e=it.getElementsByTagName(n)[0]; return e ? e.textContent.trim() : ''; };
+      const full=tx('title'), src=tx('source'), se=it.getElementsByTagName('source')[0], title=src && full.endsWith(' - '+src) ? full.slice(0, -(src.length+3)) : full, T=title.toUpperCase(), t=Date.parse(tx('pubDate'));
+      if (!title || !AS_RX.test(T) || AS_NOT.test(T) || NEWS_RETRO.test(T) || !(Date.now()-t<24*3600e3)) continue;
+      raw.push({ id:tx('guid')||tx('link'), title, src, dom:se ? nwDom(se.getAttribute('url')||'') : '', url:tx('link'), t, tok:newsTok(title), pl:asPlace(title) }); }
+    raw.sort((a,b)=>b.t-a.t); const C=[];
+    for (const r of raw){ const same=(a, b)=>!a || !b || (a.city||a.state||a.world)===(b.city||b.state||b.world) || (!!a.state && a.state===b.state);
+      const hit=C.find(c=>Math.abs(c.t-r.t)<12*3600e3 && same(c.pl, r.pl) && c.items.some(y=>newsSim(r.tok, y.tok)>=0.3));
+      if (hit){ hit.items.push(r); if (!hit.pl || (r.pl && r.pl.city && !hit.pl.city)) hit.pl=r.pl; } else C.push({ t:r.t, title:r.title, src:r.src, url:r.url, pl:r.pl, items:[r] }); }
+    const out=[];
+    for (const c of C.slice(0, 40)){ const per=new Map(); for (const r of c.items) if (!per.has(r.src || r.dom || r.url)) per.set(r.src || r.dom || r.url, r);
+      const outs=[...per.values()], grp=[]; for (const r of outs) if (!grp.some(g=>newsSim(r.tok, g)>=0.8)) grp.push(r.tok);
+      const key=c.items[c.items.length-1].id, pl=c.pl; let ll=null, place='LOCATION NOT STATED', loc='', zoom=0.3;
+      if (pl && pl.world){ ll={ lat:pl.lat, lon:pl.lon }; place=pl.world; loc=`FROM “${pl.world}” IN THE HEADLINE (APPROXIMATE)`; }
+      else if (pl){ ll=await asGeo(pl); if (!ll && pl.city){ ll=await asGeo({ state:pl.state }); if (ll) ll.city=false; }
+        place=pl.city && ll && ll.city ? `${pl.city}, ${pl.state}` : pl.state; loc=ll ? (ll.city ? `CITY AND STATE IN THE HEADLINE, LOOKED UP WITH OPEN-METEO GEOCODING` : `ONLY THE STATE IS NAMED: PINNED AT THE STATE, NOT THE SCENE`) : 'PLACE NAMED BUT NOT FOUND'; zoom=ll && ll.city ? 0.03 : 0.25; }
+      out.push({ id:'as:'+key, key, title:c.title, src:c.src, url:c.url, t:c.t, place, cat:'ACTIVE SHOOTER', indep:grp.length, wire:outs.length-grp.length, srcN:per.size, corroborated:grp.length>=2,
+        outlets:outs.map(r=>({ src:r.src, dom:r.dom, url:r.url, title:r.title, t:r.t })), spike:false, lat:ll ? ll.lat : null, lon:ll ? ll.lon : null, loc, zoom, kind:'shoot' }); }
+    AS.list=out; const v=out.filter(n=>n.indep>=2).length; AS.st=`${out.length} REPORT${out.length===1 ? '' : 'S'} IN 24 H · ${v} FROM 2+ INDEPENDENT OUTLETS · ${out.filter(n=>n.lat!=null).length} ON THE MAP`;
+    const fresh=out.filter(n=>!AS.seen.has(n.key) && Date.now()-n.t<6*3600e3);
+    for (const n of fresh){ AS.seen.add(n.key); const H0=typeof LU!=='undefined' && LU.home, near=H0 && n.lat!=null && gcKm(H0.lat, H0.lon, n.lat, n.lon)<80, ok=n.indep>=2;
+      queueAlert(()=>intelToast(ok ? '#ff2b4e' : '#ff8c2e', '⌖', `${ok ? '' : 'UNCONFIRMED '}ACTIVE SHOOTER REPORT${near ? ' NEAR HOME' : ''} · ${n.place}`, `${n.title} (${n.indep} independent outlet${n.indep>1 ? 's' : ''}${ok ? '' : ': waiting for others to confirm'})`,
+        n.lat, n.lon, ()=>openIntel(asMarker(n)), near ? 'home' : n.lat!=null && iwUS(n.lat, n.lon) ? 'us' : 'world')); }
+    if (AS.seen.size>300) AS.seen=new Set([...AS.seen].slice(-200)); lsS('aegis.asSeen', [...AS.seen]);
+  } catch(e){ AS.st='UNAVAILABLE: '+String((e && e.message) || e).slice(0, 60); AS.t=Date.now()-4*60e3; }
+  AS.busy=false; asUI();
+}
+function drawShoot(M){
+  if (!state.intel.shoot) return; const now=Date.now(), close=camera.position.length()-1<0.5;
+  for (const n of AS.list){ if (n.lat==null) continue; const q=scr(n.lat, n.lon, 1.0009); if (!q) continue; const m=asMarker(n), fresh=now-n.t<3*3600e3;
+    octx.strokeStyle=m.col; octx.fillStyle=m.col; octx.lineWidth=1.8; const r=7+(fresh ? 2*Math.sin(now/250) : 0);
+    octx.beginPath(); octx.arc(q[0], q[1], r, 0, 7); octx.moveTo(q[0]-r-4, q[1]); octx.lineTo(q[0]+r+4, q[1]); octx.moveTo(q[0], q[1]-r-4); octx.lineTo(q[0], q[1]+r+4); octx.stroke();
+    if (close || n.indep>=2) octx.fillText(`${n.indep>=2 ? '' : '? '}${cut(n.place, 30)} · ${agoShort(n.t)}`, q[0]+r+6, q[1]-8);
+    M.push(Object.assign(m, { x:q[0], y:q[1] })); }
+}
+function asUI(){
+  const el=$('asOut'); if (!el) return; $('asStat').textContent=state.intel.shoot ? AS.st : 'OFF';
+  const L=AS.list; let h = !state.intel.shoot ? '<div style="color:#4f8a68">TURN ON “ACTIVE SHOOTER” IN SETTINGS › NEWS, CAMERAS &amp; EXTRAS.</div>' : !L.length ? '<div style="color:#7dffb0">NO ACTIVE SHOOTER REPORTS IN THE LAST 24 H.</div>' : '';
+  h += L.map((n, i)=>{ const [vl, vc]=nwVer(n); return `<div class="it" data-as="${i}" style="cursor:pointer;border-left:3px solid ${vc};padding-left:6px;margin:4px 0"><b style="color:${vc}">${vl}</b> · <b>${esc(n.place)}</b> · ${agoShort(n.t)}<br><span style="color:#eafff1">${esc(cut(n.title, 140))}</span><br><span style="color:#4f8a68">${n.indep} INDEPENDENT OUTLET${n.indep>1 ? 'S' : ''} (${esc((n.outlets||[]).map(o=>o.src).slice(0,4).join(', '))})${n.lat==null ? ' · NOT ON THE MAP' : ' · CLICK TO FLY THERE'}</span></div>`; }).join('');
+  h += '<div style="color:#4f8a68;margin-top:4px">BREAKING HEADLINES FROM GOOGLE NEWS, CHECKED EVERY 5 MINUTES. EARLY REPORTS ARE OFTEN WRONG: UNCONFIRMED MEANS ONE OUTLET SO FAR. LOCATIONS COME FROM THE CITY AND STATE IN THE HEADLINE. FOLLOW OFFICIAL POLICE GUIDANCE, NOT THIS LIST.</div>';
+  if (el._h!==h){ el._h=h; el.innerHTML=h; }
+}
+$('asOut') && $('asOut').addEventListener('click', e=>{ if (e.target.closest('a')) return; const d=e.target.closest('[data-as]'); if (!d) return; const n=AS.list[+d.dataset.as]; if (n) openIntel(asMarker(n)); });
+setTimeout(()=>pollShoot(true), 12000); setInterval(()=>pollShoot(), 60e3); setInterval(()=>{ if ($('left').dataset.tab==='warn') asUI(); }, 15e3);
+
+// ---------- 4. AIRCRAFT EMERGENCIES: what is reported, how it is unfolding, what the crew appear to be doing ----------
+var EMX = { cur:new Map(), log:lsJ('aegis.emLog', []) };
+const EM_ST = { general:'GENERAL EMERGENCY DECLARED (MAYDAY)', lifeguard:'LIFEGUARD / MEDICAL PRIORITY FLIGHT', minfuel:'MINIMUM FUEL', nordo:'NO RADIO CONTACT (NORDO)', unlawful:'UNLAWFUL INTERFERENCE (HIJACK)', downed:'DOWNED AIRCRAFT', reserved:'RESERVED EMERGENCY STATUS' };
+const EM_SQ = { '7700':'7700 · GENERAL EMERGENCY: THE CREW HAVE DECLARED AN EMERGENCY (ENGINE, MEDICAL, PRESSURISATION, FIRE, FUEL… THE REASON IS NOT BROADCAST)',
+  '7600':'7600 · RADIO FAILURE: THE CREW CANNOT TALK TO AIR TRAFFIC CONTROL. OFTEN A MINOR FAULT; THEY FOLLOW SET LOST-COMMS RULES',
+  '7500':'7500 · UNLAWFUL INTERFERENCE (HIJACK CODE). VERY RARE AND SOMETIMES SET BY MISTAKE: TREAT AS UNCONFIRMED' };
+function emRoute(o){ const r=o.routeInfo; return r ? `${r.origin.iata_code || r.origin.icao_code || '?'} ${String(r.origin.municipality||'').toUpperCase()} → ${r.dest.iata_code || r.dest.icao_code || '?'} ${String(r.dest.municipality||'').toUpperCase()}` : ''; }
+function emTrack(o, em){
+  const now=Date.now(); let r=EMX.cur.get(o.hex);
+  if (em){ if (!r || r.end){ r={ hex:o.hex, cs:String(o.name||o.hex).trim().toUpperCase(), type:o.type, reg:o.reg, sq:o.squawk, st:o.emergency, t0:now, alt0:o.altFt, gs0:o.gs, hdg0:o.track, lat0:o.lat, lon0:o.lon, hist:[], route:'' };
+      EMX.cur.set(o.hex, r); if (o.routeInfo) r.route=emRoute(o); else if (typeof loadRoute==='function') loadRoute(o).then(()=>{ r.route=emRoute(o); }).catch(()=>{}); }
+    r.sq=o.squawk; r.st=o.emergency; }
+  else if (r && !r.end){ r.end=now; r.endWhy=o.ground ? 'ON THE GROUND' : 'EMERGENCY CODE CLEARED (STILL FLYING)'; emLog(r); }
+  if (!r) return;
+  Object.assign(r, { last:now, lat:o.lat, lon:o.lon, alt:o.altFt, gs:o.gs, vr:o.vr, hdg:o.track, ground:!!o.ground });
+  const hl=r.hist[r.hist.length-1]; if (!hl || now-hl.t>15e3){ r.hist.push({ t:now, alt:o.altFt, gs:o.gs, hdg:o.track, lat:o.lat, lon:o.lon }); if (r.hist.length>120) r.hist.shift(); }
+  r.act=emActions(r);
+}
+function emActions(r){   // read only from the public track: what the aircraft is visibly doing
+  const A=[], now=Date.now(), mins=(now-r.t0)/60e3, aps=nearAps(r.lat, r.lon, 4, 1);
+  if (r.ground){ const ap=aps[0]; A.push(ap && ap.d<8 ? `ON THE GROUND AT ${ap.name} (${ap.icao})` : 'ON THE GROUND'); return A; }
+  if (r.vr==null || !isFinite(r.vr)) A.push('CLIMB RATE NOT REPORTED');
+  else if (r.vr<=-2500) A.push(`RAPID DESCENT, ${Math.round(-r.vr).toLocaleString()} FT/MIN: CONSISTENT WITH AN EMERGENCY DESCENT (E.G. LOSS OF CABIN PRESSURE)`);
+  else if (r.vr<=-700) A.push(`DESCENDING ${Math.round(-r.vr).toLocaleString()} FT/MIN`);
+  else if (r.vr>=700) A.push(`CLIMBING ${Math.round(r.vr).toLocaleString()} FT/MIN`); else A.push('HOLDING ALTITUDE');
+  if (r.hdg0!=null && r.hdg!=null && mins>2){ const d=Math.abs(((r.hdg-r.hdg0+540)%360)-180); if (d>135) A.push('TURNED BACK: HEADING REVERSED SINCE THE EMERGENCY BEGAN'); else if (d>45) A.push(`CHANGED COURSE ${Math.round(d)}° SINCE THE EMERGENCY BEGAN`); }
+  const H10=r.hist.filter(h=>now-h.t<10*60e3); if (H10.length>=6){ let turn=0; for (let i=1;i<H10.length;i++) if (H10[i].hdg!=null && H10[i-1].hdg!=null) turn+=Math.abs(((H10[i].hdg-H10[i-1].hdg+540)%360)-180);
+    if (turn>300 && gcKm(H10[0].lat, H10[0].lon, r.lat, r.lon)<30) A.push('CIRCLING / HOLDING: OFTEN TROUBLESHOOTING OR BURNING FUEL BEFORE LANDING'); }
+  const back=r.hist.find(h=>now-h.t<150e3 && now-h.t>60e3);
+  for (const ap of aps){ if (ap.d>300) break; const brg=bearing(r.lat, r.lon, ap.lat, ap.lon), off=Math.abs(((brg-(r.hdg||0)+540)%360)-180), closing=back ? gcKm(back.lat, back.lon, ap.lat, ap.lon)-ap.d>0.5 : false;
+    if (off<25 && closing){ A.push(`APPEARS TO BE HEADING FOR ${ap.name} (${ap.icao}): ${uDist(ap.d)}, ABOUT ${Math.max(1, Math.round(ap.d/Math.max(r.gs*1.852, 150)*60))} MIN AT THIS SPEED`); break; } }
+  if (r.gs0 && r.gs && r.gs<r.gs0*0.75) A.push(`SLOWED FROM ${Math.round(r.gs0)} TO ${Math.round(r.gs)} KT`);
+  return A;
+}
+function emLog(r){ const ap=nearAps(r.lat, r.lon, 1, 0)[0];
+  EMX.log.unshift({ cs:r.cs, type:r.type, reg:r.reg, sq:r.sq, st:r.st, t0:r.t0, t1:r.end, why:r.endWhy, alt0:r.alt0, route:r.route, where:ap ? `${ap.name} (${ap.icao}), ${uDist(ap.d)} AWAY` : regionOf(r.lat, r.lon), lat:r.lat, lon:r.lon });
+  EMX.log=EMX.log.filter(x=>Date.now()-x.t0<24*3600e3).slice(0, 40); lsS('aegis.emLog', EMX.log); }
+setInterval(()=>{ if (!EMX) return; const now=Date.now();
+  for (const [h, r] of EMX.cur){ if (!r.end && now-r.last>180e3){ r.end=r.last; r.endWhy=r.ground || (r.alt!=null && r.alt<4000) ? 'SIGNAL LOST LOW DOWN (MOST LIKELY LANDED)' : 'SIGNAL LOST (OUT OF RECEIVER RANGE)'; emLog(r); }
+    if (r.end && now-r.end>2*3600e3) EMX.cur.delete(h); }
+  if ($('left').dataset.tab==='air') emUI(); }, 5000);
+function emNear(o){ const ap=nearAps(o.lat, o.lon, 1, 1)[0]; return ap ? ` · nearest airport ${ap.icao} ${ap.name} ${uDist(ap.d)}` : ''; }
+function emUI(){
+  const el=$('emOut'); if (!el) return; const now=Date.now(), cur=[...EMX.cur.values()].filter(r=>!r.end).sort((a,b)=>b.t0-a.t0);
+  $('emStat').textContent = cur.length ? `${cur.length} ACTIVE` : 'NONE ACTIVE';
+  let h = cur.length ? '' : '<div style="color:#7dffb0">NO AIRCRAFT IN THE LIVE PICTURE IS BROADCASTING AN EMERGENCY RIGHT NOW.</div>';
+  for (const r of cur){ const aps=nearAps(r.lat, r.lon, 3, 1), mins=Math.round((now-r.t0)/60e3);
+    h += `<div class="it" style="border-left:3px solid #ff2b4e;padding-left:6px;margin:6px 0"><b style="color:#ff2b4e">▲ ${esc(r.cs)}</b> · ${esc(r.type)} ${esc(r.reg)}${r.route ? ' · '+esc(r.route) : ''}
+      <br><small style="color:#6fae88">REPORTED</small> ${esc(EM_SQ[r.sq] || 'SQUAWK '+(r.sq||'—'))}${r.st && r.st!=='none' ? ' · STATUS: <b>'+esc(EM_ST[r.st] || String(r.st).toUpperCase())+'</b>' : ''}
+      <br><small style="color:#6fae88">STATUS</small> FOR ${mins} MIN · ${r.ground ? 'ON THE GROUND' : (r.alt0!=null && r.alt!=null && Math.abs(r.alt-r.alt0)>500 ? Math.round(r.alt0).toLocaleString()+' FT → ' : '')+(r.alt!=null ? Math.round(r.alt).toLocaleString()+' FT' : '')} · ${Math.round(r.gs||0)} KT · ${esc(regionOf(r.lat, r.lon))}
+      <br><small style="color:#6fae88">WHAT IT IS DOING</small> ${(r.act||[]).map(esc).join(' · ')}
+      <br><small style="color:#6fae88">NEAREST AIRPORTS</small> ${aps.map(a=>`${esc(a.icao)} ${esc(a.name)} ${uDist(a.d)}${r.gs>60 ? ' ~'+Math.max(1, Math.round(a.d/(r.gs*1.852)*60))+' MIN' : ''}`).join(' · ') || '—'}
+      <div class="luh" style="margin-top:3px"><button data-emsel="${esc(r.hex)}">◎ SHOW ON GLOBE</button> ${aps[0] ? `<a href="https://www.liveatc.net/search/?icao=${encodeURIComponent(aps[0].icao)}" target="_blank" rel="noopener noreferrer">ATC AUDIO NEAR ${esc(aps[0].icao)} ↗</a> ` : ''}<a href="https://globe.adsbexchange.com/?icao=${encodeURIComponent(r.hex)}" target="_blank" rel="noopener noreferrer">FULL TRACK ↗</a> <a href="https://avherald.com/" target="_blank" rel="noopener noreferrer">INCIDENT REPORTS (AVHERALD) ↗</a></div></div>`; }
+  const lg=EMX.log.filter(x=>now-x.t0<24*3600e3);
+  if (lg.length) h += '<div class="iwH" style="margin-top:8px">LAST 24 HOURS</div>' + lg.map(x=>`<div style="color:#a8b8a0">${new Date(x.t0).toLocaleTimeString(undefined, { hour:'2-digit', minute:'2-digit' })} · <b style="color:#eafff1">${esc(x.cs)}</b> ${esc(x.type)} · SQUAWK ${esc(x.sq||'—')}${x.st && x.st!=='none' ? ' '+esc(String(x.st).toUpperCase()) : ''} · ${Math.max(1, Math.round((x.t1-x.t0)/60e3))} MIN · ${esc(x.why)} · ${esc(x.where)}${x.route ? ' · '+esc(x.route) : ''}</div>`).join('');
+  h += '<div style="color:#4f8a68;margin-top:4px">WHAT IS PUBLIC: THE TRANSPONDER CODE, THE ADS-B EMERGENCY STATUS AND THE FLIGHT TRACK. THE REASON IS NEVER BROADCAST: “WHAT IT IS DOING” IS READ FROM THE TRACK, NOT FROM THE CREW. DETAILED INCIDENT REPORTS USUALLY APPEAR ON AVHERALD HOURS LATER.</div>';
+  if (el._h!==h){ el._h=h; el.innerHTML=h; }
+}
+$('emOut') && $('emOut').addEventListener('click', e=>{ const b=e.target.closest('[data-emsel]'); if (!b) return; const o=liveIdx.get(b.dataset.emsel); if (o) select(o); else intelToast('#ffb347', '◆', 'AIRCRAFT NOT IN VIEW', 'It has dropped out of the live aircraft feed.'); });
+
 /* ==================== SETTINGS: the one home for every switch ====================
    Every control here is the real, already-wired element, MOVED (never copied) into a labelled card on the
    SETTINGS page (internal tab id 'admin'). The app's handlers are attached to each element or find it by its id,
@@ -7652,7 +7963,7 @@ var SET_CARDS = [   // [category, key, card title, how]: sec = move a whole sect
   ['space','spl','SPACE MAP LAYERS',{ i:['launches','conj','sw','aurora'] }],
   ['space','spa','PASS AND LAUNCH ALERTS',{ from:[['space','LOOK UP TONIGHT'],['space','LAUNCHES YOU CAN SEE']], parts:[['el','luAlert','🔔 ALERT ME BEFORE VISIBLE PASSES'],['el','lvAlert','🔔 ALERT ME BEFORE VISIBLE LAUNCHES']] }],
   ['sky','moon','MOON LAYERS',{ late:['msTog','mfTog'], go:'sky' }],
-  ['intel','hz','HAZARDS & WEATHER',{ i:['events','tc','wx','cells','lightning','fires','flood','tsu','ash','aq'] }],
+  ['intel','hz','HAZARDS & WEATHER',{ i:['events','tc','jet','ocur','wx','cells','lightning','fires','flood','tsu','ash','aq'] }],
   ['intel','il','NEWS, CAMERAS & EXTRAS',{ sec:['intel','INTEL LAYERS'] }],
   ['intel','wc','WEBCAMS KEY (WINDY)',{ sec:['intel','WEBCAMS'] }],
   ['intel','net','NETWORK EXPOSURE KEY',{ from:[['intel','MY NETWORK EXPOSURE']], mirror:'netStat', parts:[['cap','ABUSEIPDB KEY (OPTIONAL)'],['p','netKey']] }],
@@ -9081,6 +9392,7 @@ try {
    group to the top of CHANGELOG the next time something ships. */
 const CHANGELOG = [
   { date:'2026-12-10', items:[
+    `FAN FAVOURITES: JET STREAM and OCEAN CURRENTS (Settings › Hazards & weather) animate the winds at 34,000 ft and the sea's surface currents, coloured by speed, with the fastest core marked. CYCLONES now has a working feed (GDACS) and forecasts LANDFALL spots (time, place, strength) plus a warning if a storm will pass near home. ACTIVE SHOOTER reports from the news are checked across outlets, pinned at the city in the headline, listed on WARNINGS and pop up as alerts. AIR › AIR EMERGENCIES explains each emergency code: what was declared, how long, altitude and speed since, what the aircraft appears to be doing, the nearest airports with ETAs, and a 24-hour log.`,
     `⌂ LOCAL tab: police aircraft, NC road incidents, police reports near home, your scanner and scanner audio moved out of INTEL, which now holds the world-wide feeds (satellite eyes, GDELT, the intel feed, network exposure, other trackers).`,
     `Header tidied: WHAT'S NEW now opens from SUMMARY ▾ (a red dot there means something new) and DISTANCE / BEARING from GLOBE ▾. Both are also on the SETTINGS page.`,
     `FEWER TABS: ▲ WARNINGS now holds everything that was on I&W and ASSESS (indicators, the home situation index, fused incidents, unusual activity, evacuation routes). Its HOME / USA / WORLD filter also hides the home-only sections. ◆ ANALYST gains MY WATCHES: your zones, starred tracks and standing questions in one place.`,
