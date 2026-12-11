@@ -669,7 +669,7 @@ setTimeout(()=>{ if (!window.__aegisStarted){ const l=document.getElementById('b
 </aside>
 
 <div id="alerts"></div>
-<div id="keyBox" title="What the shapes and colours on the map mean. Click the header to fold it away"><div id="keyHd"><span>▣ MAP KEY</span><small id="keyTg">▾ HIDE</small></div><div id="legend"><span class="kL">SHAPE = WHAT IT IS</span><span>● SATELLITE</span><span>◆ AIRCRAFT</span><span>■ VESSEL</span><span class="kL">COLOUR = WHO IT IS (AIRCRAFT &amp; SATELLITES)</span><span><i style="background:var(--t0)"></i>COMMERCIAL</span><span><i style="background:var(--t1)"></i>CIVIL GOV · NAV · CREWED</span><span><i style="background:var(--t2)"></i>MILITARY</span><span><i style="background:var(--t3)"></i>RECON SAT · AIR EMERGENCY</span></div>
+<div id="keyBox" title="What the shapes and colours on the map mean. Click the header to fold it away"><div id="keyHd"><span>▣ MAP KEY</span><small id="keyTg">▾ HIDE</small></div><div id="legend"><span class="kL">SHAPE = WHAT IT IS</span><span>● SATELLITE</span><span>◆ AIRCRAFT</span><span>■ VESSEL</span><span class="kL">COLOUR = WHO IT IS (AIRCRAFT &amp; SATELLITES)</span><span><i style="background:var(--t0)"></i>COMMERCIAL</span><span><i style="background:var(--t1)"></i>CIVIL GOV · NAV · CREWED</span><span><i style="background:var(--t2)"></i>MILITARY</span><span><i style="background:var(--t3)"></i>RECON SAT · AIR EMERGENCY</span><span><b style="color:#ff2b4e">▲!</b> FLASHING = SQUAWKING 7500 / 7600 / 7700</span></div>
 <div id="shipLegend"></div></div>
 <div id="zoomBox"><button id="goHome" title="Fly to my home [H]" style="font-size:20px">⌂</button><button id="goUSA" title="Fly to the USA [U]" style="font-size:13px">USA</button><button id="goUA" class="zReg" title="Fly to Ukraine: the front lines and the conflict headlines pinned there">UKRAINE</button><button id="goIR" class="zReg" title="Fly to Iran and the Strait of Hormuz: the conflict headlines pinned there">IRAN / HORMUZ</button><button id="zIn" title="Zoom in (+)">+</button><button id="zOut" title="Zoom out (−)">−</button><button id="z3d" title="Tilt to a 3D horizon view when close [T]" style="font-size:15px">3D</button><span id="zAlt"></span></div>
 <div id="imgCredit">IMAGERY: ESRI, MAXAR, EARTHSTAR GEOGRAPHICS · LABELS: ESRI</div>
@@ -1754,7 +1754,8 @@ const state = {
     return c && c.sat && c.air && c.sea ? c : { sat:d(), air:d(), sea:d() }; })(),
 };
 const WARPS = [0,1,10,60,300,1200];
-const isVis = o => (FOL && FOL.o===o) || (typeof TOUR!=='undefined' && TOUR && TOUR.o===o) || (!!state.layers[o.kind] && !(o.kind==='sat' && state.layers.feedonly && !o.feed) && !(o.kind==='air' && state.layers.atconly && !atcReady(o) && o!==state.selected) && !!state.threat[o.threat] && catOn(o) && ctryOk(o));   // a followed flight stays on, whatever the filters
+function acEmerg(o){ return o.kind==='air' && o.live && !o.replay && (/^7[567]00$/.test(o.squawk||'') || (!!o.emergency && o.emergency!=='none' && o.emergency!=='lifeguard')); }   // squawking 7500/7600/7700 or broadcasting an emergency status
+const isVis = o => (FOL && FOL.o===o) || acEmerg(o) || (typeof TOUR!=='undefined' && TOUR && TOUR.o===o) || (!!state.layers[o.kind] && !(o.kind==='sat' && state.layers.feedonly && !o.feed) && !(o.kind==='air' && state.layers.atconly && !atcReady(o) && o!==state.selected) && !!state.threat[o.threat] && catOn(o) && ctryOk(o));   // a followed flight stays on, whatever the filters
 
 /* ==================== UI wiring ==================== */
 const $ = id => document.getElementById(id);
@@ -2222,6 +2223,18 @@ function drawOverlay(now, dt){
     octx.globalAlpha=Math.max(0,1-age/3.2); octx.fillStyle=p.color; octx.font='11px "Share Tech Mono",monospace'; octx.textAlign='left';
     octx.fillText('⚠ '+p.label, p.o.sx+14, p.o.sy-14); octx.globalAlpha=1;
   }
+  // aircraft squawking an emergency (7500 / 7600 / 7700) or broadcasting an emergency status: a flashing red warning symbol
+  { const ph=(now%1000)/1000, lit=ph<0.6;
+    for (const a of airs){
+      if (!a.on || !acEmerg(a)) continue; const sq=EMERG.includes(a.squawk);
+      const x=a.sx, y=a.sy-20; octx.save();
+      octx.strokeStyle='#ff2b4e'; octx.lineWidth=2; octx.globalAlpha=1-ph; octx.beginPath(); octx.arc(a.sx, a.sy, 8+ph*24, 0, Math.PI*2); octx.stroke();
+      if (lit){ octx.globalAlpha=1; octx.fillStyle='#ff2b4e'; octx.shadowColor='#ff2b4e'; octx.shadowBlur=16;
+        octx.beginPath(); octx.moveTo(x, y-12); octx.lineTo(x+11, y+8); octx.lineTo(x-11, y+8); octx.closePath(); octx.fill(); octx.shadowBlur=0;
+        octx.fillStyle='#fff'; octx.font='bold 13px "Share Tech Mono",monospace'; octx.textAlign='center'; octx.textBaseline='middle'; octx.fillText('!', x, y+2);
+        octx.fillStyle='#ff6b80'; octx.font='12px "Share Tech Mono",monospace'; octx.textAlign='left';
+        octx.fillText(`${String(a.name||a.icao||'').trim()} · ${sq ? 'SQUAWK '+a.squawk+' '+EMERG_TXT[a.squawk] : 'EMERGENCY: '+String(a.emergency).toUpperCase()}`, x+16, y); }
+      octx.restore(); } }
   // reticle + leader line
   const o=state.selected;
   if (o && o.on){
@@ -10317,6 +10330,7 @@ try {
    group to the top of CHANGELOG the next time something ships. */
 const CHANGELOG = [
   { date:'2026-12-11', items:[
+    `FLASHING RED WARNING on any aircraft squawking 7500 (hijack), 7600 (radio failure) or 7700 (emergency), or broadcasting an emergency status: a blinking red ▲! above it, a pulsing ring, and its callsign with the code and meaning. Aircraft in an emergency now always show, whatever the filters (ATC-only, categories, countries).`,
     `ACCURACY IS NOW MEASURED, NOT ASSUMED. Each time a new aircraft or ship position arrives, AEGIS records how far the dot on the globe was from it: the real error of what you saw, grouped by how long the dot had been projected forward (shown as MEASURED, with the number of updates checked). Satellite element sets are checked against newer downloads, and the desktop app now downloads fresh elements every 2 h. Every request is timed, and your computer's clock is checked against adsb.lol's server time, with ages corrected if it is off. Every figure is tagged MEASURED, STATED BY SOURCE or ESTIMATE; layer grades use the 95th percentile, not a median.`,
     `NOTHING SIMULATED: removed the made-up satellite constellation fallback, 74 random air corridors, the random signal-strength value, the synthetic infrared camera picture and the invented-terrain globe fallback. The starfield is now the 5,070 real naked-eye stars at their true positions (HYG database, CC BY-SA 4.0). Sea lanes are labelled as hand-drawn reference lines.`,
     `ACCURACY & LATENCY EVERYWHERE: every aircraft, ship, satellite, tagged shark or whale, hurricane, earthquake, hazard, news pin, GPS-jamming area, dark ship, launch, radar storm cell, crime report, road incident, ISS Sun/Moon crossing, fused incident, drone zone and the aurora oval now says how exact its position is and how old its data is, with the basis (the source's own 95% figure where it publishes one, such as ADS-B NACp, the AIS accuracy flag or USGS location errors, otherwise a labelled typical value) and an A–E grade. See the tracking panel, any intel card, Ask for Data results, ANALYST › DATA ACCURACY & LATENCY, and the Area Brief's new DATA QUALITY tab.`,
