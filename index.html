@@ -9391,6 +9391,9 @@ try {
    topbar button, and a small unseen-update dot driven by one localStorage key. Add a new { date, items }
    group to the top of CHANGELOG the next time something ships. */
 const CHANGELOG = [
+  { date:'2026-12-11', items:[
+    `MOON FIX: landing-site and surface-feature markers on the far side of the Moon no longer show through it. Only the spots facing you are drawn, fading out at the edge, so they stay put on the right craters as you zoom and rotate.`,
+  ] },
   { date:'2026-12-10', items:[
     `FAN FAVOURITES: JET STREAM and OCEAN CURRENTS (Settings › Hazards & weather) animate the winds at 34,000 ft and the sea's surface currents, coloured by speed, with the fastest core marked. CYCLONES now has a working feed (GDACS) and forecasts LANDFALL spots (time, place, strength) plus a warning if a storm will pass near home. ACTIVE SHOOTER reports from the news are checked across outlets, pinned at the city in the headline, listed on WARNINGS and pop up as alerts. AIR › AIR EMERGENCIES explains each emergency code: what was declared, how long, altitude and speed since, what the aircraft appears to be doing, the nearest airports with ETAs, and a 24-hour log.`,
     `⌂ LOCAL tab: police aircraft, NC road incidents, police reports near home, your scanner and scanner audio moved out of INTEL, which now holds the world-wide feeds (satellite eyes, GDELT, the intel feed, network exposure, other trackers).`,
@@ -9697,6 +9700,14 @@ const MOON_SITES = [
   { name:'SLIM', country:'Japan', year:2024, crewed:false, lat:-13.3, lon:25.2, note:'Shioli crater -- precision-landing demonstration.' },
 ];
 const SITE_COL = { USA:'#3fd0ff', USSR:'#ff5a5a', China:'#ffd84a', India:'#ff9d4d', Japan:'#e8e8ff' };
+const _mn=new THREE.Vector3(), _mc=new THREE.Vector3();
+function moonProj(lat, lon, lift){   // a point on the Moon's surface -> screen, or null when the Moon itself hides it (far side / past the limb)
+  latLonToVec(lat, lon, MOON_R*lift, _iw); rotY(_iw, moonRotY, _iw);
+  _mn.copy(_iw).normalize(); _iw.add(moon.position);
+  _mc.subVectors(camera.position, _iw); const facing=_mn.dot(_mc.normalize());   // >0: this spot faces the camera
+  if (facing < 0.02) return null;
+  const q=projW(_iw); if (!q) return null; q.push(Math.min(1, facing/0.15)); return q;   // q[2]: fades out toward the limb
+}
 function siteMarker(s){ return { type:'moonsite', item:s, col:SITE_COL[s.country]||'#dfe6ef', icon:'🚩', title:`${esc(s.name.toUpperCase())} (${s.year}) · ${esc(s.country.toUpperCase())}`, sub: s.crewed ? 'CREWED LANDING' : 'ROBOTIC MISSION' }; }
 function drawMoonSites(M){
   if (!state.intel.moonsites) return;
@@ -9706,12 +9717,12 @@ function drawMoonSites(M){
   const rad = 3.5 + prox*9;      // 3.5px far out, up to 12.5px right at the surface -- bigger overall, and now continuous with zoom
   const close = distToMoon < 2.5;
   for (const s of MOON_SITES){
-    latLonToVec(s.lat, s.lon, MOON_R*1.004, _iw); rotY(_iw, moonRotY, _iw); _iw.add(moon.position);
-    const q=projW(_iw); if (!q) continue;
+    const q=moonProj(s.lat, s.lon, 1.002); if (!q) continue;
     const col=SITE_COL[s.country]||'#dfe6ef';
-    octx.fillStyle=col; octx.strokeStyle=col; octx.lineWidth=1.2;
+    octx.globalAlpha=q[2]; octx.fillStyle=col; octx.strokeStyle=col; octx.lineWidth=1.2;
     octx.beginPath(); octx.arc(q[0], q[1], rad, 0, 7); octx.fill();
     if (close) octx.fillText(cut(s.name, 26), q[0]+rad+4, q[1]);
+    octx.globalAlpha=1;
     M.push(Object.assign(siteMarker(s), { x:q[0], y:q[1] }));
   }
 }
@@ -9766,12 +9777,12 @@ function drawMoonFeatures(M){
   const rad = 3 + prox*7;
   const close = distToMoon < 3;
   for (const ft of MOON_FEATURES){
-    latLonToVec(ft.lat, ft.lon, MOON_R*1.004, _iw); rotY(_iw, moonRotY, _iw); _iw.add(moon.position);
-    const q=projW(_iw); if (!q) continue;
+    const q=moonProj(ft.lat, ft.lon, 1.002); if (!q) continue;
     const col=FEAT_COL[ft.kind]||'#dfe6ef';
-    octx.strokeStyle=col; octx.fillStyle=col; octx.lineWidth=1.4;
+    octx.globalAlpha=q[2]; octx.strokeStyle=col; octx.fillStyle=col; octx.lineWidth=1.4;
     octx.beginPath(); octx.arc(q[0], q[1], rad, 0, 7); octx.stroke();
     if (close) octx.fillText(cut(ft.name, 28), q[0]+rad+4, q[1]);
+    octx.globalAlpha=1;
     M.push(Object.assign(featMarker(ft), { x:q[0], y:q[1] }));
   }
 }
