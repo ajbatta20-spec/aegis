@@ -5181,6 +5181,21 @@ addEventListener('keydown', e=>{
 var NX = true, NX_FLY = { ash:0.5, flood:0.04, tsu:0.6, aq:0.25, cam:0.012, drz:0.02, news:0.5, cell:0.12, transit:0.03, road:0.02, crime:0.008, fusion:0.02 };
 async function getT(u, ms=30000){ const r=await fetch(u, { cache:'no-store', signal:AbortSignal.timeout(ms) }); if (!r.ok) throw new Error('HTTP '+r.status); return r.text(); }
 async function bigText(u, sec=60){ if (DESK){ const r=await deskText(u, sec); if (!r.ok) throw new Error(r.status ? 'HTTP '+r.status : 'NO RESPONSE'); return r.body; } return getT(u, sec*1000); }
+// GDELT allows one request every 5 s per network. Every GDELT call goes through this one queue: spaced 6.5 s apart
+// (the last call time is shared through localStorage, so reloads and a second AEGIS window wait their turn too),
+// and an HTTP 429 (too many requests) is retried after 15 s and then 45 s before giving up.
+let _gdQ=Promise.resolve();
+function gdelt(u, sec=25){
+  const run=async()=>{
+    for (let a=0;;a++){
+      let last=0; try { last=+localStorage.getItem('aegis.gdLast')||0; } catch(e){}
+      const w=Math.min(6500-(Date.now()-last), 6500); if (w>0) await new Promise(r=>setTimeout(r, w));
+      try { localStorage.setItem('aegis.gdLast', String(Date.now())); } catch(e){}
+      try { return await getJx(u, sec); }
+      catch(e){ const m=String((e && e.message) || e); if (!/429/.test(m) || a>=2) throw e; await new Promise(r=>setTimeout(r, a ? 45e3 : 15e3)); }
+    } };
+  const p=_gdQ.then(run, run); _gdQ=p.catch(()=>{}); return p;
+}
 async function getJx(u, sec=30, headers){
   if (DESK) return deskJSON(u, sec, headers);
   const r=await fetch(u, { cache:'no-store', headers:headers||{}, signal:AbortSignal.timeout(sec*1000) }); if (!r.ok) throw new Error('HTTP '+r.status); return r.json();
@@ -6013,8 +6028,8 @@ async function nwGd(n, force){
   const kw=[...newsTok(n.title)].filter(w=>!pl.has(w) && !/^\d+$/.test(w)).sort((a,b)=>b.length-a.length).slice(0,3).map(w=>w.toLowerCase());
   const q=(pw.includes(' ') ? `"${pw}"` : pw)+' '+kw.join(' ');
   const e={ st:'…', q, t:Date.now() }; NWGD.set(n.id, e);
-  try { const w=6000-(Date.now()-(NWGD.last||0)); if (w>0) await new Promise(r=>setTimeout(r, w)); NWGD.last=Date.now();   // GDELT allows one query every 5 s
-    const j=await getJx('https://api.gdeltproject.org/api/v2/doc/doc?query='+encodeURIComponent(q+' sourcelang:english')+'&mode=artlist&format=json&maxrecords=75&sort=datedesc&timespan=2d', 25);
+  try {
+    const j=await gdelt('https://api.gdeltproject.org/api/v2/doc/doc?query='+encodeURIComponent(q+' sourcelang:english')+'&mode=artlist&format=json&maxrecords=75&sort=datedesc&timespan=2d', 25);
     const arts=(j && j.articles) || [], own=new Set((n.outlets||[]).map(o=>o.dom).filter(Boolean)), doms=new Map();
     for (const a of arts){ const d=String(a.domain||nwDom(a.url||'')).replace(/^www\./, '').toLowerCase(); if (d && !doms.has(d)) doms.set(d, { title:a.title||'', domain:d, url:a.url||'', mine:own.has(d) }); }
     const L=[...doms.values()];
@@ -7605,7 +7620,7 @@ function adFeeds(){
   try { ok('SATELLITES', sats.length>0, `${sats.length.toLocaleString()} TRACKED · ${SATO.m.size ? 'OWNERS KNOWN' : 'OWNERS NOT LOADED'}`); } catch(e){}
   try { ok('SPACE WEATHER', !SW.err, SW.err || (SW.flare ? 'LATEST FLARE '+(SW.flare.max_class||'') : 'OK')); } catch(e){}
   try { ok('CONFLICT NEWS', !/UNAVAILABLE/.test(NEWS.st), T(NEWS.st)); } catch(e){}
-  try { if (typeof GD!=='undefined' && GD.st) ok('GDELT GLOBAL EVENTS', !/UNAVAILABLE/.test(GD.st), T(GD.st)); } catch(e){}
+  try { if (typeof GD!=='undefined' && GD.st) ok('GDELT GLOBAL EVENTS', !/UNAVAILABLE|BUSY/.test(GD.st), T(GD.st)); } catch(e){}
   try { if (RD.st) ok('NC ROADS', !/UNAVAILABLE|ERROR|KEY/.test(RD.st), T(RD.st)); } catch(e){}
   try { if (CR.st) ok('POLICE REPORTS', !/UNAVAILABLE/.test(CR.st), T(CR.st)); } catch(e){}
   try { if (AQ.st) ok('AIR QUALITY', !/UNAVAILABLE|OFF/.test(AQ.st), T(AQ.st)); } catch(e){}
@@ -9392,6 +9407,7 @@ try {
    group to the top of CHANGELOG the next time something ships. */
 const CHANGELOG = [
   { date:'2026-12-11', items:[
+    `GDELT FIX: GDELT allows one request every 5 seconds and was answering "HTTP 429" (too many requests). Every GDELT request now waits its turn in one queue, shared across reloads and windows, retries on its own, and the GLOBAL EVENTS list keeps showing its last good results while GDELT is busy.`,
     `MOON FIX: landing-site and surface-feature markers on the far side of the Moon no longer show through it. Only the spots facing you are drawn, fading out at the edge, so they stay put on the right craters as you zoom and rotate.`,
   ] },
   { date:'2026-12-10', items:[
@@ -9456,13 +9472,14 @@ try {
 /* ==================== GDELT GLOBAL EVENTS: a free, no-key world-events ticker ====================
    GDELT's DOC 2.0 article-search API only -- not the raw event database, which needs server-side
    unzipping this app can't do. Country tagging is by the source outlet, not the event's location. */
-const GD = { items:[], st:'', busy:false };
+const GD = { items:[], st:'', busy:false, t:0 };
+try { const c=JSON.parse(localStorage.getItem('aegis.gdCache')||'null'); if (c && Array.isArray(c.items) && Date.now()-c.t<24*3600e3){ GD.items=c.items; GD.t=c.t; GD.st=c.items.length+' ARTICLES · AS OF '+new Date(c.t).toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' }); } } catch(e){}
 const GD_Q = '(unrest OR coup OR insurgency OR "state of emergency" OR sanctions OR "martial law" OR clashes OR airstrike)';
 async function gdRun(){
   if (GD.busy) return; GD.busy=true; GD.st='…'; gdUI();
   try {
     const u='https://api.gdeltproject.org/api/v2/doc/doc?query='+encodeURIComponent(GD_Q+' sourcelang:english')+'&mode=artlist&format=json&maxrecords=40&sort=datedesc&timespan=3h';
-    const j = await getJx(u, 25);
+    const j = await gdelt(u, 25);
     const arts = (j && j.articles) || [];
     const seen=new Set(), out=[];
     for (const a of arts){
@@ -9470,20 +9487,23 @@ async function gdRun(){
       out.push({ title:a.title||'(no title)', domain:a.domain||'', country:a.sourcecountry||'', url:a.url||'' });
       if (out.length>=30) break;
     }
-    GD.items=out; GD.st=out.length ? out.length+' ARTICLES' : 'NO MATCHES';
-  } catch(e){ GD.st='UNAVAILABLE: ' + String((e&&e.message)||e||'').slice(0,70); }
+    GD.items=out; GD.t=Date.now(); GD.st=out.length ? out.length+' ARTICLES' : 'NO MATCHES';
+    try { localStorage.setItem('aegis.gdCache', JSON.stringify({ t:GD.t, items:out })); } catch(e){}
+  } catch(e){ const m=String((e&&e.message)||e||''), lim=/429/.test(m), old=GD.items.length ? ' · SHOWING '+GD.items.length+' FROM '+new Date(GD.t).toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' }) : '';
+    GD.st = lim ? 'BUSY: GDELT IS LIMITING REQUESTS (HTTP 429), RETRYING IN 3 MIN'+old : 'UNAVAILABLE: '+m.slice(0,70)+old;
+    clearTimeout(GD.retry); GD.retry=setTimeout(gdRun, lim ? 3*60e3 : 10*60e3); }
   GD.busy=false; gdUI();
 }
 function gdUI(){
   const el=$('gdOut'); if (!el) return; const stEl=$('gdStat'); if (stEl) stEl.textContent=GD.st;
-  if (!GD.items.length){ const msg = GD.busy ? 'LOADING…' : (/UNAVAILABLE/.test(GD.st) ? GD.st : 'PRESS REFRESH'); el.innerHTML = `<div style="color:#4f8a68">${esc(msg)}</div>`; return; }
+  if (!GD.items.length){ const msg = GD.busy ? 'LOADING…' : (/UNAVAILABLE|BUSY/.test(GD.st) ? GD.st : 'PRESS REFRESH'); el.innerHTML = `<div style="color:#4f8a68">${esc(msg)}</div>`; return; }
   el.innerHTML = GD.items.map(a=>`<div style="border-left:3px solid #ff9d4d;padding:4px 8px;margin:4px 0;background:rgba(255,255,255,.02)">
     <a href="${esc(a.url)}" target="_blank" rel="noopener noreferrer" style="color:#ffcf9d">${esc(cut(a.title,100))}</a>
     <div style="color:#a8b8a0;font-size:10px">${esc(a.domain)}${a.country ? ' · '+esc(a.country) : ''}</div></div>`).join('');
 }
 try {
   const gdB=document.getElementById('gdNow'); if (gdB) gdB.onclick=()=>gdRun();
-  gdRun(); setInterval(gdRun, 15*60*1000);
+  setTimeout(gdRun, GD.t && Date.now()-GD.t<15*60e3 ? 15*60e3-(Date.now()-GD.t) : 8000); setInterval(()=>{ if (Date.now()-GD.t>14*60e3) gdRun(); }, 15*60*1000);   // a reload within 15 min shows the saved result instead of asking again
 } catch(e){ console.warn('gdelt init', e); }
 
 /* ==================== MY NETWORK EXPOSURE: what this device looks like from outside ==================== */
