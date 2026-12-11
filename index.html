@@ -912,12 +912,13 @@ function deskEvents(){
     if (eonet.status==='fulfilled') for (const e of eonet.value.events||[]){ const g=(e.geometry||[]).slice(-1)[0]; if (!g) continue;
       let c = g.coordinates; while (Array.isArray(c) && Array.isArray(c[0])) c = c[0]; if (!Array.isArray(c) || c.length<2) continue;
       const cat = ((e.categories||[])[0]||{}).id;
-      out.push({ id:'eo:'+e.id, kind:EONET_KIND[cat]||'manmade', src:'NASA EONET', title:String(e.title||'').toUpperCase(), lat:c[1], lon:c[0], t:Date.parse(g.date), url:((e.sources||[])[0]||{}).url }); }
+      const g0=(e.geometry||[])[0];
+      out.push({ id:'eo:'+e.id, kind:EONET_KIND[cat]||'manmade', src:'NASA EONET', title:String(e.title||'').toUpperCase(), lat:c[1], lon:c[0], t:Date.parse(g.date), t0:g0 ? Date.parse(g0.date) : null, t1:Date.parse(g.date), url:((e.sources||[])[0]||{}).url }); }
     if (gdacs.status==='fulfilled') for (const f of gdacs.value.features||[]){ const p=f.properties||{}, c=(f.geometry||{}).coordinates||[];
       if (c.length<2) continue; const kind = GDACS_KIND[p.eventtype]; if (!kind) continue;
       const level = String(p.alertlevel||'').toLowerCase(); if (kind==='quake' && level==='green') continue;   // USGS already has these
       out.push({ id:'gd:'+p.eventtype+p.eventid, kind, src:'GDACS', level, title:String(p.name||p.eventname||p.eventtype).toUpperCase(), place:String(p.country||'').toUpperCase(),
-        lat:c[1], lon:c[0], t:Date.parse(/Z|[+-]\d\d:?\d\d$/.test(p.fromdate||'') ? p.fromdate : p.fromdate+'Z'), detail:(p.severitydata && p.severitydata.severitytext) || p.description, url:(p.url && p.url.report) || null }); }
+        lat:c[1], lon:c[0], t:Date.parse(/Z|[+-]\d\d:?\d\d$/.test(p.fromdate||'') ? p.fromdate : p.fromdate+'Z'), t0:(d=>{ d=String(d||''); const t=Date.parse(/Z|[+-]\d\d:?\d\d$/.test(d) ? d : d+'Z'); return isFinite(t) ? t : null; })(p.fromdate), t1:(d=>{ d=String(d||''); const t=Date.parse(/Z|[+-]\d\d:?\d\d$/.test(d) ? d : d+'Z'); return isFinite(t) ? t : null; })(p.datemodified || p.todate), detail:(p.severitydata && p.severitydata.severitytext) || p.description, url:(p.url && p.url.report) || null }); }
     if (!out.length) throw new Error('no hazard feed answered');
     return out;
   });
@@ -2935,7 +2936,13 @@ function evStyle(e){
   if (e.kind==='quake' && e.mag!=null) col = e.mag>=6 ? '#ff2b4e' : e.mag>=5 ? '#ff8c2e' : e.mag>=4 ? '#ffd84a' : '#d8d2a0';
   return { col, icon: EV_ICON[e.kind] || '◆' };
 }
-const evMarker = e => { const s=evStyle(e); return { type:'event', item:e, col:s.col, icon:s.icon, title:e.title, sub:`${e.place||regionOf(e.lat,e.lon)} · ${agoShort(e.t)} · ${e.src}` }; };
+function evWhen(e){   // GDACS dates an event by its start, EONET by its latest position: say which, and give both when known
+  const st=/cyclone|storm/.test(e.kind||'') ? 'FORMED' : 'STARTED';
+  if (e.t0 && e.t1 && e.t1-e.t0>3600e3) return `${st} ${agoShort(e.t0)} · LAST UPDATE ${agoShort(e.t1)}`;
+  if (e.t0) return `${st} ${agoShort(e.t0)}`;
+  return agoShort(e.t);
+}
+const evMarker = e => { const s=evStyle(e); return { type:'event', item:e, col:s.col, icon:s.icon, title:e.title, sub:`${e.place||regionOf(e.lat,e.lon)} · ${evWhen(e)} · ${e.src}` }; };
 function eventToast(e, prefix){
   const m=evMarker(e);
   intelToast(m.col, m.icon, (prefix?prefix+' · ':'')+e.title, `${e.place||''}${e.mag!=null&&e.depth!=null?' · depth '+Math.round(e.depth)+' km':''}${e.tsunami?' · TSUNAMI FLAG':''} · ${agoShort(e.t)} · ${e.src}`, e.lat, e.lon, ()=>openIntel(m));
@@ -3294,7 +3301,9 @@ function renderCard(){
   if (m.type==='event'){
     row('SOURCE', `${esc(it.src)} · ${esc(String(it.kind).toUpperCase())}${it.level?' · ALERT LEVEL '+esc(String(it.level).toUpperCase()):''}`);
     row('WHERE', `${esc(it.place||regionOf(it.lat,it.lon))} · ${fmtLat(it.lat)} ${fmtLon(it.lon)}`);
-    row('WHEN', `${utcTxt(it.t)} · ${agoShort(it.t)}`);
+    if (it.t0 && it.t1 && it.t1-it.t0>3600e3){ const st=/cyclone|storm/.test(it.kind||'') ? 'FORMED' : 'STARTED';
+      row(st, `${utcTxt(it.t0)} · ${agoShort(it.t0)} (${Math.max(1, Math.round((it.t1-it.t0)/864e5))} DAY${Math.round((it.t1-it.t0)/864e5)>1 ? 'S' : ''} TRACKED SO FAR)`); row('LAST UPDATE', `${utcTxt(it.t1)} · ${agoShort(it.t1)}`); }
+    else row('WHEN', `${utcTxt(it.t)} · ${agoShort(it.t)}`);
     if (it.mag!=null) row('MAGNITUDE', `M${(+it.mag).toFixed(1)} · DEPTH ${it.depth!=null?Math.round(it.depth)+' KM':'?'}${it.tsunami?' · <b style="color:#ff2b4e">TSUNAMI FLAG SET</b>':''}`);
     if (it.detail) row('DETAIL', esc(cut(it.detail, 240)), 1);
   } else if (m.type==='launch'){
@@ -9407,6 +9416,7 @@ try {
    group to the top of CHANGELOG the next time something ships. */
 const CHANGELOG = [
   { date:'2026-12-11', items:[
+    `CLEARER STORM TIMES: hazard and storm entries now say "FORMED 3 D AGO · LAST UPDATE 13 H AGO" in place of one unlabelled time. GDACS dated storms by when they formed, NASA EONET by their latest position, so the old single time meant different things.`,
     `GDELT FIX: GDELT allows one request every 5 seconds and was answering "HTTP 429" (too many requests). Every GDELT request now waits its turn in one queue, shared across reloads and windows, retries on its own, and the GLOBAL EVENTS list keeps showing its last good results while GDELT is busy.`,
     `MOON FIX: landing-site and surface-feature markers on the far side of the Moon no longer show through it. Only the spots facing you are drawn, fading out at the edge, so they stay put on the right craters as you zoom and rotate.`,
   ] },
