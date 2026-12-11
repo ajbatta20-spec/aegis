@@ -7764,24 +7764,32 @@ function flowAt(g, lat, lon){   // bilinear sample of the grid: [u, v] km/h, or 
   let su=0, sv=0, sw=0; for (const [i, j, w] of [[i0, j0, (1-tx)*(1-ty)], [i0+1, j0, tx*(1-ty)], [i0, j0+1, (1-tx)*ty], [i0+1, j0+1, tx*ty]]){ const k=j*g.NX+I(i); if (!g.ok[k] || w<=0) continue; su+=g.u[k]*w; sv+=g.v[k]*w; sw+=w; }
   return sw>0.35 ? [su/sw, sv/sw] : null;
 }
-function flowSpawn(g){ for (let t=0;t<12;t++){ const lat=g.la0+Math.random()*(g.la1-g.la0), lon=wrapLon(g.lo0+Math.random()*g.span); if (flowAt(g, lat, lon)) return { lat, lon, age:0, life:1.5+Math.random()*3, tr:[] }; } return null; }
+function flowSpawn(g){ for (let t=0;t<12;t++){ const lat=g.la0+Math.random()*(g.la1-g.la0), lon=wrapLon(g.lo0+Math.random()*g.span); if (flowAt(g, lat, lon)) return { lat, lon, age:0, life:4+Math.random()*5, tr:[lat, lon], lt:0 }; } return null; }
 function drawFlow(M, now){
   const t=performance.now(), dt=Math.min(0.1, FLOW.tPrev ? (t-FLOW.tPrev)/1000 : 0.016); FLOW.tPrev=t;
   for (const mode of ['jet','ocur']){
     if (!state.intel[mode]) continue; const F=FLOW[mode], g=F.g; if (!g) continue;
-    const alt=camera.position.length()-1, N=mode==='jet' ? 1100 : 900, ref=FLOW_REF[mode], k=2.4*clamp(alt, 0.03, 2)/ref;   // degrees a second per km/h
+    const alt=camera.position.length()-1, N=mode==='jet' ? 520 : 460, ref=FLOW_REF[mode], k=2.4*clamp(alt, 0.03, 2)/ref;   // degrees a second per km/h
     while (F.P.length<N){ const p=flowSpawn(g); if (!p) break; F.P.push(p); }
     const B=FLOW_COL.map(()=>[]);
     for (let i=0;i<F.P.length;i++){ let p=F.P[i]; const w=flowAt(g, p.lat, p.lon);
       p.age+=dt; if (!w || p.age>p.life){ const q=flowSpawn(g); if (q) F.P[i]=q; continue; }
       const spd=Math.hypot(w[0], w[1]); p.lat+=w[1]*k*dt; p.lon=wrapLon(p.lon+w[0]*k*dt/Math.max(Math.cos(p.lat*DEG), 0.2));
-      p.tr.push(p.lat, p.lon); if (p.tr.length>12) p.tr.splice(0, 2);
+      p.lt+=dt; if (p.lt>0.06){ p.lt=0; p.tr.push(p.lat, p.lon); if (p.tr.length>48) p.tr.splice(0, 2); }   // a point every 60 ms, 24 kept: a long tail
       const s=spd/ref, b=s<0.25 ? 0 : s<0.5 ? 1 : s<0.75 ? 2 : s<1 ? 3 : s<1.4 ? 4 : 5; B[b].push(p); }
-    octx.lineWidth = mode==='jet' ? 1.6 : 1.4; octx.globalAlpha=0.85;
-    B.forEach((L, b)=>{ if (!L.length) return; octx.strokeStyle=FLOW_COL[b]; octx.beginPath();
-      for (const p of L){ let first=true; for (let j=0;j<p.tr.length;j+=2){ const q=scr(p.tr[j], p.tr[j+1], 1.0015); if (!q){ first=true; continue; } if (first){ octx.moveTo(q[0], q[1]); first=false; } else octx.lineTo(q[0], q[1]); } }
-      octx.stroke(); });
-    octx.globalAlpha=1;
+    // streamlines: each tail fades from faint (oldest) to bright (the head), with an arrowhead showing which way it flows
+    const BANDS=[0.12, 0.3, 0.55, 0.95], lw=mode==='jet' ? 1.8 : 1.6; octx.lineCap='round'; octx.lineJoin='round';
+    B.forEach((L, b)=>{ if (!L.length) return; octx.strokeStyle=FLOW_COL[b]; octx.fillStyle=FLOW_COL[b];
+      const S=L.map(p=>{ const a=[]; for (let j=0;j<p.tr.length;j+=2) a.push(scr(p.tr[j], p.tr[j+1], 1.0015)); a.push(scr(p.lat, p.lon, 1.0015)); return a; });
+      BANDS.forEach((al, bi)=>{ octx.globalAlpha=al; octx.lineWidth=lw*(0.7+0.15*bi); octx.beginPath();
+        for (const a of S){ const n=a.length, j0=Math.floor(n*bi/4), j1=Math.min(n-1, Math.ceil(n*(bi+1)/4)); let first=true;
+          for (let j=j0;j<=j1;j++){ const q=a[j]; if (!q){ first=true; continue; } if (first){ octx.moveTo(q[0], q[1]); first=false; } else octx.lineTo(q[0], q[1]); } }
+        octx.stroke(); });
+      octx.globalAlpha=0.95; octx.beginPath();
+      for (const a of S){ const h=a[a.length-1], r=a[Math.max(0, a.length-4)]; if (!h || !r) continue; const dx=h[0]-r[0], dy=h[1]-r[1], d=Math.hypot(dx, dy); if (d<3) continue;
+        const ux=dx/d, uy=dy/d, sz=lw*2.6; octx.moveTo(h[0]+ux*sz, h[1]+uy*sz); octx.lineTo(h[0]-uy*sz*0.8, h[1]+ux*sz*0.8); octx.lineTo(h[0]+uy*sz*0.8, h[1]-ux*sz*0.8); octx.closePath(); }
+      octx.fill(); });
+    octx.globalAlpha=1; octx.lineCap='butt'; octx.lineJoin='miter';
     const c=g.core; if (c){ const q=scr(c.lat, c.lon, 1.002); if (q){ octx.strokeStyle='#fff'; octx.lineWidth=1.5; octx.beginPath(); octx.arc(q[0], q[1], 7+2*Math.sin(t/300), 0, 7); octx.stroke();
       octx.fillStyle='#fff'; octx.fillText(`${mode==='jet' ? 'JET CORE' : 'FASTEST CURRENT'} ${mode==='jet' ? Math.round(c.spd) : c.spd.toFixed(1)} KM/H`, q[0]+11, q[1]-9);
       M.push({ type:'flow', item:{ mode, ...c }, col:'#3fd0ff', icon:'≈', title: mode==='jet' ? 'JET STREAM · FASTEST IN VIEW' : 'OCEAN CURRENT · FASTEST IN VIEW', sub:`${mode==='jet' ? Math.round(c.spd) : c.spd.toFixed(1)} KM/H TOWARD ${compass(c.to)}`, x:q[0], y:q[1] }); } }
@@ -9461,6 +9469,7 @@ try {
    group to the top of CHANGELOG the next time something ships. */
 const CHANGELOG = [
   { date:'2026-12-11', items:[
+    `EASIER-TO-READ FLOW: the jet stream and ocean currents now draw as long, smooth streamlines that fade behind and carry a small arrowhead showing which way they flow, in place of short dashes. Colour still shows speed.`,
     `BACKUP AND RESTORE: Settings › Home, keys & data › SETTINGS AND DATA now has BACKUP SETTINGS (one file with your home, keys, watch zones, alert settings, logs and learned baselines) and RESTORE SETTINGS, plus PASTE A BACKUP if choosing a file is blocked. The file holds your keys and home: keep it private.`,
     `CLEARER STORM TIMES: hazard and storm entries now say "FORMED 3 D AGO · LAST UPDATE 13 H AGO" in place of one unlabelled time. GDACS dated storms by when they formed, NASA EONET by their latest position, so the old single time meant different things.`,
     `GDELT FIX: GDELT allows one request every 5 seconds and was answering "HTTP 429" (too many requests). Every GDELT request now waits its turn in one queue, shared across reloads and windows, retries on its own, and the GLOBAL EVENTS list keeps showing its last good results while GDELT is busy.`,
