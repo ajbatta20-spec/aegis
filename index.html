@@ -783,7 +783,9 @@ function acRow(a, nowS, src){
   return { hex:String(a.hex||'').replace(/^~/,'').toLowerCase(), flight:String(a.flight||'').trim(), lat:+a.lat, lon:+a.lon, ts:nowS-age,
     gs:+a.gs||0, track:+(a.track ?? a.true_heading ?? a.mag_heading ?? 0), alt: ground ? 0 : (typeof a.alt_baro==='number' ? a.alt_baro : +a.alt_geom||0), ground,
     vr:+(a.baro_rate ?? a.geom_rate ?? 0), squawk:a.squawk||'', emergency:a.emergency||'none', cat:a.category||'', flags:+a.dbFlags||0,
-    t:a.t||'', r:a.r||'', desc:a.desc||'', own:a.ownOp||'', nic:a.nic==null ? null : +a.nic, src };
+    t:a.t||'', r:a.r||'', desc:a.desc||'', own:a.ownOp||'', nic:a.nic==null ? null : +a.nic, src,
+    nacp:a.nac_p==null ? null : +a.nac_p, rc:a.rc==null ? null : +a.rc, sil:a.sil==null ? null : +a.sil, gva:a.gva==null ? null : +a.gva, nacv:a.nac_v==null ? null : +a.nac_v,
+    ptype:a.type||'', mlatF:Array.isArray(a.mlat) && a.mlat.includes('lat'), rx:nowS };
 }
 // GPS interference, the GPSJam way: for each aircraft and 1° square over the last 6 h, did it report a degraded GPS
 // integrity (NIC below 7)? Only adsb.lol rows carry NIC (the worldwide military feed, your view and home), not OpenSky.
@@ -840,7 +842,7 @@ function deskWorld(){
       const ground = !!s[8];
       rows.push({ hex:String(s[0]||'').toLowerCase(), flight:String(s[1]||'').trim(), lat:+s[6], lon:+s[5], ts,
         gs:(+s[9]||0)*1.94384, track:+s[10]||0, alt: ground ? 0 : Math.round((s[7] ?? s[13] ?? 0)*3.28084), ground,
-        vr:(+s[11]||0)*196.85, squawk:s[14]||'', emergency:'none', cat:OSK_CAT[s[17]]||'', flags:0, t:'', r:'', desc:'', src:'world' });
+        vr:(+s[11]||0)*196.85, squawk:s[14]||'', emergency:'none', cat:OSK_CAT[s[17]]||'', flags:0, t:'', r:'', desc:'', src:'world', psrc:s[16]==null ? null : +s[16], rx:nowS });
     }
     m.world = rows; m.worldErr = null; m.worldWait = 15*60e3;
   }).catch(e=>{ m.worldErr = e.message; m.worldWait = /429/.test(e.message) ? 3600e3 : 5*60e3; console.warn('OpenSky', e.message); })
@@ -870,7 +872,7 @@ function deskShips(since){
       const hdg = p.heading!=null && p.heading<360 ? +p.heading : null, sog = p.sog!=null && p.sog<102.3 ? +p.sog : 0, cog = p.cog!=null && p.cog<360 ? +p.cog : (hdg ?? 0);
       const len = (v.referencePointA||0)+(v.referencePointB||0), beam = (v.referencePointC||0)+(v.referencePointD||0);
       ships.push({ mmsi, lat:+c[1], lon:+c[0], ts, sog, cog, hdg, name:String(v.name||'').trim(), vt, call:String(v.callSign||'').trim(), dest:String(v.destination||'').trim(),
-        eta:aisEta(v.eta), len:len||null, beam:beam||null, dr:v.draught ? v.draught/10 : null, imo:v.imo||null, nav, cls:'A/B', src:'digitraffic',
+        eta:aisEta(v.eta), len:len||null, beam:beam||null, dr:v.draught ? v.draught/10 : null, imo:v.imo||null, nav, cls:'A/B', src:'digitraffic', pa:p.posAcc==null ? null : !!p.posAcc, raim:p.raim==null ? null : !!p.raim,
         tier: p.navStat===14 ? 3 : vt==='MILITARY' ? 2 : (vt==='LAW ENFORCEMENT' || vt==='SEARCH & RESCUE') ? 1 : 0 });
     }
     return { state:'connected', ships, total:ships.length, now:nowS, label:'DIGITRAFFIC (BALTIC / NORDIC)' };
@@ -928,7 +930,8 @@ function deskEvents(){
       deskJSON('https://www.gdacs.org/gdacsapi/api/events/geteventlist/EVENTS4APP', 40)]);
     if (usgs.status==='fulfilled') for (const f of usgs.value.features||[]){ const p=f.properties||{}, c=(f.geometry||{}).coordinates||[];
       if (c.length<2 || p.mag==null) continue;
-      out.push({ id:'us:'+f.id, kind:'quake', src:'USGS', title:`M${(+p.mag).toFixed(1)} EARTHQUAKE`, place:String(p.place||'').toUpperCase(), lat:c[1], lon:c[0], depth:c[2], mag:+p.mag, t:p.time, tsunami:!!p.tsunami, url:p.url }); }
+      out.push({ id:'us:'+f.id, kind:'quake', src:'USGS', title:`M${(+p.mag).toFixed(1)} EARTHQUAKE`, place:String(p.place||'').toUpperCase(), lat:c[1], lon:c[0], depth:c[2], mag:+p.mag, t:p.time, tsunami:!!p.tsunami, url:p.url,
+        net:p.net||'', status:p.status||'', nst:p.nst, gap:p.gap, dmin:p.dmin, rms:p.rms, magType:p.magType||'', upd:p.updated, detUrl:p.detail||'' }); }
     if (eonet.status==='fulfilled') for (const e of eonet.value.events||[]){ const g=(e.geometry||[]).slice(-1)[0]; if (!g) continue;
       let c = g.coordinates; while (Array.isArray(c) && Array.isArray(c[0])) c = c[0]; if (!Array.isArray(c) || c.length<2) continue;
       const cat = ((e.categories||[])[0]||{}).id;
@@ -1128,6 +1131,9 @@ function aisLine(line){
     if (!row){ row = { mmsi, src:'aisstream', cls: t==='PositionReport' ? 'A' : 'B', trail:[] }; ais.ships.set(mmsi, row); }
     else if (Math.abs(row.lat-lat) + Math.abs(row.lon-lon) > 0.005){ row.trail.push([row.lat, row.lon]); if (row.trail.length > 40) row.trail.shift(); }
     const hdg = b.TrueHeading!=null && b.TrueHeading<360 ? +b.TrueHeading : null, navN = b.NavigationalStatus ?? 15;
+    const mt = Date.parse(String(md.time_utc||'').replace(/(\.\d{3})\d*/, '$1').replace(' +0000 UTC', 'Z').replace(' ', 'T'));
+    if (b.PositionAccuracy!=null) row.pa = !!b.PositionAccuracy; if (b.Raim!=null) row.raim = !!b.Raim;
+    row.lag = isFinite(mt) && nowS-mt/1000 > -5 && nowS-mt/1000 < 600 ? Math.max(0, nowS-mt/1000) : null;
     Object.assign(row, { lat, lon, ts:nowS, u:nowS, sog: b.Sog!=null && b.Sog<102.3 ? +b.Sog : 0, cog: b.Cog!=null && b.Cog<360 ? +b.Cog : (hdg ?? 0), hdg, navN, nav:NAV_TXT[navN] || 'NOT DEFINED' });
   }
   ais.meta.set(mmsi, meta);
@@ -1978,10 +1984,10 @@ function buildTele(o){
   $('tSub').textContent = o.kind==='sat' ? (o.live ? `NORAD ${o.norad} · COSPAR ${o.cospar}` : `${o.id} · ${o.cls}`) : o.kind==='air' && o.live ? `HEX ${o.icao}${o.desc?' · '+o.desc:''}` : o.kind==='air' ? `${o.type} · HEX ${o.icao} · ${o.route.from}⇄${o.route.to}` : `${o.vtype} · MMSI ${o.mmsi}${o.imo?' · IMO '+o.imo:''}`;
   const cd=CAT_DEF.find(c=>c.k===catOf(o)), b=$('tThreat'); b.textContent = cd.l; b.style.color=cd.c; b.style.borderColor=cd.c; b.style.boxShadow=`0 0 10px -3px ${cd.c}`;
   const base = [['lat','LATITUDE'],['lon','LONGITUDE'],['geo', o.kind==='sat'?'OVER (SUB-SATELLITE POINT)':'LOCATION','wide'],['alt','ALTITUDE'],['vel','VELOCITY'],['hdg','GROUND TRACK']];
-  const rows = o.kind==='sat' ? [...base, ['klass','CLASS','wide'], ['ill','ILLUMINATION','wide'], ['inc','INCLINATION'], ['cat','CATEGORY','wide'], ['apo','APOGEE'], ['pge','PERIGEE'], ['per','PERIOD'], ['src','SOURCE'], ['eps','ELEMENT SET EPOCH','wide']]
-    : o.kind==='air' && o.live ? [...base, ['klass','CLASS','wide'], ['flag','REGISTRY','wide'], ['rte','ROUTE (ADSBDB · FILED, NOT VERIFIED)','wide'], ['los','SATELLITES ABOVE HORIZON (>10°)','wide'], ['vr','VERTICAL RATE'], ['sqk','SQUAWK'], ['typ','TYPE'], ['reg','REGISTRATION'], ['cat','CATEGORY'], ['age','LAST POSITION'], ['src','SOURCE','wide']]
+  const rows = o.kind==='sat' ? [...base, ['klass','CLASS','wide'], ['ill','ILLUMINATION','wide'], ['inc','INCLINATION'], ['cat','CATEGORY','wide'], ['apo','APOGEE'], ['pge','PERIGEE'], ['per','PERIOD'], ['src','SOURCE'], ['eps','ELEMENT SET EPOCH','wide'], ['pacc','POSITION ACCURACY','wide'], ['ltc','LATENCY','wide'], ['dqg','DATA GRADE (HOVER FOR DETAIL)','wide']]
+    : o.kind==='air' && o.live ? [...base, ['klass','CLASS','wide'], ['flag','REGISTRY','wide'], ['rte','ROUTE (ADSBDB · FILED, NOT VERIFIED)','wide'], ['los','SATELLITES ABOVE HORIZON (>10°)','wide'], ['vr','VERTICAL RATE'], ['sqk','SQUAWK'], ['typ','TYPE'], ['reg','REGISTRATION'], ['cat','CATEGORY'], ['age','LAST POSITION'], ['src','SOURCE','wide'], ['pacc','POSITION ACCURACY','wide'], ['ltc','LATENCY','wide'], ['dqg','DATA GRADE (HOVER FOR DETAIL)','wide']]
     : o.kind==='air' ? [...base, ['aff','CLASS (SIMULATED TRACK)','wide'], ['sqk','SQUAWK'], ['typ','AIRFRAME'], ['rte','ROUTE'], ['prg','PROGRESS'], ['eta','ETA (SIM)','wide']]
-    : o.live ? [...base, ['klass','CLASS','wide'], ['flag','FLAG','wide'], ['los','SATELLITES ABOVE HORIZON (>10°)','wide'], ['nav','NAV STATUS','wide'], ['typ','SHIP TYPE'], ['thd','TRUE HEADING'], ['dst','DESTINATION'], ['eta','ETA (REPORTED)'], ['dim','DIMENSIONS'], ['drf','DRAUGHT'], ['cs','CALL SIGN','wide'], ['age','LAST POSITION'], ['src','SOURCE']]
+    : o.live ? [...base, ['klass','CLASS','wide'], ['flag','FLAG','wide'], ['los','SATELLITES ABOVE HORIZON (>10°)','wide'], ['nav','NAV STATUS','wide'], ['typ','SHIP TYPE'], ['thd','TRUE HEADING'], ['dst','DESTINATION'], ['eta','ETA (REPORTED)'], ['dim','DIMENSIONS'], ['drf','DRAUGHT'], ['cs','CALL SIGN','wide'], ['age','LAST POSITION'], ['src','SOURCE'], ['pacc','POSITION ACCURACY','wide'], ['ltc','LATENCY','wide'], ['dqg','DATA GRADE (HOVER FOR DETAIL)','wide']]
     : [...base, ['aff','CLASS (SIMULATED TRACK)','wide'], ['typ','VESSEL CLASS'], ['ais','AIS STATUS'], ['rte','LANE','wide'], ['drf','DRAFT'], ['spd','SOG']];
   $('tGrid').innerHTML = rows.map(([k,l,w])=>`<div class="cell ${w||''}"><label>${l}</label><b id="tv_${k}">—</b></div>`).join('');
   teleCells = {}; rows.forEach(([k])=>teleCells[k]=$('tv_'+k));
@@ -2024,6 +2030,7 @@ function updateTele(now){
     setCell('alt', 'SEA LEVEL'); setCell('vel', `${(o.kms).toFixed(4)} KM/S`); setCell('typ', o.vtype);
     setCell('ais', o.ais, o.ais!=='ACTIVE'?'#ffb347':null); setCell('rte', o.lane.name); setCell('drf', `${o.draft} M`); setCell('spd', `${o.kn.toFixed(1)} KN`);
   }
+  try { if (typeof dqTeleUpd==='function') dqTeleUpd(o); } catch(e){}
   o.snr = clamp(o.snr + (Math.random()-.5)*.06, .15, .98);
   $('tSig').style.width = (o.snr*100)+'%'; $('tSigV').textContent = (o.snr*32).toFixed(1)+' dB';
 }
@@ -2703,11 +2710,13 @@ function updateFeedLabel(){
 }
 function rebuildObjects(){ objects.length = 0; for (const x of sats) objects.push(x); for (const x of airs) objects.push(x); for (const x of ships) objects.push(x); }
 function ingestAir(d){
-  const seen = new Set();
+  const seen = new Set(); (self.DQF ||= {}).air = Date.now();
   for (const a of d.ac){
     seen.add(a.hex);
     let o = liveIdx.get(a.hex);
     if (!o){ o = { kind:'air', live:true, hex:a.hex, icao:a.hex.toUpperCase(), world:new THREE.Vector3(), local:new THREE.Vector3(), snr:.5+Math.random()*.4 }; liveIdx.set(a.hex, o); }
+    if (o.fix && a.ts*1000>o.fix.ts){ const dt=(a.ts*1000-o.fix.ts)/1000; if (dt<1800) o.upd = o.upd ? o.upd*0.7+dt*0.3 : dt; }
+    Object.assign(o, { nic:a.nic, nacp:a.nacp, rc:a.rc, sil:a.sil, gva:a.gva, nacv:a.nacv, ptype:a.ptype, mlat:!!a.mlatF, psrc:a.psrc, rx:a.rx || d.now || Date.now()/1000 });
     Object.assign(o, { fix:{ lat:a.lat, lon:a.lon, ts:a.ts*1000 }, gs:a.gs, kms:a.gs*1.852/3600, track:a.track, altFt:a.alt, ground:a.ground, vr:a.vr,
       squawk:a.squawk, emergency:a.emergency, cat:a.cat, mil:!!(a.flags&1), type:a.t||'UNKNOWN', reg:a.r||'—', desc:a.desc, own:a.own||'', src:a.src, trail:a.trail,
       name: a.flight || a.r || o.icao });
@@ -2748,10 +2757,13 @@ if (liveAir){
 const seaIdx = new Map();
 const seaFeed = { state:aisState, error:null, total:0 };
 function ingestSea(d){
+  (self.DQF ||= {}).sea = Date.now();
   seaFeed.state = d.state; seaFeed.error = d.error; seaFeed.label = d.label; seaFeed.total = d.total||0; seaFeed.side = d.side; seaFeed.now = d.now; seaFeed.overview = d.overview;
   for (const s of d.ships){
     let o = seaIdx.get(s.mmsi);
     if (!o){ o = { kind:'sea', live:true, mmsi:String(s.mmsi), world:new THREE.Vector3(), local:new THREE.Vector3(), snr:.4+Math.random()*.5 }; seaIdx.set(s.mmsi, o); }
+    if (o.fix && s.ts*1000>o.fix.ts){ const dt=(s.ts*1000-o.fix.ts)/1000; if (dt<3600) o.upd = o.upd ? o.upd*0.7+dt*0.3 : dt; }
+    Object.assign(o, { pa:s.pa, raim:s.raim, lag:s.lag, rx:d.now || Date.now()/1000 });
     Object.assign(o, { fix:{ lat:s.lat, lon:s.lon, ts:s.ts*1000 }, kn:s.sog, kms:s.sog*1.852/3600, cog:s.cog, hdg:s.cog, thd:s.hdg,
       name:s.name||('MMSI '+s.mmsi), vtype:s.vt, call:s.call, dest:s.dest, eta:s.eta, len:s.len, beam:s.beam, dr:s.dr, imo:s.imo, nav:s.nav, cls:s.cls, src:s.src,
       threat:s.tier, affil:s.vt });
@@ -2900,10 +2912,10 @@ function setCredit(close){
 
 /* ---- polling ---- */
 async function pollEvents(){
-  try { const d=await getJ('/api/events'); intel.events=d.events||[]; if (intel.events.length) eventAlerts(); } catch(e){}
+  try { const d=await getJ('/api/events'); intel.events=d.events||[]; (self.DQF ||= {}).events=Date.now(); if (intel.events.length) eventAlerts(); } catch(e){}
 }
 async function pollLaunches(){
-  try { const d=await getJ('/api/launches'); if (d.data){ intel.launches=d.data; if (!intel.first.launch){ intel.first.launch=true; const n=upcoming()[0];
+  try { const d=await getJ('/api/launches'); if (d.data){ intel.launches=d.data; (self.DQF ||= {}).launches=Date.now(); if (!intel.first.launch){ intel.first.launch=true; const n=upcoming()[0];
     if (n && n.net-Date.now() < 24*3600e3) queueAlert(()=>launchToast(n, 'NEXT ORBITAL LAUNCH')); } } } catch(e){}
 }
 async function pollConj(){
@@ -2923,7 +2935,7 @@ async function pollAurora(){
     intelLayers(); } catch(e){}
 }
 async function pollJam(){
-  try { const d=await getJ('/api/jamming'); const hot=drawJam(d.cells||[]); intel.jamHot=hot; intelLayers();
+  try { const d=await getJ('/api/jamming'); const hot=drawJam(d.cells||[]); intel.jamHot=hot; (self.DQF ||= {}).jam=Date.now(); intelLayers();
     for (const h of hot.slice().sort((a,b)=>b.bad-a.bad).slice(0,1)){ const k='jam:'+h.lat+':'+h.lon; if (intel.seen.has(k)) continue; intel.seen.add(k);
       queueAlert(()=>intelToast('#ff2b4e','⌁','GPS INTERFERENCE SUSPECTED', `${h.bad} of ${h.tot} aircraft in this 1° cell report degraded position integrity (ADS-B NIC < 7) in the last 6 h`, h.lat, h.lon, ()=>openIntel(jamMarker(h)))); }
   } catch(e){}
@@ -3371,6 +3383,7 @@ function renderCard(){
     row('INSIDE NOW', `${it.nAir??0} AIRCRAFT · ${it.nSea??0} VESSELS`);
   }
   cardExtra(m, row, L2); cardSix(m, row, L2); cardNew(m, row, L2);
+  try { if (typeof cardDQ==='function') cardDQ(m, row); } catch(e){ console.warn('accuracy block', e); }
   const url = safeUrl(it.url);
   if (url) L2.push(`<div><a href="${esc(url)}" target="_blank" rel="noopener noreferrer">OPEN SOURCE REPORT ↗</a></div>`);
   $('icT').innerHTML=`<span style="color:${m.col}">${m.icon} ${esc(cut(m.title, 46))}</span>`; $('icard').style.borderColor=m.col;
@@ -5054,7 +5067,7 @@ function ltLine(line){
   if (line==='__AEGIS_OPEN__'){ LT.state='LIVE'; return; } if (line.startsWith('__AEGIS_')) return;
   let m; try { m=JSON.parse(ltDecode(line)); } catch(e){ return; }
   if (!m || m.lat==null || m.lon==null) return; LT.fails=0; LT.state='LIVE';
-  const s={ lat:+m.lat, lon:+m.lon, t:performance.now() };
+  const s={ lat:+m.lat, lon:+m.lon, t:performance.now(), rx:Date.now(), src:m.time ? +m.time/1e6 : null };
   LT.strikes.push(s); if (LT.strikes.length>6000) LT.strikes.splice(0, LT.strikes.length-6000);
   if (LU.home && Math.abs(s.lat-LU.home.lat)<0.5){ const d=gcKm(LU.home.lat, LU.home.lon, s.lat, s.lon); if (d<30) ltNear(s, d); }
 }
@@ -5096,13 +5109,14 @@ async function fireLoad(){
     let text;
     if (DESK){ const r=await deskText(FIRMS_URL, 150); if (!r.ok) throw new Error(r.status ? 'HTTP '+r.status : 'NO RESPONSE'); text=r.body; }
     else { const r=await fetch(FIRMS_URL, { signal:AbortSignal.timeout(150000) }); if (!r.ok) throw new Error('HTTP '+r.status); text=await r.text(); }
-    const lines=text.split('\n'), head=lines[0].trim().split(','), iLa=head.indexOf('latitude'), iLo=head.indexOf('longitude'), iF=head.indexOf('frp'), iC=head.indexOf('confidence');
+    const lines=text.split('\n'), head=lines[0].trim().split(','), iLa=head.indexOf('latitude'), iLo=head.indexOf('longitude'), iF=head.indexOf('frp'), iC=head.indexOf('confidence'), iAd=head.indexOf('acq_date'), iAt=head.indexOf('acq_time'), fAge=[], fNow=Date.now();
     if (iLa<0 || iLo<0) throw new Error('UNEXPECTED FILE FORMAT');
     const pos=[], col=[], sz=[], v=new THREE.Vector3(); let n=0, near=null; const near2=[], fg=new Map();
     for (let i=1;i<lines.length;i++){
       const f=lines[i].split(','); if (f.length<=Math.max(iLa, iLo)) continue;
       const la=+f[iLa], lo=+f[iLo], frp=iF>=0 ? +f[iF]||0 : 5; if (!isFinite(la) || !isFinite(lo)) continue;
       if (iC>=0 && f[iC]==='l') continue;   // drop low-confidence detections
+      if (iAd>=0 && iAt>=0){ const hm=String(f[iAt]||'').padStart(4, '0'), ft=Date.parse(`${f[iAd]}T${hm.slice(0, 2)}:${hm.slice(2, 4)}:00Z`); if (isFinite(ft)) fAge.push((fNow-ft)/1000); }
       latLonToVec(la, lo, 1.0006, v); pos.push(v.x, v.y, v.z); { const gk=Math.floor(la)+':'+Math.floor(lo); fg.set(gk, (fg.get(gk)||0)+1); }
       const k=clamp(Math.log10(1+frp)/2.5, 0, 1); col.push(1, 0.3+0.55*k, 0.08*k); sz.push(4+10*k); n++;
       if (LU.home && Math.abs(la-LU.home.lat)<0.6){ const d=gcKm(LU.home.lat, LU.home.lon, la, lo); if (d<80) near2.push({ d, la, lo, frp }); if (d<50 && (!near || d<near.d)) near={ d, la, lo, frp }; }
@@ -5116,7 +5130,7 @@ async function fireLoad(){
           gl_FragColor=vec4(vC*(0.6+0.8*(1.0-smoothstep(0.0,0.18,r))), a); }` });
     if (FIRE.pts){ earthGroup.remove(FIRE.pts); FIRE.pts.geometry.dispose(); FIRE.pts.material.dispose(); }
     FIRE.near2=near2; FIRE.g=fg; FIRE.pts=new THREE.Points(g, mat); FIRE.pts.frustumCulled=false; FIRE.pts.renderOrder=2; earthGroup.add(FIRE.pts);
-    FIRE.n=n; FIRE.state='LIVE';
+    FIRE.n=n; FIRE.state='LIVE'; if (fAge.length){ fAge.sort((a, b)=>a-b); FIRE.ages={ min:fAge[0], med:fAge[fAge.length>>1], p90:fAge[Math.floor(fAge.length*0.9)] }; } (self.DQF ||= {}).fires=Date.now();
     if (near && Date.now()-FIRE.warned>6*3600e3){ FIRE.warned=Date.now();
       intelToast('#ff8a2e','✹','FIRE DETECTED NEAR HOME', `NASA's NOAA-20 satellite saw a hotspot ${uDist(near.d,1)} ${compass(bearing(LU.home.lat,LU.home.lon,near.la,near.lo))} of home in the last 24 h (could also be a farm burn or a flare)`, near.la, near.lo); }
   } catch(e){ console.warn('FIRMS', e); FIRE.state='UNAVAILABLE: '+String(e && e.message || e).toUpperCase().slice(0,60); FIRE.t=Date.now()-25*60e3; }   // retry in 5 min
@@ -5986,7 +6000,8 @@ function newsPlaces(){
   const L=NEWS_GAZ.map(([n,a,o])=>[n.replace(/[?()]/g,'').replace(/ OF THE $/,''), a, o, new RegExp('\\b'+n+'\\b')]);
   if (geo.countries) for (const c of geo.countries){ if (!c.name || c.name.length<4 || /^UNITED STATES/.test(c.name)) continue;
     let best=null; for (const f of c.rings) if (!best || f.length>best.length) best=f; let sa=0, so=0; const n=best.length/2; for (let i=0;i<best.length;i+=2){ so+=best[i]; sa+=best[i+1]; }
-    L.push([c.name, sa/n, so/n, new RegExp('\\b'+c.name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b')]); }
+    let rk=0; for (let i=0;i<best.length;i+=2) rk=Math.max(rk, gcKm(sa/n, so/n, best[i+1], best[i]));
+    L.push([c.name, sa/n, so/n, new RegExp('\\b'+c.name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b'), Math.round(rk)]); }
   NEWS.P={ list:L, c:!!geo.countries }; return L;
 }
 const newsMarker = n => ({ type:'news', item:n, col: n.spike ? '#ff2b4e' : (n.indep||1)<2 ? '#c98a8a' : '#ff6a6a', icon: n.spike ? '▲' : '✦', title:n.title.toUpperCase(), sub:`${nwVer(n)[0]} · ${String(n.src||'').toUpperCase()}${(n.srcN||1)>1 ? ' +'+(n.srcN-1)+' MORE OUTLET'+(n.srcN>2 ? 'S' : '') : ''} · ${agoShort(n.t)} · ${n.place}${n.spike ? ' · SURGE' : ''}` });
@@ -6005,7 +6020,7 @@ async function pollNews(force){
         const T=title.toUpperCase(); if (NEWS_RETRO.test(T)){ skip.retro++; continue; }   // anniversary / retrospective pieces, not breaking events
         let best=null, bi=1e9; for (const p of P){ const i=T.search(p[3]); if (i>=0 && i<bi){ bi=i; best=p; } }
         if (!best){ skip.place++; continue; }   // nowhere to pin it on the globe
-        raw.push({ id:tx('guid')||tx('link'), title, src, dom:se ? nwDom(se.getAttribute('url')||'') : '', url:tx('link'), t:Date.parse(tx('pubDate')), cat, place:best[0], plat:best[1], plon:best[2] });
+        raw.push({ id:tx('guid')||tx('link'), title, src, dom:se ? nwDom(se.getAttribute('url')||'') : '', url:tx('link'), t:Date.parse(tx('pubDate')), cat, place:best[0], plat:best[1], plon:best[2], pk:best[4]||0 });
       }
     }
     // cluster: same place, within 8 h, similar wording across different outlets/categories = one corroborated story (several independent outlets, not one echoed)
@@ -6015,7 +6030,7 @@ async function pollNews(force){
       const tok=newsTok(r.title);
       r.tok=tok; const hit=clusters.find(c=>c.place===r.place && Math.abs(c.t-r.t)<8*3600e3 && c.items.some(x=>newsSim(tok, x.tok)>=0.32));   // against every headline already in the story, not just the first
       if (hit){ hit.srcs.add(r.src); hit.items.push(r); if (r.t>hit.t){ hit.title=r.title; hit.t=r.t; hit.url=r.url; } if (!hit.cats.includes(r.cat)) hit.cats.push(r.cat); }
-      else clusters.push({ title:r.title, src:r.src, url:r.url, t:r.t, place:r.place, plat:r.plat, plon:r.plon, cats:[r.cat], srcs:new Set([r.src]), tok, items:[r] });
+      else clusters.push({ title:r.title, src:r.src, url:r.url, t:r.t, place:r.place, plat:r.plat, plon:r.plon, pk:r.pk, cats:[r.cat], srcs:new Set([r.src]), tok, items:[r] });
     }
     // every outlet that carried each story is kept, with its own link; outlets running near-identical wire text count once, so echoes are not mistaken for independent confirmation
     for (const c of clusters){ const per=new Map(); for (const r of c.items) if (!per.has(r.src || r.dom || r.url)) per.set(r.src || r.dom || r.url, r);
@@ -6033,10 +6048,10 @@ async function pollNews(force){
     const used=new Map(), out=[];
     for (const c of clusters.sort((a,b)=>b.t-a.t).slice(0,80)){
       const k=used.get(c.place)||0; used.set(c.place, k+1); const ang=k*2.4, r=k ? 0.3*Math.sqrt(k) : 0;   // several stories about one place fan out so each can be clicked
-      out.push({ id:c.items[0].id, title:c.title, src:c.src, url:c.url, t:c.t, place:c.place, cat:c.cats.join('/'), corroborated:c.indep>=2, srcN:c.srcs.size, indep:c.indep, wire:c.wire, outlets:c.outlets, spike:!!c.spike,
+      out.push({ id:c.items[0].id, title:c.title, src:c.src, url:c.url, t:c.t, place:c.place, cat:c.cats.join('/'), corroborated:c.indep>=2, srcN:c.srcs.size, indep:c.indep, wire:c.wire, outlets:c.outlets, spike:!!c.spike, pk:c.pk||0, fan:r*111,
         lat:c.plat+r*Math.sin(ang), lon:c.plon+r*Math.cos(ang)/Math.max(Math.cos(c.plat*DEG), 0.3) });
     }
-    NEWS.list=out; NEWS.clusters=clusters;
+    NEWS.list=out; NEWS.clusters=clusters; (self.DQF ||= {}).news=Date.now();
     const vc=k=>out.filter(o=>nwVer(o)[0]===k).length, nOut=new Set(raw.map(r=>r.src || r.dom)).size;
     NEWS.skip=skip; NEWS.nOut=nOut;
     NEWS.st=`${out.length} STORIES FROM ${raw.length} HEADLINES, ${nOut} OUTLETS · ${vc('VERIFIED')} VERIFIED · ${vc('CORROBORATED')} CORROBORATED · ${vc('SINGLE SOURCE')} SINGLE-SOURCE${out.some(o=>o.spike)?' · '+out.filter(o=>o.spike).length+' SURGING':''} · GOOGLE NEWS (${skip.place} WITH NO PLACE NAME, ${skip.lang} NON-ENGLISH SKIPPED)`;
@@ -8217,7 +8232,7 @@ function abEnsure(){
   p.style.cssText='position:fixed;left:50%;top:7vh;transform:translateX(-50%);width:min(1180px,94vw);height:86vh;z-index:11;padding:0;display:none;flex-direction:column;background:rgba(3,14,8,.97);border:1px solid rgba(80,255,150,.4)';
   p.innerHTML=`<h3 style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0;padding:8px 14px"><span id="abTitle">◎ AREA BRIEF</span><span id="abRad" class="warp" style="margin:0"></span>
       <span style="margin-left:auto" class="warp"><button id="abAI" title="Claude writes a short brief from the facts below">◆ CLAUDE SUMMARY</button><button id="abWatch">⌖ WATCH THIS AREA</button><button id="abSave">⤓ SAVE REPORT</button><button id="abRef">↻</button><button id="abX" style="color:#ff8c8c;border-color:rgba(255,120,120,.6)">✕ CLOSE</button></span></h3>
-    <div class="warp" id="abTabs" style="padding:0 14px;margin:0"><button data-abt="ov">OVERVIEW</button><button data-abt="st">STATISTICS</button><button data-abt="tl">TIMELINE</button><button data-abt="ln">LINKS</button></div>
+    <div class="warp" id="abTabs" style="padding:0 14px;margin:0"><button data-abt="ov">OVERVIEW</button><button data-abt="st">STATISTICS</button><button data-abt="tl">TIMELINE</button><button data-abt="ln">LINKS</button><button data-abt="dq">DATA QUALITY</button></div>
     <div id="abBody" style="padding:10px 16px 16px;overflow:auto;flex:1"></div><div id="abTip" style="position:absolute;display:none;pointer-events:none;background:#0b2016;border:1px solid rgba(80,255,150,.5);padding:6px 10px;font-size:16px;line-height:1.35;color:#cfeedd;z-index:2;max-width:320px"></div>`;
   document.body.appendChild(p);
   $('abX').onclick=abClose; $('abRef').onclick=()=>abOpen(AB.A); $('abAI').onclick=abAsk; $('abSave').onclick=abSaveReport;
@@ -8239,7 +8254,7 @@ function abOpen(A){
   $('abTitle').textContent=`◎ AREA BRIEF · ${cut(AB.A.name.toUpperCase(), 40)} · ${uDist(AB.A.km)} RADIUS`;
   $('abRad').innerHTML=AB_RAD.map(r=>`<button data-abr="${r}" class="${r===AB.A.km ? 'on' : ''}">${uDist(r)}</button>`).join('');
   $('abWatch').textContent='⌖ WATCH THIS AREA';
-  abRender(); clearInterval(AB.timer); AB.timer=setInterval(()=>{ if ($('abP').style.display==='none') return clearInterval(AB.timer); if (AB.tab==='ov' || AB.tab==='tl'){ try { AB.data=abCollect(AB.A); abRender(); } catch(e){} } }, 60e3);
+  abRender(); clearInterval(AB.timer); AB.timer=setInterval(()=>{ if ($('abP').style.display==='none') return clearInterval(AB.timer); if (AB.tab==='ov' || AB.tab==='tl' || AB.tab==='dq'){ try { AB.data=abCollect(AB.A); abRender(); } catch(e){} } }, AB.tab==='dq' ? 15e3 : 60e3);
 }
 function abTile(lab, val, sub, st){ return `<div style="border:1px solid rgba(80,255,150,.22);padding:10px 12px;min-width:210px;flex:1;background:${CH.surf}"><div style="color:${CH.ink2};font-size:10px">${lab}</div><div style="font-size:26px;color:${CH.ink};line-height:1.15">${val}</div>${st ? `<div style="color:${st.col};font-size:11px">${st.icon} ${st.lab}</div>` : ''}<div style="color:${CH.ink2};font-size:10px">${sub||''}</div></div>`; }
 function abRender(){
@@ -8288,6 +8303,19 @@ function abRender(){
     chLine('abE1', d.daily[0], { name:'AIRCRAFT', empty:de, fx:dfx, endLab:1 }); chLine('abE2', d.daily[1], { name:'MILITARY', empty:de, fx:dfx, endLab:1 });
     if (AB.tables){ document.querySelectorAll('#abBody canvas[data-ch]').forEach(c=>{ const t=document.createElement('div'); t.innerHTML=chTable(c.id) || '<div style="color:#4f8a68">NO DATA</div>'; c.replaceWith(t); }); }
     return; }
+  if (AB.tab==='dq'){
+    const Wf=(la, lo)=>la!=null && isFinite(la) && gcKm(A.lat, A.lon, la, lo)<=A.km, rows=dqLayers(Wf);
+    const ar=airs.filter(o=>o.live && o.src!=='replay' && o.lat!=null && Wf(o.lat, o.lon)).map(dqAir), sr=ships.filter(o=>o.live && o.src!=='replay' && o.lat!=null && Wf(o.lat, o.lon));
+    const card=(id, title, sub)=>`<div style="background:${CH.surf};border:1px solid rgba(80,255,150,.18);padding:8px 10px"><div style="color:${CH.ink};font-size:12px">${title}</div><div style="color:${CH.ink2};font-size:10px;margin-bottom:4px">${sub}</div><canvas id="${id}" data-ch="1"></canvas></div>`;
+    b.innerHTML=`<div style="color:${CH.ink2}">HOW EXACT AND HOW FRESH EVERY LAYER IS, INSIDE THE ${uDist(A.km)} CIRCLE, MEASURED NOW. HOVER A CHART FOR VALUES.</div><div class="iwH">BY LAYER</div>${dqTable(rows)}
+      <div class="iwH">DISTRIBUTIONS</div><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(440px,1fr));gap:12px">${card('abQ1', 'AIRCRAFT · REPORTED POSITION ACCURACY', '95% bound each aircraft reports (NACp); MLAT/OpenSky have none')}${card('abQ2', 'AIRCRAFT · POSITION AGE', 'time since each aircraft\'s last fix')}${card('abQ3', 'SHIPS · POSITION AGE', 'time since each ship\'s last AIS position')}${card('abQ4', 'SHIPS · AIS ACCURACY FLAG', 'what each ship says about its own fix')}</div>
+      <div style="color:#4f8a68;margin-top:10px">${DQ_GLOSS}</div>`;
+    chBars('abQ1', dqBins(ar, [3, 10, 30, 92.6, 185.2, 555.6, 1852], ['≤3 M', '≤10 M', '≤30 M', '≤93 M', '≤185 M', '≤556 M', '≤1.85 KM', '>1.85 KM', 'NONE REPORTED'], r=>r.typ ? null : r.pos), { name:'AIRCRAFT', unit:'aircraft', empty:'NO LIVE AIRCRAFT HERE' });
+    chBars('abQ2', dqBins(ar, [5, 15, 60, 300, 900], ['UNDER 5 S', '5–15 S', '15–60 S', '1–5 MIN', '5–15 MIN', 'OVER 15 MIN', 'UNKNOWN'], r=>r.age), { name:'AIRCRAFT', unit:'aircraft', empty:'NO LIVE AIRCRAFT HERE' });
+    chBars('abQ3', dqBins(sr.map(dqSea), [10, 60, 180, 600, 1800], ['UNDER 10 S', '10–60 S', '1–3 MIN', '3–10 MIN', '10–30 MIN', 'OVER 30 MIN', 'UNKNOWN'], r=>r.age), { name:'SHIPS', unit:'ships', empty: ships.some(o=>o.live) ? 'NO SHIPS HERE' : 'NO LIVE SHIP FEED' });
+    chBars('abQ4', abCount(sr, o=>o.pa===true ? '≤10 M (DGNSS)' : o.pa===false ? '>10 M' : 'NOT GIVEN'), { name:'SHIPS', unit:'ships', empty: ships.some(o=>o.live) ? 'NO SHIPS HERE' : 'NO LIVE SHIP FEED' });
+    if (AB.tables){ document.querySelectorAll('#abBody canvas[data-ch]').forEach(c=>{ const t=document.createElement('div'); t.innerHTML=chTable(c.id) || '<div style="color:#4f8a68">NO DATA</div>'; c.replaceWith(t); }); }
+    return; }
   if (AB.tab==='tl'){
     const T=[], now=Date.now(), D=(la, lo)=>la!=null ? uDist(gcKm(A.lat, A.lon, la, lo)) : '';
     for (const c of d.tc) for (const L of c.lf||[]) if (L.t>now) T.push({ t:L.t, src:'FORECAST', col:'#ff8a96', title:`${c.name} forecast landfall · ${L.country}${L.near ? ' near '+L.near : ''}`, lat:L.lat, lon:L.lon });
@@ -8324,7 +8352,8 @@ function abFacts(d){   // compact facts for Claude: counts only, no personal dat
     ships:{ broadcasting:d.sea.total, by_type:Object.fromEntries(d.sea.types), went_dark:d.sea.dark.length, spoofing_signs:d.sea.spoof, live_feed:d.sea.live },
     hazards_7d:d.ev.slice(0, 15).map(e=>`${e.title}${e.place ? ' · '+e.place : ''} · ${agoShort(e.t)}`), cyclones:d.tc.map(c=>`${c.name} ${Math.round(c.wind||0)} km/h${(c.lf||[])[0] ? ' landfall '+c.lf[0].country+' '+utcTxt(c.lf[0].t) : ''}`),
     news_7d:d.news.slice(0, 15).map(n=>`${n.title} (${n.indep||1} independent outlets, ${agoShort(n.t)})`), active_shooter:d.shoot.map(n=>`${n.place}: ${n.title} (${n.indep} outlets)`),
-    warnings:d.iw.slice(0, 12).map(x=>`${['','ADVISORY','WATCH','WARNING'][x.sev]} ${x.title}`), gps_jamming_spots:d.jam.length, internet_outages:d.out.map(o=>`${o.name} -${Math.round(o.drop*100)}%`), combined_warnings:d.conv.map(c=>`${c.name}: ${c.sig.join(', ')}`) };
+    warnings:d.iw.slice(0, 12).map(x=>`${['','ADVISORY','WATCH','WARNING'][x.sev]} ${x.title}`), gps_jamming_spots:d.jam.length, internet_outages:d.out.map(o=>`${o.name} -${Math.round(o.drop*100)}%`), combined_warnings:d.conv.map(c=>`${c.name}: ${c.sig.join(', ')}`),
+    data_quality:(()=>{ try { const Wf=(la, lo)=>la!=null && gcKm(A.lat, A.lon, la, lo)<=A.km; return dqLayers(Wf).map(r=>`${r.layer}: n=${r.n}, position ${dqM(r.acc)}${r.typ ? ' typical' : ' reported 95%'}, median age ${dqS(r.age)} (${r.ageLab}), grade ${r.g.k}`); } catch(e){ return []; } })() };
 }
 async function abAsk(){
   if (AB.aiBusy || !AB.data) return; const s=await aiS(); if (!s){ AB.aiErr='CLAUDE SUMMARIES NEED THE CLAUDE APP.'; return abRender(); }
@@ -8462,7 +8491,7 @@ function aqUI(){
   if (S && !AQ.busy){ h+=`<div style="color:#e8d9ff;margin:4px 0">UNDERSTOOD: ${esc(S.understood || AQ.q)}</div><div style="color:#8fb5a2">${AQ.area ? `AREA: ${esc(AQ.area.name||'')} · ${uDist(AQ.area.km)} RADIUS · ` : 'WORLDWIDE · '}EVENTS, NEWS AND WARNINGS: LAST ${AQ.hours} H · AIRCRAFT AND SHIPS: LIVE NOW</div>`;
     h+=`<div style="margin:4px 0"><b style="color:#cfeedd">${R.length} MATCH${R.length===1 ? '' : 'ES'}</b>${by.length ? ' · '+by.map(([k, n])=>`${n} ${k}`).join(' · ') : ''}</div>`;
     h+=`<div class="warp">${AQ.area ? '<button id="aqFly">◎ FLY TO AREA</button><button id="aqBrief">◎ AREA BRIEF</button><button id="aqWatch">⌖ WATCH AREA</button>' : ''}<button id="aqClr">✕ CLEAR FROM GLOBE</button></div>`;
-    h+=R.slice(0, 80).map((r, i)=>`<div class="if" data-aq="${i}" style="border-color:#ff5ad1"><i style="color:#ff5ad1">⌕</i><b>${esc(cut(r.title, 70))}</b><span></span><small>${esc(r.k)} · ${esc(cut(r.sub||'', 90))}</small></div>`).join('');
+    h+=R.slice(0, 80).map((r, i)=>`<div class="if" data-aq="${i}" style="border-color:#ff5ad1"><i style="color:#ff5ad1">⌕</i><b>${esc(cut(r.title, 70))}</b><span></span><small>${esc(r.k)} · ${esc(cut(r.sub||'', 90))}${(()=>{ try { const D=r.o ? dqObj(r.o) : r.m ? dqOfMarker(r.m) : null; return D ? ' · '+esc(dqShort(D)) : ''; } catch(e){ return ''; } })()}</small></div>`).join('');
     if (R.length>80) h+=`<div style="color:#8fb5a2">…AND ${R.length-80} MORE, ALL RINGED ON THE GLOBE.</div>`;
     if (!R.length) h+=`<div style="color:#8fb5a2">NOTHING MATCHES RIGHT NOW. TRY A WIDER AREA, MORE HOURS, OR FEWER CONDITIONS.</div>`; }
   el.innerHTML=h;
@@ -8559,6 +8588,330 @@ try {
   const abTool=()=>{ try { AI_TOOLS.push({ name:'get_area_statistics', description:'Statistics for an area: live aircraft (by kind, type, country of registration, military), ships by type, ships gone dark, GPS jamming, hazards and news over 7 days, warnings, internet outages, combined warnings, and counts now versus the usual level from AEGIS\'s own recorded area history. Give a place name, address or "lat,lon" and an optional radius_km (default 300).', inputSchema:{ type:'object', properties:{ query:{ type:'string' }, radius_km:{ type:'number' } }, required:['query'] },
     execute:async i=>{ const p=await aiResolvePlace(i && i.query); if (p.error) return p; return abFacts(abCollect({ lat:p.lat, lon:p.lon, km:clamp(+(i && i.radius_km)||300, 20, 3000), name:p.name })); }  }); } catch(e){ setTimeout(abTool, 1500); } }; setTimeout(abTool, 0);   // the analyst's tool list is defined further down the page
 } catch(e){ console.warn('area intelligence wiring', e); }
+
+/* ==================== DATA ACCURACY & LATENCY: for every layer, how exact the position is and how old the data is ====================
+   Reported values are what the source itself publishes (ADS-B NACp/NIC/NACv/GVA/SIL, the AIS position-accuracy flag, USGS location errors,
+   element-set epochs) wherever a source publishes them. Where it does not, AEGIS shows a TYPICAL value for that kind of source, labelled TYPICAL. */
+var DQ_NACP=[null,18520,7408,3704,1852,926,555.6,185.2,92.6,30,10,3];          // NACp → 95% horizontal position error bound (EPU), metres (RTCA DO-260B)
+var DQ_NIC=[null,37040,14816,7408,3704,1852,1111.2,370.4,185.2,75,25,7.5];     // NIC → horizontal containment radius Rc, metres (integrity bound)
+var DQ_NACV=[null,10,3,1,0.3];                                                  // NACv → 95% horizontal velocity error, m/s
+var DQ_GVA=[null,150,45];                                                       // GVA → 95% geometric altitude error, metres
+var DQ_SIL=['UNKNOWN','≤1×10⁻³ PER HOUR','≤1×10⁻⁵ PER HOUR','≤1×10⁻⁷ PER HOUR'];
+var DQ_PT={ adsb_icao:'ADS-B FROM THE AIRCRAFT\'S OWN GNSS', adsb_icao_nt:'ADS-B (NON-TRANSPONDER EMITTER)', adsr_icao:'ADS-R (RE-BROADCAST BY A GROUND STATION)',
+  tisb_icao:'TIS-B (RADAR-DERIVED, RE-BROADCAST)', tisb_trackfile:'TIS-B (RADAR TRACK FILE)', tisb_other:'TIS-B', adsc:'ADS-C (SATELLITE CONTRACT REPORT)',
+  mlat:'MLAT (MULTILATERATION FROM RECEIVER TIMING)', mode_s:'MODE S (NO POSITION OF ITS OWN)', adsb_other:'ADS-B (ANONYMOUS ADDRESS)', adsr_other:'ADS-R (ANONYMOUS)', other:'OTHER', unknown:'UNKNOWN' };
+var DQ_OSK=['ADS-B','ASTERIX (RADAR)','MLAT','FLARM'];
+var DQ_GR=[['A','HIGH','#0aac23','●',30,10], ['B','GOOD','#0aac23','●',300,60], ['C','FAIR','#fbb315','▲',3000,900], ['D','LOW','#f18a59','▲',30000,21600], ['E','POOR','#dc3c3d','▲▲',Infinity,Infinity]];
+var DQ_CONE=[[0,0],[12,26],[24,39],[36,52],[48,67],[60,84],[72,100],[96,142],[120,200]];   // ≈ recent NHC Atlantic cone radii, nautical miles, by forecast hour
+function dqGrade(m, s){
+  const pi = m==null || !isFinite(m) ? 4 : DQ_GR.findIndex(g=>m<=g[4]), ai = s==null || !isFinite(s) ? 0 : DQ_GR.findIndex(g=>s<=g[5]);
+  const g=DQ_GR[Math.max(pi, ai)]; return { k:g[0], lab:g[1], col:g[2], icon:g[3] };
+}
+function dqM(m){ if (m==null || !isFinite(m)) return 'NOT REPORTED'; if (m===0) return 'EXACT (A PUBLISHED BOUNDARY)'; if (m<1000) return `±${m<10 ? m.toFixed(1) : Math.round(m)} M`;
+  return `±${(m/1000).toFixed(m<10000 ? 2 : m<100000 ? 1 : 0)} KM (${(m/1852).toFixed(m<18520 ? 2 : 0)} NM)`; }
+function dqS(s){ if (s==null || !isFinite(s)) return '—'; s=Math.max(0, s); return s<1 ? `${Math.round(s*1000)} MS` : s<60 ? `${s.toFixed(1)} S` : s<3600 ? `${Math.floor(s/60)} MIN ${String(Math.round(s%60)).padStart(2,'0')} S`
+  : s<172800 ? `${(s/3600).toFixed(2)} H` : `${(s/86400).toFixed(2)} D`; }
+const dqMed=(a, q=0.5)=>{ const s=a.filter(v=>v!=null && isFinite(v)).sort((x, y)=>x-y), n=s.length; if (!n) return null; if (q===0.5) return n%2 ? s[n>>1] : (s[n/2-1]+s[n/2])/2; return s[Math.min(n-1, Math.ceil(q*n)-1)]; };
+const dqFeed=k=>{ const t=(self.DQF||{})[k]; return t ? (Date.now()-t)/1000 : null; };
+function dqFinish(R){
+  R.total = R.pos==null ? null : Math.sqrt(R.pos*R.pos + (R.ex||0)*(R.ex||0) + (R.fan||0)*(R.fan||0));
+  R.g = dqGrade(R.total, R.gAge!==undefined ? R.gAge : R.age); return R;
+}
+function dqDrawn(R, o, f, speedErr){   // the globe shows a dead-reckoned position between fixes: how far ahead, and how much error that adds
+  if (f.lat==null || o.lat==null) return; R.drawn=gcKm(f.lat, f.lon, o.lat, o.lon)*1000;
+  R.ex = R.drawn>1 ? speedErr*(R.age||0) + ((R.age||0)>60 ? 0.25 : 0.05)*R.drawn : 0;
+}
+function dqAir(o){
+  const now=Date.now(), f=o.fix||{}, R={ kind:'AIRCRAFT', notes:[] }, pt=String(o.ptype||'');
+  R.age=f.ts ? (now-f.ts)/1000 : null; R.ageLab='SINCE THE LAST POSITION FIX';
+  if (o.src==='replay'){ R.src='RECORDED REPLAY'; R.pos=null; R.posB='REPLAY OF A POSITION RECORDED EARLIER'; R.gAge=0; return dqFinish(R); }
+  if (o.src==='world'){
+    R.src='OPENSKY NETWORK · WORLDWIDE SNAPSHOT (EVERY ≈15 MIN, ESTIMATED IN BETWEEN)'; R.ptype=o.psrc!=null ? (DQ_OSK[o.psrc]||'OTHER') : 'ADS-B (SOURCE NOT GIVEN)';
+    R.pos = o.psrc===2 ? 250 : o.psrc===1 ? 900 : 92.6; R.typ=true;
+    R.posB = o.psrc===2 ? 'TYPICAL FOR MLAT: ≈50–500 M; NO PER-FIX ERROR PUBLISHED' : o.psrc===1 ? 'TYPICAL FOR RADAR-DERIVED POSITIONS (≈0.5 NM)' : 'TYPICAL: OPENSKY DOES NOT PASS ON NACp; MOST AIRLINERS REPORT NACp 8 OR BETTER (≤92.6 M, 95%)';
+  } else {
+    R.src='ADSB.LOL'+(o.src==='mil' ? ' · WORLDWIDE MILITARY FEED' : ' · AREA QUERY')+' (FALLBACK ADSB.FI)'; R.ptype=DQ_PT[pt] || (pt ? pt.toUpperCase() : 'ADS-B (TYPE NOT GIVEN)');
+    if (/^mlat/.test(pt) || o.mlat){ R.pos=250; R.typ=true; R.posB='TYPICAL FOR MLAT: ≈50–500 M DEPENDING ON HOW MANY RECEIVERS HEARD IT AND WHERE THEY ARE; NO PER-FIX ERROR PUBLISHED'; }
+    else if (/^tisb/.test(pt)){ R.pos=o.nacp>0 ? DQ_NACP[o.nacp] : 926; R.typ=!(o.nacp>0); R.posB=o.nacp>0 ? `NACp ${o.nacp} AS RE-BROADCAST (95% BOUND)` : 'TYPICAL FOR RADAR-DERIVED TIS-B (≈0.5 NM)'; }
+    else if (pt==='mode_s'){ R.pos=null; R.posB='MODE S ONLY: THE AIRCRAFT SENT NO POSITION, SO THIS ONE IS CARRIED OVER FROM AN EARLIER FIX'; }
+    else if (o.nacp>0){ R.pos=DQ_NACP[o.nacp]; R.posB=`NACp ${o.nacp}, REPORTED BY THE AIRCRAFT: 95% OF FIXES ARE WITHIN THIS DISTANCE OF THE TRUE POSITION`; }
+    else if (o.nacp===0){ R.pos=null; R.posB='NACp 0: THE AIRCRAFT REPORTS ITS OWN ACCURACY AS UNKNOWN'; }
+    else { R.pos=null; R.posB='NOT REPORTED FOR THIS AIRCRAFT BY THIS FEED'; }
+    if (pt==='adsc') R.notes.push('ADS-C REPORTS COME EVERY 10–30 MIN OVER OCEANS: THE AIRCRAFT IS USUALLY WELL AHEAD OF THE LAST REPORT');
+  }
+  const rc=o.rc>0 ? o.rc : o.nic>0 ? DQ_NIC[o.nic] : null;
+  if (rc) R.integ=`INTEGRITY: CONTAINMENT RADIUS ≤ ${dqM(rc).slice(1)}${o.nic!=null ? ' (NIC '+o.nic+')' : ''}${o.sil!=null ? ' · RISK OF EXCEEDING IT '+DQ_SIL[o.sil] : ''}`;
+  if (o.nic!=null && o.nic<7 && !o.ground) R.notes.push('LOW NIC (<7): GPS INTEGRITY DEGRADED, A SIGN OF JAMMING OR SPOOFING NEARBY');
+  R.alt = o.ground ? 'ON THE GROUND' : `PRESSURE ALTITUDE IN 25 FT STEPS (100 FT ON OLDER TRANSPONDERS) ON STANDARD PRESSURE, NOT CORRECTED FOR LOCAL QNH${o.gva>0 ? ` · GEOMETRIC ALTITUDE ±${DQ_GVA[o.gva]} M (GVA ${o.gva}, 95%)` : ''}`;
+  R.vel = o.nacv>0 ? `±${DQ_NACV[o.nacv]} M/S (NACv ${o.nacv}, 95%)` : 'VELOCITY ACCURACY NOT REPORTED';
+  if (o.rx && f.ts){ R.ageSrc=Math.max(0, o.rx-f.ts/1000); R.sinceRx=Math.max(0, now/1000-o.rx); }
+  R.latB='POSITION AGE = TIME AT THE AGGREGATOR WHEN FETCHED + TIME SINCE AEGIS FETCHED IT (YOUR COMPUTER CLOCK IS USED)';
+  if (o.upd) R.rate=o.upd;
+  dqDrawn(R, o, f, o.nacv>0 ? DQ_NACV[o.nacv] : 3);
+  return dqFinish(R);
+}
+function dqSea(o){
+  const now=Date.now(), f=o.fix||{}, R={ kind:'SHIP', notes:[] };
+  R.age=f.ts ? (now-f.ts)/1000 : null; R.ageLab='SINCE THE LAST AIS POSITION';
+  R.src = o.src==='aisstream' ? 'AISSTREAM.IO · TERRESTRIAL AIS' : o.src==='digitraffic' ? 'FINTRAFFIC DIGITRAFFIC · OPEN AIS' : o.src==='replay' ? 'RECORDED REPLAY' : 'AIS';
+  R.ptype = `AIS CLASS ${o.cls||'?'} · THE SHIP'S OWN GNSS${o.raim===true ? ' · RAIM ON' : ''}`;
+  if (o.pa===true){ R.pos=10; R.posB='AIS POSITION-ACCURACY FLAG HIGH: ≤10 M (DIFFERENTIAL GNSS)'; }
+  else if (o.pa===false){ R.pos=30; R.typ=true; R.posB='AIS POSITION-ACCURACY FLAG LOW: MORE THAN 10 M (PLAIN GNSS, TYPICALLY 10–30 M; 30 M SHOWN)'; }
+  else { R.pos=30; R.typ=true; R.posB='ACCURACY FLAG NOT PASSED ON BY THIS FEED: TYPICAL SHIP GNSS IS 10–30 M'; }
+  if (o.raim===true) R.notes.push('RAIM IN USE: THE RECEIVER CHECKS ITS OWN FIX FOR FAULTY SATELLITES');
+  R.notes.push(`THE REPORTED POINT IS THE GNSS ANTENNA, WHICH CAN BE UP TO HALF THE SHIP'S LENGTH FROM ITS CENTRE${o.len ? ` (THIS ONE IS ${Math.round(o.len)} M LONG)` : ''}`);
+  R.notes.push('AIS IS SELF-REPORTED: IT CAN BE SWITCHED OFF, MIS-SET OR SPOOFED');
+  R.rateSpec = o.cls==='A' ? 'CLASS A SENDS EVERY 2–10 S UNDER WAY, EVERY 3 MIN AT ANCHOR' : o.cls==='B' ? 'CLASS B SENDS EVERY 30 S (EVERY 3 MIN BELOW 2 KN)' : 'CLASS A EVERY 2–10 S UNDER WAY · CLASS B EVERY 30 S';
+  if (o.lag!=null){ R.ageSrc=o.lag; R.latB='TRANSMIT TIME FROM THE AIS STATION METADATA TO RECEIPT BY AEGIS, PLUS TIME SINCE'; }
+  else R.latB = o.src==='aisstream' ? 'TIMED FROM RECEIPT BY AEGIS (THE STREAM ITSELF IS USUALLY A FEW SECONDS BEHIND)' : 'TIMED FROM WHEN THE AIS NETWORK RECEIVED IT';
+  if (o.rx && f.ts){ R.sinceRx=Math.max(0, now/1000-o.rx); }
+  if (o.upd) R.rate=o.upd;
+  dqDrawn(R, o, f, 0.26);
+  return dqFinish(R);
+}
+function dqSat(o){
+  const R={ kind:'SATELLITE', notes:[] };
+  if (!o.live){ R.src='SIMULATED'; R.pos=null; R.posB='SIMULATED OBJECT, NOT A REAL POSITION'; R.gAge=0; return dqFinish(R); }
+  const d=(state.simMs-o.epoch)/864e5, ad=Math.abs(d); let b, r;
+  R.src='CELESTRAK GP ELEMENT SETS (US SPACE FORCE TRACKING)'; R.age=ad*86400; R.ageLab=`ELEMENT SET AGE (${d>=0 ? 'EPOCH IS IN THE PAST' : 'EPOCH IS AHEAD: PROPAGATING BACKWARDS'})`;
+  if (!o.sgp4){ b=10; r=20; } else if (o.regime==='LEO'){ if (o.perigee<450){ b=1.5; r=4; } else { b=1; r=1.5; } } else if (o.regime==='MEO'){ b=2; r=1; } else { b=3; r=1; }
+  R.pos=(b+r*ad)*1000; R.typ=true; R.ptype=o.sgp4 ? 'SGP4 PROPAGATION, COMPUTED LIVE' : 'SIMPLIFIED J2 PROPAGATION (SGP4 NOT LOADED)';
+  R.posB=`TYPICAL ${o.sgp4 ? 'SGP4' : 'J2'} ERROR FOR ${o.regime||'THIS'} ORBITS: ≈${b} KM AT EPOCH, GROWING ≈${r} KM PER DAY (${ad.toFixed(2)} DAYS FROM EPOCH)`;
+  R.notes.push('THE ERROR IS MOSTLY ALONG THE ORBIT (AHEAD OR BEHIND), MUCH LESS SIDEWAYS OR IN HEIGHT');
+  if (o.perigee<450) R.notes.push('LOW ORBIT: AIR DRAG MAKES IT DRIFT FASTER, ESPECIALLY DURING GEOMAGNETIC STORMS');
+  R.notes.push('A SATELLITE THAT MANOEUVRED AFTER THE EPOCH CAN BE FAR OFF UNTIL NEW ELEMENTS ARE PUBLISHED');
+  R.latB='ELEMENTS ARE REFRESHED EVERY FEW HOURS TO 1–2 DAYS; THE POSITION ITSELF IS COMPUTED EVERY FRAME'; R.gAge=0;
+  return dqFinish(R);
+}
+const DQ_EVK={ quake:10000, cyclone:40000, flood:50000, volcano:500, drought:200000, wildfire:5000, storm:50000, ice:50000, dust:100000, landslide:2000, snow:50000, heat:100000, manmade:5000, water:20000 };
+function dqUsgs(e){   // the summary feed has no location errors: fetch them from the event's detail record, once
+  if (e.det===undefined && e.detUrl){ e.det='busy';
+    getJx(e.detUrl, 20).then(d=>{ const o=((d && d.properties && d.properties.products && d.properties.products.origin)||[])[0], p=(o && o.properties)||{}, n=k=>p[k]!=null && p[k]!=='' && isFinite(+p[k]) ? +p[k] : null;
+      e.hErr=n('horizontal-error'); e.vErr=n('vertical-error'); e.magErr=n('magnitude-error'); e.sErr=n('standard-error'); e.det='ok';
+      if (card.m && card.m.item===e) renderCard(); }).catch(()=>{ e.det='fail'; }); }
+}
+function dqEv(e){
+  const now=Date.now(), R={ kind:'HAZARD', notes:[] }, k=e.kind||'';
+  if (e.src==='USGS'){
+    R.src='USGS COMCAT'+(e.net ? ' · NETWORK '+String(e.net).toUpperCase() : '');
+    if (e.hErr!=null){ R.pos=e.hErr*1000; R.posB='HORIZONTAL LOCATION ERROR PUBLISHED BY USGS FOR THIS SOLUTION'; }
+    else { const reg=e.net && e.net!=='us'; R.pos=reg ? (e.dmin!=null && e.dmin<0.2 ? 1500 : 4000) : 8000; R.typ=true;
+      R.posB=(reg ? 'TYPICAL FOR A REGIONAL NETWORK WITH NEARBY STATIONS (≈1–5 KM)' : 'TYPICAL FOR A GLOBAL NEIC LOCATION (≈5–15 KM)')+(e.det==='busy' ? ' · FETCHING THE PUBLISHED ERROR…' : e.det==='fail' ? ' · PUBLISHED ERROR NOT AVAILABLE' : '');
+      dqUsgs(e); }
+    if (e.depth!=null){ const dp=+e.depth; R.alt=`DEPTH ${dp.toFixed(1)} KM${e.vErr!=null ? ` ±${e.vErr.toFixed(1)} KM (PUBLISHED)` : [10, 33, 35, 5].includes(Math.round(dp*10)/10) ? ' · A STANDARD FIXED DEPTH: THE REAL DEPTH WAS NOT RESOLVED' : ' · DEPTH IS USUALLY LESS CERTAIN THAN THE EPICENTRE'}`; }
+    R.data=`MAGNITUDE ${e.magType ? String(e.magType).toUpperCase()+' ' : ''}${(+e.mag).toFixed(2)}${e.magErr!=null ? ` ±${e.magErr.toFixed(2)} (PUBLISHED)` : ` (TYPICAL ±${/^mw/i.test(e.magType||'') ? '0.1' : '0.2–0.3'})`}`;
+    const q=[e.status ? String(e.status).toUpperCase() : '', e.nst!=null ? e.nst+' STATIONS' : '', e.gap!=null ? `AZIMUTHAL GAP ${Math.round(e.gap)}°` : '', e.dmin!=null ? `NEAREST STATION ${(e.dmin*111.19).toFixed(1)} KM` : '', e.rms!=null ? `RMS ${(+e.rms).toFixed(2)} S` : ''].filter(Boolean);
+    if (q.length) R.qual=q.join(' · ');
+    if (e.status==='automatic') R.notes.push('AUTOMATIC SOLUTION, NOT YET REVIEWED BY A SEISMOLOGIST: LOCATION AND MAGNITUDE CAN STILL CHANGE');
+    if (e.gap>180) R.notes.push('AZIMUTHAL GAP OVER 180°: STATIONS ON ONE SIDE ONLY, SO THE LOCATION IS LESS CERTAIN');
+    R.age=(now-e.t)/1000; R.ageLab='SINCE THE EARTHQUAKE';
+    if (e.upd) R.extra=`USGS LAST REVISED THIS SOLUTION ${agoShort(e.upd)} (${((e.upd-e.t)/60000).toFixed(1)} MIN AFTER THE EARTHQUAKE)`;
+    R.latB='USGS POSTS US EARTHQUAKES WITHIN A FEW MINUTES, ELSEWHERE IN ≈10–30 MIN; AEGIS CHECKS EVERY 5 MIN';
+  } else if (e.src==='NASA EONET'){
+    R.src='NASA EONET (FROM ITS ORIGINAL SOURCE)'; R.pos=DQ_EVK[k]||10000; R.typ=true;
+    R.posB=`A SINGLE POINT FOR THE WHOLE EVENT (FIRE ORIGIN, VOLCANO SUMMIT, STORM CENTRE…), NO ERROR PUBLISHED; ${k==='volcano' ? 'VOLCANO SUMMIT COORDINATES ARE CLOSE' : 'THE EVENT CAN COVER MANY KM AROUND IT'}`;
+    R.age=(now-(e.t1||e.t))/1000; R.ageLab='SINCE THE SOURCE LAST UPDATED THIS EVENT'; R.latB='EONET COLLECTS FROM OTHER AGENCIES, SO IT IS HOURS TO A DAY BEHIND THEM; AEGIS CHECKS EVERY 5 MIN';
+  } else if (e.src==='GDACS'){
+    R.src='GDACS (UN / EUROPEAN COMMISSION)'; R.pos=DQ_EVK[k]||20000; R.typ=true;
+    R.posB=`EVENT CENTRE OR AREA CENTROID FROM GDACS, NO ERROR PUBLISHED; ${k==='flood' || k==='drought' ? 'THE AFFECTED AREA CAN SPAN TENS TO HUNDREDS OF KM' : 'TYPICAL FOR THIS KIND OF EVENT'}`;
+    R.age=(now-(e.t1||e.t))/1000; R.ageLab='SINCE GDACS LAST UPDATED IT'; R.latB='GDACS UPDATES AS ITS SOURCES DO (MINUTES FOR EARTHQUAKES, HOURS FOR FLOODS); AEGIS CHECKS EVERY 5 MIN';
+  } else { R.src=e.src||'?'; R.pos=DQ_EVK[k]||null; R.typ=true; R.posB='NO ERROR PUBLISHED; TYPICAL FOR THIS KIND OF EVENT'; R.age=e.t ? (now-e.t)/1000 : null; R.ageLab='SINCE REPORTED'; }
+  R.gAge=dqFeed('events'); return dqFinish(R);
+}
+function dqConeNm(h){ if (h<=0) return 0; for (let i=1;i<DQ_CONE.length;i++) if (h<=DQ_CONE[i][0]){ const a=DQ_CONE[i-1], b=DQ_CONE[i]; return a[1]+(b[1]-a[1])*(h-a[0])/(b[0]-a[0]); } return DQ_CONE[DQ_CONE.length-1][1]*h/120; }
+function dqTC(e){
+  const now=Date.now(), R={ kind:'CYCLONE', notes:[] }, kt=(e.wind||0)/1.852;
+  R.src=`${e.src||'GDACS'} ADVISORY`; R.pos=kt>=64 ? 28000 : kt>=34 ? 41000 : 55000; R.typ=true;
+  R.posB='TYPICAL CENTRE UNCERTAINTY OF AN ADVISORY POSITION (LANDSEA & FRANKLIN 2013): ≈15–30 KM WITH HURRICANE-HUNTER AIRCRAFT, ≈30–55 KM FROM SATELLITE ONLY; WEAKER STORMS ARE LESS CERTAIN';
+  R.data='WINDS ARE 1-MINUTE SUSTAINED ESTIMATES: TYPICALLY ±10 KT (±19 KM/H) WITH AIRCRAFT DATA, ±15 KT (±28 KM/H) FROM SATELLITE ONLY';
+  R.fc='FORECAST TRACK ERROR (≈ NHC ATLANTIC CONE, 2/3 OF RECENT ERRORS FALL INSIDE): '+[12, 24, 48, 72, 120].map(h=>`${h} H ±${Math.round(dqConeNm(h)*1.852)} KM`).join(' · ');
+  const L=(e.lf||[])[0];
+  if (L && L.t>now){ const h=(L.t-now)/3600e3, km=dqConeNm(h)*1.852, P=e.pts||[], sp=P.length>1 ? clamp(gcKm(P[0].lat, P[0].lon, P[P.length-1].lat, P[P.length-1].lon)/Math.max(1, ((P[P.length-1].t||0)-(P[0].t||0))/3600e3), 8, 60) : 20;
+    R.lf=`FORECAST LANDFALL ${L.country} IN ${h.toFixed(1)} H: POSITION ±${Math.round(km)} KM, TIMING ±${(km/sp).toFixed(1)} H (≈2/3 CHANCE, AT ${Math.round(sp)} KM/H FORWARD SPEED)`; }
+  R.age=intel.tcT ? (now-intel.tcT)/1000 : null; R.ageLab='SINCE AEGIS FETCHED THE ADVISORY';
+  R.latB='ADVISORIES ARE ISSUED EVERY 6 H (EVERY 3 H WHEN COASTAL WARNINGS ARE UP); THE POSITION IS AS OF THE ADVISORY, SO THE STORM HAS MOVED ON SINCE';
+  R.gAge=R.age; return dqFinish(R);
+}
+function dqNews(n){
+  const now=Date.now(), R={ kind:'NEWS', notes:[] };
+  R.src='GOOGLE NEWS RSS · PLACED BY THE FIRST PLACE NAME IN THE HEADLINE';
+  if (n.pk>0){ R.pos=n.pk*1000; R.posB=`COUNTRY LEVEL: PINNED AT THE CENTRE OF ${n.place}; THE EVENT CAN BE ANYWHERE IN IT (UP TO ≈${Math.round(n.pk)} KM FROM THE CENTRE)`; }
+  else { R.pos=25000; R.posB=`PINNED AT ${n.place||'A NAMED PLACE'} FROM AEGIS'S PLACE LIST: WITHIN ≈25 KM FOR A CITY, MORE FOR A REGION`; }
+  R.typ=true; if (n.fan>0.5){ R.fan=n.fan*1000; R.notes.push(`MOVED ${Math.round(n.fan)} KM FROM THE PLACE CENTRE SO STORIES ABOUT THE SAME PLACE DON'T OVERLAP`); }
+  R.notes.push('A HEADLINE CAN NAME A PLACE THAT IS NOT WHERE THE EVENT HAPPENED');
+  R.data=`VERIFICATION: ${n.indep||1} INDEPENDENT OUTLET${(n.indep||1)>1 ? 'S' : ''}${n.srcN>1 ? ` (${n.srcN} OUTLETS IN ALL)` : ''}`;
+  R.age=n.t ? (now-n.t)/1000 : null; R.ageLab='SINCE PUBLICATION'; R.latB='GOOGLE NEWS USUALLY LISTS A STORY 5–30 MIN AFTER IT IS PUBLISHED; THE EVENT ITSELF CAN BE EARLIER';
+  R.gAge=dqFeed('news'); return dqFinish(R);
+}
+function dqOce(a){
+  const now=Date.now(), R={ kind:'TAGGED ANIMAL', notes:[] }, sp=String(a.species||'').toUpperCase();
+  R.src='OCEARCH PUBLIC TRACKER'; R.ptype=/SHARK/.test(sp) ? 'SPOT FIN TAG LOCATED BY ARGOS SATELLITES (OR GPS)' : 'SATELLITE TAG (ARGOS OR GPS)';
+  R.pos=1500; R.typ=true; R.posB='OCEARCH DOES NOT PUBLISH EACH PING\'S ARGOS LOCATION CLASS: CLASS 3 <250 M · 2 = 250–500 M · 1 = 500–1500 M · 0 >1500 M · A/B NO ESTIMATE. ≈1.5 KM IS A FAIR WORKING VALUE; SOME PINGS ARE SEVERAL KM OFF';
+  R.age=a.t && isFinite(a.t) ? (now-a.t)/1000 : null; R.ageLab='SINCE THE LAST PING';
+  const kmh=/WHALE/.test(sp) ? 5 : /TURTLE/.test(sp) ? 1.5 : /SEAL|SEA LION/.test(sp) ? 3 : 2;
+  if (R.age!=null){ R.ex=Math.min(R.age/3600*kmh, 3000)*1000; R.notes.push(`IT MAY HAVE MOVED UP TO ≈${Math.round(R.ex/1000)} KM SINCE (AT A TYPICAL ${kmh} KM/H)`); }
+  R.latB='A TAG ONLY PINGS WHEN IT IS ABOVE WATER LONG ENOUGH TO REACH A SATELLITE: HOURS TO WEEKS APART. AEGIS CHECKS THE FEED EVERY 30 MIN';
+  return dqFinish(R);
+}
+function dqJam(h){
+  const R={ kind:'GPS JAMMING', notes:[] }, w=111*Math.cos((h.lat||0)*DEG);
+  R.src='ADS-B NIC REPORTS (ADSB.LOL IN THE DESKTOP APP)'; R.pos=Math.hypot(55600, w*500); R.typ=true;
+  R.posB=`A 1° GRID SQUARE (≈111 × ${Math.round(w)} KM); THE JAMMER ITSELF CAN BE 100–400 KM AWAY, BECAUSE AIRCRAFT AT HEIGHT SEE IT OVER THE HORIZON`;
+  R.data=`${h.bad} OF ${h.tot} AIRCRAFT REPORTED NIC <7 (CONTAINMENT WORSE THAN 0.2 NM) IN THE LAST 6 H${h.tot<10 ? ' · SMALL SAMPLE: TREAT WITH CARE' : ''}`;
+  R.age=null; R.ageLab='6-HOUR WINDOW'; R.latB='UPDATED EVERY MINUTE FROM A ROLLING 6-HOUR WINDOW'; R.gAge=dqFeed('jam');
+  return dqFinish(R);
+}
+function dqDark(v){
+  const now=Date.now(), R={ kind:'SHIP GONE DARK', notes:[] };
+  R.src='AIS (LAST POSITION BEFORE IT STOPPED)'; R.pos=30; R.typ=true; R.posB='LAST AIS POSITION: TYPICALLY ±10–30 M AT THE TIME';
+  R.age=v.last ? (now-v.last)/1000 : null; R.ageLab='SINCE ITS LAST AIS MESSAGE';
+  if (R.age!=null && v.sog){ R.ex=v.sog*0.5144*R.age; R.notes.push(`AT ITS LAST SPEED (${v.sog} KN) IT COULD NOW BE UP TO ${(R.ex/1000).toFixed(1)} KM AWAY`); }
+  R.latB='FLAGGED WHEN A SHIP THAT WAS MOVING GOES SILENT WHILE NEARBY SHIPS ARE STILL HEARD'; return dqFinish(R);
+}
+function dqLaunch(it){
+  const R={ kind:'LAUNCH', notes:[] }; R.src='THE SPACE DEVS · LAUNCH LIBRARY 2'; R.pos=it.lat!=null ? 100 : null; R.typ=true;
+  R.posB='LAUNCH PAD COORDINATES (TO ROUGHLY 100 M)'; const P={ SEC:'TO THE SECOND', MIN:'TO THE MINUTE', HR:'TO THE HOUR', AM:'MORNING ONLY', PM:'AFTERNOON ONLY', DAY:'TO THE DAY', W:'TO THE WEEK', MON:'TO THE MONTH', Q:'TO THE QUARTER', H:'TO THE HALF-YEAR', Y:'TO THE YEAR' };
+  R.data=`LAUNCH TIME KNOWN ${P[String(it.prec||'').toUpperCase()] || (it.prec ? String(it.prec).toUpperCase() : 'TO AN UNSTATED PRECISION')}${it.prob!=null && it.prob>=0 ? ` · ${it.prob}% CHANCE OF FAVOURABLE WEATHER` : ''}`;
+  R.age=dqFeed('launches'); R.ageLab='SINCE AEGIS CHECKED'; R.latB='CHECKED HOURLY; DATES SLIP OFTEN'; R.gAge=0; return dqFinish(R);
+}
+var DQ_STATIC={
+  conj:[null,'MISS DISTANCE FROM CELESTRAK SOCRATES SCREENING OF PUBLIC ELEMENT SETS: THE REAL UNCERTAINTY IS OFTEN SEVERAL KM, SO A SMALL MISS DISTANCE IS A FLAG, NOT A PREDICTION','SCREENING RUNS SEVERAL TIMES A DAY'],
+  nws:[0,'THE WARNING AREA EXACTLY AS THE NATIONAL WEATHER SERVICE DREW IT (A DEFINITION, NOT A MEASUREMENT)','NWS ALERTS ARE OUT WITHIN ABOUT A MINUTE OF ISSUE; AEGIS CHECKS EVERY FEW MINUTES'],
+  tfr:[0,'THE RESTRICTED AREA EXACTLY AS PUBLISHED BY THE FAA (A LEGAL DEFINITION, NOT A MEASUREMENT)','AS PUBLISHED; ALWAYS CHECK THE FAA BEFORE FLYING'],
+  buoy:[2000,'MOORED BUOY AT ITS LISTED POSITION; IT SWINGS ON ITS MOORING WITHIN A WATCH CIRCLE OF UP TO ≈1–3 KM','OBSERVATIONS EVERY 10–60 MIN, POSTED WITHIN ≈30 MIN'],
+  tide:[30,'FIXED TIDE GAUGE AT ITS SURVEYED POSITION','6-MINUTE OBSERVATIONS; TIDE PREDICTIONS ARE COMPUTED, NOT MEASURED'],
+  ash:[20000,'ASH AREA DRAWN BY A VOLCANIC ASH ADVISORY CENTRE FROM SATELLITE AND MODELS: THE EDGES ARE APPROXIMATE','ADVISORIES EVERY 6 H OR WHEN THINGS CHANGE'],
+  flood:[30,'RIVER GAUGE AT ITS SURVEYED POSITION (THE FLOODING CAN BE MILES UP OR DOWN STREAM)','GAUGES REPORT EVERY 15–60 MIN'],
+  tsu:[10000,'TSUNAMI BULLETIN: THE SOURCE EARTHQUAKE LOCATION CARRIES ITS OWN ≈5–15 KM UNCERTAINTY','FIRST BULLETINS COME ≈5–15 MIN AFTER THE EARTHQUAKE'],
+  aq:[100,'AIR-QUALITY MONITOR AT ITS STATION; THE READING DESCRIBES THE AIR NEAR THE STATION ONLY','HOURLY AVERAGES, POSTED 1–2 H LATE'],
+  cam:[200,'CAMERA POSITION AS LISTED BY ITS OPERATOR (WHAT IT SHOWS CAN BE KM AWAY)','LIVE OR REFRESHED EVERY FEW MINUTES'],
+  moon:[224000,'ABOUT 2 ARCMINUTES (SCHLYTER\'S METHOD), ≈224 KM AT THE MOON\'S DISTANCE','COMPUTED LIVE'],
+  moonsite:[500,'LANDING SITE COORDINATES, MOST CONFIRMED IN LUNAR RECONNAISSANCE ORBITER IMAGES (ROUGHLY 100 M–1 KM AS LISTED)','FIXED'],
+  moonfeat:[null,'CENTRE OF A NAMED FEATURE (IAU); THE FEATURE ITSELF SPANS KM TO HUNDREDS OF KM','FIXED'],
+  nfl:[150,'STADIUM POSITION','SCHEDULE DATA'],
+  sw:[null,'SPACE WEATHER IS GLOBAL OR REGIONAL, NOT A POINT','NOAA SPACE WEATHER DATA UPDATES EVERY 1–5 MIN'],
+  choke:[30,'COUNTED FROM THE AIS POSITIONS INSIDE (±10–30 M EACH); ONLY AS COMPLETE AS AIS COVERAGE','RECOMPUTED EVERY FEW MINUTES'],
+  loiter:[93,'FITTED BY AEGIS FROM ADS-B TRACK POINTS (TYPICALLY ±10–93 M EACH)','RECOMPUTED AS POSITIONS ARRIVE'],
+  tele:[null,'AIS SPOOFING CHECK: AT LEAST ONE OF THE REPORTED POSITIONS IS FALSE BY DEFINITION','AS AIS ARRIVES'],
+  idc:[null,'AIS IDENTITY CONFLICT (THE SAME ID IN TWO PLACES): ONE OF THE POSITIONS IS FALSE','AS AIS ARRIVES'],
+  circ:[null,'AIS CIRCLE PATTERN, A KNOWN SPOOFING SIGNATURE: THE POSITIONS ARE LIKELY FALSE','AS AIS ARRIVES'],
+  sts:[30,'FROM THE AIS POSITIONS OF BOTH SHIPS (±10–30 M EACH)','AS AIS ARRIVES'],
+  pin:[null,'A PLACE YOU PICKED OR SEARCHED (A GEOCODED ADDRESS IS USUALLY WITHIN ≈10–50 M, A TOWN NAME WITHIN ≈1–5 KM)',''],
+  zone:[0,'A WATCH AREA YOU SET',''],
+  flow:[50000,'MODEL WIND OR CURRENT FIELD ON A GRID (ROUGHLY 25–100 KM CELLS), NOT OBSERVATIONS','MODEL RUNS EVERY 6 H']
+};
+function dqOfMarker(m){
+  if (!m || !m.item) return null; const it=m.item;
+  switch (m.type){
+    case 'event': return dqEv(it); case 'tc': return dqTC(it); case 'news': return dqNews(it); case 'ocearch': return dqOce(it);
+    case 'jam': return dqJam(it); case 'dark': return dqDark(it); case 'launch': return dqLaunch(it);
+  }
+  const s=DQ_STATIC[m.type]; if (!s) return null;
+  return dqFinish({ kind:String(m.type).toUpperCase(), notes:[], pos:s[0], typ:true, posB:s[1], latB:s[2], age:null, gAge:0, stat:true });
+}
+const dqObj = o => o.kind==='air' ? dqAir(o) : o.kind==='sat' ? dqSat(o) : dqSea(o);
+const dqShort = R => R ? `${R.g.icon} ${R.g.k} · ${dqM(R.total)}${R.typ && R.total ? ' TYP.' : ''}${R.age!=null ? (R.kind==='SATELLITE' ? ' · ELEMENTS '+dqS(R.age) : ' · '+dqS(R.age)+' OLD') : ''}` : '';
+function dqLines(R){   // label/value pairs for cards and panels
+  const L=[]; if (!R) return L;
+  L.push(['DATA GRADE', `<b style="color:${R.g.col}">${R.g.icon} ${R.g.k} · ${R.g.lab}</b> <span style="color:#8fb5a2">(A ≤30 M & ≤10 S · B ≤300 M & ≤1 MIN · C ≤3 KM & ≤15 MIN · D ≤30 KM & ≤6 H)</span>`]);
+  L.push(['POSITION ACCURACY', `<b>${dqM(R.pos)}</b> ${!R.pos ? '' : R.typ ? '(TYPICAL)' : '(95%, AS REPORTED)'} · ${esc(R.posB||'')}`]);
+  if (R.ptype) L.push(['POSITION SOURCE', esc(R.ptype)]);
+  if (R.integ) L.push(['INTEGRITY', esc(R.integ)]);
+  if (R.drawn!=null && R.drawn>1) L.push(['SHOWN POSITION', `PROJECTED ${dqM(R.drawn).slice(1)} AHEAD OF THE LAST FIX ALONG ITS TRACK · ADDS ABOUT ${dqM(R.ex)} · TOTAL ${dqM(R.total)}`]);
+  else if (R.ex) L.push(['WHERE IT IS NOW', `${dqM(R.total)} IN ALL, INCLUDING POSSIBLE MOVEMENT SINCE`]);
+  if (R.fan) L.push(['SHOWN POSITION', `TOTAL ${dqM(R.total)} INCLUDING THE DISPLAY OFFSET`]);
+  if (R.alt) L.push([R.kind==='HAZARD' ? 'DEPTH' : 'ALTITUDE', esc(R.alt)]);
+  if (R.vel && R.kind==='AIRCRAFT') L.push(['VELOCITY ACCURACY', esc(R.vel)]);
+  if (R.data) L.push(['DATA ACCURACY', esc(R.data)]);
+  if (R.qual) L.push(['SOLUTION QUALITY', esc(R.qual)]);
+  if (R.fc) L.push(['FORECAST ERROR', esc(R.fc)]); if (R.lf) L.push(['LANDFALL ERROR', esc(R.lf)]);
+  if (R.age!=null || R.latB){ let t=R.age!=null ? `<b>${dqS(R.age)}</b> ${esc(R.ageLab||'')}` : '';
+    if (R.ageSrc!=null) t+=` · ${dqS(R.ageSrc)} AT THE SOURCE${R.sinceRx!=null ? ' + '+dqS(R.sinceRx)+' SINCE AEGIS FETCHED IT' : ''}`;
+    if (R.rate) t+=` · UPDATES EVERY ≈${dqS(R.rate)} (MEASURED)`; if (R.rateSpec) t+=` · ${esc(R.rateSpec)}`;
+    if (R.latB) t+=`${t ? ' · ' : ''}<span style="color:#8fb5a2">${esc(R.latB)}</span>`; L.push(['LATENCY', t]); }
+  if (R.extra) L.push(['REVISED', esc(R.extra)]);
+  if (R.src) L.push(['ACCURACY SOURCE', esc(R.src)]);
+  for (const n of R.notes||[]) L.push(['NOTE', esc(n)]);
+  return L;
+}
+function cardDQ(m, row){ const R=dqOfMarker(m); if (!R) return; row('<b style="color:#9dffc4">ACCURACY & LATENCY</b>', '', 1); for (const [k, v] of dqLines(R)) row(k, v, 1); }
+function dqTeleUpd(o){
+  if (!teleCells.pacc) return; const R=dqObj(o);
+  setCell('pacc', `${dqM(R.total)}${R.ex>1 ? ` (${R.typ ? 'TYPICAL' : '95%'} FIX ${dqM(R.pos)} + ESTIMATED ERROR OF PROJECTING ${dqM(R.drawn).slice(1)} AHEAD)` : R.typ ? ' TYP.' : R.total!=null ? ' (95%)' : ''}${R.ptype ? ' · '+R.ptype : ''}`, R.g.col);
+  setCell('ltc', R.kind==='SATELLITE' ? `ELEMENTS ${dqS(R.age)} FROM EPOCH · POSITION COMPUTED LIVE` : `${dqS(R.age)} OLD${R.ageSrc!=null ? ` = ${dqS(R.ageSrc)} AT SOURCE + ${dqS(R.sinceRx)} SINCE FETCH` : ''}${R.rate ? ' · EVERY ≈'+dqS(R.rate) : ''}`);
+  setCell('dqg', `${R.g.icon} ${R.g.k} · ${R.g.lab} · ${R.integ || R.posB || ''}`, R.g.col);
+  for (const [k, t] of [['pacc', R.posB], ['ltc', R.latB], ['dqg', dqLines(R).map(([a, b])=>a+': '+String(b).replace(/<[^>]+>/g, '')).join('\n')]]){ const el=teleCells[k]; if (el && el.title!==t) el.title=t||''; }
+}
+// one row per layer: how many, how exact, how old (optionally only inside an area)
+function dqLayers(W){
+  W = W || (()=>true); const now=Date.now(), out=[];
+  const add=(layer, src, Rs, extra={})=>{ if (!Rs.length && !extra.always) return; const acc=dqMed(Rs.map(r=>r.pos)), age=dqMed(Rs.map(r=>r.age)), age90=dqMed(Rs.map(r=>r.age), 0.9);
+    const typ=Rs.length && Rs.every(r=>r.typ), gAge = extra.gAge!==undefined ? extra.gAge : age;
+    out.push({ layer, src, n:Rs.length, acc, accB:extra.accB || (Rs[0] && Rs[0].posB) || '', typ, age, age90, chk:extra.chk, ageLab:extra.ageLab || (Rs[0] && Rs[0].ageLab) || '', note:extra.note||'', g:dqGrade(acc, gAge) }); };
+  const A={ nacp:[], mlat:[], none:[], world:[] };
+  for (const o of airs) if (o.live && o.src!=='replay' && o.lat!=null && W(o.lat, o.lon)){ const R=dqAir(o), pt=String(o.ptype||'');
+    (o.src==='world' ? A.world : /^mlat|^tisb/.test(pt) || o.mlat ? A.mlat : o.nacp>0 ? A.nacp : A.none).push(R); }
+  const n8=A.nacp.filter(r=>r.pos<=92.6).length;
+  add('AIRCRAFT · ADS-B WITH ACCURACY REPORTED', 'ADSB.LOL', A.nacp, { accB:'MEDIAN OF THE NACp EACH AIRCRAFT REPORTS (95% BOUND)', chk:dqFeed('air'), note:A.nacp.length ? `${Math.round(n8/A.nacp.length*100)}% AT NACp 8+ (≤92.6 M)` : '' });
+  add('AIRCRAFT · MLAT / TIS-B', 'ADSB.LOL', A.mlat, { chk:dqFeed('air') });
+  add('AIRCRAFT · NO ACCURACY GIVEN', 'ADSB.LOL', A.none, { chk:dqFeed('air'), accB:'THESE AIRCRAFT REPORT NACp 0 OR THE FEED OMITS IT' });
+  add('AIRCRAFT · OPENSKY SNAPSHOT (ESTIMATED)', 'OPENSKY NETWORK', A.world, { chk:dqFeed('air'), note:'POSITIONS UP TO ≈15 MIN OLD, PROJECTED FORWARD' });
+  const S={ hi:[], lo:[], na:[] };
+  for (const o of ships) if (o.live && o.src!=='replay' && o.lat!=null && W(o.lat, o.lon)){ const R=dqSea(o); (o.pa===true ? S.hi : o.pa===false ? S.lo : S.na).push(R); }
+  add('SHIPS · AIS ACCURACY FLAG ≤10 M', 'AIS', S.hi, { chk:dqFeed('sea') }); add('SHIPS · AIS ACCURACY FLAG >10 M', 'AIS', S.lo, { chk:dqFeed('sea') }); add('SHIPS · FLAG NOT GIVEN', 'AIS', S.na, { chk:dqFeed('sea') });
+  const sl=[]; for (const o of sats) if (o.live && o.lat!=null && W(o.lat, o.lon)) sl.push(dqSat(o));
+  add('SATELLITES (POSITION COMPUTED FROM ELEMENTS)', 'CELESTRAK', sl, { gAge:0, ageLab:'ELEMENT SET AGE', accB:'MEDIAN TYPICAL SGP4 ERROR FOR EACH ELEMENT SET\'S AGE', note:sl.length ? `WORST ${dqM(Math.max(...sl.map(r=>r.pos)))}` : '' });
+  const oc=((typeof OCE!=='undefined' && OCE.list)||[]).filter(a=>W(a.lat, a.lon)).map(dqOce);
+  add('SHARKS, WHALES & OTHER TAGGED ANIMALS', 'OCEARCH', oc, { gAge:dqMed(oc.map(r=>r.age)), chk:typeof OCE!=='undefined' && OCE.t ? (now-OCE.t)/1000 : null });
+  add('HURRICANES & TROPICAL STORMS', 'GDACS / NHC / JTWC', (intel.tc||[]).filter(e=>W(e.lat, e.lon)).map(dqTC), { chk:intel.tcT ? (now-intel.tcT)/1000 : null });
+  const ev=(intel.events||[]).filter(e=>e.lat!=null && W(e.lat, e.lon) && e.t && now-e.t<7*864e5);
+  add('EARTHQUAKES (7 DAYS)', 'USGS', ev.filter(e=>e.src==='USGS').map(dqEv), { chk:dqFeed('events'), gAge:dqFeed('events'), ageLab:'SINCE THE EARTHQUAKE' });
+  add('OTHER HAZARDS (7 DAYS)', 'NASA EONET · GDACS', ev.filter(e=>e.src!=='USGS').map(dqEv), { chk:dqFeed('events'), gAge:dqFeed('events') });
+  const nw=((typeof NEWS!=='undefined' && NEWS.list)||[]).filter(n=>n.lat!=null && W(n.lat, n.lon)), nc=nw.filter(n=>n.pk>0).length;
+  add('NEWS', 'GOOGLE NEWS', nw.map(dqNews), { chk:dqFeed('news'), gAge:dqFeed('news'), note:nw.length ? `${Math.round(nc/nw.length*100)}% PINNED ONLY TO A COUNTRY` : '' });
+  add('ACTIVE SHOOTER REPORTS', 'GOOGLE NEWS', ((typeof AS!=='undefined' && AS.list)||[]).filter(n=>n.lat!=null && W(n.lat, n.lon)).map(dqNews), { gAge:dqFeed('news') });
+  add('GPS JAMMING AREAS', 'ADS-B NIC', (intel.jamHot||[]).filter(h=>W(h.lat, h.lon)).map(dqJam), { gAge:dqFeed('jam') });
+  add('SHIPS GONE DARK', 'AIS', ((intel.anom && intel.anom.dark)||[]).filter(v=>W(v.lat, v.lon)).map(dqDark));
+  if (typeof FIRE!=='undefined' && FIRE.n && FIRE.ages){ const fa=FIRE.ages; out.push({ layer:'FIRES (SATELLITE HEAT DETECTIONS, 24 H, WORLDWIDE)', src:'NASA FIRMS · VIIRS NOAA-20', n:FIRE.n, acc:375, typ:false,
+    accB:'VIIRS PIXEL 375 M AT THE CENTRE OF THE SWATH (≈800 M AT THE EDGES); THE DOT IS THE PIXEL CENTRE', age:fa.med, age90:fa.p90, ageLab:'SINCE THE SATELLITE SAW IT', chk:FIRE.t ? (now-FIRE.t)/1000 : null,
+    note:`NEWEST ${dqS(fa.min)} OLD · NEAR-REAL-TIME FILES ARRIVE ≈3 H AFTER THE PASS`, g:dqGrade(375, dqFeed('fires') ?? 0) }); }
+  if (typeof LT!=='undefined' && LT.strikes.length){ const pn=performance.now(), ls=LT.strikes.filter(s=>pn-s.t<600e3 && W(s.lat, s.lon)), lag=ls.map(s=>s.src ? (s.rx-s.src)/1000 : null);
+    if (ls.length) out.push({ layer:'LIGHTNING (LAST 10 MIN)', src:'BLITZORTUNG.ORG', n:ls.length, acc:2000, typ:true, accB:'TYPICAL FOR BLITZORTUNG: ≈1–3 KM WHERE STATIONS ARE DENSE, MORE IN SPARSE AREAS', age:dqMed(lag), age90:dqMed(lag, 0.9),
+      ageLab:'FROM STRIKE TO YOUR SCREEN (MEASURED)', note:'', g:dqGrade(2000, dqMed(lag)) }); }
+  return out;
+}
+function dqTable(rows){
+  return `<table class="iwT" style="width:100%"><tr><th>LAYER</th><th>N</th><th>POSITION ACCURACY (MEDIAN)</th><th>DATA AGE · MEDIAN / 90%</th><th>FEED CHECKED</th><th>GRADE</th></tr>`
+    + rows.map(r=>`<tr><td><b>${esc(r.layer)}</b><br><span style="color:#8fb5a2">${esc(r.src)}</span></td><td>${r.n.toLocaleString()}</td><td><b>${dqM(r.acc)}</b>${r.acc!=null ? (r.typ ? ' TYP.' : ' (95%)') : ''}<br><span style="color:#8fb5a2">${esc(r.accB)}</span></td>`
+      + `<td>${dqS(r.age)} / ${dqS(r.age90)}<br><span style="color:#8fb5a2">${esc(r.ageLab)}</span></td><td>${r.chk!=null ? dqS(r.chk)+' AGO' : '—'}</td><td style="color:${r.g.col}">${r.g.icon} ${r.g.k} · ${r.g.lab}${r.note ? `<br><span style="color:#8fb5a2">${esc(r.note)}</span>` : ''}</td></tr>`).join('') + '</table>';
+}
+function dqCompact(rows){
+  return rows.map(r=>`<div style="border-left:3px solid ${r.g.col};padding:3px 8px;margin:4px 0;background:rgba(255,255,255,.02)"><b>${esc(r.layer)}</b> · ${r.n.toLocaleString()} <span style="color:${r.g.col}">${r.g.icon} ${r.g.k} ${r.g.lab}</span>`
+    + `<br>POSITION ${dqM(r.acc)}${r.acc!=null ? (r.typ ? ' TYP.' : ' (95%)') : ''} · AGE ${dqS(r.age)} MEDIAN, ${dqS(r.age90)} AT 90%${r.chk!=null ? ` · CHECKED ${dqS(r.chk)} AGO` : ''}${r.note ? `<br><span style="color:#8fb5a2">${esc(r.note)}</span>` : ''}</div>`).join('')
+    || '<div style="color:#8fb5a2">NO LIVE DATA YET.</div>';
+}
+var DQ_GLOSS=`HOW TO READ THIS. POSITION ACCURACY IS THE SOURCE'S OWN FIGURE WHERE IT PUBLISHES ONE, MARKED (95%) (95% OF POSITIONS ARE WITHIN IT), OTHERWISE A TYPICAL VALUE FOR THAT KIND OF SOURCE, MARKED TYP. `
+ + `NACp: AN AIRCRAFT'S OWN 95% ACCURACY CODE (11 <3 M · 10 <10 M · 9 <30 M · 8 <92.6 M · 7 <185 M · 6 <556 M · 5 <926 M · 4 <1.85 KM). NIC: AN INTEGRITY BOUND THE POSITION IS GUARANTEED TO BE INSIDE; LOW NIC SUGGESTS GPS JAMMING. `
+ + `MLAT: POSITION WORKED OUT FROM ARRIVAL TIMES AT SEVERAL RECEIVERS. AIS FLAG: SHIPS SAY ≤10 M OR >10 M. SATELLITES: COMPUTED FROM ELEMENT SETS WHOSE ERROR GROWS WITH AGE. `
+ + `DATA AGE IS HOW OLD THE POSITION OR REPORT IS, TIMED WITH YOUR COMPUTER'S CLOCK. THE GLOBE PROJECTS AIRCRAFT AND SHIPS FORWARD BETWEEN FIXES; THAT PROJECTION IS INCLUDED IN EACH OBJECT'S TOTAL. `
+ + `GRADE: A ≤30 M AND ≤10 S · B ≤300 M AND ≤1 MIN · C ≤3 KM AND ≤15 MIN · D ≤30 KM AND ≤6 H · E WORSE OR UNKNOWN.`;
+function dqUI(){
+  const el=$('dqOut'); if (!el || !el.offsetParent) return; const R=dqLayers(), st=$('dqStat'); if (st) st.textContent=`${R.length} LAYERS`;
+  const h=`<div class="warp"><button id="dqWorld">◎ FULL TABLE & CHARTS (WORLDWIDE)</button></div>${dqCompact(R)}<div style="color:#4f8a68;margin-top:6px">${DQ_GLOSS}</div>`;
+  if (el._h!==h){ el._h=h; el.innerHTML=h; }
+}
+setInterval(()=>{ try { dqUI(); } catch(e){} }, 5000);
+function dqBins(rows, edges, labs, f){ const c=labs.map(l=>[l, 0]); for (const r of rows){ const v=f(r); if (v==null){ c[c.length-1][1]++; continue; } let i=edges.findIndex(e=>v<=e); if (i<0) i=edges.length; c[i][1]++; } return c.filter(x=>x[1]>0); }
+try {
+  const ab=$('abOut') && $('abOut').closest('.sec');
+  if (ab) ab.insertAdjacentHTML('afterend', '<div class="sec" data-tab="ai"><div class="sec-t">DATA ACCURACY & LATENCY <span id="dqStat"></span></div><div id="dqOut"><div style="color:#4f8a68">MEASURING…</div></div></div>');
+  const dqo=$('dqOut'); if (dqo) dqo.addEventListener('click', e=>{ if (e.target.id==='dqWorld'){ AB.tab='dq'; abOpen({ lat:0, lon:0, km:20040, name:'WHOLE WORLD' }); } });
+  const dqTool=()=>{ try { AI_TOOLS.push({ name:'get_data_quality', description:'Accuracy and latency of every live data layer (aircraft by position source, ships by AIS accuracy flag, satellites, tagged sharks/whales, hurricanes, earthquakes, hazards, news, GPS jamming, fires, lightning): count, median position accuracy with its basis (reported 95% bound or typical), median and 90th-percentile data age, when the feed was last checked, and a grade. Optional "query" (place or lat,lon) and radius_km to limit it to an area.',
+    inputSchema:{ type:'object', properties:{ query:{ type:'string' }, radius_km:{ type:'number' } } },
+    execute:async i=>{ let W=null; if (i && i.query){ const p=await aiResolvePlace(i.query); if (p.error) return p; const km=clamp(+(i.radius_km)||300, 20, 20040); W=(la, lo)=>gcKm(p.lat, p.lon, la, lo)<=km; }
+      return dqLayers(W).map(r=>({ layer:r.layer, source:r.src, count:r.n, position_accuracy_m:r.acc==null ? null : Math.round(r.acc*10)/10, accuracy_basis:(r.typ ? 'typical: ' : 'reported 95%: ')+r.accB, median_age_s:r.age==null ? null : Math.round(r.age*10)/10, p90_age_s:r.age90==null ? null : Math.round(r.age90*10)/10, age_meaning:r.ageLab, feed_checked_s_ago:r.chk==null ? null : Math.round(r.chk), grade:r.g.k+' '+r.g.lab, note:r.note })); } }); } catch(e){ setTimeout(dqTool, 1500); } };
+  setTimeout(dqTool, 0);
+} catch(e){ console.warn('data quality wiring', e); }
 
 /* ==================== SETTINGS: the one home for every switch ====================
    Every control here is the real, already-wired element, MOVED (never copied) into a labelled card on the
@@ -10024,6 +10377,7 @@ try {
    group to the top of CHANGELOG the next time something ships. */
 const CHANGELOG = [
   { date:'2026-12-11', items:[
+    `ACCURACY & LATENCY EVERYWHERE: every aircraft, ship, satellite, tagged shark or whale, hurricane, earthquake, hazard, news pin, GPS-jamming area, dark ship and launch now says how exact its position is and how old its data is, with the basis (the source's own 95% figure where it publishes one, such as ADS-B NACp, the AIS accuracy flag or USGS location errors, otherwise a labelled typical value) and an A–E grade. See the tracking panel, any intel card, Ask for Data results, ANALYST › DATA ACCURACY & LATENCY, and the Area Brief's new DATA QUALITY tab.`,
     `AREA INTELLIGENCE: RIGHT-CLICK anywhere on the globe (or ANALYST › AREA BRIEF & STATISTICS, or GLOBE ▾ › TOOLS) for an AREA BRIEF: live counts versus usual, what stands out, a Claude summary, a STATISTICS page of charts (48-hour and 30-day trends, aircraft by kind, type and country, ships by type, news and hazards per day), a 7-day TIMELINE and LINKS for that area. Save it as a report or watch the area.`,
     `ASK FOR DATA (ANALYST tab): ask in plain English, e.g. "military tankers over the Black Sea". Claude turns it into a precise filter; AEGIS counts the matches from the live data, rings them on the globe and lists them.`,
     `AREA HISTORY: AEGIS now records hourly counts for every part of the world (48 hours, plus 30 days of daily averages), so briefs can say whether today is unusual. It fills in over the first day.`,
