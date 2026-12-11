@@ -7648,10 +7648,15 @@ function adUI(){
   const h=`<div class="iwH" style="margin-top:0">COUNTRY FILTERS</div>${cf}<div class="iwH">API KEYS AND ACCOUNTS</div><table class="iwT"><tr><th>SERVICE</th><th>STATUS</th><th></th></tr>${kz}</table><div style="color:#4f8a68">KEYS STAY ON THIS COMPUTER. OPEN JUMPS TO WHERE EACH ONE IS ENTERED.</div>`
     + `<div class="iwH">DATA FEEDS</div><table class="iwT">${F}</table>`
     + `<div class="iwH">STORAGE ON THIS COMPUTER</div><div>${(bytes/1024).toFixed(0)} KB OF SETTINGS, LOGS AND LEARNED BASELINES.</div><div class="warp" style="margin-top:4px"><button id="adResetBase" title="The 'usual' levels for unusual activity, military flights and news coverage start learning again">FORGET LEARNED BASELINES</button><button id="adResetTl">CLEAR WARNING TIMELINE</button><button id="adSatOwn" title="Download the satellite owner list again">RELOAD SATELLITE OWNERS</button></div>`
+    + `<div class="iwH">BACKUP</div><div class="warp"><button id="adBackup" title="Save every AEGIS setting, key, watch zone, log and learned baseline to one file">⤓ BACKUP SETTINGS</button><button id="adRestore" title="Load a backup file made with BACKUP SETTINGS">⤒ RESTORE SETTINGS</button><button id="adPaste" title="If choosing a file does not work here: open the backup file in a text editor, copy all of it and paste it in">PASTE A BACKUP</button></div>`
+    + `<div style="color:#4f8a68">ONE FILE WITH YOUR HOME, KEYS, WATCH ZONES, ALERT SETTINGS, LOGS AND LEARNED BASELINES. IT INCLUDES YOUR API KEYS AND HOME LOCATION: KEEP IT PRIVATE (NOT IN A SHARED FOLDER OR EMAIL). RESTORING REPLACES THE MATCHING SETTINGS ON THIS COMPUTER, THEN RELOADS AEGIS.</div>${typeof BK!=='undefined' && BK.msg ? `<div style="color:${BK.err ? '#ff8c2e' : '#7dffb0'};margin-top:3px">${esc(BK.msg)}</div>` : ''}`
     + `<div class="iwH">PRIVACY</div><div style="color:#a8b8a0">YOUR HOME STAYS ON THIS COMPUTER. OUTSIDE SERVICES ONLY SEE ROUNDED POSITIONS (WEATHER AND AIR 2 DECIMALS, ROUTE STARTS 3, CRIME AREA ROUNDED), YOUR STATE NAME FOR NEWS, AND YOUR OWN TEXT-ALERT TOPIC OR TWILIO NUMBER. TEXTS NEVER INCLUDE YOUR ADDRESS OR COORDINATES.</div>`;
   if (h!==el.dataset.h){ el.dataset.h=h; el.innerHTML=h; }
 }
 $('adOut').addEventListener('click', e=>{
+  if (e.target.id==='adBackup'){ bkSave(); return; }
+  if (e.target.id==='adRestore'){ bkPick(); return; }
+  if (e.target.id==='adPaste'){ bkPasteBox(); return; }
   const g=e.target.closest('[data-go]'); if (g){ const t=$(g.dataset.id), sec=t && t.closest('.sec'); menuGo(g.dataset.go, sec); if (t && t.focus) setTimeout(()=>t.focus(), 400); return; }
   const c=e.target.closest('[data-ctryclr2]'); if (c){ ctrySet(c.dataset.ctryclr2, ''); return; }
   if (e.target.id==='adResetBase' && confirm('Forget the learned “usual” levels (unusual activity, military flights by region, news coverage)? They start learning again from now, so comparisons need about a week. Your flyover log and settings are kept.')){
@@ -7660,6 +7665,46 @@ $('adOut').addEventListener('click', e=>{
   if (e.target.id==='adResetTl' && confirm('Clear the indicators-and-warnings timeline and level history?')){ try { IW.tl=[]; IW.lvlLog=[]; IW.knownM={}; lsS('aegis.iwTl', []); lsS('aegis.iwLvl', []); lsS('aegis.iwKnown', {}); IW.html=''; } catch(e){} adUI(); return; }
   if (e.target.id==='adSatOwn'){ satOwnLoad(true); return; }
 });
+/* ---- BACKUP / RESTORE: every aegis.* setting in one JSON file ---- */
+var BK = { msg:'', err:false };
+const BK_SKIP = new Set(['aegis.gdLast']);   // a timing stamp, not a setting
+function bkMsg(m, err){ BK.msg=m; BK.err=!!err; try { $('adOut').dataset.h=''; adUI(); } catch(e){} }
+async function bkSave(){
+  try {
+    const keys={}; for (let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if (k && k.startsWith('aegis.') && !BK_SKIP.has(k)) keys[k]=localStorage.getItem(k); }
+    const now=new Date(), name=`aegis-settings-${now.toISOString().slice(0,10)}.json`;
+    const blob=new Blob([JSON.stringify({ app:'AEGIS', kind:'settings-backup', v:1, saved:now.toISOString(), count:Object.keys(keys).length, keys }, null, 1)], { type:'application/json' });
+    const dl = window.claude && await window.claude.use('downloads');
+    if (dl) await dl.save({ filename:name, data:blob });
+    else { const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href), 60e3); }
+    try { localStorage.setItem('aegis.bkLast', now.toISOString()); } catch(e){}
+    bkMsg(`SAVED ${Object.keys(keys).length} SETTINGS AS ${name} (${(blob.size/1024).toFixed(0)} KB). CHECK YOUR DOWNLOADS FOLDER.`);
+  } catch(e){ bkMsg('BACKUP FAILED: '+String((e && e.message) || e).slice(0, 80), true); }
+}
+function bkApply(text){
+  let j; try { j=JSON.parse(text); } catch(e){ bkMsg('THAT IS NOT AN AEGIS BACKUP (NOT VALID JSON).', true); return; }
+  if (!j || j.app!=='AEGIS' || !j.keys || typeof j.keys!=='object'){ bkMsg('THAT IS NOT AN AEGIS BACKUP FILE.', true); return; }
+  const E=Object.entries(j.keys).filter(([k, v])=>typeof k==='string' && k.startsWith('aegis.') && !BK_SKIP.has(k) && typeof v==='string');
+  if (!E.length){ bkMsg('THE BACKUP HOLDS NO SETTINGS.', true); return; }
+  const when=j.saved ? new Date(j.saved).toLocaleString() : 'an unknown date';
+  if (!confirm(`Restore ${E.length} AEGIS settings from the backup saved ${when}?\n\nThey replace the matching settings on this computer (home, keys, zones, logs, baselines). AEGIS then reloads.`)) return;
+  let n=0, fail=0; for (const [k, v] of E){ try { localStorage.setItem(k, v); n++; } catch(e){ fail++; } }
+  bkMsg(`RESTORED ${n} SETTINGS${fail ? `, ${fail} DID NOT FIT IN STORAGE` : ''}. RELOADING…`, !!fail);
+  setTimeout(()=>location.reload(), fail ? 4000 : 1200);
+}
+function bkPick(){
+  try { const f=document.createElement('input'); f.type='file'; f.accept='.json,application/json';
+    f.onchange=()=>{ const file=f.files && f.files[0]; if (!file) return; if (file.size>8e6){ bkMsg('THAT FILE IS TOO LARGE TO BE AN AEGIS BACKUP.', true); return; } file.text().then(bkApply, err=>bkMsg('COULD NOT READ THE FILE: '+String(err).slice(0,60), true)); };
+    f.click(); bkMsg('CHOOSE THE BACKUP FILE… IF NO WINDOW OPENS, USE PASTE A BACKUP.');
+  } catch(e){ bkMsg('CHOOSING A FILE IS NOT AVAILABLE HERE: USE PASTE A BACKUP.', true); }
+}
+function bkPasteBox(){
+  let b=$('bkBox'); if (b){ b.remove(); return; }
+  b=document.createElement('div'); b.id='bkBox'; b.style.cssText='margin-top:6px';
+  b.innerHTML='<textarea id="bkTxt" placeholder="Open the backup file in a text editor, select all, copy, and paste it here" style="width:100%;height:90px;box-sizing:border-box;background:rgba(0,0,0,.4);color:#cfe;border:1px solid rgba(80,255,150,.35);font:11px monospace"></textarea><div class="warp"><button id="bkGo">RESTORE FROM PASTED TEXT</button><button id="bkCancel">CANCEL</button></div>';
+  $('adOut').after(b);   // outside the panel that redraws itself, so a paste is never wiped
+  $('bkGo').onclick=()=>bkApply($('bkTxt').value.trim()); $('bkCancel').onclick=()=>b.remove(); $('bkTxt').focus();
+}
 $('adGeo').onclick=()=>{ const b=$('luGeo'); if (b) b.click(); setTimeout(adUI, 4000); };
 $('adFly').onclick=()=>{ const b=$('goHome'); if (b) b.click(); };
 
@@ -9416,6 +9461,7 @@ try {
    group to the top of CHANGELOG the next time something ships. */
 const CHANGELOG = [
   { date:'2026-12-11', items:[
+    `BACKUP AND RESTORE: Settings › Home, keys & data › SETTINGS AND DATA now has BACKUP SETTINGS (one file with your home, keys, watch zones, alert settings, logs and learned baselines) and RESTORE SETTINGS, plus PASTE A BACKUP if choosing a file is blocked. The file holds your keys and home: keep it private.`,
     `CLEARER STORM TIMES: hazard and storm entries now say "FORMED 3 D AGO · LAST UPDATE 13 H AGO" in place of one unlabelled time. GDACS dated storms by when they formed, NASA EONET by their latest position, so the old single time meant different things.`,
     `GDELT FIX: GDELT allows one request every 5 seconds and was answering "HTTP 429" (too many requests). Every GDELT request now waits its turn in one queue, shared across reloads and windows, retries on its own, and the GLOBAL EVENTS list keeps showing its last good results while GDELT is busy.`,
     `MOON FIX: landing-site and surface-feature markers on the far side of the Moon no longer show through it. Only the spots facing you are drawn, fading out at the edge, so they stay put on the right craters as you zoom and rotate.`,
