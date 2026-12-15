@@ -234,6 +234,7 @@ body.ops #left,body.ops #tele,body.ops #legend,body.ops #shipLegend,body.ops #in
 #elevLbl{position:fixed;left:286px;bottom:10px;z-index:4;font-size:10px;color:#c8e6ff;letter-spacing:.08em;pointer-events:none;background:rgba(0,10,20,.6);padding:2px 6px} #elevLbl[hidden]{display:none} #unitsW{align-items:center}
 #ovRad button{padding:2px 6px;font-size:10px} #ovRad button.on{background:rgba(125,255,207,.18);border-color:#7dffcf;color:#eafff1}
 #lfRad button{padding:2px 6px;font-size:10px} #lfRad button.on{background:rgba(255,79,109,.18);border-color:#ff4f6d;color:#fff}
+#tEm{margin:0 12px 6px;border:1px solid #ff2b4e;border-left:4px solid #ff2b4e;background:rgba(60,0,10,.55);font-size:11px;color:#ffe3e8;padding:6px 8px;line-height:1.5;box-shadow:0 0 14px -4px #ff2b4e} #tEm[hidden]{display:none} #tEm small{color:#ff9aaa;letter-spacing:.1em} #tEm a{color:var(--cy)} #tEm .emH{color:#ff2b4e;font-weight:bold;letter-spacing:.12em;font-size:12px} #tEm.ended{border-color:#a8b8a0;background:rgba(0,0,0,.4);box-shadow:none} #tEm.ended .emH{color:#fbb315}
 #tInfo{margin:0 12px 6px;border:1px solid var(--line);background:rgba(0,0,0,.35);font-size:10px;color:#cfe;padding:4px 6px;line-height:1.5} #tInfo[hidden]{display:none}
 #tInfo img{display:block;width:100%;max-height:180px;object-fit:cover;margin-bottom:3px} #tInfo small{color:#6fae88;letter-spacing:.1em} #tInfo a{color:var(--cy)} #tInfo div{overflow:hidden;text-overflow:ellipsis}
 #nxBox{position:fixed;left:286px;bottom:52px;z-index:4;display:flex;gap:6px;align-items:center;background:rgba(0,10,20,.65);border:1px solid rgba(255,179,71,.35);padding:3px 6px;font-size:10px;color:#ffe2b8;letter-spacing:.06em;cursor:pointer;max-width:min(520px,50vw)} #nxBox[hidden]{display:none}
@@ -648,7 +649,7 @@ setTimeout(()=>{ if (!window.__aegisStarted){ const l=document.getElementById('b
 <div class="sec" data-tab="sky"><div class="sec-t">SKY QUALITY & LIGHT POLLUTION</div><div id="skyQ"></div><div class="catN">LIGHT POLLUTION FROM THE WORLD ATLAS 2025 (VIIRS SATELLITE DATA, D. LORENZ): ONLY THE 5° MAP TILE IS DOWNLOADED. CLOUDS AND SEEING FROM OPEN-METEO AT A ROUNDED POSITION.</div></div>
 <div class="sec" data-tab="sky"><div class="sec-t">CAMERA PLANNER · SONY A7</div><div class="skG"><label>BODY <select id="skyBody"></select></label><label>LENS MM <input id="skyF" type="number" min="8" max="5000" step="1"></label><label>f/ <select id="skyN"></select></label><label>MOUNT <select id="skyMount"></select></label></div><div id="skyCam"></div></div>
 <div class="sec" data-tab="sum"><div class="sec-t">AT A GLANCE</div><div id="sumOut"></div></div>
-  <div class="sec" data-tab="admin"><div class="sec-t">HOME LOCATION</div><div id="adHome"></div><div class="luh" style="margin-top:4px"><button id="adGeo">◎ USE MY LOCATION</button><button id="adIp" title="Guess your town from your internet connection. Only roughly right, and wrong while a VPN is on">≈ APPROXIMATE FROM MY CONNECTION</button><button id="adFly">⌂ FLY HOME [H]</button></div><div class="geoMsg" id="adGeoMsg"></div></div>
+  <div class="sec" data-tab="admin"><div class="sec-t">HOME LOCATION</div><div id="adHome"></div><div class="luh" style="margin-top:4px"><button id="adGeo">◎ USE MY LOCATION</button><button id="adIp" title="Guess your town from your internet connection. Only roughly right, and wrong while a VPN is on">≈ APPROXIMATE FROM MY CONNECTION</button><button id="adFly">⌂ FLY HOME [H]</button></div><div class="luh" style="margin-top:4px"><input id="adTown" type="text" autocomplete="off" spellcheck="false" placeholder="OR TYPE YOUR TOWN / ADDRESS ↵" style="flex:1;min-width:0"><button id="adTownGo">SET HOME</button></div><div class="geoMsg" id="adGeoMsg"></div></div>
   <div class="sec" data-tab="admin"><div class="sec-t">SETTINGS AND DATA</div><div id="adOut" class="drO"></div></div>
 </aside>
 
@@ -661,6 +662,7 @@ setTimeout(()=>{ if (!window.__aegisStarted){ const l=document.getElementById('b
     <div><div class="tele-kind" id="tKind"></div><div class="tele-name" id="tName"></div><div class="tele-sub" id="tSub"></div></div>
     <div class="tele-right"><button id="tClose" title="Release [Esc]">✕</button><span class="badge" id="tThreat"></span></div>
   </div>
+  <div id="tEm" hidden></div>
   <div class="thermal-wrap"><canvas id="thermal" width="640" height="440"></canvas>
     <div class="thermal-ctrl"><button id="tCam">EO COLOR</button><button id="tZoomOut">−</button><span id="tZoom">2.0×</span><button id="tZoomIn">+</button></div>
   </div>
@@ -2109,7 +2111,7 @@ function select(o){
   $('tLock').classList.add('on');
   thermal.ox = o.lon*40 + (o.idx*137)%1000; thermal.oy = -o.lat*40;
   if (o.kind==='sat' && o.live && satjs && !o.satrec){ try { o.satrec = satjs.json2satrec(o.omm); } catch(e){ console.warn('json2satrec', e); } }
-  buildTele(o); tele.classList.remove('hidden'); document.body.classList.add('trk');
+  buildTele(o); tele.classList.remove('hidden'); document.body.classList.add('trk'); emTeleT=0; try { emTele(o); } catch(e){}
   reticle.style.display='none'; void reticle.offsetWidth; reticle.style.animation='none'; void reticle.offsetWidth; reticle.style.animation='';
   // sensor cone
   if (cone){ scene.remove(cone); cone.geometry.dispose(); cone=null; }
@@ -2152,7 +2154,7 @@ function setCell(k, v, color){ const el=teleCells[k]; if(!el) return; if (el.tex
 let teleT=0;
 function updateTele(now){
   const o=state.selected; if(!o || now-teleT<90) return; teleT=now;
-  intelTele(o);
+  intelTele(o); try { emTele(o); } catch(e){}
   setCell('lat', fmtLat(o.lat)); setCell('lon', fmtLon(o.lon)); setCell('geo', regionOf(o.lat, o.lon) || '…'); setCell('hdg', o.hdg.toFixed(1).padStart(5,'0')+'°');
   setCell('aff', catLabel(o)); setCell('klass', catLabel(o), CAT_DEF.find(c=>c.k===catOf(o)).c); if (o.kind!=='sat') setCell('flag', flagTxt(o));
   if (o.kind==='sat'){
@@ -2300,7 +2302,7 @@ function showAlert(o, title, detail, escalated=false){
   state.alerts++; $('cAlerts').textContent = state.alerts;
   const el = document.createElement('div'); el.className='toast'; el.style.borderColor=col;
   el.innerHTML = `<span class="ic" style="color:${col}">${sev>=3?'⚠':sev>=2?'▲':'◉'}</span><span class="tt" style="color:${col}">${title}${escalated?' · ESCALATED → '+THREATS[sev].k:''}</span><span class="tm">${new Date(state.simMs).toISOString().slice(11,19)}Z${o.replay?' · REPLAY':o.live?' · LIVE':' · SIM'}</span><span class="td">${o.kind==='sat'?'●':o.kind==='air'?'◆':'■'} ${o.name} — ${detail}</span><span class="td" style="color:#9dffc4">⌖ ${regionOf(o.lat,o.lon)||'—'} · ${fmtLat(o.lat)} ${fmtLon(o.lon)}</span>`;
-  el.onclick = ()=>select(o);
+  el.onclick = ()=>{ const cur = o.kind==='air' && typeof liveIdx!=='undefined' && liveIdx.get(o.hex) || o; select(cur); };   // the live object, in case the feed replaced it
   alertsEl.appendChild(el);
   while (alertsEl.children.length>3) alertsEl.firstChild.remove();
   setTimeout(()=>{ el.classList.add('out'); setTimeout(()=>el.remove(), 400); }, 9000);
@@ -4549,9 +4551,35 @@ function renderLookUp(){
 /* ---- USE MY LOCATION: the browser's location service, then the operating system's (Windows), then a guess from the connection ---- */
 const GEO = { busy:false };
 function geoMsg(html, col){ for (const id of ['luGeoMsg','adGeoMsg']){ const e=$(id); if (e){ e.style.color=col||'#4f8a68'; e.innerHTML=html; } } }
-function geoDone(lat, lon, name, how){
+function geoTz(lat, lon){   // does this position fit the time zone the computer's clock is set to? Catches VPN / network-address guesses on the wrong continent
+  const off=-new Date().getTimezoneOffset()/60, d=Math.abs(((lon-off*15+540)%360)-180);
+  let tz=''; try { tz=Intl.DateTimeFormat().resolvedOptions().timeZone||''; } catch(e){}
+  return d>50 ? { tz, off } : null;
+}
+function geoOffTxt(off){ return 'UTC'+(off>=0 ? '+' : '−')+Math.abs(off); }
+function geoSuspect(lat, lon, name, src, tzc){
+  GEO.busy=false; GEO.pend={ lat, lon, name };
+  geoMsg(`✗ NOT SET: ${esc(src)} PUT YOU AT ${fmtLat(lat)} ${fmtLon(lon)} <b data-geosus></b>, BUT YOUR COMPUTER'S CLOCK IS ON ${esc(String(tzc.tz||'').toUpperCase().replace(/_/g,' '))} (${geoOffTxt(tzc.off)}). THAT IS ALMOST CERTAINLY A GUESS FROM YOUR VPN'S OR NETWORK'S INTERNET ADDRESS, NOT WHERE YOU ARE.<br>FIX: TYPE YOUR TOWN IN THE BOX AND PRESS SET HOME (OR TURN THE VPN OFF, PRESS ◎, THEN TURN IT BACK ON). <button data-geo="force">USE IT ANYWAY</button>`, '#ffb347');
+  geoPlace(lat, lon).then(n=>{ if (n) document.querySelectorAll('[data-geosus]').forEach(e=>{ e.textContent='('+n.toUpperCase()+')'; }); });
+}
+async function geoPlace(lat, lon){
+  try { const r=await getJx(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=10&lat=${lat.toFixed(2)}&lon=${lon.toFixed(2)}`, 15, { 'Accept-Language':'en' });
+    const a=r && r.address || {}; return [a.city||a.town||a.village||a.municipality||a.county||a.state||'', a.country||''].filter(Boolean).join(', '); } catch(e){ return ''; }
+}
+async function geoTown(q){
+  q=String(q||'').trim(); if (!q) return geoMsg('TYPE A TOWN, ZIP CODE OR ADDRESS FIRST.', '#ffb347');
+  geoMsg('⌕ LOOKING UP '+esc(q.toUpperCase())+'…');
+  let R=[]; try { R = DESK ? (await deskGeocode(q)).results : await geoBoth(q, u=>getJx(u, 20, { 'Accept-Language':'en' })); }
+  catch(e){ return geoMsg('✗ THE PLACE LOOKUP FAILED ('+esc(String(e && e.message || e).toUpperCase().slice(0,60))+'). TRY AGAIN IN A MINUTE.', '#ffb347'); }
+  R=(R||[]).filter(r=>isFinite(r.lat) && isFinite(r.lon)); if (!R.length) return geoMsg('✗ NO PLACE FOUND FOR '+esc(q.toUpperCase())+'. TRY “TOWN, STATE”, E.G. “GREENVILLE, SC”.', '#ffb347');
+  GEO.res=R.slice(0, 5); const r=R[0];
+  setHome(r.lat, r.lon, r.name); if (typeof adUI==='function') adUI();
+  geoMsg(`✓ HOME SET TO <b>${esc(String(r.name).toUpperCase())}</b>.` + (R.length>1 ? `<br>NOT THAT ONE? ${GEO.res.slice(1).map((x, i)=>`<button data-geopick="${i+1}">${esc(cut(String(x.name).toUpperCase(), 44))}</button>`).join('')}` : ''), '#7dffb0');
+}
+function geoDone(lat, lon, name, how, src, acc){
+  const tzc=geoTz(lat, lon); if (tzc) return geoSuspect(lat, lon, name, src||'YOUR COMPUTER', tzc);
   setHome(lat, lon, name); GEO.busy=false;
-  geoMsg(`✓ HOME SET ${esc(how)}: ${fmtLat(lat)} ${fmtLon(lon)}. PRESS ◎ AGAIN WHEREVER YOU STOP.`, '#7dffb0');
+  geoMsg(`✓ HOME SET ${esc(how)}: ${fmtLat(lat)} ${fmtLon(lon)}. PRESS ◎ AGAIN WHEREVER YOU STOP.` + (acc>5000 ? `<br><span style="color:#fbb315">THAT IS A ROUGH POSITION, PROBABLY GUESSED FROM YOUR INTERNET CONNECTION. IF IT IS WRONG, TYPE YOUR TOWN IN THE BOX.</span>` : ''), '#7dffb0');
   if (typeof adUI==='function') adUI();
   geoName(lat, lon);
 }
@@ -4613,6 +4641,7 @@ async function geoIP(){
   try { const r=await getJx('https://ipapi.co/json/', 15);
     if (!r || r.error || !isFinite(+r.latitude) || !isFinite(+r.longitude)) throw new Error(r && r.reason || 'no answer');
     const name='APPROX · '+[r.city, r.country_name].filter(Boolean).join(', ');
+    const tzc=geoTz(+r.latitude, +r.longitude); if (tzc) return geoSuspect(+r.latitude, +r.longitude, name, 'YOUR INTERNET CONNECTION', tzc);
     setHome(+r.latitude, +r.longitude, name); GEO.busy=false; if (typeof adUI==='function') adUI();
     geoMsg(`≈ HOME SET NEAR <b>${esc(String([r.city, r.region, r.country_name].filter(Boolean).join(', ')).toUpperCase())}</b>, GUESSED FROM YOUR CONNECTION: OFTEN 5–50 KM OUT. ON A VPN THIS IS THE VPN SERVER'S CITY, NOT YOURS: SEARCH YOUR TOWN AND PRESS “⌂ SET AS HOME” INSTEAD.`, '#fbb315');
   } catch(e){ GEO.busy=false; geoMsg(`✗ THE CONNECTION LOOKUP FAILED (${esc(String(e && e.message || e).toUpperCase().slice(0,60))}). SEARCH YOUR TOWN AT THE TOP OF THE PANEL AND PRESS “⌂ SET AS HOME” ON ITS CARD.`, '#ffb347'); }
@@ -4621,18 +4650,21 @@ async function geoLocate(){
   if (GEO.busy) return; GEO.busy=true;
   geoMsg('◎ ASKING YOUR COMPUTER WHERE IT IS… IF A PERMISSION BOX APPEARS, PRESS ALLOW.');
   let why='';
-  try { const c=await geoBrowser(); return geoDone(c.latitude, c.longitude, 'MY LOCATION', `FROM YOUR COMPUTER'S LOCATION SERVICE (±${geoAcc(c.accuracy)})`); }
+  try { const c=await geoBrowser(); return geoDone(c.latitude, c.longitude, 'MY LOCATION', `FROM YOUR COMPUTER'S LOCATION SERVICE (±${geoAcc(c.accuracy)})`, "YOUR COMPUTER'S LOCATION SERVICE", c.accuracy); }
   catch(e){ why=geoWhy(e); }
   if (DESK && desk.os==='win32'){
     geoMsg('◎ THE WINDOW SAID NO; ASKING WINDOWS DIRECTLY…');
     const w=await geoWindows();
-    if (w.lat!=null) return geoDone(w.lat, w.lon, 'MY LOCATION', `FROM WINDOWS LOCATION (±${geoAcc(w.acc)})`);
+    if (w.lat!=null) return geoDone(w.lat, w.lon, 'MY LOCATION', `FROM WINDOWS LOCATION (±${geoAcc(w.acc)})`, 'WINDOWS LOCATION', w.acc);
     why=w.err;
   }
   geoFail(why);
 }
 $('luGeo').onclick = ()=>geoLocate();
-document.addEventListener('click', e=>{ const b=e.target.closest && e.target.closest('[data-geo="ip"]'); if (b) geoIP(); });
+document.addEventListener('click', e=>{ if (!e.target.closest) return;
+  if (e.target.closest('[data-geo="ip"]')) return geoIP();
+  if (e.target.closest('[data-geo="force"]') && GEO.pend){ const g=GEO.pend; GEO.pend=null; setHome(g.lat, g.lon, g.name); if (typeof adUI==='function') adUI(); return geoMsg(`HOME SET TO ${fmtLat(g.lat)} ${fmtLon(g.lon)} AS YOU ASKED.`, '#fbb315'); }
+  const pk=e.target.closest('[data-geopick]'); if (pk && GEO.res){ const r=GEO.res[+pk.dataset.geopick]; if (r){ setHome(r.lat, r.lon, r.name); if (typeof adUI==='function') adUI(); geoMsg(`✓ HOME SET TO <b>${esc(String(r.name).toUpperCase())}</b>.`, '#7dffb0'); } } });
 $('luSky').onclick = ()=>openSky(null);
 $('luAlert').onclick = async ()=>{
   LU.alerts=!LU.alerts; localStorage.setItem('aegis.luAlert', LU.alerts?'1':'0');
@@ -8071,6 +8103,8 @@ function bkPasteBox(){
 }
 $('adGeo').onclick=()=>geoLocate();
 $('adIp').onclick=()=>geoIP();
+$('adTownGo').onclick=()=>geoTown($('adTown').value);
+$('adTown').addEventListener('keydown', e=>{ if (e.key==='Enter') geoTown($('adTown').value); });
 $('adFly').onclick=()=>{ const b=$('goHome'); if (b) b.click(); };
 
 /* ==================== FAN FAVOURITES: jet stream & ocean currents · hurricane landfall · active shooter watch · aircraft emergencies ==================== */
@@ -8351,6 +8385,35 @@ setInterval(()=>{ if (!EMX) return; const now=Date.now();
   for (const [h, r] of EMX.cur){ if (!r.end && now-r.last>180e3){ r.end=r.last; r.endWhy=r.ground || (r.alt!=null && r.alt<4000) ? 'SIGNAL LOST LOW DOWN (MOST LIKELY LANDED)' : 'SIGNAL LOST (OUT OF RECEIVER RANGE)'; emLog(r); }
     if (r.end && now-r.end>2*3600e3) EMX.cur.delete(h); }
   if ($('left').dataset.tab==='air') emUI(); }, 5000);
+function emReason(sq, st){   // what the transponder itself says the problem is
+  if (st && st!=='none' && st!=='general') return (EM_ST[st] || String(st).toUpperCase()) + (st==='minfuel' ? ': THE CREW HAVE TOLD ATC THEY ARE LOW ON FUEL' : '');
+  if (sq==='7600') return 'RADIO FAILURE: THEY CANNOT TALK TO AIR TRAFFIC CONTROL';
+  if (sq==='7500') return 'UNLAWFUL INTERFERENCE (HIJACK CODE): VERY RARE, OFTEN SET BY MISTAKE';
+  return 'NOT BROADCAST. A 7700 / MAYDAY COVERS ANY SERIOUS PROBLEM (ENGINE, MEDICAL, CABIN PRESSURE, FIRE, FUEL, BIRD STRIKE…). THE CREW TELL ATC THE REASON BY RADIO: LISTEN BELOW, OR SEE THE CLUES FROM THE TRACK';
+}
+let emTeleT=0;
+function emTele(o){   // the emergency box at the top of the tracking panel
+  const box=$('tEm'); if (!box) return;
+  const now=Date.now(); if (now-emTeleT<1000 && box._o===o) return; emTeleT=now; box._o=o;
+  const r=o && o.kind==='air' && EMX ? EMX.cur.get(o.hex) : null;
+  const live=o && o.kind==='air' && (EMERG.includes(o.squawk) || (o.emergency && o.emergency!=='none' && o.emergency!=='lifeguard'));
+  if (!live && !r){ if (!box.hidden){ box.hidden=true; box.innerHTML=''; box._h=''; } return; }
+  const sq=live ? o.squawk : r.sq, st=live ? o.emergency : r.st, ended=!live && r && r.end;
+  const mins=r ? Math.max(0, Math.round((now-r.t0)/60e3)) : 0, aps=nearAps(o.lat, o.lon, 3, 1);
+  const gs=o.gs||0, row=(k, v)=>`<div><small>${k}</small> ${v}</div>`;
+  let h=`<div class="emH">${ended ? '◇ EMERGENCY ENDED' : '▲ EMERGENCY'} · ${EMERG.includes(sq) ? 'SQUAWK '+esc(sq)+' '+esc(EMERG_TXT[sq]||'') : 'ADS-B STATUS '+esc(String(st||'').toUpperCase())}</div>`;
+  if (ended) h+=row('ENDED', `${Math.max(0, Math.round((now-r.end)/60e3))} MIN AGO · ${esc(r.endWhy||'')}`);
+  h+=row('REASON', esc(emReason(sq, st)));
+  if (st && st!=='none' && EMERG.includes(sq) && st!=='general') h+=row('ALSO', 'SQUAWKING '+esc(sq));
+  if (r) h+=row('SINCE', `${new Date(r.t0).toLocaleTimeString(undefined, { hour:'2-digit', minute:'2-digit' })} (${mins} MIN)${r.alt0!=null && o.altFt!=null && Math.abs(o.altFt-r.alt0)>500 ? ' · ALTITUDE '+Math.round(r.alt0).toLocaleString()+' → '+Math.round(o.altFt).toLocaleString()+' FT' : ''}${r.gs0 && gs && Math.abs(gs-r.gs0)>20 ? ' · SPEED '+Math.round(r.gs0)+' → '+Math.round(gs)+' KT' : ''}`);
+  if (r && r.route) h+=row('FLIGHT', esc(r.route)+' (FILED ROUTE, NOT VERIFIED)');
+  if (r && (r.act||[]).length) h+=row('CLUES FROM THE TRACK', (r.act||[]).map(esc).join(' · '));
+  if (aps.length) h+=row('NEAREST AIRPORTS', aps.map(a=>`${esc(a.icao)} ${esc(a.name)} ${uDist(a.d)}${gs>60 ? ' ~'+Math.max(1, Math.round(a.d/(gs*1.852)*60))+' MIN' : ''}`).join(' · '));
+  h+=`<div style="margin-top:3px">${aps[0] ? `<a href="https://www.liveatc.net/search/?icao=${encodeURIComponent(aps[0].icao)}" target="_blank" rel="noopener noreferrer">▶ ATC AUDIO NEAR ${esc(aps[0].icao)} ↗</a> · ` : ''}<a href="https://globe.adsbexchange.com/?icao=${encodeURIComponent(o.hex||o.icao||'')}" target="_blank" rel="noopener noreferrer">FULL TRACK ↗</a> · <a href="https://avherald.com/" target="_blank" rel="noopener noreferrer">INCIDENT REPORTS (AVHERALD, HOURS LATER) ↗</a></div>`;
+  h+='<div style="color:#c49aa2;font-size:10px;margin-top:2px">THE TRANSPONDER ONLY SENDS THE CODE AND STATUS, NEVER A DETAILED REASON. CLUES ARE READ FROM THE FLIGHT TRACK, NOT FROM THE CREW.</div>';
+  box.classList.toggle('ended', !!ended);
+  if (box._h!==h){ box._h=h; box.innerHTML=h; } box.hidden=false;
+}
 function emNear(o){ const ap=nearAps(o.lat, o.lon, 1, 1)[0]; return ap ? ` · nearest airport ${ap.icao} ${ap.name} ${uDist(ap.d)}` : ''; }
 function emUI(){
   const el=$('emOut'); if (!el) return; const now=Date.now(), cur=[...EMX.cur.values()].filter(r=>!r.end).sort((a,b)=>b.t0-a.t0);
@@ -10896,6 +10959,8 @@ try {
    group to the top of CHANGELOG the next time something ships. */
 const CHANGELOG = [
   { date:'2026-12-15', items:[
+    `EMERGENCY DETAILS IN THE AIRCRAFT PANEL: click an aircraft squawking 7500 / 7600 / 7700 (or the red alert) and a red EMERGENCY box at the top of the right-hand panel shows the reason the transponder gives (radio failure, low fuel, hijack code; for 7700 it is not broadcast), when it started, how altitude and speed have changed, clues from the track (turning back, rapid descent, heading for an airport), the nearest airports with minutes away, and links to ATC audio and the full track. It stays, marked ENDED, after the code is cleared.`,
+    `WRONG-CONTINENT LOCATION CHECK: a position that does not fit your computer's time zone (e.g. a VPN placing you in Africa while your clock is on US Eastern time) is no longer saved as home; AEGIS says why and lets you type your town instead. New TYPE YOUR TOWN / ADDRESS box under HOME LOCATION in Settings.`,
     `USE MY LOCATION FIXED: the button in Settings now shows what happened right below it (before, its message went to the Space tab). When it cannot get a position it says why (permission off, window blocks it, Wi-Fi off) and offers a fallback. In the Windows desktop app it asks Windows' own location service if the window says no. New ≈ APPROXIMATE FROM MY CONNECTION button guesses your town from your internet connection (rough, and wrong on a VPN). Press ◎ again at each stop while travelling.`,
   ]},
   { date:'2026-12-11', items:[
