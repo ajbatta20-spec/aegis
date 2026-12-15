@@ -4929,7 +4929,7 @@ setInterval(()=>{   // play the frames, pausing on the latest
 }, 650);
 setInterval(()=>{ if (state.layers.wxradar) wxRadarApply(); }, 120e3);
 
-/* sharp radar where you are looking: when zoomed in, a 6 × 6 block of finer RainViewer tiles (zoom 4–8) is laid over the view
+/* sharp radar where you are looking: when zoomed in, a 6 × 6 block of finer RainViewer tiles (zoom 4–7, the most RainViewer serves) is laid over the view
    and the blurry worldwide layer is cut away underneath it. It follows the view, and animates with the same frames. */
 var WXR = { mesh:null, on:false, z:0, x0:0, y0:0, n:6, gen:0, busy:false, tex:new Map(), pend:'', pendN:0 };
 function wxSync(){
@@ -4966,7 +4966,7 @@ setInterval(()=>{
   if (!WX.mesh || !WX.mesh.visible || !WX.host){ if (WXR.on){ WXR.on=false; wxSync(); } return; }
   const alt=camera.position.length()-1;
   if (alt>0.9){ if (WXR.on){ WXR.on=false; wxSync(); wxLabel(); } return; }
-  const n=WXR.n, z=clamp(Math.round(Math.log2(30/Math.max(alt,1e-4))), 4, 8), N=2**z;
+  const n=WXR.n, z=clamp(Math.round(Math.log2(30/Math.max(alt,1e-4))), 4, 7), N=2**z;   // RainViewer's free tiles stop at zoom 7: beyond it they draw "Zoom Level Not Supported"
   const cv=viewGround(), lat=clamp(vecLat(cv), -84, 84), lon=wrapLon(vecLon(cv)-(state.gmst||0)/DEG);
   const cx=Math.floor((lon+180)/360*N), cy=Math.floor((1-Math.log(Math.tan(Math.PI/4+lat*DEG/2))/Math.PI)/2*N);
   let move = !WXR.mesh || WXR.z!==z;
@@ -10959,6 +10959,7 @@ try {
    group to the top of CHANGELOG the next time something ships. */
 const CHANGELOG = [
   { date:'2026-12-15', items:[
+    `NO MORE “ZOOM LEVEL NOT SUPPORTED” on the weather radar: close-up radar now stops at the finest level RainViewer's free service provides (zoom 7) instead of asking for zoom 8, which it answers with that message.`,
     `EMERGENCY DETAILS IN THE AIRCRAFT PANEL: click an aircraft squawking 7500 / 7600 / 7700 (or the red alert) and a red EMERGENCY box at the top of the right-hand panel shows the reason the transponder gives (radio failure, low fuel, hijack code; for 7700 it is not broadcast), when it started, how altitude and speed have changed, clues from the track (turning back, rapid descent, heading for an airport), the nearest airports with minutes away, and links to ATC audio and the full track. It stays, marked ENDED, after the code is cleared.`,
     `WRONG-CONTINENT LOCATION CHECK: a position that does not fit your computer's time zone (e.g. a VPN placing you in Africa while your clock is on US Eastern time) is no longer saved as home; AEGIS says why and lets you type your town instead. New TYPE YOUR TOWN / ADDRESS box under HOME LOCATION in Settings.`,
     `USE MY LOCATION FIXED: the button in Settings now shows what happened right below it (before, its message went to the Space tab). When it cannot get a position it says why (permission off, window blocks it, Wi-Fi off) and offers a fallback. In the Windows desktop app it asks Windows' own location service if the window says no. New ≈ APPROXIMATE FROM MY CONNECTION button guesses your town from your internet connection (rough, and wrong on a VPN). Press ◎ again at each stop while travelling.`,
