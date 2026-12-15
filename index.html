@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AEGIS // Global Intelligence Grid</title>
+<meta name="claude:search" content="A 3D globe dashboard that tracks satellites, aircraft, ships, hazards and public webcams in real time. You spin and zoom the Earth, toggle data layers and open detail cards for anything on it. Dark green tactical-display look, like a command-center situation map.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
 <style>
@@ -437,7 +438,7 @@ body.trk #keyBox{right:374px} @media (max-width:1180px){body.trk #keyBox{display
 /* watchdog: the app needs network access for Three.js + imagery */
 setTimeout(()=>{ if (!window.__aegisStarted){ const l=document.getElementById('bootlog'); if(l) l.textContent += '\n> ERROR: RENDER CORE FAILED TO LOAD.\n> This page needs internet access to fetch Three.js (unpkg.com) and Earth imagery.'; } }, 9000);
 </script>
-<script type="application/json" id="claude-artifacts-manifest">{"permissions": ["full-access"]}</script>
+<script type="application/json" id="claude-artifacts-manifest">{"permissions": ["full-access", "menu-bar", "notifications"]}</script>
 <script type="importmap">
 { "imports": {
   "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
@@ -472,8 +473,8 @@ setTimeout(()=>{ if (!window.__aegisStarted){ const l=document.getElementById('b
     <div class="tg" id="layers">
       <div class="tog on" data-l="grid">GRATICULE</div><div class="tog" data-l="clouds" title="Live clouds from weather satellites, updated every 3 hours. They fade out as you zoom in close">CLOUDS</div>
       <div class="tog on" data-l="imagery">HI-RES IMAGERY</div><div class="tog on" data-l="labels">PLACE NAMES</div>
-      <div class="tog" data-l="wxradar" title="Live rain and storms from weather radars worldwide (RainViewer), last 2 hours animated">WEATHER RADAR</div>
-      <div class="tog" data-l="depth" title="Colours the sea by how deep it is (shallow = light, deep = dark). Point at the sea to read the depth">OCEAN DEPTH</div><div class="tog" data-l="relief" title="Shades mountains and valleys on land. Point at the ground to read its height">LAND RELIEF</div>
+      <div class="tog on" data-l="wxradar" title="Live rain and storms from weather radars worldwide (RainViewer), last 2 hours animated">WEATHER RADAR</div>
+      <div class="tog" data-l="depth" title="Colours the sea by how deep it is (shallow = light, deep = dark). Point at the sea to read the depth">OCEAN DEPTH</div><div class="tog on" data-l="relief" title="Shades mountains and valleys on land. Point at the ground to read its height">LAND RELIEF</div>
       <div class="tog" data-l="blackout" title="Glows countries with an active internet or power outage, from the same IODA data behind Indicators &amp; Warnings. Brighter, faster pulse = a stronger, nationwide drop">BLACKOUT GLOW</div>
     </div>
     <div class="catN">ZOOM WITH THE WHEEL OR [+] DOWN TO ABOUT 1 KM ABOVE THE GROUND (HI-RES IMAGERY ON). SEARCH AN ADDRESS TO FLY STRAIGHT TO IT. [T] TILTS TO A 3D VIEW.</div></div>
@@ -481,7 +482,7 @@ setTimeout(()=>{ if (!window.__aegisStarted){ const l=document.getElementById('b
   <div class="sec" data-tab="admin"><div class="sec-t">DISPLAY, SOUND AND UNITS</div>
     <div class="tg" id="display">
       <div class="tog" data-d="crt">CRT [C]</div><div class="tog on" data-d="radar">SWEEP [R]</div>
-      <div class="tog on" data-d="rotate">AUTO-ORBIT</div><div class="tog" data-d="audio">AUDIO</div>
+      <div class="tog on" data-d="rotate">AUTO-ORBIT</div><div class="tog on" data-d="audio">AUDIO</div>
       <div class="tog on" data-d="paths">TRACK PATHS</div><div class="tog on" data-d="flags">FLAGS (ZOOMED)</div><div class="tog on" data-d="declutter" title="Hides labels that would sit on top of another one; the label kept shows +N for the ones hidden. Zoom in to split them apart">DECLUTTER LABELS</div>
       <div class="tog" data-d="perf" title="Caps render resolution, slows satellite updates further, and hides commercial satellites to reduce load on slower computers">PERFORMANCE MODE</div>
     </div><div class="warp" id="unitsW" style="margin-top:6px"></div></div>
@@ -492,7 +493,7 @@ setTimeout(()=>{ if (!window.__aegisStarted){ const l=document.getElementById('b
     <div class="sec-t" style="margin-top:8px">CATEGORIES <span>CLICK TO SHOW / HIDE</span></div><div id="catR_air"></div></div>
   <div class="sec" data-tab="sea"><div class="sec-t">VESSELS</div>
     <div class="ctryR" title="Flag state, from the first three digits of the ship's MMSI (the flag is not always the owner's country)"><span>COUNTRY</span><select id="ctry_sea"></select><button data-ctryclr="sea" title="Show all countries">ALL</button></div>
-    <div class="tg"><div class="tog on" data-l="sea">VESSELS</div><div class="tog on" data-l="lanes" title="Hand-drawn reference lines for the main shipping routes (approximate, not live data)">SEA LANES (REFERENCE)</div></div>
+    <div class="tg"><div class="tog on" data-l="sea">VESSELS</div><div class="tog" data-l="lanes" title="Hand-drawn reference lines for the main shipping routes (approximate, not live data)">SEA LANES (REFERENCE)</div></div>
     <div class="sec-t" style="margin-top:8px">CATEGORIES <span>CLICK TO SHOW / HIDE</span></div><div id="catR_sea"></div></div>
   <div class="sec" data-tab="space"><div class="sec-t">SATELLITES</div>
     <div class="ctryR" title="Owner country or organisation, from the CelesTrak satellite catalogue"><span>COUNTRY</span><select id="ctry_sat"></select><button data-ctryclr="sat" title="Show all countries">ALL</button></div><div class="catN" id="ctry_sat_st"></div>
@@ -500,26 +501,26 @@ setTimeout(()=>{ if (!window.__aegisStarted){ const l=document.getElementById('b
       <div class="tog" data-l="feedonly" title="Show only the satellites whose imagery you can watch live (click one to see it)">LIVE-FEED SATS ONLY</div></div>
     <div class="sec-t" style="margin-top:8px">CATEGORIES <span>CLICK TO SHOW / HIDE</span></div><div id="catR_sat"></div></div>
   <div class="sec" data-tab="sea"><div class="sec-t">SHIP FEED <span id="aisStat"></span></div>
-    <div class="luh"><input id="aisKey" type="password" autocomplete="off" placeholder="AISSTREAM.IO API KEY ↵" spellcheck="false" style="flex:1;min-width:0"><button id="aisSave">SAVE</button></div>
+    <div class="luh"><input id="aisKey" type="password" autocomplete="off" placeholder="OPEN WATERS AIS TOKEN ↵" spellcheck="false" style="flex:1;min-width:0"><button id="aisSave">SAVE</button></div>
     <div id="aisNote"></div></div>
   <div class="sec" data-tab="view"><div class="sec-t">TIME WARP</div><div class="warp" id="warp"></div></div>
   <div class="sec" data-tab="intel"><div class="sec-t">INTEL LAYERS</div>
     <div class="tg" id="intelTg">
       <div class="tog on" data-i="events">HAZARDS</div><div class="tog on" data-i="launches">LAUNCHES</div>
-      <div class="tog on" data-i="conj">CONJUNCTIONS</div><div class="tog on" data-i="anom">AIS ANOMALIES</div>
+      <div class="tog on" data-i="conj">CONJUNCTIONS</div><div class="tog" data-i="anom">AIS ANOMALIES</div>
       <div class="tog on" data-i="aurora">AURORA</div><div class="tog on" data-i="jam">GPS QUALITY</div>
-      <div class="tog on" data-i="los">LINE OF SIGHT</div><div class="tog on" data-i="shadow">EARTH SHADOW</div>
-      <div class="tog on" data-i="terrain">3D TERRAIN</div><div class="tog on" data-i="today">NASA TODAY</div>
-      <div class="tog on" data-i="choke">CHOKEPOINTS</div><div class="tog on" data-i="loiter">LOITERING</div>
-      <div class="tog on" data-i="spoof">AIS SPOOFING</div><div class="tog on" data-i="tc">CYCLONES</div><div class="tog" data-i="jet" title="The jet stream: winds at 250 hPa (about 34,000 ft) as moving particles, coloured by speed">JET STREAM</div><div class="tog" data-i="ocur" title="Ocean surface currents as moving particles, coloured by speed. Zoom in for detail">OCEAN CURRENTS</div><div class="tog on" data-i="shoot" title="Breaking active-shooter reports from the news, checked across outlets and pinned at the city named in the headline">ACTIVE SHOOTER</div>
+      <div class="tog on" data-i="los">LINE OF SIGHT</div><div class="tog" data-i="shadow">EARTH SHADOW</div>
+      <div class="tog" data-i="terrain">3D TERRAIN</div><div class="tog on" data-i="today">NASA TODAY</div>
+      <div class="tog" data-i="choke">CHOKEPOINTS</div><div class="tog" data-i="loiter">LOITERING</div>
+      <div class="tog on" data-i="spoof">AIS SPOOFING</div><div class="tog" data-i="tc">CYCLONES</div><div class="tog" data-i="jet" title="The jet stream: winds at 250 hPa (about 34,000 ft) as moving particles, coloured by speed">JET STREAM</div><div class="tog on" data-i="ocur" title="Ocean surface currents as moving particles, coloured by speed. Zoom in for detail">OCEAN CURRENTS</div><div class="tog on" data-i="shoot" title="Breaking active-shooter reports from the news, checked across outlets and pinned at the city named in the headline">ACTIVE SHOOTER</div>
       <div class="tog on" data-i="wx">US WARNINGS</div><div class="tog on" data-i="tfr">FAA TFR AIRSPACE</div>
-      <div class="tog on" data-i="lightning" title="Lightning strikes worldwide as they happen (Blitzortung.org volunteer network). With AUDIO on, thunder rolls in for strikes near home">LIGHTNING</div><div class="tog on" data-i="fires" title="Fire hotspots seen by NASA's NOAA-20 satellite in the last 24 h (FIRMS). Turn on NASA TODAY to see the smoke">WILDFIRES</div>
-      <div class="tog on" data-i="sw" title="The Sun right now (NOAA GOES picture), solar flares and space-weather alerts. Click the sun box at the bottom left">SPACE WEATHER</div><div class="tog on" data-i="ash" title="Volcanic ash clouds that aircraft must avoid (aviation SIGMETs)">VOLCANIC ASH</div>
-      <div class="tog on" data-i="flood" title="US river gauges at or above flood stage (NOAA)">US RIVER FLOODS</div><div class="tog on" data-i="tsu" title="Tsunami warnings, watches and bulletins (NOAA tsunami.gov)">TSUNAMI</div>
-      <div class="tog" data-i="aq" title="Air quality index on a grid around the view (model estimate, Open-Meteo / Copernicus)">AIR QUALITY</div><div class="tog" data-i="cams" title="Public webcams near the view (Windy.com, needs a free key below)">WEBCAMS</div>
+      <div class="tog on" data-i="lightning" title="Lightning strikes worldwide as they happen (Blitzortung.org volunteer network). With AUDIO on, thunder rolls in for strikes near home">LIGHTNING</div><div class="tog" data-i="fires" title="Fire hotspots seen by NASA's NOAA-20 satellite in the last 24 h (FIRMS). Turn on NASA TODAY to see the smoke">WILDFIRES</div>
+      <div class="tog on" data-i="sw" title="The Sun right now (NOAA GOES picture), solar flares and space-weather alerts. Click the sun box at the bottom left">SPACE WEATHER</div><div class="tog" data-i="ash" title="Volcanic ash clouds that aircraft must avoid (aviation SIGMETs)">VOLCANIC ASH</div>
+      <div class="tog" data-i="flood" title="US river gauges at or above flood stage (NOAA)">US RIVER FLOODS</div><div class="tog" data-i="tsu" title="Tsunami warnings, watches and bulletins (NOAA tsunami.gov)">TSUNAMI</div>
+      <div class="tog" data-i="aq" title="Air quality index on a grid around the view (model estimate, Open-Meteo / Copernicus)">AIR QUALITY</div><div class="tog on" data-i="cams" title="Public webcams near the view (Windy.com, needs a free key below)">WEBCAMS</div>
       <div class="tog on" data-i="news" title="Defence and conflict headlines from the last day (Google News), pinned at the first place each headline names">CONFLICT NEWS</div>
       <div class="tog on" data-i="cells" title="Thunderstorm cells tracked by every NWS radar: hail size, rotation, tornado signatures and where each is heading in the next hour, with a time to your home">STORM CELLS</div>
-      <div class="tog on" data-i="road" title="NC crashes, closures and police activity on roads (NCDOT DriveNC, needs a free key in the LAW ENFORCEMENT section)">NC ROAD INCIDENTS</div><div class="tog on" data-i="crime" title="Police reports near home from city open data (Raleigh, Charlotte)">POLICE REPORTS</div>
+      <div class="tog" data-i="road" title="NC crashes, closures and police activity on roads (NCDOT DriveNC, needs a free key in the LAW ENFORCEMENT section)">NC ROAD INCIDENTS</div><div class="tog on" data-i="crime" title="Police reports near home from city open data (Raleigh, Charlotte)">POLICE REPORTS</div>
     </div></div>
   <div class="sec" data-tab="intel"><div class="sec-t">SATELLITE EYES <span id="eyeStat"></span></div><div class="luh"><button id="eyeHereB" title="Before / after images of the place in the middle of the globe">🛰 WHERE I'M LOOKING</button><button id="eyeHomeB">🛰 HOME</button></div><div id="eyeOut" class="drO"></div><div class="catN">EVERY INDICATOR, HOTSPOT AND CHOKEPOINT WITH A PLACE HAS A 🛰 BUTTON TOO.</div></div>
   <div class="sec" data-tab="intel"><div class="sec-t">HOME IMAGERY WATCH</div>
@@ -697,14 +698,25 @@ let deskLate = false;
 let deskWait = 12000; try { if (sessionStorage.getItem('aegis.reload') === '1') deskWait = 60000; } catch(e){}   // after a reload for a late answer, wait as long as it takes
 const DESKAPI = await Promise.race([DESKP, new Promise(r=>setTimeout(()=>{ deskLate = true; r(null); }, deskWait))]);
 let DESK = false, deskState = 'none';
+// Running one harmless program (curl --version) is the real test: when this version has not been allowed yet,
+// that call itself makes Claude ask, and it succeeds once the person allows it
+async function deskProbe(api, ms){
+  try { const os = await api.os.platform();
+    return await Promise.race([new Promise(res=>{ let p; try { p = api.childProcess.spawn(os==='win32' ? 'curl.exe' : 'curl', ['--version']); } catch(e){ return res(false); }
+      p.on('error', ()=>res(false)); p.on('exit', c=>res(c===0)); p.on('close', c=>res(c===0)); }), new Promise(r=>setTimeout(()=>r(false), ms))]); }
+  catch(e){ return false; }
+}
 if (DESKAPI && DESKAPI.childProcess){
-  for (let i=0;i<8;i++){ try { deskState = await DESKAPI.permissions.state('full-access'); } catch(e){ deskState = 'unavailable'; }
+  for (let i=0;i<20;i++){ try { deskState = await DESKAPI.permissions.state('full-access'); } catch(e){ deskState = 'unavailable'; }
     if (deskState !== 'unavailable') break; await new Promise(r=>setTimeout(r, 500)); }
   DESK = deskState === 'granted';
-  if (DESK) try { sessionStorage.removeItem('aegis.reload'); } catch(e){}
+  // each newly published version starts at "prompt" again: if you already chose GO LIVE, ask straight away instead of making you click again
+  let wantLive = false; try { wantLive = localStorage.getItem('aegis.live') === '1'; } catch(e){}
+  if (!DESK && deskState === 'prompt' && wantLive && document.visibilityState === 'visible') DESK = await deskProbe(DESKAPI, 60000);
+  if (DESK) try { sessionStorage.removeItem('aegis.reload'); localStorage.setItem('aegis.live','1'); } catch(e){}
 } else if (DESKAPI && DESKAPI.install){ try { deskState = 'install:' + await DESKAPI.install.state(); } catch(e){} }
 const desk = { curl:'curl', tmp:'', par:true, run:0, q:[], mem:{ mil:[], milT:0, pts:new Map(), trails:new Map(), extra:new Map(), world:[], worldT:0, worldWait:0, worldBusy:false, worldErr:null } };
-const DESK_UA = 'AEGIS-desktop/1.0 (personal globe viewer)';
+const DESK_UA = 'AEGIS-desktop/1.0 (personal globe viewer; https://claude.ai/artifact/9MKDLaBcYZxYVnEAAzHLFR)';
 if (DESK){
   try { desk.os = await DESKAPI.os.platform(); desk.curl = desk.os === 'win32' ? 'curl.exe' : 'curl'; } catch(e){}
   try { desk.tmp = String(await DESKAPI.os.tmpdir()).replace(/\\/g,'/').replace(/\/$/,'') + '/aegis-cache'; await DESKAPI.fs.mkdir(desk.tmp, { recursive:true }); } catch(e){ console.warn('AEGIS cache folder', e); }
@@ -713,8 +725,11 @@ if (DESK){
 function deskSpawn(args){
   return new Promise(res=>{
     const go = ()=>{
-      desk.run++; let out='', err='', done=false, p;
-      const fin = code=>{ if (done) return; done=true; desk.run--; const n=desk.q.shift(); if (n) n(); res({ code, out, err }); };
+      desk.run++; let out='', err='', done=false, p, dog=0;
+      const fin = code=>{ if (done) return; done=true; clearTimeout(dog); desk.run--; const n=desk.q.shift(); if (n) n(); res({ code, out, err }); };
+      // watchdog: if curl never reports back, give up after its own time limit plus 20 s, so one stuck download can't stall the queue
+      const mt = args.indexOf('--max-time'), limit = ((mt>=0 ? +args[mt+1] : 60) + 20) * 1000;
+      dog = setTimeout(()=>{ err += 'TIMED OUT (NO ANSWER FROM CURL)'; try { p && p.kill('SIGKILL'); } catch(e){} fin(-2); }, limit);
       try { p = DESKAPI.childProcess.spawn(desk.curl, args); } catch(e){ err=String(e && e.message || e); return fin(-1); }
       p.stdout.on('data', c=>{ out+=c; }); p.stderr.on('data', c=>{ err+=c; });
       p.on('error', e=>{ err+=String(e && e.message || e); fin(-1); });
@@ -802,6 +817,10 @@ function addTrail(row){
   t.seen = Date.now(); const last = t.pts[t.pts.length-1];
   if (!last || Math.abs(last[0]-row.lat) + Math.abs(last[1]-row.lon) > 0.01){ t.pts.push([row.lat, row.lon]); if (t.pts.length > 80) t.pts.shift(); }
   row.trail = t.pts.slice(0, -1);
+  // a timed copy (last 45 min) for spotting aircraft that circle or fly racetracks
+  if (!t.tp) t.tp = []; const now = Date.now(), lt = t.tp[t.tp.length-1];
+  if (!lt || now - lt[2] > 20e3){ t.tp.push([row.lat, row.lon, now]); while (t.tp.length && now - t.tp[0][2] > 45*60e3) t.tp.shift(); }
+  t.row = row;
 }
 async function deskAircraft(focus){
   const now = Date.now(), m = desk.mem, rows = new Map(); let err = null;
@@ -1037,6 +1056,54 @@ function deskTFR(){
     return { list, total: meta.size || list.length };
   });
 }
+/* ---- satellite near-misses: CelesTrak SOCRATES, the latest run's CSV (refreshed there about twice a day) ---- */
+function csvRows(t){ const out = []; let row = [], f = '', q = false;
+  for (let i=0;i<t.length;i++){ const c = t[i];
+    if (q){ if (c === '"'){ if (t[i+1] === '"'){ f += '"'; i++; } else q = false; } else f += c; }
+    else if (c === '"') q = true; else if (c === ','){ row.push(f); f = ''; }
+    else if (c === '\n' || c === '\r'){ if (c === '\r' && t[i+1] === '\n') i++; row.push(f); f = ''; if (row.length > 1) out.push(row); row = []; }
+    else f += c; }
+  if (f || row.length){ row.push(f); if (row.length > 1) out.push(row); } return out; }
+function socTime(s){ s = String(s||'').trim(); if (!s) return NaN; const iso = s.replace(' ', 'T'); return Date.parse(/Z|[+-]\d\d:?\d\d$/.test(iso) ? iso : iso + 'Z'); }
+function deskConj(){
+  return cached('socrates', 3*3600e3, async()=>{
+    const r = await deskText('https://celestrak.org/SOCRATES/sort-minRange.csv', 90); if (!r.ok) throw new Error(r.status ? 'HTTP ' + r.status : (r.err || 'NO ANSWER'));
+    const rows = csvRows(r.body); const H = (rows.shift() || []).map(h=>h.trim().toUpperCase()), ix = n=>H.indexOf(n);
+    const A = ix('NORAD_CAT_ID_1'), AN = ix('OBJECT_NAME_1'), B = ix('NORAD_CAT_ID_2'), BN = ix('OBJECT_NAME_2'), T = ix('TCA'), R = ix('TCA_RANGE'), V = ix('TCA_RELATIVE_SPEED'), P = ix('MAX_PROB');
+    if (A < 0 || T < 0 || R < 0) throw new Error('SOCRATES CSV CHANGED FORMAT');
+    const now = Date.now(), data = [];
+    for (const x of rows){ const tca = socTime(x[T]), km = +x[R]; if (!isFinite(tca) || !isFinite(km) || tca < now - 3600e3 || tca > now + 7*86400e3) continue;
+      const kms=+x[V]||0; if (V>=0 && kms<0.05) continue;   // docked or flying in formation (a station and its visiting ship), not a near miss
+      data.push({ a:+x[A], b:+x[B], an:String(x[AN]||x[A]).trim(), bn:String(x[BN]||x[B]).trim(), km, kms, tca, prob:+x[P]||0 }); }
+    data.sort((p,q)=>p.km-q.km); return { data: data.slice(0, 400), source:'CelesTrak SOCRATES' };
+  });
+}
+/* ---- circling and racetrack flights, worked out here from the positions AEGIS has collected (military worldwide, the rest in your view) ---- */
+function deskLoiter(){
+  const now = Date.now(), out = [], R = 6371, D = Math.PI/180;
+  for (const [hex, t] of desk.mem.trails){
+    const P = t.tp; if (!P || P.length < 12 || !t.row || now - t.seen > 5*60e3) continue;
+    const dur = (P[P.length-1][2] - P[0][2]) / 60e3; if (dur < 10) continue;
+    const r = t.row; if (r.ground || (r.alt||0) < 1500) continue;
+    const la0 = P.reduce((a,p)=>a+p[0],0)/P.length, lo0 = P.reduce((a,p)=>a+p[1],0)/P.length, cl = Math.cos(la0*D);
+    const xy = P.map(p=>[(p[1]-lo0)*D*R*cl, (p[0]-la0)*D*R]);
+    let turn = 0, prev = null, path = 0;
+    for (let i=1;i<xy.length;i++){ const dx = xy[i][0]-xy[i-1][0], dy = xy[i][1]-xy[i-1][1], d = Math.hypot(dx,dy); path += d; if (d < 0.3) continue;
+      const h = Math.atan2(dx, dy) / D; if (prev != null){ let dh = h - prev; while (dh > 180) dh -= 360; while (dh < -180) dh += 360; turn += dh; } prev = h; }
+    const turns = Math.abs(turn) / 360; if (turns < 1.6) continue;
+    // spread along the main axis and across it
+    let sxx=0, syy=0, sxy=0; for (const [x,y] of xy){ sxx+=x*x; syy+=y*y; sxy+=x*y; } sxx/=xy.length; syy/=xy.length; sxy/=xy.length;
+    const ang = 0.5*Math.atan2(2*sxy, sxx-syy), ca = Math.cos(ang), sa = Math.sin(ang);
+    let mn1=1e9, mx1=-1e9, mn2=1e9, mx2=-1e9; for (const [x,y] of xy){ const u = x*ca+y*sa, v = -x*sa+y*ca; mn1=Math.min(mn1,u); mx1=Math.max(mx1,u); mn2=Math.min(mn2,v); mx2=Math.max(mx2,v); }
+    const len = mx1-mn1, wid = mx2-mn2; if (len > 250 || path < 2*len) continue;   // a flight passing through is not loitering
+    const mil = r.src === 'mil' || !!(r.flags & 1);
+    const kind = len > 1.8*Math.max(wid, 1) ? ((!mil && len < 45 && (r.alt||0) < 25000) ? 'HOLDING' : 'RACETRACK') : 'ORBIT';
+    const axis = Math.round(((90 - ang/D) % 180 + 180) % 180);
+    out.push({ hex, flight:r.flight, t:r.t, r:r.r, mil, kind, turns: Math.floor(turns*10)/10, dir: turn > 0 ? 'CW' : 'CCW', dur_min: Math.round(dur), since: P[0][2],
+      lat: la0, lon: lo0, r_km: Math.round(Math.max(len, wid)/2*10)/10, len_km: Math.round(len), axis, alt: r.alt, gs: r.gs, path: P.map(p=>[p[0], p[1]]) });
+  }
+  return { loiter: out, note:'worked out on this computer from positions collected since AEGIS opened' };
+}
 async function deskRoute(href){
   const u = new URL(href), q = k=>u.searchParams.get(k) || '';
   switch (u.pathname.replace(/^.*\/api\//, '')){
@@ -1053,6 +1120,12 @@ async function deskRoute(href){
     case 'aurora':       return deskAurora();
     case 'usalerts':     return deskUS();
     case 'jamming':      return deskJam();
+    case 'conjunctions': return deskConj();
+    case 'loiter':       return deskLoiter();
+    case 'chokepoints':  return deskChokes();
+    case 'anomalies':    return deskAnom();
+    case 'spoof':        return deskSpoof();
+    case 'focus':        { const f=q('focus').split(',').map(Number); if (f.length===2 && f.every(isFinite)){ desk.focus=f; try { aisRefocus(); } catch(e){} } return { ok:true }; }
     case 'replay/index': return { times:[] };
     default:             return {};                         // feeds that need the helper's own recording or an AIS account
   }
@@ -1061,13 +1134,80 @@ async function deskRoute(href){
    small PowerShell program holds the connection and passes each message to the page, one line at a time. ---- */
 const ais = { key:'', proc:null, gen:0, state:'off', error:null, ships:new Map(), meta:new Map(), msgs:0, fails:0, quick:0, timer:0, t0:0, pruneT:0 };
 try { ais.key = localStorage.getItem('aegis.aisKey') || ''; } catch(e){}
-const AIS_KEY_RX = /^[A-Za-z0-9]{20,64}$/;
+const AIS_KEY_RX = /^[A-Za-z0-9_.\-]{16,4000}$/;
+const AIS_HOST = 'ais.openwaters.io';   // aisstream.io closes on 31 Dec 2026; Open Waters speaks the same protocol
 function psEnc(s){ let b=''; for (let i=0;i<s.length;i++){ const c=s.charCodeAt(i); b+=String.fromCharCode(c&255, c>>8); } return btoa(b); }
+/* Mac and Linux have no PowerShell: a small Perl program (always there on a Mac) speaks WebSocket over openssl and prints one message per line, like the PowerShell one */
+const WS_PL = String.raw`use strict; use warnings; use IPC::Open2; use IO::Select; use Time::HiRes qw(time);
+$| = 1; binmode STDOUT;
+my ($host, $port, $path, $send) = @ARGV; $port ||= 443; $path ||= '/';
+my $ossl = -x '/usr/bin/openssl' ? '/usr/bin/openssl' : 'openssl';
+my ($in, $out); my $pid = open2($in, $out, $ossl, 's_client', '-quiet', '-connect', "$host:$port", '-servername', $host);
+binmode $in; binmode $out;
+my $done = sub { kill 'TERM', $pid if $pid; exit 0 };
+$SIG{TERM} = $done; $SIG{INT} = $done; $SIG{HUP} = $done; $SIG{PIPE} = $done;
+END { kill 'TERM', $pid if $pid }
+sub put { my $d = shift; my $w = syswrite($out, $d); $done->() unless defined $w }
+my @c = ('A'..'Z','a'..'z',0..9,'+','/'); my $key = join('', map { $c[int rand 64] } 1..22) . '==';
+put("GET $path HTTP/1.1\r\nHost: $host\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: $key\r\nSec-WebSocket-Version: 13\r\nUser-Agent: AEGIS-desktop/1.0 (personal use; https://claude.ai/artifact/9MKDLaBcYZxYVnEAAzHLFR)\r\n\r\n");
+my $buf = ''; my $sel = IO::Select->new($in);
+sub rd { my $n = sysread($in, my $b, 65536); if (!defined $n || $n == 0) { print "__AEGIS_CLOSED__ connection ended\n"; $done->() } $buf .= $b }
+my $t0 = time;
+until ($buf =~ /\r\n\r\n/) { if ($sel->can_read(5)) { rd() } elsif (time - $t0 > 30) { print "__AEGIS_CLOSED__ no answer from the server\n"; $done->() } }
+my ($hdr, $rest) = split(/\r\n\r\n/, $buf, 2); $buf = defined $rest ? $rest : '';
+unless ($hdr =~ m{^HTTP/1\.[01] 101}) { my ($l) = $hdr =~ /^([^\r\n]*)/; print "__AEGIS_CLOSED__ refused: $l\n"; $done->() }
+sub frame { my ($op, $data) = @_; my $len = length $data; my $h = chr(0x80 | $op);
+  if ($len < 126) { $h .= chr(0x80 | $len) } elsif ($len < 65536) { $h .= chr(0x80 | 126) . pack('n', $len) } else { $h .= chr(0x80 | 127) . pack('NN', 0, $len) }
+  my $m = pack('N', int rand 4294967295); my $md = $len ? ($data ^ substr($m x (int($len/4) + 1), 0, $len)) : '';
+  put($h . $m . $md) }
+frame(1, $send) if defined $send && length $send;
+print "__AEGIS_OPEN__\n";
+my $msg = ''; my $last = time;
+while (1) {
+  while (length($buf) >= 2) {
+    my ($b1, $b2) = unpack('CC', $buf); my $op = $b1 & 0x0f; my $fin = $b1 & 0x80; my $masked = $b2 & 0x80; my $len = $b2 & 0x7f; my $off = 2;
+    if ($len == 126) { last if length($buf) < 4; $len = unpack('n', substr($buf, 2, 2)); $off = 4 }
+    elsif ($len == 127) { last if length($buf) < 10; my ($hi, $lo) = unpack('NN', substr($buf, 2, 8)); $len = $hi * 4294967296 + $lo; $off = 10 }
+    my $mk = ''; if ($masked) { last if length($buf) < $off + 4; $mk = substr($buf, $off, 4); $off += 4 }
+    last if length($buf) < $off + $len;
+    my $pl = substr($buf, $off, $len); substr($buf, 0, $off + $len) = '';
+    $pl = $pl ^ substr($mk x (int($len/4) + 1), 0, $len) if $masked && $len;
+    if ($op == 8) { print '__AEGIS_CLOSED__ ' . (length($pl) > 2 ? substr($pl, 2) : 'closed by the server') . "\n"; $done->() }
+    elsif ($op == 9) { frame(10, $pl) }
+    elsif ($op == 10) { }
+    else { $msg .= $pl; if ($fin) { $msg =~ s/[\r\n]+/ /g; print $msg, "\n"; $msg = '' } }
+  }
+  rd() if $sel->can_read(5);
+  if (time - $last > 20) { frame(9, 'aegis'); $last = time }
+  $done->() if getppid() == 1;
+}
+`;
+function wsSpawn(host, path, send){ return DESKAPI.childProcess.spawn('/usr/bin/perl', ['-e', WS_PL, host, '443', path, send||'']); }
+function aisBoxes(){   // a free Open Waters token covers 400 square degrees: the chokepoints, home, and a large box where you are looking
+  const B=[], add=(la1,lo1,la2,lo2)=>{ la1=Math.max(-85,la1); la2=Math.min(85,la2);
+    if (lo1<-180){ B.push([[la1,lo1+360],[la2,180]]); lo1=-180; } if (lo2>180){ B.push([[la1,-180],[la2,lo2-360]]); lo2=180; } B.push([[la1,lo1],[la2,lo2]]); };
+  for (const c of CHOKES){ const dl=c.km/111+.15, dn=c.km/(111*Math.max(.2,Math.cos(c.lat*Math.PI/180)))+.15; add(c.lat-dl, c.lon-dn, c.lat+dl, c.lon+dn); }
+  const H = typeof LU!=='undefined' && LU && LU.home; if (H) add(H.lat-2, H.lon-2.5, H.lat+2, H.lon+2.5);
+  const used = B.reduce((a,b)=>a+(b[1][0]-b[0][0])*(b[1][1]-b[0][1]),0), left = Math.max(0, 385-used);
+  let f = desk.focus || (H ? [H.lat, H.lon] : null); if (!f) try { f = seaFocus(); } catch(e){}
+  if (f && left>20){ const h=Math.min(14, Math.sqrt(left/1.6)), w=left/h; ais.focusBox=[f[0], f[1]]; add(f[0]-h/2, f[1]-w/2, f[0]+h/2, f[1]+w/2); }
+  ais.boxes = B; return B;
+}
+const aisInBox = (la,lo,m=.4) => (ais.boxes||[]).some(b=>la>=b[0][0]+m && la<=b[1][0]-m && lo>=b[0][1]+m && lo<=b[1][1]-m);
+function aisRefocus(){   // the view moved far from the streamed box: reconnect with a new box (at most every 90 s)
+  if (!ais.key || ais.state!=='connected' || !desk.focus) return;
+  if (ais.focusBox && state.rotate && !state.selected) return;   // auto-orbit keeps the view moving: keep the box where it is
+  if (ais.focusBox && Math.abs(desk.focus[0]-ais.focusBox[0])<4 && Math.abs(((desk.focus[1]-ais.focusBox[1]+540)%360)-180)*Math.cos(desk.focus[0]*Math.PI/180)<6) return;
+  if (ais.refT) return;   // one reconnect pending is enough: it uses the latest view when it fires
+  ais.refT = setTimeout(()=>{ ais.refT=0; if (Date.now()-(ais.lastRef||0)<90e3){ ais.refT=setTimeout(()=>{ ais.refT=0; aisRefocus(); }, 30e3); return; } ais.lastRef=Date.now(); aisStart(); }, 15e3);
+}
+const aisSub = key => JSON.stringify({ APIKey:key, BoundingBoxes:aisBoxes(), FilterMessageTypes:['PositionReport','StandardClassBPositionReport','ExtendedClassBPositionReport','ShipStaticData','StaticDataReport'] });
 function aisScript(key){
-  const sub = JSON.stringify({ APIKey:key, BoundingBoxes:[[[-90,-180],[90,180]]], FilterMessageTypes:['PositionReport','StandardClassBPositionReport','ExtendedClassBPositionReport','ShipStaticData','StaticDataReport'] });
+  const sub = aisSub(key);
   return ["$ErrorActionPreference='Stop'", "$ProgressPreference='SilentlyContinue'", '[Console]::OutputEncoding=[Text.Encoding]::UTF8',
     '$ws=New-Object System.Net.WebSockets.ClientWebSocket', '$ws.Options.KeepAliveInterval=[TimeSpan]::FromSeconds(20)', '$ct=[Threading.CancellationToken]::None',
-    "$ws.ConnectAsync([Uri]'wss://stream.aisstream.io/v0/stream',$ct).Wait()",
+    "$ws.Options.SetRequestHeader('User-Agent','AEGIS-desktop/1.0 (personal use; https://claude.ai/artifact/9MKDLaBcYZxYVnEAAzHLFR)')",
+    "$ws.ConnectAsync([Uri]'wss://"+AIS_HOST+"/v0/stream',$ct).Wait()",
     "$b=[Text.Encoding]::UTF8.GetBytes('" + sub + "')",
     '$ws.SendAsync([ArraySegment[byte]]::new($b),[Net.WebSockets.WebSocketMessageType]::Text,$true,$ct).Wait()',
     "[Console]::Out.WriteLine('__AEGIS_OPEN__'); [Console]::Out.Flush()",
@@ -1080,26 +1220,134 @@ function aisStop(){ clearTimeout(ais.timer); ais.gen++; const p=ais.proc; ais.pr
 function aisStart(){
   aisStop();
   if (!DESK || !ais.key){ ais.state='off'; return aisUI(); }
-  if (desk.os && desk.os !== 'win32'){ ais.state='failed'; ais.error='WORLDWIDE SHIPS NEED WINDOWS (POWERSHELL) IN THIS VERSION'; return aisUI(); }
   const gen = ais.gen; ais.state='connecting'; ais.error=null; ais.t0=Date.now(); ais.msgs=0; aisUI();
   let p, buf='', err='', ended=false;
   const end = why=>{
     if (ended || gen!==ais.gen) return; ended=true; ais.proc=null;
     if (ais.state==='failed') return aisUI();
     if (Date.now()-ais.t0 < 15e3 && !ais.msgs) ais.quick++; else ais.quick=0;
-    if (ais.quick >= 3){ ais.state='failed'; ais.error='AISSTREAM CLOSED THE CONNECTION AT ONCE 3 TIMES: THE KEY IS PROBABLY WRONG. SHOWING BALTIC SHIPS INSTEAD.'; return aisUI(); }
+    if (ais.quick >= 3){ ais.state='failed'; ais.error='OPEN WATERS CLOSED THE CONNECTION AT ONCE 3 TIMES: THE TOKEN IS PROBABLY WRONG. SHOWING BALTIC SHIPS INSTEAD.'; return aisUI(); }
     const e = (why || err.replace(/#< CLIXML[\s\S]*$/,'').trim()).split('\n').filter(Boolean).pop() || 'CONNECTION CLOSED';
     ais.fails++; ais.state='reconnecting'; ais.error=String(e).toUpperCase().slice(0,120);
     ais.timer = setTimeout(aisStart, Math.min(300e3, 5e3*2**Math.min(ais.fails,6))); aisUI();
   };
-  try { p = DESKAPI.childProcess.spawn('powershell.exe', ['-NoProfile','-NonInteractive','-ExecutionPolicy','Bypass','-EncodedCommand', psEnc(aisScript(ais.key))]); }
-  catch(e){ ais.state='failed'; ais.error='COULD NOT START POWERSHELL: '+String(e && e.message || e).toUpperCase(); return aisUI(); }
+  try { p = desk.os && desk.os!=='win32' ? wsSpawn(AIS_HOST, '/v0/stream', aisSub(ais.key)) : DESKAPI.childProcess.spawn('powershell.exe', ['-NoProfile','-NonInteractive','-ExecutionPolicy','Bypass','-EncodedCommand', psEnc(aisScript(ais.key))]); }
+  catch(e){ ais.state='failed'; ais.error='COULD NOT START THE STREAM PROGRAM: '+String(e && e.message || e).toUpperCase(); return aisUI(); }
   ais.proc = p;
   p.stdout.on('data', c=>{ if (gen!==ais.gen) return; buf += c; let i; while ((i=buf.indexOf('\n')) >= 0){ const line=buf.slice(0,i).trim(); buf=buf.slice(i+1); if (line) aisLine(line); } });
   p.stderr.on('data', c=>{ err += c; if (err.length > 4000) err = err.slice(-4000); });
   p.on('error', e=>{ err += String(e && e.message || e); end(); }); p.on('close', ()=>end()); p.on('exit', ()=>setTimeout(()=>end(), 400));
 }
 const pad2 = n=>String(n).padStart(2,'0');
+/* ==================== ship analytics worked out on this computer from the live AISstream feed ====================
+   AIS gaps (ships going silent), ship-to-ship meetings, position jumps / shared identities / circle spoofing, and
+   traffic through the main chokepoints. They need the worldwide feed running; counts start when AEGIS opens. */
+const SH = { n:new Map(), tele:[], pairs:new Map(), cross:{}, since:0, spark:{}, sampleT:0 };
+const CHOKES = [   // id, name, gate across the channel [[lat,lon],[lat,lon]], radius km for the area count, direction labels
+  { id:'hormuz',  name:'STRAIT OF HORMUZ',   gate:[[26.36,56.42],[26.98,56.28]], km:60, labels:['E','W'] },
+  { id:'bab',     name:'BAB-EL-MANDEB',      gate:[[12.45,43.30],[12.70,43.48]], km:50, labels:['N','S'] },
+  { id:'suez',    name:'SUEZ CANAL',         gate:[[30.45,32.22],[30.45,32.45]], km:45, labels:['N','S'] },
+  { id:'panama',  name:'PANAMA CANAL',       gate:[[9.02,-79.70],[9.08,-79.64]], km:40, labels:['N','S'] },
+  { id:'sing',    name:'SINGAPORE STRAIT',   gate:[[1.08,103.80],[1.245,103.80]], km:35, labels:['E','W'] },
+  { id:'gib',     name:'STRAIT OF GIBRALTAR',gate:[[36.02,-5.60],[35.84,-5.56]], km:35, labels:['E','W'] },
+  { id:'bosph',   name:'BOSPHORUS',          gate:[[41.085,29.025],[41.085,29.07]], km:15, labels:['N','S'] },
+  { id:'dover',   name:'DOVER STRAIT',       gate:[[51.12,1.35],[50.95,1.85]],    km:40, labels:['E','W'] },
+  { id:'belt',    name:'GREAT BELT',         gate:[[55.34,11.12],[55.31,10.84]],  km:25, labels:['N','S'] },
+  { id:'malacca', name:'STRAIT OF MALACCA',  gate:[[2.95,100.95],[2.20,101.55]],  km:60, labels:['N','S'] },
+];
+for (const c of CHOKES){ c.lat=(c.gate[0][0]+c.gate[1][0])/2; c.lon=(c.gate[0][1]+c.gate[1][1])/2; }
+try { const x=JSON.parse(localStorage.getItem('aegis.chokeX')||'null'); if (x && x.since){ SH.since=x.since; SH.cross=x.cross||{}; } } catch(e){}
+try { SH.spark=JSON.parse(localStorage.getItem('aegis.chokeS')||'{}')||{}; } catch(e){ SH.spark={}; }
+const shName = r => r.name || (ais.meta.get(r.mmsi)||{}).name || '';
+const shBig = r => /CARGO|TANKER/.test(r.vt||'') || (r.len||0) >= 100;
+function segX(p1, p2, q1, q2){   // do segments p1-p2 and q1-q2 cross? ([lat,lon], small areas, flat is fine)
+  const d=(a,b,c)=>(b[1]-a[1])*(c[0]-a[0])-(b[0]-a[0])*(c[1]-a[1]);
+  const d1=d(q1,q2,p1), d2=d(q1,q2,p2), d3=d(p1,p2,q1), d4=d(p1,p2,q2);
+  return ((d1>0&&d2<0)||(d1<0&&d2>0)) && ((d3>0&&d4<0)||(d3<0&&d4>0));
+}
+function shipHook(r, prev){
+  const now=Date.now(); SH.n.set(r.mmsi, (SH.n.get(r.mmsi)||0)+1);
+  if (!r.first) r.first=now;
+  if (!prev) return;
+  const dt=r.ts-prev[2], km=gcKm(prev[0], prev[1], r.lat, r.lon);
+  if (km>20 && dt>0 && dt<6*3600){ const kn=km/1.852/(dt/3600);
+    if (kn>60){ SH.tele.push({ mmsi:r.mmsi, name:shName(r), from:[prev[0],prev[1]], to:[r.lat,r.lon], km:Math.round(km), kn:Math.round(kn), t:now });
+      if (SH.tele.length>800) SH.tele.splice(0, SH.tele.length-800); } }
+  if (km>0.02 && km<30){
+    for (const c of CHOKES){ if (Math.abs(r.lat-c.lat)>2 || Math.abs(r.lon-c.lon)>2.5) continue;
+      if (segX([prev[0],prev[1]], [r.lat,r.lon], c.gate[0], c.gate[1])){
+        if (!SH.since) SH.since=now;
+        const ns=c.labels[0]==='N'||c.labels[0]==='S', v=ns ? r.lat-prev[0] : r.lon-prev[1];
+        const lab = ns ? (v>0?'N':'S') : (v>0?'E':'W'), i=c.labels.indexOf(lab); if (i<0) continue;
+        (SH.cross[c.id] = SH.cross[c.id] || []).push([now, i]); } } }
+}
+function shPrune(){
+  const now=Date.now();
+  SH.tele = SH.tele.filter(e=>now-e.t<3*3600e3);
+  for (const k in SH.cross) SH.cross[k] = SH.cross[k].filter(x=>now-x[0]<24*3600e3);
+  if (SH.n.size>200000) SH.n.clear();
+}
+function shLive(){ return ais.state==='connected' && ais.msgs>0; }
+// ---- chokepoints ----
+function deskChokes(){
+  shPrune(); const now=Date.now(), nowS=now/1000, live=shLive(), out=[];
+  for (const c of CHOKES){
+    let n=0, under=0, wait=0, moored=0, heard=0;
+    for (const r of ais.ships.values()){
+      if (Math.abs(r.lat-c.lat)>c.km/90 || Math.abs(r.lon-c.lon)>c.km/(90*Math.max(.2,Math.cos(c.lat*DEG)))) continue;
+      if (nowS-r.ts>1800 || gcKm(c.lat,c.lon,r.lat,r.lon)>c.km) continue;
+      heard++; if (!shBig(r)) continue; n++;
+      if (r.navN===5) moored++; else if (r.sog<1) wait++; else if (r.sog>=3) under++; }
+    const X=SH.cross[c.id]||[], x24=[0,0], x1=[0,0]; for (const [t,i] of X){ x24[i]++; if (now-t<3600e3) x1[i]++; }
+    const sp=SH.spark[c.id]||[], base = sp.length ? { n:Math.round(sp.reduce((a,p)=>a+p[1],0)/sp.length), wait:Math.round(sp.reduce((a,p)=>a+p[2],0)/sp.length), samples:sp.length } : null;
+    out.push({ id:c.id, name:c.name, lat:c.lat, lon:c.lon, km:c.km, gate:c.gate, labels:c.labels, x24, x1, n, under, wait, moored, base, spark:sp, live: live && heard>0 });
+  }
+  if (live && now-SH.sampleT>=300e3){ SH.sampleT=now;   // one sample every 5 min for the 24 h baseline
+    for (const c of out){ const sp=SH.spark[c.id]=(SH.spark[c.id]||[]).filter(p=>now-p[0]<24*3600e3); if (c.live) sp.push([now, c.n, c.wait]); }
+    try { localStorage.setItem('aegis.chokeS', JSON.stringify(SH.spark)); localStorage.setItem('aegis.chokeX', JSON.stringify({ since:SH.since, cross:SH.cross })); } catch(e){} }
+  return { chokes: out, cross_since: SH.since };
+}
+// ---- AIS gaps and ship-to-ship meetings ----
+function deskAnom(){
+  const now=Date.now(), nowS=now/1000, dark=[], sts=[];
+  if (!shLive() || now-(ais.since||now) < 40*60e3) return { dark, sts, mst:null, note:'needs the worldwide ship feed running for 40 min' };
+  const grid=new Map(), key=(la,lo)=>Math.floor(la)+':'+Math.floor(lo);
+  for (const r of ais.ships.values()) if (nowS-r.ts<600){ const k=key(r.lat,r.lon); grid.set(k,(grid.get(k)||0)+1); }
+  const nearby=(la,lo)=>{ let s=0; for (let a=-1;a<=1;a++) for (let b=-1;b<=1;b++) s+=grid.get(key(la+a,lo+b))||0; return s; };
+  for (const r of ais.ships.values()){
+    const age=nowS-r.ts; if (age<20*60 || age>6*3600 || (r.sog||0)<3 || r.navN===5) continue;
+    if ((SH.n.get(r.mmsi)||0)<6 || !r.first || r.ts*1000-r.first<30*60e3) continue;   // only ships that were being heard regularly
+    if (r.first<ais.since || !aisInBox(r.lat, r.lon)) continue;                         // near a box edge it may simply have sailed out
+    const nb=nearby(r.lat,r.lon); if (nb<5) continue;                                     // others nearby still heard: not just out of range
+    dark.push({ mmsi:r.mmsi, name:shName(r), last:Math.round(r.ts*1000), lat:r.lat, lon:r.lon, sog:+(+r.sog).toFixed(1), cog:r.cog, nearby:nb }); }
+  dark.sort((a,b)=>b.last-a.last);
+  // meetings: two large or fishing vessels under 2 kn within 500 m, not moored, for 30 min or more
+  const slow=new Map(), ck=(la,lo)=>Math.floor(la*50)+':'+Math.floor(lo*50), seen=new Set();
+  for (const r of ais.ships.values()){ if (nowS-r.ts>900 || (r.sog||0)>=2 || r.navN===5) continue; if (!(shBig(r) || /FISHING/.test(r.vt||''))) continue;
+    const k=ck(r.lat,r.lon); if (!slow.has(k)) slow.set(k, []); slow.get(k).push(r); }
+  for (const [k, list] of slow){ const [a0,b0]=k.split(':').map(Number);
+    for (const r of list) for (let a=-1;a<=1;a++) for (let b=-1;b<=1;b++){ const l2=slow.get((a0+a)+':'+(b0+b)); if (!l2) continue;
+      for (const q of l2){ if (q.mmsi<=r.mmsi) continue; const m=gcKm(r.lat,r.lon,q.lat,q.lon)*1000; if (m>500) continue;
+        const pk=r.mmsi+':'+q.mmsi; seen.add(pk); const since=SH.pairs.get(pk)||now; SH.pairs.set(pk, since);
+        if (now-since>=30*60e3) sts.push({ a:r.mmsi, b:q.mmsi, an:shName(r)||'MMSI '+r.mmsi, bn:shName(q)||'MMSI '+q.mmsi, m:Math.round(m), since, lat:(r.lat+q.lat)/2, lon:(r.lon+q.lon)/2 }); } } }
+  for (const k of SH.pairs.keys()) if (!seen.has(k)) SH.pairs.delete(k);
+  return { dark: dark.slice(0, 200), sts, mst:null };
+}
+// ---- spoofing: impossible jumps, one identity in two places, ships drawn on a ring ----
+function deskSpoof(){
+  shPrune(); const now=Date.now(), nowS=now/1000, tele=SH.tele.filter(e=>now-e.t<3600e3), by=new Map(), conflicts=[], circles=[];
+  for (const e of tele){ if (!by.has(e.mmsi)) by.set(e.mmsi, []); by.get(e.mmsi).push(e); }
+  for (const [mmsi, L] of by){ if (L.length<3) continue;   // flipping back and forth between two places
+    const A=L[0].from, B=L[0].to; let flips=0; for (const e of L){ const near=(p,q)=>gcKm(p[0],p[1],q[0],q[1])<15; if ((near(e.from,A)&&near(e.to,B)) || (near(e.from,B)&&near(e.to,A))) flips++; }
+    if (flips>=3) conflicts.push({ mmsi, name:L[0].name, places:[A,B], n:flips }); }
+  const cells=new Map();   // circles: 0.5° cells with many fresh fixes sitting at an even distance from their centre
+  for (const r of ais.ships.values()){ if (nowS-r.ts>1800) continue; const k=Math.floor(r.lat*2)+':'+Math.floor(r.lon*2); if (!cells.has(k)) cells.set(k, []); cells.get(k).push(r); }
+  for (const L of cells.values()){ if (L.length<10) continue;
+    const la=L.reduce((a,r)=>a+r.lat,0)/L.length, lo=L.reduce((a,r)=>a+r.lon,0)/L.length, d=L.map(r=>gcKm(la,lo,r.lat,r.lon)), m=d.reduce((a,b)=>a+b,0)/d.length;
+    if (m<0.5) continue; const sd=Math.sqrt(d.reduce((a,b)=>a+(b-m)**2,0)/d.length), cv=sd/m;
+    if (cv<0.06) circles.push({ lat:la, lon:lo, n:L.length, r_km:+m.toFixed(1), cv, names:L.slice(0,12).map(shName) }); }
+  return { tele: tele.slice(-300), conflicts, circles };
+}
 function aisApply(row){
   const s = ais.meta.get(row.mmsi) || {};
   row.name = s.name || row.name || ''; row.vt = aisType(s.type); row.call = s.call || ''; row.dest = s.dest || ''; row.eta = s.eta || '';
@@ -1107,7 +1355,7 @@ function aisApply(row){
   row.tier = row.navN===14 ? 3 : row.vt==='MILITARY' ? 2 : (row.vt==='LAW ENFORCEMENT' || row.vt==='SEARCH & RESCUE') ? 1 : 0;
 }
 function aisLine(line){
-  if (line === '__AEGIS_OPEN__'){ ais.state='connected'; aisUI(); return; }
+  if (line === '__AEGIS_OPEN__'){ ais.state='connected'; ais.since=Date.now(); aisUI(); return; }
   if (line.startsWith('__AEGIS_CLOSED__')){ const d=line.slice(16).trim(); if (d) ais.error=d.toUpperCase(); return; }
   if (line[0] !== '{') return;
   let m; try { m = JSON.parse(line); } catch(e){ return; }
@@ -1131,11 +1379,13 @@ function aisLine(line){
     let row = ais.ships.get(mmsi);
     if (!row){ row = { mmsi, src:'aisstream', cls: t==='PositionReport' ? 'A' : 'B', trail:[] }; ais.ships.set(mmsi, row); }
     else if (Math.abs(row.lat-lat) + Math.abs(row.lon-lon) > 0.005){ row.trail.push([row.lat, row.lon]); if (row.trail.length > 40) row.trail.shift(); }
+    const prev = row.lat!=null ? [row.lat, row.lon, row.ts] : null;
     const hdg = b.TrueHeading!=null && b.TrueHeading<360 ? +b.TrueHeading : null, navN = b.NavigationalStatus ?? 15;
     const mt = Date.parse(String(md.time_utc||'').replace(/(\.\d{3})\d*/, '$1').replace(' +0000 UTC', 'Z').replace(' ', 'T'));
     if (b.PositionAccuracy!=null) row.pa = !!b.PositionAccuracy; if (b.Raim!=null) row.raim = !!b.Raim;
     row.lag = isFinite(mt) && nowS-mt/1000 > -5 && nowS-mt/1000 < 600 ? Math.max(0, nowS-mt/1000) : null;
     Object.assign(row, { lat, lon, ts:nowS, u:nowS, sog: b.Sog!=null && b.Sog<102.3 ? +b.Sog : 0, cog: b.Cog!=null && b.Cog<360 ? +b.Cog : (hdg ?? 0), hdg, navN, nav:NAV_TXT[navN] || 'NOT DEFINED' });
+    try { shipHook(row, prev); } catch(e){}
   }
   ais.meta.set(mmsi, meta);
   const row = ais.ships.get(mmsi); if (row){ aisApply(row); row.u = nowS; }
@@ -1144,22 +1394,22 @@ function aisShips(since){
   const nowS = Date.now()/1000, out = [];
   if (Date.now() - ais.pruneT > 300e3){ ais.pruneT = Date.now(); for (const [k,r] of ais.ships) if (nowS - r.ts > 6*3600) ais.ships.delete(k); if (ais.meta.size > 150000) ais.meta.clear(); }
   for (const r of ais.ships.values()) if (r.u > since) out.push(r);
-  return { state: ais.state==='connected' ? 'connected' : ais.state, error: ais.state==='reconnecting' ? ais.error : null, ships:out, total:ais.ships.size, now:nowS, label:'AISSTREAM WORLDWIDE' };
+  return { state: ais.state==='connected' ? 'connected' : ais.state, error: ais.state==='reconnecting' ? ais.error : null, ships:out, total:ais.ships.size, now:nowS, label:'OPEN WATERS AIS' };
 }
 function aisUI(){
   const st = document.getElementById('aisStat'), note = document.getElementById('aisNote'), inp = document.getElementById('aisKey'); if (!st) return;
-  const help = 'Free key: sign up at <a href="https://aisstream.io" target="_blank" rel="noopener noreferrer">aisstream.io</a> (GitHub sign-in), open API Keys, create one and paste it here.';
-  if (inp && !inp.value) inp.placeholder = ais.key ? 'KEY SAVED ····' + ais.key.slice(-4) + ' (EMPTY + SAVE TO REMOVE)' : 'AISSTREAM.IO API KEY ↵';
-  const txt = !DESK ? 'NO LOCAL HELPER RUNNING' : !ais.key ? 'BALTIC ONLY' : ais.state==='connected' ? `WORLDWIDE · ${ais.ships.size.toLocaleString()}` : String(ais.state).toUpperCase();
+  const help = 'Free token, no account or email: get one at <a href="https://openwaters.io/ais/token/" target="_blank" rel="noopener noreferrer">openwaters.io/ais/token</a> and paste it here. (aisstream.io stopped issuing keys and closes on 31 Dec 2026.)';
+  if (inp && !inp.value) inp.placeholder = ais.key ? 'KEY SAVED ····' + ais.key.slice(-4) + ' (EMPTY + SAVE TO REMOVE)' : 'OPEN WATERS AIS TOKEN ↵';
+  const txt = !DESK ? 'NO LOCAL HELPER RUNNING' : !ais.key ? 'BALTIC ONLY' : ais.state==='connected' ? `OPEN WATERS · ${ais.ships.size.toLocaleString()}` : String(ais.state).toUpperCase();
   st.textContent = txt; st.style.color = ais.state==='connected' ? '#38ff8b' : ais.state==='failed' ? '#ffb347' : '';
   note.innerHTML = !DESK ? 'Run the local helper (aegis_server.py) and open AEGIS at http://localhost instead of this link to get live ships.'
     : ais.error && ais.state !== 'connected' ? `<span style="color:#ffb347">${String(ais.error).replace(/[&<>"']/g, c=>'&#'+c.charCodeAt(0)+';')}</span><br>${help}`
-    : ais.state==='connected' ? `Streaming from aisstream.io (coastal receivers worldwide; open ocean is thin). Ships fill in over the first few minutes as they report.`
-    : ais.key ? 'Connecting to aisstream.io…' : `Without a key, vessels come from Finland's open Digitraffic feed (Baltic and Nordic waters). ${help}`;
+    : ais.state==='connected' ? `Streaming from Open Waters AIS (government feeds and volunteer receivers). A free token covers 400 square degrees, so AEGIS streams the 10 chokepoints, around home, and a large box where you are looking; move the globe and the box follows within about 2 minutes.`
+    : ais.key ? 'Connecting to Open Waters AIS…' : `Without a key, vessels come from Finland's open Digitraffic feed (Baltic and Nordic waters). ${help}`;
 }
 function aisSave(){
-  const inp = document.getElementById('aisKey'), v = inp.value.trim();
-  if (v && !AIS_KEY_RX.test(v)){ ais.error = 'THAT DOES NOT LOOK LIKE AN AISSTREAM KEY (LETTERS AND DIGITS ONLY)'; ais.state = ais.key ? ais.state : 'off'; aisUI(); return; }
+  const inp = document.getElementById('aisKey'), v = inp.value.replace(/\s+/g, '');   // a copied token can wrap onto several lines
+  if (v && !AIS_KEY_RX.test(v)){ ais.error = 'THAT DOES NOT LOOK LIKE AN AIS TOKEN'; ais.state = ais.key ? ais.state : 'off'; aisUI(); return; }
   ais.key = v; inp.value = ''; ais.fails = 0; ais.quick = 0; ais.error = null;
   try { if (v) localStorage.setItem('aegis.aisKey', v); else localStorage.removeItem('aegis.aisKey'); } catch(e){}
   aisStart();
@@ -1189,12 +1439,17 @@ function deskButton(api, st){
   const b = document.getElementById('liveBtn'); const show = (t, fn)=>{ b.textContent = t; b.hidden = false; b.onclick = fn; };
   if (DESK) return;
   const help = ()=>intelToast('#38ff8b','ⓘ','HOW TO GET LIVE AIRCRAFT', 'Live data needs the AEGIS app on a Windows, Mac or Linux computer. Open this page in the Claude desktop app (not a web browser or phone), click ⇩ INSTALL AS APP here or "Install as app" in the page menu, then open AEGIS from your apps and allow it to run programs.');
+  const openHelp = ()=>intelToast('#38ff8b','◉','OPEN THE AEGIS APP', 'Live data only runs in the installed AEGIS app, not in this page. AEGIS is installed on this computer: open it from your Dock, Applications folder or Start menu (the green globe icon), and allow it to run programs if asked.');
   if (st === 'checking') return show('… CHECKING FOR THE DESKTOP APP', help);
   if (!api) return show('ⓘ LIVE DATA: HOW', help);
   if (api.childProcess){   // inside the installed app
     if (st === 'reload') show('◉ GO LIVE (RELOAD)', ()=>location.reload());
     else if (st === 'prompt') show('◉ GO LIVE', async()=>{
-      show('… ASKING FOR PERMISSION — ONE MOMENT', ()=>deskButton(api, 'prompt'));
+      show('… ANSWER THE CLAUDE DIALOG TO GO LIVE', ()=>deskButton(api, 'prompt'));
+      { let ok = false;
+        try { const s = await Promise.race([api.permissions.request(['full-access','menu-bar','notifications']), new Promise(r=>setTimeout(()=>r(null), 60000))]); ok = !!s && s['full-access']==='granted'; } catch(e){ console.warn('request', e); }
+        if (!ok) ok = await deskProbe(api, 60000);
+        if (ok){ try { localStorage.setItem('aegis.live','1'); } catch(e){} location.reload(); return; } }
       let opened = false, granted = false;
       try {
         if (api.permissions.manage){ await Promise.race([api.permissions.manage(), new Promise(r=>setTimeout(r, 9000))]); opened = true; }
@@ -1211,8 +1466,11 @@ function deskButton(api, st){
     });
     else show('◉ GO LIVE: ALLOW "RUN PROGRAMS" IN PERMISSIONS', async()=>{ try { if (api.permissions.manage){ show('… OPENING PERMISSIONS — CLICK HERE TO RELOAD', ()=>location.reload()); await Promise.race([api.permissions.manage(), new Promise(r=>setTimeout(r, 8000))]); show('↻ GRANTED IT? CLICK TO RELOAD', ()=>location.reload()); } else { const s = await api.permissions.request(['full-access']); if (s['full-access']==='granted') location.reload(); else deskButton(api, s['full-access']); } } catch(e){ console.error(e); intelToast('#ff8c2e','⚠','COULD NOT OPEN PERMISSIONS', 'Open your Claude app settings and allow AEGIS to run programs, then reload this page.'); show('↻ RELOAD', ()=>location.reload()); } });
   }
-  else if (st === 'install:available') show('⇩ INSTALL AS APP FOR LIVE DATA', ()=>api.install.request().then(r=>{ if (r==='installed') show('✓ INSTALLED: OPEN AEGIS FROM YOUR APPS', ()=>api.install.open && api.install.open()); }).catch(console.error));
-  else if (st === 'install:installed') show(api.install.open ? '↗ OPEN THE APP FOR LIVE DATA' : 'LIVE DATA: OPEN THE AEGIS APP', ()=>api.install.open && api.install.open().catch(console.error));
+  else if (st === 'install:available') show('⇩ INSTALL AS APP FOR LIVE DATA', async()=>{ let r=null; try { r = await api.install.request(); } catch(e){ console.error(e); }
+      if (r==='installed') deskButton(api, 'install:installed'); else if (r!=='cancelled') openHelp(); });
+  else if (st === 'install:installed') show('↗ OPEN THE AEGIS APP FOR LIVE DATA', async()=>{ let r=null;
+      if (api.install.open){ try { r = await api.install.open(); } catch(e){ console.error(e); } }
+      if (r!=='opened' && r!=='cancelled') openHelp(); });
   else show('ⓘ LIVE DATA: HOW', help);
 }
 deskButton(DESKAPI, deskLate ? 'checking' : deskState);
@@ -1268,7 +1526,6 @@ const ri = (a,b) => Math.floor(rr(a, b+1));
 const pickR = a => a[Math.floor(R()*a.length)];
 const pickM = a => a[Math.floor(Math.random()*a.length)];
 const clamp = (x,a,b) => Math.max(a, Math.min(b, x));
-const AFFIL = [['FRIENDLY','NEUTRAL','FRIENDLY'],['NEUTRAL','UNKNOWN'],['UNKNOWN','HOSTILE','SUSPECT'],['HOSTILE']];
 
 function latLonToVec(lat, lon, r, out = new THREE.Vector3()){
   const cl = Math.cos(lat*DEG);
@@ -1555,7 +1812,7 @@ function mkSat(p){
     ci, si:Math.sin(p.inc), sq:sl,
     regime: e>.25?'HEO':alt>30000?'GEO':alt>5000?'MEO':'LEO',
     dRaan:-k*ci, dArgp:.5*k*(5*ci*ci-1), dM:p.n + .5*k*sl*(3*ci*ci-1),   // J2 secular drift
-    world:new THREE.Vector3(), lat:0, lon:0, hdg:0, alt, dr:dispR(alt), v:Math.sqrt(MU/a), snr:.4+Math.random()*.5 });
+    world:new THREE.Vector3(), lat:0, lon:0, hdg:0, alt, dr:dispR(alt), v:Math.sqrt(MU/a) });
 }
 // Fast two-body + J2 propagation from the mean elements, used for drawing every object each frame.
 // The tracked object is propagated with full SGP4 (satellite.js) for its telemetry.
@@ -1744,15 +2001,26 @@ function spawnRing(o, color){
 /* ==================== state ==================== */
 const state = {
   simMs: Date.now(), warp: 1, lastWarp: 1, paused:false, selected:null, hover:null, follow:false, followDist:2.6,
-  layers:{ sat:1, air:1, sea:1, orbits:0, corridors:0, lanes:1, grid:1, clouds:0, imagery:1, labels:1, feedonly:0, atconly:1, wxradar:0, depth:0, relief:0 },
-  threat:[1,1,1,1], crt:false, radar:true, rotate:true, audio:false,
+  layers:{ sat:1, air:1, sea:1, orbits:0, corridors:0, lanes:0, grid:1, clouds:0, imagery:1, labels:1, feedonly:0, atconly:1, wxradar:1, depth:0, relief:1, blackout:0 },
+  threat:[1,1,1,1], crt:false, radar:true, rotate:true, audio:true,
   alerts:0, sweep:0, palette:0, zoom:2, lastSim:0, cam:0, tilt:false, replayOn:false,
-  intel:{ events:1, launches:1, conj:0, anom:0, aurora:0, jam:1, los:1, shadow:0, terrain:0, today:0, choke:0, loiter:0, spoof:1, tc:1, wx:1, tfr:1, lightning:1, fires:1, sw:1, ash:1, flood:1, tsu:1, aq:0, cams:0, news:1, cells:1, road:1, crime:1, jet:0, ocur:0, shoot:1 },
+  intel:{ events:1, launches:1, conj:1, anom:0, aurora:1, jam:1, los:1, shadow:0, terrain:0, today:1, choke:0, loiter:0, spoof:1, tc:0, wx:1, tfr:1, lightning:1, fires:0, sw:1, ash:0, flood:0, tsu:0, aq:0, cams:1, news:1, cells:1, road:0, crime:1, jet:0, ocur:1, shoot:1 },
   flags:true, paths:true, declutter:true,
   perf:(()=>{ try { return localStorage.getItem('aegis.perf')==='1'; } catch(e){ return false; } })(),
   cats:(()=>{ const d=()=>({mil:1,gov:1,civ:1,pax:1,com:1}); let c=null; try { c=JSON.parse(localStorage.getItem('aegis.cats')); } catch(e){}
     return c && c.sat && c.air && c.sea ? c : { sat:d(), air:d(), sea:d() }; })(),
 };
+/* ---- every switch is remembered between launches (RESET SWITCHES in Admin puts them back to the defaults) ---- */
+const SW_KEY = 'aegis.sw', SW_DISP = ['crt','radar','rotate','audio','paths','flags','declutter'];
+try { const s = JSON.parse(localStorage.getItem(SW_KEY) || 'null');
+  if (s && s.v === 1){
+    if (s.layers) for (const k in s.layers) if (k in state.layers) state.layers[k] = s.layers[k] ? 1 : 0;
+    if (s.intel) for (const k in s.intel) state.intel[k] = s.intel[k] ? 1 : 0;
+    if (s.disp) for (const k of SW_DISP) if (typeof s.disp[k] === 'boolean') state[k] = s.disp[k];
+  } } catch(e){}
+let swLast = '';
+function swSave(){ if (window.__swOff) return; try { const disp = {}; for (const k of SW_DISP) disp[k] = !!state[k];
+  const j = JSON.stringify({ v:1, layers:state.layers, intel:state.intel, disp }); if (j !== swLast){ localStorage.setItem(SW_KEY, j); swLast = j; } } catch(e){} }
 const WARPS = [0,1,10,60,300,1200];
 function acEmerg(o){ return o.kind==='air' && o.live && !o.replay && (/^7[567]00$/.test(o.squawk||'') || (!!o.emergency && o.emergency!=='none' && o.emergency!=='lifeguard')); }   // squawking 7500/7600/7700 or broadcasting an emergency status
 const isVis = o => (FOL && FOL.o===o) || acEmerg(o) || (typeof TOUR!=='undefined' && TOUR && TOUR.o===o) || (!!state.layers[o.kind] && !(o.kind==='sat' && state.layers.feedonly && !o.feed) && !(o.kind==='air' && state.layers.atconly && !atcReady(o) && o!==state.selected) && !!state.threat[o.threat] && catOn(o) && ctryOk(o));   // a followed flight stays on, whatever the filters
@@ -1760,6 +2028,7 @@ const isVis = o => (FOL && FOL.o===o) || acEmerg(o) || (typeof TOUR!=='undefined
 /* ==================== UI wiring ==================== */
 const $ = id => document.getElementById(id);
 document.querySelectorAll('#left .tog[data-l]').forEach(el=>el.onclick=()=>{ const k=el.dataset.l; state.layers[k]^=1; el.classList.toggle('on',!!state.layers[k]); applyVisibility(); });
+document.querySelectorAll('#left .tog[data-l]').forEach(el=>el.classList.toggle('on', !!state.layers[el.dataset.l]));   // the remembered switches
 function setDisplay(k, v){
   state[k]=v; document.querySelector(`#display [data-d="${k}"]`).classList.toggle('on', v);
   if (k==='crt') document.body.classList.toggle('crt', v);
@@ -1774,6 +2043,10 @@ function setDisplay(k, v){
 }
 document.querySelectorAll('#display .tog').forEach(el=>el.onclick=()=>setDisplay(el.dataset.d, !state[el.dataset.d]));
 document.querySelector('#display [data-d="perf"]').classList.toggle('on', state.perf);
+for (const k of SW_DISP){ const el = document.querySelector(`#display [data-d="${k}"]`); if (el) el.classList.toggle('on', !!state[k]); }
+document.body.classList.toggle('crt', !!state.crt);
+setInterval(swSave, 3000); addEventListener('pagehide', swSave); document.addEventListener('visibilitychange', swSave);
+document.addEventListener('click', ()=>setTimeout(swSave, 50), true);
 const warpEl=$('warp');
 WARPS.forEach(w=>{ const b=document.createElement('button'); b.textContent = w===0?'❚❚':w+'×'; b.dataset.w=w; b.onclick=()=>setWarp(w); warpEl.appendChild(b); });
 function setWarp(w){ if (w>0) state.lastWarp=w; state.warp=w; warpEl.querySelectorAll('button').forEach(b=>b.classList.toggle('on', +b.dataset.w===w));
@@ -1900,7 +2173,7 @@ function updateTele(now){
     setCell('nav', o.nav, /AGROUND|NOT UNDER|SART|DISTRESS/.test(o.nav)?'#ff6b80':null);
     setCell('thd', o.thd!=null ? o.thd.toFixed(0).padStart(3,'0')+'°' : '—'); setCell('dst', o.dest||'—'); setCell('eta', o.eta||'—');
     setCell('dim', o.len ? `${uLenM(o.len)} × ${o.beam ? uLenM(o.beam) : '?'}` : '—'); setCell('drf', o.dr ? uLenM(o.dr, 1) : '—'); setCell('cs', o.call||'—');
-    setCell('age', ageTxt(o.fix.ts)); setCell('src', o.src==='aisstream' ? 'AISSTREAM.IO · TERRESTRIAL AIS' : o.src==='digitraffic' ? 'FINTRAFFIC DIGITRAFFIC AIS (OPEN DATA)' : 'OPEN WATERS AIS' + (o.src ? ' · '+(/^(udp|tcp|station):/.test(o.src)?'VOLUNTEER RX':o.src.toUpperCase().slice(0,24)) : ''));
+    setCell('age', ageTxt(o.fix.ts)); setCell('src', o.src==='aisstream' ? 'OPEN WATERS AIS' : o.src==='digitraffic' ? 'FINTRAFFIC DIGITRAFFIC AIS (OPEN DATA)' : 'OPEN WATERS AIS' + (o.src ? ' · '+(/^(udp|tcp|station):/.test(o.src)?'VOLUNTEER RX':o.src.toUpperCase().slice(0,24)) : ''));
   }
   try { if (typeof dqTeleUpd==='function') dqTeleUpd(o); } catch(e){}
 }
@@ -2460,9 +2733,11 @@ const trailLine = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasic
 trailLine.frustumCulled=false; trailLine.visible=false; earthGroup.add(trailLine);
 function buildTrail(){
   const o=state.selected;
-  if (!o || !o.live || o.kind==='sat' || !o.trail || !o.trail.length){ trailLine.visible=false; return; }
+  if (!o || !o.live || o.kind==='sat' || !((o.trail && o.trail.length) || (o.hist && o.hist.length))){ trailLine.visible=false; return; }
+  if (!o.trail) o.trail=[];
   const r = o.kind==='sea' ? 1.0004 : 1.0006 + Math.min(o.altFt,45000)/45000*0.0021;
-  const pts = o.trail.map(([la,lo])=>latLonToVec(la,lo,r)); pts.push(o.local.clone());
+  const src = o.hist && o.hist.length > o.trail.length ? o.hist : o.trail;   // a ship's 24 h track once looked up
+  const pts = src.map(([la,lo])=>latLonToVec(la,lo,r)); pts.push(o.local.clone());
   trailLine.geometry.dispose(); trailLine.geometry = new THREE.BufferGeometry().setFromPoints(pts); trailLine.visible=true;
 }
 function viewFocus(kind){
@@ -2487,7 +2762,7 @@ function ingestAir(d){
   for (const a of d.ac){
     seen.add(a.hex);
     let o = liveIdx.get(a.hex);
-    if (!o){ o = { kind:'air', live:true, hex:a.hex, icao:a.hex.toUpperCase(), world:new THREE.Vector3(), local:new THREE.Vector3(), snr:.5+Math.random()*.4 }; liveIdx.set(a.hex, o); }
+    if (!o){ o = { kind:'air', live:true, hex:a.hex, icao:a.hex.toUpperCase(), world:new THREE.Vector3(), local:new THREE.Vector3() }; liveIdx.set(a.hex, o); }
     if (o.fix && a.ts*1000>o.fix.ts){ const dt=(a.ts*1000-o.fix.ts)/1000; if (dt<1800) o.upd = o.upd ? o.upd*0.7+dt*0.3 : dt; dqMeasure(o, 'air', a.lat, a.lon, a.ts*1000); }
     Object.assign(o, { nic:a.nic, nacp:a.nacp, rc:a.rc, sil:a.sil, gva:a.gva, nacv:a.nacv, ptype:a.ptype, mlat:!!a.mlatF, psrc:a.psrc, rx:a.rx || d.now || Date.now()/1000 });
     Object.assign(o, { fix:{ lat:a.lat, lon:a.lon, ts:a.ts*1000 }, gs:a.gs, kms:a.gs*1.852/3600, track:a.track, altFt:a.alt, ground:a.ground, vr:a.vr,
@@ -2534,7 +2809,7 @@ function ingestSea(d){
   seaFeed.state = d.state; seaFeed.error = d.error; seaFeed.label = d.label; seaFeed.total = d.total||0; seaFeed.side = d.side; seaFeed.now = d.now; seaFeed.overview = d.overview;
   for (const s of d.ships){
     let o = seaIdx.get(s.mmsi);
-    if (!o){ o = { kind:'sea', live:true, mmsi:String(s.mmsi), world:new THREE.Vector3(), local:new THREE.Vector3(), snr:.4+Math.random()*.5 }; seaIdx.set(s.mmsi, o); }
+    if (!o){ o = { kind:'sea', live:true, mmsi:String(s.mmsi), world:new THREE.Vector3(), local:new THREE.Vector3() }; seaIdx.set(s.mmsi, o); }
     if (o.fix && s.ts*1000>o.fix.ts){ const dt=(s.ts*1000-o.fix.ts)/1000; if (dt<3600) o.upd = o.upd ? o.upd*0.7+dt*0.3 : dt; dqMeasure(o, 'sea', s.lat, s.lon, s.ts*1000); }
     Object.assign(o, { pa:s.pa, raim:s.raim, lag:s.lag, rx:d.now || Date.now()/1000 });
     Object.assign(o, { fix:{ lat:s.lat, lon:s.lon, ts:s.ts*1000 }, kn:s.sog, kms:s.sog*1.852/3600, cog:s.cog, hdg:s.cog, thd:s.hdg,
@@ -2608,6 +2883,7 @@ function satBy(n){ if (!noradMap || noradN!==sats.length){ noradMap=new Map(); f
 function queueAlert(fn){ if (intel.q.length < 12) intel.q.push(fn); }
 function intelToast(col, icon, title, detail, lat, lon, click, scope){
   try { txHook(col, icon, title, detail, lat, lon, scope); } catch(e){}
+  try { mbNotify(title, detail, scope); } catch(e){}
   state.alerts++; $('cAlerts').textContent = state.alerts;
   const el = document.createElement('div'); el.className='toast'; el.style.borderColor=col;
   el.innerHTML = `<span class="ic" style="color:${col}">${icon}</span><span class="tt" style="color:${col}">${esc(title)}</span><span class="tm">${new Date().toISOString().slice(11,19)}Z · LIVE</span><span class="td">${esc(detail)}</span>`
@@ -2700,8 +2976,46 @@ async function pollConj(){
       queueAlert(()=>intelToast('#ff5ad1','✕','CONJUNCTION WARNING', `${c.an} × ${c.bn} · predicted miss ${fmtMiss(c.km)} at ${(+c.kms).toFixed(1)} km/s · TCA ${countdown(c.tca)} · CelesTrak SOCRATES`, null, null, ()=>openIntel(conjMarker(c)))); }
     intel.first.conj=true; } catch(e){}
 }
+/* ---- aurora from home: is NOAA's forecast oval close enough to be seen from the saved home, and is it dark there? ---- */
+// The aurora's lower edge is about 110 km up and bright displays reach 200-300 km, so it can be seen low on the
+// horizon from several hundred km away: elevation ≈ atan((h - d²/2R) / d) for an aurora at height h, distance d.
+const AURH = { night:'', best:-99, last:null };
+function sunAltAt(lat, lon, ms){
+  const { ra, dec, gmst } = astro(ms), H = gmst + lon*DEG - ra;
+  return Math.asin(Math.sin(lat*DEG)*Math.sin(dec) + Math.cos(lat*DEG)*Math.cos(dec)*Math.cos(H)) / DEG;
+}
+function auroraFromHome(pts){
+  const H = LU && LU.home; if (!H || !pts || !pts.length) return null;
+  let best = null;
+  for (const [lo0, la, v] of pts){
+    if (v < 10) continue;                                   // NOAA's view line uses about a 10% chance of aurora overhead
+    const lo = lo0 > 180 ? lo0-360 : lo0;
+    if (Math.abs(la - H.lat) > 14) continue;
+    const d = gcKm(H.lat, H.lon, la, lo); if (d > 1300) continue;
+    const el = Math.atan((200 - d*d/(2*RE)) / Math.max(d, 1)) / DEG;   // a 200 km high display
+    if (el < 3) continue;
+    if (!best || el > best.el || (Math.abs(el-best.el) < 1 && v > best.v)) best = { el, d, v, brg:bearing(H.lat, H.lon, la, lo) };
+  }
+  return best;
+}
+const COMPASS16 = ['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];
+function auroraHomeCheck(pts){
+  const H = LU && LU.home; if (!H) return;
+  const b = auroraFromHome(pts), sun = sunAltAt(H.lat, H.lon, Date.now()), dark = sun < -12;
+  AURH.last = { b, sun, dark, t:Date.now() };
+  if (!b || !dark) return;
+  const night = new Date(Date.now() - 12*3600e3).toDateString();   // one "night" runs noon to noon
+  if (AURH.night !== night){ AURH.night = night; AURH.best = -99; }
+  if (b.el < AURH.best + 8) return;                         // alert once a night, again only if it climbs a lot higher
+  AURH.best = b.el;
+  const dir = COMPASS16[Math.round(b.brg/22.5) % 16], kp = intel.kp ? ' · KP '+intel.kp.kp.toFixed(1) : '';
+  const how = b.el >= 30 ? 'HIGH IN THE SKY' : b.el >= 12 ? 'WELL ABOVE THE HORIZON' : 'LOW ON THE HORIZON';
+  queueAlert(()=>intelToast('#5fffa0', '✺', 'AURORA MAY BE VISIBLE FROM HOME',
+    `${how}, about ${Math.round(b.el)}° up toward the ${dir}${kp}. It's dark at home now (sun ${Math.round(sun)}°). Get away from lights and look ${dir}; a phone camera often shows it before your eyes do. Clouds will hide it. NOAA OVATION forecast, ${b.v}% chance overhead ${Math.round(b.d)} km away.`,
+    H.lat, H.lon));
+}
 async function pollAurora(){
-  try { const d=await getJ('/api/aurora'); const a=d.aurora && d.aurora.data; if (a && a.pts){ intel.aurora=a; drawAurora(a.pts); }
+  try { const d=await getJ('/api/aurora'); const a=d.aurora && d.aurora.data; if (a && a.pts){ intel.aurora=a; drawAurora(a.pts); try { auroraHomeCheck(a.pts); } catch(e){ console.warn('aurora home', e); } }
     const k=d.kp && d.kp.data; if (k && k.kp!=null){ intel.kp=k; const el=$('cKp'); el.textContent=k.kp.toFixed(1); el.style.color=k.kp>=5?'#ff2b4e':k.kp>=4?'#ffd84a':'';
       const g=Math.floor(k.kp)-4; if (g>=1 && !intel.seen.has('kp'+g)){ intel.seen.add('kp'+g);
         queueAlert(()=>intelToast('#ff7ad9','✺',`GEOMAGNETIC STORM G${Math.min(5,g)}`, `Planetary Kp ${k.kp.toFixed(1)} · aurora reaching lower latitudes · HF radio and GNSS may degrade · NOAA SWPC`)); } }
@@ -4616,7 +4930,7 @@ addEventListener('keydown', e=>{ if ((e.key==='p' || e.key==='P') && TOUR.on && 
 addEventListener('keydown', e=>{ if (e.key==='Escape' && TOUR.on) stopTour(); });
 
 /* ==================== overhead alerts: a plane passing near your saved home ==================== */
-var OV = { on: localStorage.getItem('aegis.ov')!=='0', speak: localStorage.getItem('aegis.ovSpeak')!=='0', km: +(localStorage.getItem('aegis.ovKm')||8), seen:new Map(), last:'' };
+var OV = { on: localStorage.getItem('aegis.ov')!=='0', speak: localStorage.getItem('aegis.ovSpeak')!=='0', km: +(localStorage.getItem('aegis.ovKm')||3), seen:new Map(), last:'' };
 const OV_R = [3,5,8,15,25];
 function ovHome(){ desk.home = (OV.on || (LF && LF.on) || (typeof FLY!=='undefined' && FLY && FLY.on)) && LU.home ? [LU.home.lat, LU.home.lon] : null; }   // Life Flight alerts use the same planes-near-home query
 function say(t){ try { if (!('speechSynthesis' in window)) return; const u=new SpeechSynthesisUtterance(t); u.rate=1.02; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch(e){} }
@@ -4825,12 +5139,11 @@ function ltStop(){ clearTimeout(LT.timer); LT.gen++; const p=LT.proc; LT.proc=nu
 function ltStart(){
   ltStop();
   if (!DESK){ LT.state='NEEDS THE INSTALLED APP'; return; }
-  if (desk.os && desk.os!=='win32'){ LT.state='NEEDS WINDOWS'; return; }
   const gen=LT.gen, n=[1,2,7,8][LT.fails%4]; let p, buf='', ended=false; LT.state='CONNECTING';
   const end=()=>{ if (ended || gen!==LT.gen) return; ended=true; LT.proc=null; if (!LT.want) return;
     LT.fails++; LT.state='RECONNECTING'; LT.timer=setTimeout(()=>{ if (LT.want) ltStart(); }, Math.min(300e3, 3e3*2**Math.min(LT.fails, 6))); };
-  try { p=DESKAPI.childProcess.spawn('powershell.exe', ['-NoProfile','-NonInteractive','-ExecutionPolicy','Bypass','-EncodedCommand', psEnc(ltScript(n))]); }
-  catch(e){ LT.state='COULD NOT START POWERSHELL'; return; }
+  try { p = desk.os && desk.os!=='win32' ? wsSpawn('ws'+n+'.blitzortung.org', '/', '{"a":111}') : DESKAPI.childProcess.spawn('powershell.exe', ['-NoProfile','-NonInteractive','-ExecutionPolicy','Bypass','-EncodedCommand', psEnc(ltScript(n))]); }
+  catch(e){ LT.state='COULD NOT START THE STREAM PROGRAM'; return; }
   LT.proc=p;
   p.stdout.on('data', c=>{ if (gen!==LT.gen) return; buf+=c; let i; while ((i=buf.indexOf('\n'))>=0){ const line=buf.slice(0,i).trim(); buf=buf.slice(i+1); if (line) ltLine(line); } });
   p.stderr.on('data', ()=>{}); p.on('error', ()=>end()); p.on('close', ()=>end()); p.on('exit', ()=>setTimeout(end, 400));
@@ -5007,7 +5320,7 @@ function gdelt(u, sec=25){
       let last=0; try { last=+localStorage.getItem('aegis.gdLast')||0; } catch(e){}
       const w=Math.min(6500-(Date.now()-last), 6500); if (w>0) await new Promise(r=>setTimeout(r, w));
       try { localStorage.setItem('aegis.gdLast', String(Date.now())); } catch(e){}
-      try { return await getJx(u, sec); }
+      try { return await Promise.race([getJx(u, sec), new Promise((_, rej)=>setTimeout(()=>rej(new Error('TIMED OUT AFTER '+(sec+20)+' S')), (sec+20)*1000))]); }
       catch(e){ const m=String((e && e.message) || e); if (!/429/.test(m) || a>=2) throw e; await new Promise(r=>setTimeout(r, a ? 45e3 : 15e3)); }
     } };
   const p=_gdQ.then(run, run); _gdQ=p.catch(()=>{}); return p;
@@ -5030,6 +5343,44 @@ const SAT_OWNER = { US:'UNITED STATES', CIS:'RUSSIA / FORMER USSR', PRC:'CHINA',
 const SAT_SITE = { AFETR:'CAPE CANAVERAL / KENNEDY, FLORIDA', AFWTR:'VANDENBERG, CALIFORNIA', TYMSC:'BAIKONUR, KAZAKHSTAN', PKMTR:'PLESETSK, RUSSIA', JSC:'JIUQUAN, CHINA', TSC:'TAIYUAN, CHINA', XSC:'XICHANG, CHINA', WSC:'WENCHANG, CHINA', FRGUI:'KOUROU, FRENCH GUIANA', SRILR:'SRIHARIKOTA, INDIA', TNSTA:'TANEGASHIMA, JAPAN', KSCUT:'UCHINOURA, JAPAN', KYMSC:'KAPUSTIN YAR, RUSSIA', VOSTO:'VOSTOCHNY, RUSSIA', RLLB:'MAHIA, NEW ZEALAND (ROCKET LAB)', WLPIS:'WALLOPS, VIRGINIA', WRAS:'WALLOPS, VIRGINIA', YAVNE:'PALMACHIM, ISRAEL', NSC:'NARO, SOUTH KOREA', SEAL:'SEA LAUNCH (PACIFIC)', DLS:'DOMBAROVSKY, RUSSIA', SVOBO:'SVOBODNY, RUSSIA', YSLA:'YELLOW SEA (CHINA, FROM A SHIP)', SEMLS:'SEMNAN, IRAN', SMTS:'SHAHROUD, IRAN', OREN:'YASNY, RUSSIA', KWAJ:'KWAJALEIN ATOLL', SNMLP:'SAN MARCO, KENYA', ERAS:'AIR LAUNCH (PEGASUS)', TTMTR:'TAIYUAN, CHINA', SADOL:'SUBMARINE LAUNCH (BARENTS SEA)', HGSTR:'HAMMAGUIR, ALGERIA', WOMRA:'WOOMERA, AUSTRALIA', PLMSC:'PLESETSK, RUSSIA', SUBL:'SUBMARINE LAUNCH' };
 const SAT_OPS = { '+':'WORKING', '-':'NOT WORKING', P:'PARTLY WORKING', B:'BACKUP', S:'SPARE', X:'EXTENDED MISSION', D:'DECAYED', '?':'STATUS UNKNOWN' };
 const SHIP_PFX = /^(USS|USNS|USCGC|HMS|HMAS|HMCS|HMNZS|HNLMS|FS|INS|JS|ROKS|TCG|ITS|ESPS|HDMS|KNM|HSWMS|BNS|RFS|PLANS|CNS|NRP|ARC|ARM|BAP)\s/;
+/* ---- vessel details: Open Waters particulars and 24 h track, Wikidata record and photo, voyage worked out from AIS ---- */
+const OW_UA = 'AEGIS-desktop/1.0 (personal use; https://claude.ai/artifact/9MKDLaBcYZxYVnEAAzHLFR)';
+const owHdr = ()=>Object.assign({ 'User-Agent':OW_UA, 'Accept':'application/json' }, ais.key ? { 'Authorization':'Bearer '+ais.key } : {});
+function owVessel(mmsi){ const m=String(mmsi).padStart(9,'0'); return cached('owv:'+m, 30*60e3, ()=>deskJSON('https://ais.openwaters.io/v1/vessels/'+m, 25, owHdr())); }
+function owTrack(mmsi){ const m=String(mmsi).padStart(9,'0');
+  return cached('owt:'+m, 5*60e3, async()=>{ const d=await deskJSON('https://ais.openwaters.io/v1/vessels/'+m+'/track?interval=5m', 30, owHdr());
+    const g=d && d.geometry; if (!g || g.type!=='LineString') return null; const P=d.properties||{}, T=(P.times||[]).map(t=>typeof t==='number' ? (t<1e12 ? t*1000 : t) : Date.parse(t)), S=P.sog||[];
+    const pts=g.coordinates.map(c=>[c[1], c[0]]); let km=0, mov=0, stopH=0, stops=0, inStop=false, gaps=0, max=0, lastStop=null;
+    let sv=0, sn=0;
+    for (let i=1;i<pts.length;i++){ const d1=gcKm(pts[i-1][0],pts[i-1][1],pts[i][0],pts[i][1]), dt=(T[i]-T[i-1])/3600e3; if (!(dt>0)) continue; if (dt>1) gaps++;
+      km+=d1; const v=S[i]!=null ? +S[i] : d1/1.852/dt; if (v>max && v<60) max=v;
+      if (v<0.7){ stopH+=dt; if (!inStop){ stops++; inStop=true; } lastStop=pts[i]; } else { inStop=false; mov+=dt; if (S[i]!=null){ sv+=+S[i]; sn++; } } }
+    const last=pts[pts.length-1]; return { pts, km, hrsMoving:mov, hrsStopped:stopH, stops, lastStop, gaps, max, avg: sn ? sv/sn : mov>0 ? km/1.852/mov : 0, straight:gcKm(pts[0][0],pts[0][1],last[0],last[1]) }; }); }
+function wdShip(imo, mmsi){
+  const key = imo ? 'imo:'+imo : 'mmsi:'+mmsi;
+  return cached('wd:'+key, 24*3600e3, async()=>{
+    const by = imo ? `?s wdt:P458 "${String(imo).replace(/\D/g,'')}".` : `?s wdt:P587 "${String(mmsi).replace(/\D/g,'')}".`;
+    const q=`SELECT ?s ?sLabel ?img ?kindLabel ?clsLabel ?ownerLabel ?operatorLabel ?builderLabel ?inc ?svc ?gt ?portLabel ?regLabel ?article WHERE { ${by}
+      OPTIONAL{?s wdt:P18 ?img} OPTIONAL{?s wdt:P31 ?kind} OPTIONAL{?s wdt:P289 ?cls} OPTIONAL{?s wdt:P127 ?owner} OPTIONAL{?s wdt:P137 ?operator} OPTIONAL{?s wdt:P176 ?builder}
+      OPTIONAL{?s wdt:P571 ?inc} OPTIONAL{?s wdt:P729 ?svc} OPTIONAL{?s wdt:P1093 ?gt} OPTIONAL{?s wdt:P504 ?port} OPTIONAL{?s wdt:P8047 ?reg}
+      OPTIONAL{?article schema:about ?s; schema:isPartOf <https://en.wikipedia.org/>}
+      SERVICE wikibase:label { bd:serviceParam wikibase:language "en". } } LIMIT 1`;
+    const d=await deskJSON('https://query.wikidata.org/sparql?format=json&query='+encodeURIComponent(q), 30, { 'User-Agent':OW_UA, 'Accept':'application/sparql-results+json' });
+    const b=d && d.results && d.results.bindings && d.results.bindings[0]; if (!b) return null; const v=k=>b[k] && b[k].value;
+    const yr=x=>x ? String(x).slice(0,4) : '';
+    return { label:v('sLabel'), kind:v('kindLabel'), cls:v('clsLabel'), owner:v('ownerLabel'), operator:v('operatorLabel'), builder:v('builderLabel'),
+      built:[yr(v('inc')), yr(v('svc'))].filter(Boolean).join(' / '), gt:v('gt'), port:v('portLabel'), reg:v('regLabel'), article:v('article'),
+      img: v('img') ? v('img').replace(/^http:/,'https:') + '?width=480' : null, by: imo ? 'IMO '+imo : 'MMSI '+mmsi }; }); }
+function shipVoyage(o){   // worked out here from what the ship itself broadcasts
+  const rows=[];
+  const d=String(o.dest||'').trim().toUpperCase(), lc=/^([A-Z]{2})[\s\-]?([A-Z2-9]{3})$/.exec(d);
+  if (lc){ let cn=''; try { cn=new Intl.DisplayNames(['en'], { type:'region' }).of(lc[1])||''; } catch(e){} if (cn && cn!==lc[1]) rows.push(infoRow('DESTINATION CODE', `${esc(lc[1]+lc[2])} · A PORT IN ${esc(cn.toUpperCase())} (UN/LOCODE)`)); }
+  const m=/^(\d\d)-(\d\d) (\d\d):(\d\d)Z$/.exec(o.eta||'');
+  if (m){ const now=new Date(); let t=Date.UTC(now.getUTCFullYear(), +m[1]-1, +m[2], +m[3], +m[4]); if (t < Date.now()-200*86400e3) t=Date.UTC(now.getUTCFullYear()+1, +m[1]-1, +m[2], +m[3], +m[4]);
+    const h=(t-Date.now())/3600e3; rows.push(infoRow('ETA', h>0 ? `IN ${h<48 ? h.toFixed(1)+' H' : (h/24).toFixed(1)+' DAYS'} · AS ENTERED BY THE CREW` : `${(-h<48 ? (-h).toFixed(1)+' H' : (-h/24).toFixed(1)+' DAYS')} AGO · NOT UPDATED BY THE CREW`)); }
+  if (o.dr && o.len) rows.push(infoRow('LOADING', o.dr >= o.len*0.055 ? 'DEEP IN THE WATER: PROBABLY LADEN' : o.dr <= o.len*0.035 ? 'HIGH IN THE WATER: PROBABLY IN BALLAST (EMPTY)' : 'PART LOADED (ROUGH GUESS FROM DRAUGHT)'));
+  return rows.length ? `<div class="iwH" style="margin:4px 0 2px">VOYAGE (FROM ITS OWN AIS)</div>${rows.join('')}` : '';
+}
 var infoFor = null;
 const infoRow = (k, v)=>`<div><small>${k}</small> ${v}</div>`;
 async function showInfo(o){
@@ -5067,17 +5418,47 @@ async function showInfo(o){
     put(h);
   } else if (o.kind==='sea' && o.mmsi){
     const mm=encodeURIComponent(o.mmsi), L=(u,t)=>`<a href="${u}" target="_blank" rel="noopener noreferrer">${t} ↗</a>`;
-    put(`<div>${L('https://www.marinetraffic.com/en/ais/details/ships/mmsi:'+mm, 'MARINETRAFFIC')} · ${L('https://www.vesselfinder.com/vessels/details/'+(o.imo ? encodeURIComponent(o.imo) : mm), 'VESSELFINDER')} · ${L('https://www.myshiptracking.com/vessels/mmsi-'+mm, 'MYSHIPTRACKING')}</div><div style="color:#4f8a68;white-space:normal">PHOTOS, BUILD YEAR, OWNER AND PORT CALLS ARE ON THESE SITES (FREE TO VIEW; THERE IS NO FREE FEED TO SHOW THEM HERE)</div>`);
-    if (o.vtype==='MILITARY' || SHIP_PFX.test(o.name||'')){
-      const w=await wikiFind(o.name+' ship'); if (infoFor!==o || !w) return;
-      const u=await img(safeUrl(w.img)); if (infoFor!==o) return;
-      box.insertAdjacentHTML('afterbegin', (u ? `<img src="${esc(u)}" alt="">` : '') + `<div style="white-space:normal">${esc(cut(w.text, 260))}</div><div style="color:#4f8a68">${safeUrl(w.url) ? `<a href="${esc(w.url)}" target="_blank" rel="noopener noreferrer">WIKIPEDIA: ${esc(w.title)} ↗</a> · ` : ''}BEST MATCH BY NAME: CHECK IT IS THIS SHIP</div>`);
-    }
+    const links=`<div>${L('https://www.marinetraffic.com/en/ais/details/ships/mmsi:'+mm, 'MARINETRAFFIC')} · ${L('https://www.vesselfinder.com/vessels/details/'+(o.imo ? encodeURIComponent(o.imo) : mm), 'VESSELFINDER')} · ${L('https://www.myshiptracking.com/vessels/mmsi-'+mm, 'MYSHIPTRACKING')} · ${L('https://www.opensanctions.org/search/?q='+encodeURIComponent(o.imo ? 'IMO'+o.imo : (o.name||o.mmsi)), 'SANCTIONS CHECK')}</div>`;
+    const voy=shipVoyage(o);
+    put(voy + links + (DESK ? '<div style="color:#4f8a68">LOOKING UP THIS VESSEL…</div>' : ''));
+    if (!DESK) return;
+    const [ow, tr, wd] = await Promise.all([owVessel(o.mmsi).catch(()=>null), owTrack(o.mmsi).catch(()=>null), wdShip(o.imo, o.mmsi).catch(()=>null)]);
+    if (infoFor!==o) return;
+    let h='', pic=null;
+    if (wd){ pic = wd.img ? await img(safeUrl(wd.img)) : null; if (infoFor!==o) return;
+      if (pic) h += `<img src="${esc(pic)}" alt=""><div style="color:#4f8a68">PHOTO: WIKIMEDIA COMMONS · THIS SHIP, NOT A LIVE IMAGE</div>`;
+      h += (wd.label ? infoRow('KNOWN AS', esc(String(wd.label).toUpperCase())) : '')
+        + (wd.kind ? infoRow('KIND', esc(String(wd.kind).toUpperCase()) + (wd.cls ? ' · '+esc(String(wd.cls).toUpperCase()) : '')) : '')
+        + (wd.owner ? infoRow('OWNER', esc(String(wd.owner).toUpperCase())) : '') + (wd.operator ? infoRow('OPERATOR', esc(String(wd.operator).toUpperCase())) : '')
+        + (wd.builder ? infoRow('BUILT BY', esc(String(wd.builder).toUpperCase())) : '') + (wd.built ? infoRow('BUILT / IN SERVICE', esc(wd.built)) : '')
+        + (wd.gt ? infoRow('GROSS TONNAGE', esc(Math.round(+wd.gt).toLocaleString())) : '') + (wd.port ? infoRow('HOME PORT', esc(String(wd.port).toUpperCase())) : '')
+        + (wd.reg ? infoRow('REGISTERED IN', esc(String(wd.reg).toUpperCase())) : '')
+        + `<div style="color:#4f8a68">${wd.article ? `<a href="${esc(wd.article)}" target="_blank" rel="noopener noreferrer">WIKIPEDIA ↗</a> · ` : ''}RECORD: WIKIDATA (MATCHED BY ${wd.by})</div>`; }
+    if (ow){ const P=ow.properties||{}, part=P.particulars||{}, rows=[];
+      const fmtK=k=>String(k).replace(/[_-]+/g,' ').replace(/([a-z])([A-Z])/g,'$1 $2').toUpperCase();
+      const val=v=>Array.isArray(v) ? v.filter(x=>x!=null && typeof x!=='object').join(', ') : v && typeof v==='object' ? Object.entries(v).filter(([,x])=>x!=null && typeof x!=='object').map(([k2,x])=>fmtK(k2)+' '+x).join(' · ') : v;
+      for (const [k,v] of Object.entries(part)){ const t=val(v); if (t==null || t==='' || /^(mmsi|name)$/i.test(k)) continue; rows.push(infoRow(esc(fmtK(k)), esc(cut(String(t).toUpperCase(), 90)))); }
+      const fs=ow.first_seen || P.first_seen;
+      if (fs) rows.push(infoRow('FIRST HEARD BY OPEN WATERS', esc(utcTxt(Date.parse(fs)||fs))));
+      const src=P.sources ? (Array.isArray(P.sources) ? P.sources : Object.values(P.sources)).map(x=>x && (x.credit||x.name)).filter(Boolean) : [];
+      if (rows.length) h += `<div class="iwH" style="margin:4px 0 2px">REGISTERED PARTICULARS</div>` + rows.join('') + `<div style="color:#4f8a68">SOURCE: OPEN WATERS AIS${src.length ? ' · '+esc(cut(src.join(', ').toUpperCase(), 120)) : ''}</div>`; }
+    if (tr && tr.pts.length>1){ o.hist=tr.pts; if (state.selected===o) buildTrail();
+      h += `<div class="iwH" style="margin:4px 0 2px">LAST 24 HOURS</div>`
+        + infoRow('SAILED', `${uDist(tr.km)} · ${tr.hrsMoving.toFixed(1)} H UNDER WAY · AVERAGE ${uSpdKt(tr.avg)} WHILE MOVING · TOP ${uSpdKt(tr.max)}`)
+        + infoRow('STOPPED', tr.stops ? `${tr.stops} TIME${tr.stops>1?'S':''} · ${tr.hrsStopped.toFixed(1)} H IN TOTAL${tr.lastStop ? ' · LAST AT '+esc(regionOf(tr.lastStop[0], tr.lastStop[1])||'SEA') : ''}` : 'NOT AT ALL')
+        + infoRow('FROM', `${esc(regionOf(tr.pts[0][0], tr.pts[0][1])||'—')} · ${uDist(tr.straight)} IN A STRAIGHT LINE FROM HERE`)
+        + `<div style="color:#4f8a68">TRACK: OPEN WATERS AIS · DRAWN ON THE GLOBE${tr.gaps ? ` · ${tr.gaps} GAP${tr.gaps>1?'S':''} OVER 1 H (OUT OF RECEIVER RANGE OR AIS OFF)` : ''}</div>`; }
+    if (!wd && (o.vtype==='MILITARY' || SHIP_PFX.test(o.name||''))){
+      const w=await wikiFind(o.name+' ship'); if (infoFor!==o) return;
+      if (w){ const u=await img(safeUrl(w.img)); if (infoFor!==o) return;
+        h = (u ? `<img src="${esc(u)}" alt="">` : '') + `<div style="white-space:normal">${esc(cut(w.text, 260))}</div><div style="color:#4f8a68">${safeUrl(w.url) ? `<a href="${esc(w.url)}" target="_blank" rel="noopener noreferrer">WIKIPEDIA: ${esc(w.title)} ↗</a> · ` : ''}BEST MATCH BY NAME: CHECK IT IS THIS SHIP</div>` + h; } }
+    if (!h) h = '<div style="color:#4f8a68;white-space:normal">NO REGISTRY RECORD OR PHOTO FOUND FOR THIS VESSEL. THE SITES ABOVE MAY HAVE MORE.</div>';
+    put(h + voy + links);
   }
 }
 
 /* ---- Life Flight: an air ambulance passing near home ---- */
-var LF = { on: localStorage.getItem('aegis.lf')!=='0', speak: localStorage.getItem('aegis.lfSpeak')!=='0', km: +(localStorage.getItem('aegis.lfKm')||15), seen:new Map(), busy:new Set(), last:'' };
+var LF = { on: localStorage.getItem('aegis.lf')!=='0', speak: localStorage.getItem('aegis.lfSpeak')!=='0', km: +(localStorage.getItem('aegis.lfKm')||10), seen:new Map(), busy:new Set(), last:'' };
 const LF_R = [5,10,15,25,40];
 const HELI_RX = /^(EC\d\d|H1\d\d|H160|AS\d\w|AS3B|B06|B06T|B05|B105|BK17|B212|B222|B230|B407|B412|B427|B429|B430|B505|A109|A119|A139|A169|A189|AW09|S76|S92|R22|R44|R66|MD\d\d\w?|EXPL|UH1|H60|H500|EN28|EN48)$/;
 const MED_OWNER_RX = /(AIR METHODS|PHI (AIR MEDICAL|HEALTH|INC)|MED[- ]?TRANS|LIFE ?FLIGHT|LIFE ?NET|LIFE ?STAR|LIFE ?LINE|LIFE ?GUARD|AIR ?EVAC|AIRMED|AIR MEDICAL|MEDICAL|MEDEVAC|MED ?FLIGHT|MEDFLIGHT|CARE ?FLIGHT|CAREFLITE|HOSPITAL|HEALTH ?(SYSTEM|CARE|SERVICES)|MERCY|REACH AIR|GUARDIAN FLIGHT|AEROCARE|AIR AMBULANCE|ANGEL ?(MED|FLIGHT)|STAT ?MEDEVAC|AIR ?LIFE|AIRLIFE|CHILDREN'?S)/;
@@ -5234,12 +5615,45 @@ async function pollCams(){
   const cv=viewGround(), la=vecLat(cv), lo=wrapLon(vecLon(cv)-(state.gmst||0)/DEG), r=Math.round(clamp(alt*RE*0.9, 10, 250)), key=`${la.toFixed(1)},${lo.toFixed(1)},${r}`;
   if (key===CAM.at && Date.now()-CAM.t < 8*60e3) return;
   CAM.busy=true;
-  try { const d=await getJx(`https://api.windy.com/webcams/api/v3/webcams?nearby=${la.toFixed(3)},${lo.toFixed(3)},${r}&limit=50&include=location,images,urls`, 20, { 'x-windy-api-key':CAM.key });
-    CAM.list=(d.webcams||[]).filter(w=>w.location).map(w=>({ id:w.webcamId, title:String(w.title||'WEBCAM').toUpperCase(), lat:+w.location.latitude, lon:+w.location.longitude,
+  try { const d=await getJx(`https://api.windy.com/webcams/api/v3/webcams?nearby=${la.toFixed(3)},${lo.toFixed(3)},${r}&limit=50&lang=en&include=location,images,urls`, 20, { 'x-windy-api-key':CAM.key });
+    CAM.list=(d.webcams||[]).filter(w=>w.location).map(w=>({ id:w.webcamId, raw:String(w.title||''), title:String(w.title||'WEBCAM').toUpperCase(), lat:+w.location.latitude, lon:+w.location.longitude,
       city:String(w.location.city||'').toUpperCase(), country:String(w.location.country||'').toUpperCase(), img:((w.images||{}).current||{}).preview||null, page:(w.urls||{}).detail||null }));
-    CAM.st=`${CAM.list.length} NEAR THE VIEW · WINDY.COM`;
+    CAM.st=`${CAM.list.length} NEAR THE VIEW · WINDY.COM`; trCams(CAM.list).catch(()=>{});
   } catch(e){ CAM.st = /40[13]/.test(String(e && e.message)) ? 'WINDY REFUSED THE KEY' : 'UNAVAILABLE'; }
   CAM.at=key; CAM.t=Date.now(); CAM.busy=false;
+}
+/* ---- translation: webcam names in other languages are shown in English. Google's free web endpoint first, Claude (quick tier) as the fallback for non-Latin scripts; results kept on this computer so each name is translated once ---- */
+var TR = { c:{}, busy:false, gFail:0, gOff:0 };
+try { TR.c = JSON.parse(localStorage.getItem('aegis.tr')||'{}') || {}; } catch(e){ TR.c={}; }
+const trClean = s => String(s||'').replace(/[\u0000-\u001f\u007f<>]/g,' ').replace(/\s+/g,' ').trim().slice(0,160);
+const trForeignScript = s => /[^\u0000-ɏḀ-ỿ -⁯₠-⃏℀-↏]/.test(s);
+function trSave(){ try { const k=Object.keys(TR.c); if (k.length>3000) for (const x of k.slice(0, k.length-3000)) delete TR.c[x]; localStorage.setItem('aegis.tr', JSON.stringify(TR.c)); } catch(e){} }
+async function trGoogle(s){
+  const d=await getJx('https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=en&dt=t&q='+encodeURIComponent(s), 12);
+  const t=Array.isArray(d) && Array.isArray(d[0]) ? d[0].map(x=>(x && typeof x[0]==='string') ? x[0] : '').join('') : '';
+  return { t:trClean(t), lang:String((d && d[2]) || '').slice(0,8) };
+}
+async function trClaude(list){
+  const s=await aiS(); if (!s) return {};
+  const v=await s.json('Translate each of these webcam names into short plain English. Keep proper names (towns, streets, landmarks) recognisable, transliterated where needed. Return JSON only: {"items":[{"i":0,"en":"...","lang":"ISO 639-1 code of the original"}]}\n'+JSON.stringify(list.map((t,i)=>({ i, t }))), { cache:false, modelTier:'quick' });
+  const out={}; for (const it of (v && v.items) || []){ const i=+it.i; if (list[i]!=null && it.en) out[list[i]]={ t:trClean(it.en), lang:String(it.lang||'').slice(0,8) }; } return out;
+}
+async function trCams(list){
+  const todo=[...new Set(list.map(w=>w.raw).filter(s=>s && s.trim() && !TR.c[s]))];
+  if (todo.length && !TR.busy){ TR.busy=true; const miss=[];
+    try {
+      const useG = Date.now() > TR.gOff;
+      for (let i=0; i<todo.length; i+=4) await Promise.all(todo.slice(i, i+4).map(async s=>{
+        if (!useG || Date.now() < TR.gOff){ miss.push(s); return; }
+        try { const r=await trGoogle(s); if (r.t){ TR.c[s]=r; TR.gFail=0; } else miss.push(s); }
+        catch(e){ miss.push(s); if (++TR.gFail>=3) TR.gOff=Date.now()+30*60e3; } }));   // Google not answering: leave it alone for 30 min
+      const fx=miss.filter(trForeignScript).slice(0, 40);
+      if (fx.length){ try { Object.assign(TR.c, await trClaude(fx)); } catch(e){} }
+      trSave();
+    } finally { TR.busy=false; }
+  }
+  for (const w of list){ const r=TR.c[w.raw];
+    if (r && r.t && r.lang && !/^en\b/i.test(r.lang) && r.t.toUpperCase()!==w.raw.toUpperCase()){ w.title=r.t.toUpperCase(); w.orig=w.raw; w.lang=r.lang.toUpperCase(); } }
 }
 function wcSave(){
   const v=$('wcKey').value.trim(); if (v && !/^[A-Za-z0-9_-]{10,80}$/.test(v)){ $('wcStat').textContent='THAT DOES NOT LOOK LIKE A KEY'; return; }
@@ -5365,6 +5779,7 @@ function cardNew(m, row, L2){
     if (!it.imgU && !it.loading && it.img){ it.loading=true; (DESK ? deskImg(it.img) : Promise.resolve(it.img)).then(u=>{ it.imgU=u||null; if (card.m && card.m.item===it) renderCard(); }); }
     if (it.imgU) L2.push(`<div><img src="${esc(it.imgU)}" alt="" style="width:100%;max-height:240px;object-fit:cover"></div>`); else row('PICTURE', it.img ? 'LOADING…' : 'NO PREVIEW');
     row('PLACE', esc(`${it.city} ${it.country}`.trim() || regionOf(it.lat, it.lon)));
+    if (it.orig) row('ORIGINAL NAME', esc(`${it.orig} (${it.lang}) · MACHINE-TRANSLATED`));
     const pg=safeUrl(it.page); if (pg) L2.push(`<div><a href="${esc(pg)}" target="_blank" rel="noopener noreferrer">▶ OPEN THE LIVE VIEW / TIMELAPSE ON WINDY ↗</a></div>`);
     row('SOURCE', 'WINDY.COM WEBCAMS · THE PREVIEW IS A RECENT STILL');
   }
@@ -5496,7 +5911,7 @@ $('mrList').addEventListener('click', e=>{ const d=e.target.closest('[data-h]');
 setInterval(mrUI, 3000);
 
 /* ---- DRONE tab: can I fly here, how high, weather, low aircraft, TFRs (FAA UAS data, North Carolina / home or anywhere in the US) ---- */
-var DRN = { where: localStorage.getItem('aegis.drWhere')==='view' ? 'view' : 'home', lay:{ grid:1, nofly:1, cls:1, sua:0, rc:0 }, pt:null, wx:null, wxKey:'', wxT:0, t:0, open:false, busy:false, err:'' };
+var DRN = { where: localStorage.getItem('aegis.drWhere')==='view' ? 'view' : 'home', lay:{ grid:1, nofly:1, cls:1, sua:1, rc:0 }, pt:null, wx:null, wxKey:'', wxT:0, t:0, open:false, busy:false, err:'' };
 try { Object.assign(DRN.lay, JSON.parse(localStorage.getItem('aegis.drLay')||'{}')); } catch(e){}
 const FAA_GIS = 'https://services6.arcgis.com/ssFJjBXIUyZDrSYZ/arcgis/rest/services/';
 const DR_SRC = [ ['grid','FAA_UAS_FacilityMap_Data','1=1',0], ['nofly','DoD_Mar_13','1=1',0.0003], ['nofly','Part_Time_National_Security_UAS_Flight_Restrictions','1=1',0.0003],
@@ -5869,7 +6284,7 @@ const dirWord = az => ({N:'NORTH',NNE:'NORTH-NORTHEAST',NE:'NORTHEAST',ENE:'EAST
 const tPlus = s => `T+${Math.floor(s/60)}:${String(Math.round(s%60)).padStart(2,'0')}`;
 
 /* ---- 1 · can I see the launch from my yard? A typical ascent flown along the launch azimuth, checked against your horizon and the Sun ---- */
-var LV = { res:[], sel:null, sky:null, fired:new Set(), alerts: localStorage.getItem('aegis.lvAlert')!=='0', html:'', key:'' };
+var LV = { res:[], sel:null, sky:null, fired:new Set(), alerts: localStorage.getItem('aegis.lvAlert')==='1', html:'', key:'' };
 const LV_PROF = [[0,0,0],[30,2,0.3],[60,11,4],[90,25,18],[120,45,45],[155,68,90],[180,85,130],[240,115,250],[300,140,400],[360,160,600],[420,180,850],[480,200,1150],[540,210,1500]];   // Falcon 9-like: seconds, altitude km, downrange km
 function lvProf(t){ for (let i=1;i<LV_PROF.length;i++){ const a=LV_PROF[i-1], b=LV_PROF[i]; if (t<=b[0]){ const f=(t-a[0])/(b[0]-a[0]); return [a[1]+f*(b[1]-a[1]), a[2]+f*(b[2]-a[2])]; } } return LV_PROF[LV_PROF.length-1].slice(1); }
 function lvIncl(l){
@@ -6103,7 +6518,7 @@ function drawTransits(M){
 setInterval(()=>{ trRun(); if ($('left').dataset.tab==='space') trUI(); }, 20000);
 
 /* ---- 4 · what flew over my house: every aircraft that passes near home, kept on this computer, with a morning report ---- */
-var FLY = { on: localStorage.getItem('aegis.fly')!=='0', km:+(localStorage.getItem('aegis.flyKm')||5), per:localStorage.getItem('aegis.flyPer')||'night', map:false,
+var FLY = { on: localStorage.getItem('aegis.fly')!=='0', km:+(localStorage.getItem('aegis.flyKm')||5), per:localStorage.getItem('aegis.flyPer')||'night', map:true,
   log:[], cur:new Map(), dirty:false, html:'', rep:localStorage.getItem('aegis.flyRep')||'', elev:null, clr:0, msg:'' };
 try { FLY.log=JSON.parse(localStorage.getItem('aegis.flyLog')||'[]'); if (!Array.isArray(FLY.log)) FLY.log=[]; } catch(e){ FLY.log=[]; }
 try { const e=JSON.parse(localStorage.getItem('aegis.homeElev')||'null'); if (e && LU.home && e.k===LU.home.lat+','+LU.home.lon) FLY.elev=e.ft; } catch(e){}
@@ -6476,7 +6891,7 @@ function cardLaw(m, row, L2){
 
 setTimeout(()=>{ pollRoad(true); pollCrime(true); }, 10000);
 /* ==================== my scanner: calls recorded by SDRTrunk on this PC, tagged, played and watched for ==================== */
-var SD = { on: localStorage.getItem('aegis.sdOn')!=='0', auto: localStorage.getItem('aegis.sdAuto')==='1', dir: localStorage.getItem('aegis.sdDir') || '~/SDRTrunk/recordings',
+var SD = { on: localStorage.getItem('aegis.sdOn')!=='0', auto: localStorage.getItem('aegis.sdAuto')!=='0', dir: localStorage.getItem('aegis.sdDir') || '~/SDRTrunk/recordings',
   watch: localStorage.getItem('aegis.sdWatch') || '', calls:[], q:[], cur:null, audio:null, url:null, proc:null, gen:0, state:'OFF', html:'', fails:0, timer:0, n:0 };
 function sdScript(dir, back){
   const d=String(dir).replace(/'/g, "''");
@@ -6523,6 +6938,7 @@ async function sdNew(m){
   const c={ id:++SD.n, p:m.p, n:m.n, s:m.s, t:m.t, tg:'', from:'', sys:'', info:'', text:'', bytes:null, hit:false, played:false };
   try { const b=await DESKAPI.fs.readFile(c.p); c.bytes = b instanceof Uint8Array ? b : new Uint8Array(b); } catch(e){}
   sdMeta(c, c.bytes); const w=sdWords(); c.hit = !!w.length && w.some(x=>c.text.includes(x));
+  if (m.old){ c.played=true; c.hit=false; SD.calls.push(c); SD.calls.sort((a,b)=>b.t-a.t); if (SD.calls.length>300) SD.calls.length=300; sdUI(); return; }   // earlier calls: listed, never played or alerted
   SD.calls.unshift(c); if (SD.calls.length>300) SD.calls.length=300; for (const o of SD.calls.slice(60)) o.bytes=null;   // keep recent audio in memory, re-read older calls
   if (c.hit){ intelToast('#4f8cff', '📻', `SCANNER: ${cut(c.tg, 50)}`, `${c.from ? c.from+' · ' : ''}${c.sys ? c.sys+' · ' : ''}${luTime(c.t)} · matched your alert words`, null, null, ()=>sdPlay(c, true)); }
   if (SD.auto || c.hit){ if (c.hit) SD.q.unshift(c); else SD.q.push(c); if (SD.q.length>30) SD.q.length=30; if (!SD.cur) sdNextQ(); }
@@ -6538,10 +6954,38 @@ async function sdPlay(c, now){
   a.play().catch(()=>{ if (SD.audio===a){ c.err='PLAYBACK BLOCKED: CLICK ▶'; sdStopAudio(false); } }); sdUI();
 }
 function sdHalt(){ clearTimeout(SD.timer); SD.gen++; const p=SD.proc; SD.proc=null; if (p) try { p.kill(); } catch(e){} }
+// Mac and Linux: no PowerShell there, so the page itself looks in the recordings folder every 2 s
+function sdPoll(){
+  const gen=SD.gen, fs=DESKAPI.fs, back=(SD.calls.length ? 2 : 30)*60e3, since=Date.now()-back, known=new Set(), first={ v:true }, old=[];
+  let dir=String(SD.dir||'').trim(); SD.state='STARTING'; sdUI();
+  const walk=async(d, depth, out)=>{ let ents=[]; try { ents=await fs.readdir(d); } catch(e){ return; }
+    for (const e of ents){ const p=d.replace(/\/$/,'')+'/'+e.name;
+      if (e.isDirectory){ if (depth<3) await walk(p, depth+1, out); }
+      else if (/\.(mp3|wav)$/i.test(e.name)) out.push([p, e.name]); } };
+  const tick=async()=>{
+    if (gen!==SD.gen || !SD.on) return;
+    try {
+      if (!(await fs.exists(dir))){ if (SD.state!=='NO FOLDER YET'){ SD.state='NO FOLDER YET'; SD.path=dir; sdUI(); } }
+      else {
+        if (SD.state!=='WATCHING'){ SD.state='WATCHING'; SD.fails=0; try { SD.path=dir.startsWith('~') ? String(await DESKAPI.os.homedir()).replace(/\/$/,'')+dir.slice(1) : dir; } catch(e){ SD.path=dir; } sdUI(); }
+        const files=[]; await walk(dir, 0, files); const now=Date.now(), fresh=[];
+        for (const [p, n] of files){ if (known.has(p) || SD.calls.some(c=>c.p===p)) continue;
+          let st; try { st=await fs.stat(p); } catch(e){ continue; }
+          if (st.mtimeMs<=since){ known.add(p); if (first.v && !SD.calls.length) old.push({ p, n, s:st.size, t:Math.round(st.mtimeMs), old:true }); continue; }
+          if (now-st.mtimeMs<1500) continue;                           // SDRTrunk is still writing it
+          known.add(p); fresh.push({ p, n, s:st.size, t:Math.round(st.mtimeMs) }); }
+        if (old.length){ old.sort((a,b)=>b.t-a.t); for (const m of old.slice(0, 15)){ if (gen!==SD.gen) return; await sdNew(m); } old.length=0; }
+        fresh.sort((a,b)=>a.t-b.t); for (const m of fresh){ if (gen!==SD.gen) return; await sdNew(m); }
+      }
+    } catch(e){ console.warn('AEGIS scanner', e); }
+    first.v=false; if (gen===SD.gen && SD.on) SD.timer=setTimeout(tick, 2000);
+  };
+  tick();
+}
 function sdStart(){
   sdHalt(); if (!SD.on){ SD.state='OFF'; sdUI(); return; }
   if (!DESK || !DESKAPI || !DESKAPI.childProcess){ SD.state='NEEDS THE INSTALLED APP'; sdUI(); return; }
-  if (desk.os && desk.os!=='win32'){ SD.state='NEEDS WINDOWS'; sdUI(); return; }
+  if (desk.os && desk.os!=='win32'){ sdPoll(); return; }
   const gen=SD.gen; let p, buf='', ended=false; SD.state='STARTING';
   const end=()=>{ if (ended || gen!==SD.gen) return; ended=true; SD.proc=null; if (!SD.on) return; SD.fails++; SD.state='RESTARTING'; sdUI(); SD.timer=setTimeout(()=>{ if (SD.on) sdStart(); }, Math.min(120e3, 3e3*2**Math.min(SD.fails, 5))); };
   try { p=DESKAPI.childProcess.spawn('powershell.exe', ['-NoProfile','-NonInteractive','-ExecutionPolicy','Bypass','-EncodedCommand', psEnc(sdScript(SD.dir, SD.calls.length ? 2 : 30))]); }
@@ -6593,10 +7037,10 @@ const heliOf = o => o.cat==='A7' || HELI_RX.test(String(o.type||'').toUpperCase(
 /* ---- text alerts: phone push through ntfy (free, no account) or SMS through your Twilio account ---- */
 const TX_CATS = [ ['intel','INDICATORS AND WARNINGS (OUTAGES, SECURITY, CRIME TRENDS)', /^INDICATOR/], ['storm','STORMS, TORNADO SIGNATURES, HAIL', /STORM|TORNAD|HAIL/], ['hsi','HOME SITUATION LEVEL CHANGES AND BRIEFS', /^SITUATION/], ['fusion','FUSED INCIDENTS NEAR HOME', /^INCIDENT/],
   ['le','POLICE AIRCRAFT CIRCLING, POLICE ACTIVITY', /CIRCLING|POLICE ACTIVITY/], ['scanner','SCANNER ALERT WORDS', /^SCANNER/], ['anom','UNUSUAL ACTIVITY', /^UNUSUAL/],
-  ['flood','FLOODING NEAR HOME', /FLOOD/], ['road','ROAD CLOSURES, ROUTE PROBLEMS', /ROAD CLOSED|^ROUTE/], ['lightning','LIGHTNING NEAR HOME', /LIGHTNING/], ['launch','VISIBLE LAUNCHES', /LAUNCH/], ['other','EVERYTHING ELSE', /./] ];
-var TX = { on: lsG('aegis.txOn','1')==='1', via: lsG('aegis.txVia','ntfy'), topic: lsG('aegis.txTopic',''), tw: lsJ('aegis.txTw', {}), cats: new Set(lsJ('aegis.txCats', ['storm','hsi','fusion','le','scanner','flood'])),
-  quiet: lsG('aegis.txQuiet','0')==='1', km: +lsG('aegis.txKm','80'), skip:0, last:{}, day:'', n:0, log:[], html:'', msg:'' };
-const TX_HOMEONLY = new Set(['hsi','scanner','fusion','le','road','flood','lightning']);   // these alerts are about home by design
+  ['aurora','AURORA VISIBLE FROM HOME', /^AURORA/], ['flood','FLOODING NEAR HOME', /FLOOD/], ['road','ROAD CLOSURES, ROUTE PROBLEMS', /ROAD CLOSED|^ROUTE/], ['lightning','LIGHTNING NEAR HOME', /LIGHTNING/], ['launch','VISIBLE LAUNCHES', /LAUNCH/], ['other','EVERYTHING ELSE', /./] ];
+var TX = { on: lsG('aegis.txOn','0')==='1', via: lsG('aegis.txVia','ntfy'), topic: lsG('aegis.txTopic',''), tw: lsJ('aegis.txTw', {}), cats: new Set(lsJ('aegis.txCats', ['storm','hsi','fusion','le','scanner','flood'])),
+  quiet: lsG('aegis.txQuiet','1')==='1', km: +lsG('aegis.txKm','80'), skip:0, last:{}, day:'', n:0, log:[], html:'', msg:'' };
+const TX_HOMEONLY = new Set(['aurora','hsi','scanner','fusion','le','road','flood','lightning']);   // these alerts are about home by design
 function txInArea(k, lat, lon, scope, T){   // only alerts for the area around home become texts (0 = anywhere)
   if (!TX.km) return true; const H=LU.home; if (!H) return false;
   if (!scope && /\bHOME\b|YOUR HOUSE/.test(T||'')) return true;   // built for home: a storm heading for home, fire or lightning near home
@@ -6605,6 +7049,7 @@ function txInArea(k, lat, lon, scope, T){   // only alerts for the area around h
   return TX_HOMEONLY.has(k);
 }
 if (lsG('aegis.txIntel','')!=='1'){ TX.cats.add('intel'); lsS('aegis.txCats', [...TX.cats]); lsS('aegis.txIntel', '1'); }
+if (lsG('aegis.txAurora','')!=='1'){ TX.cats.add('aurora'); lsS('aegis.txCats', [...TX.cats]); lsS('aegis.txAurora', '1'); }
 if (!TX.topic){ const a=new Uint8Array(10); crypto.getRandomValues(a); TX.topic='aegis-'+[...a].map(b=>(b%36).toString(36)).join(''); lsS('aegis.txTopic', TX.topic); }
 function txCat(title){ for (const [k,,rx] of TX_CATS) if (rx.test(title)) return k; return 'other'; }
 function txHook(col, icon, title, detail, lat, lon, scope){
@@ -7431,7 +7876,7 @@ document.querySelectorAll('[data-ctryclr]').forEach(b=>b.addEventListener('click
 
 /* ==================== admin: settings and housekeeping shared by every module ==================== */
 const adminOpen = ()=>$('left').dataset.tab==='admin';
-const AD_KEYS = [['SHIP FEED (AISSTREAM.IO)','aegis.aisKey','sea','aisKey'],['NC ROAD INCIDENTS (DRIVENC)','aegis.driveNcKey','local','rdKey'],['WEBCAMS (WINDY)','aegis.windyKey','intel','wcKey'],['MY SCANNER (SDRTRUNK FOLDER)','aegis.sdDir','local','sdDir'],['ABUSEIPDB (NETWORK EXPOSURE)','aegis.abuseKey','intel','netKey']];
+const AD_KEYS = [['SHIP FEED (OPEN WATERS AIS TOKEN)','aegis.aisKey','sea','aisKey'],['NC ROAD INCIDENTS (DRIVENC)','aegis.driveNcKey','local','rdKey'],['WEBCAMS (WINDY)','aegis.windyKey','intel','wcKey'],['MY SCANNER (SDRTRUNK FOLDER)','aegis.sdDir','local','sdDir'],['ABUSEIPDB (NETWORK EXPOSURE)','aegis.abuseKey','intel','netKey']];
 function adFeeds(){
   const R=[], ok=(n, good, txt)=>R.push([n, good, txt]), T=x=>String(x||'').toUpperCase();
   try { ok('AIRCRAFT', !airFeed.error, airFeed.error ? T(airFeed.error) : `${airs.filter(o=>o.live).length.toLocaleString()} LIVE`); } catch(e){}
@@ -7446,6 +7891,30 @@ function adFeeds(){
   try { for (const [n, s] of Object.entries(IW.src)) ok(n, s.ok!==false, s.ok ? 'OK · '+agoShort(s.t) : s.ok===false ? s.err : 'WAITING'); } catch(e){}
   return R;
 }
+/* ---- link and feed check: asks every outside address AEGIS uses or links to, from this computer ---- */
+const LINK_LIST = ["https://acleddata.com", "https://acleddata.com/dashboard/", "https://api.adsb.lol", "https://api.adsb.lol/v2/mil", "https://api.adsb.lol/v2/sqk/7500", "https://api.rainviewer.com/public/weather-maps.json", "https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations.json?type=waterlevels", "https://api.water.noaa.gov/nwps/v1/gauges", "https://api.weather.gov/alerts/active?status=actual&severity=Extreme,Severe", "https://api.windy.com/keys", "https://avherald.com/", "https://aviationweather.gov/api/data/isigmet?format=json&hazard=va", "https://cdn.jsdelivr.net/npm/satellite.js@7.2.0/+esm", "https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-50m.json", "https://celestrak.org/SOCRATES/sort-minRange.csv", "https://celestrak.org/satcat/records.php?GROUP=active&FORMAT=json", "https://communitycrimemap.com/", "https://corquaid.github.io/international-space-station-APIs/JSON/people-in-space.json", "https://data-ral.opendata.arcgis.com/", "https://data.charlottenc.gov/", "https://discordstatus.com", "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_week.geojson", "https://eonet.gsfc.nasa.gov/api/v3/events?status=open&days=30", "https://faa.maps.arcgis.com/apps/webappviewer/index.html?id=9c2e4406710048e19806ebf6a06754ad", "https://faadronezone-access.faa.gov/", "https://firms.modaps.eosdis.nasa.gov/data/active_fire/noaa-20-viirs-c2/csv/J1_VIIRS_C2_Global_24h.csv", "https://firms.modaps.eosdis.nasa.gov/map/#d:24hrs;@", "https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@500;700&display=swap", "https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi", "https://gis.charlottenc.gov/arcgis/rest/services/CMPD/CMPDIncidents/MapServer/0", "https://github.com/DSheirer/sdrtrunk/releases", "https://github.com/TrunkRecorder/trunk-recorder", "https://ioda.inetintel.cc.gatech.edu/", "https://ipapi.co/json/", "https://isc.sans.edu/rssfeed_full.xml", "https://liveuamap.com", "https://liveuamap.com/", "https://livewar3d.com", "https://ll.thespacedevs.com/2.3.0/launches/upcoming/?limit=25&mode=detailed&format=json", "https://map.ocearch.org/api/v1/maps/3413/pois.geojson/?h=20", "https://meri.digitraffic.fi/api/ais/v1/locations", "https://meri.digitraffic.fi/api/ais/v1/vessels", "https://mesonet.agron.iastate.edu/geojson/nexrad_attr.geojson", "https://nasstatus.faa.gov/", "https://nasstatus.faa.gov/api/airport-status-information", "https://notams.aim.faa.gov/notamSearch/nsapp.html#/", "https://ntfy.sh/", "https://opendata.adsb.fi/api", "https://openmhz.com/systems", "https://opensky-network.org/api/states/all?extended=1", "https://openwaters.io/ais/token/", "https://plus.nasa.gov/", "https://portwatch.imf.org/", "https://radar.cloudflare.com/", "https://rammb-slider.cira.colostate.edu/?sat=himawari", "https://router.project-osrm.org", "https://scannerradio.app/", "https://services.arcgis.com/v400IkDOw1ad7Yad/arcgis/rest/services/Raleigh_Police_Incidents_Last_90_Days/FeatureServer/0", "https://services.swpc.noaa.gov/images/animations/suvi/primary/304/latest.png", "https://services.swpc.noaa.gov/json/goes/primary/xray-flares-latest.json", "https://services.swpc.noaa.gov/json/ovation_aurora_latest.json", "https://services.swpc.noaa.gov/json/planetary_k_index_1m.json", "https://services.swpc.noaa.gov/products/alerts.json", "https://services9.arcgis.com/weJ1QsnbMYJlCHdG/arcgis/rest/services/Daily_Chokepoints_Data/FeatureServer/0/query", "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/sf/schedule", "https://skyforcenow.com", "https://status.atlassian.com", "https://status.openai.com", "https://status.twilio.com", "https://status.zoom.us", "https://tfr.faa.gov/", "https://tfr.faa.gov/geoserver/TFR/ows?service=WFS&version=1.1.0&request=GetFeature&typeName=TFR:V_TFR_LOC&maxFeatures=2000&outputFormat=application/json&srsname=EPSG:4326", "https://tfr.faa.gov/tfrapi/getTfrList", "https://threejs.org/examples/textures/planets/earth_atmos_2048.jpg", "https://threejs.org/examples/textures/planets/earth_clouds_1024.png", "https://threejs.org/examples/textures/planets/earth_lights_2048.png", "https://threejs.org/examples/textures/planets/earth_specular_2048.jpg", "https://threejs.org/examples/textures/planets/moon_1024.jpg", "https://travel.state.gov/content/travel/en/traveladvisories/traveladvisories.html", "https://unpkg.com/three-globe@2.31.0/example/img/earth-blue-marble.jpg", "https://unpkg.com/three-globe@2.31.0/example/img/earth-night.jpg", "https://unpkg.com/three-globe@2.31.0/example/img/earth-water.png", "https://unpkg.com/world-atlas@2.0.2/countries-110m.json", "https://unpkg.com/world-atlas@2.0.2/countries-50m.json", "https://web.pulsepoint.org/", "https://worldview.earthdata.nasa.gov/", "https://www.cloudflarestatus.com", "https://www.crimemapping.com/", "https://www.defconlevel.com", "https://www.drivenc.gov/developers/doc", "https://www.faa.gov/uas/getting_started/b4ufly", "https://www.faa.gov/uas/getting_started/laanc", "https://www.flightradar24.com/", "https://www.gdacs.org/", "https://www.gdacs.org/gdacsapi/api/events/geteventlist/EVENTS4APP", "https://www.githubstatus.com", "https://www.liveatc.net/", "https://www.mapotic.com/api/v1/maps/3413/pois.geojson/?h=20", "https://www.metoc.navy.mil/jtwc/jtwc.html", "https://www.ncdot.gov/divisions/aviation/uas/", "https://www.ndbc.noaa.gov/data/latest_obs/latest_obs.txt", "https://www.nhc.noaa.gov/", "https://www.radioreference.com/db/browse/stid/37", "https://www.readync.gov/", "https://www.redditstatus.com", "https://www.star.nesdis.noaa.gov/GOES/fulldisk.php?sat=G18", "https://www.star.nesdis.noaa.gov/GOES/fulldisk.php?sat=G19", "https://www.tsunami.gov/events/xml/PAAQAtom.xml", "https://www.tsunami.gov/events/xml/PHEBAtom.xml", "https://www.twilio.com/", "https://www.youtube.com/@sen/streams", "https://zadig.akeo.ie/"];
+const LK = { busy:false, done:0, res:[], t:0 };
+function lkClass(c){ return c>=200 && c<400 ? ['OK','#7dffb0'] : (c===401||c===403||c===405||c===429||c===999) ? ['REFUSES AUTOMATED CHECKS · OPEN IT TO CONFIRM','#ffd84a'] : c===404||c===410 ? ['GONE (NOT FOUND)','#ff5a5a'] : c>=500 ? ['SERVER ERROR','#ff8c2e'] : ['NO ANSWER','#ff5a5a']; }
+async function linkCheck(){
+  if (LK.busy) return; if (!DESK){ intelToast('#ffb347','!','LINK CHECK NEEDS THE APP','Run it from the installed AEGIS app, which can reach every site.'); return; }
+  LK.busy=true; LK.done=0; LK.res=[]; adUI();
+  const nul = desk.os==='win32' ? 'NUL' : '/dev/null', urls=[...new Set([...LINK_LIST, ...[...document.querySelectorAll('a[href^="https://"]')].map(a=>a.href)])];
+  let i=0; const one=async()=>{ while (i<urls.length){ const u=urls[i++];
+    const r=await deskSpawn(['-s','-L','-o',nul,'-r','0-2047','--max-time','20','-A',DESK_UA,'-w','%{http_code}',u]);
+    const c=parseInt(String(r.out||'').trim().slice(-3),10)||0; LK.res.push({ u, c }); LK.done++; if (LK.done%8===0) adUI(); } };
+  await Promise.all([one(),one(),one(),one(),one(),one()]);
+  LK.busy=false; LK.t=Date.now(); LK.res.sort((a,b)=>(lkClass(a.c)[0]==='OK')-(lkClass(b.c)[0]==='OK') || a.u.localeCompare(b.u)); adUI();
+}
+function lkHTML(){
+  const net=Object.entries(self.DQNET||{}).sort((a,b)=>(b[1].fail/b[1].n)-(a[1].fail/a[1].n));
+  const feeds = net.length ? `<table class="iwT"><tr><th>SITE</th><th>ASKED</th><th>FAILED</th></tr>${net.slice(0,60).map(([h,x])=>`<tr><td>${esc(h)}</td><td>${x.n}</td><td style="color:${!x.fail ? '#7dffb0' : x.fail===x.n ? '#ff5a5a' : '#ffd84a'}">${x.fail}${x.fail===x.n ? ' · ALL' : ''}</td></tr>`).join('')}</table>` : '<div style="color:#4f8a68">NOTHING FETCHED YET THIS SESSION.</div>';
+  const bad=LK.res.filter(r=>lkClass(r.c)[0]!=='OK'), ok=LK.res.length-bad.length;
+  const lk = LK.busy ? `<div style="color:#ffd84a">CHECKING… ${LK.done} DONE</div>`
+    : LK.res.length ? `<div><b style="color:#7dffb0">${ok} OK</b> · <b style="color:${bad.length ? '#ffb347' : '#7dffb0'}">${bad.length} TO LOOK AT</b> · CHECKED ${utcTxt(LK.t)}</div>`
+      + (bad.length ? `<table class="iwT">${bad.map(r=>{ const k=lkClass(r.c); return `<tr><td style="word-break:break-all"><a href="${esc(r.u)}" target="_blank" rel="noopener noreferrer">${esc(cut(r.u.replace(/^https:\/\//,''), 60))}</a></td><td style="color:${k[1]}">${r.c||'—'} · ${k[0]}</td></tr>`; }).join('')}</table>` : '')
+    : '<div style="color:#4f8a68">ASKS EVERY OUTSIDE ADDRESS AEGIS USES OR LINKS TO, FROM THIS COMPUTER (ABOUT A MINUTE). ONLY THE FIRST 2 KB OF EACH IS DOWNLOADED.</div>';
+  return `<div class="iwH">LINK AND FEED CHECK</div><div class="warp"><button id="adLinks"${LK.busy ? ' disabled' : ''}>⟳ CHECK EVERY LINK AND FEED</button></div>${lk}<div class="iwH">FEEDS ASKED THIS SESSION</div>${feeds}`;
+}
 function adUI(){
   const el=$('adOut'); if (!el) return; const H=LU.home;
   $('adHome').innerHTML = H ? `⌂ <b>${esc(cut(String(H.name||'HOME').toUpperCase(), 48))}</b><br><span style="color:#6fae88">USED BY EVERY MODULE: SKY PASSES, OVERHEAD ALERTS, DRONES, ROADS, CRIME, SITUATION INDEX AND WARNINGS.</span>`
@@ -7456,8 +7925,8 @@ function adUI(){
   let bytes=0; try { for (let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if (k && k.startsWith('aegis.')) bytes+=k.length+(localStorage.getItem(k)||'').length; } } catch(e){}
   const cf=['air','sea','sat'].map(k=>`<div>${k==='air' ? 'AIRCRAFT' : k==='sea' ? 'VESSELS' : 'SATELLITES'}: <b style="color:${CTRY[k] ? '#3fd0ff' : '#a8b8a0'}">${CTRY[k] ? esc(ctryName(k, CTRY[k])) : 'ALL COUNTRIES'}</b>${CTRY[k] ? ` <button data-ctryclr2="${k}">SHOW ALL</button>` : ''}</div>`).join('');
   const h=`<div class="iwH" style="margin-top:0">COUNTRY FILTERS</div>${cf}<div class="iwH">API KEYS AND ACCOUNTS</div><table class="iwT"><tr><th>SERVICE</th><th>STATUS</th><th></th></tr>${kz}</table><div style="color:#4f8a68">KEYS STAY ON THIS COMPUTER. OPEN JUMPS TO WHERE EACH ONE IS ENTERED.</div>`
-    + `<div class="iwH">DATA FEEDS</div><table class="iwT">${F}</table>`
-    + `<div class="iwH">STORAGE ON THIS COMPUTER</div><div>${(bytes/1024).toFixed(0)} KB OF SETTINGS, LOGS AND LEARNED BASELINES.</div><div class="warp" style="margin-top:4px"><button id="adResetBase" title="The 'usual' levels for unusual activity, military flights and news coverage start learning again">FORGET LEARNED BASELINES</button><button id="adResetTl">CLEAR WARNING TIMELINE</button><button id="adSatOwn" title="Download the satellite owner list again">RELOAD SATELLITE OWNERS</button></div>`
+    + `<div class="iwH">DATA FEEDS</div><table class="iwT">${F}</table>` + lkHTML()
+    + `<div class="iwH">STORAGE ON THIS COMPUTER</div><div>${(bytes/1024).toFixed(0)} KB OF SETTINGS, LOGS AND LEARNED BASELINES.</div><div class="warp" style="margin-top:4px"><button id="adResetBase" title="The 'usual' levels for unusual activity, military flights and news coverage start learning again">FORGET LEARNED BASELINES</button><button id="adResetSw" title="Every layer, overlay and display switch goes back to how AEGIS ships; your home, watches, logs and keys are kept">RESET SWITCHES TO DEFAULTS</button><button id="adResetTl">CLEAR WARNING TIMELINE</button><button id="adSatOwn" title="Download the satellite owner list again">RELOAD SATELLITE OWNERS</button></div>`
     + `<div class="iwH">BACKUP</div><div class="warp"><button id="adBackup" title="Save every AEGIS setting, key, watch zone, log and learned baseline to one file">⤓ BACKUP SETTINGS</button><button id="adRestore" title="Load a backup file made with BACKUP SETTINGS">⤒ RESTORE SETTINGS</button><button id="adPaste" title="If choosing a file does not work here: open the backup file in a text editor, copy all of it and paste it in">PASTE A BACKUP</button></div>`
     + `<div style="color:#4f8a68">ONE FILE WITH YOUR HOME, KEYS, WATCH ZONES, ALERT SETTINGS, LOGS AND LEARNED BASELINES. IT INCLUDES YOUR API KEYS AND HOME LOCATION: KEEP IT PRIVATE (NOT IN A SHARED FOLDER OR EMAIL). RESTORING REPLACES THE MATCHING SETTINGS ON THIS COMPUTER, THEN RELOADS AEGIS.</div>${typeof BK!=='undefined' && BK.msg ? `<div style="color:${BK.err ? '#ff8c2e' : '#7dffb0'};margin-top:3px">${esc(BK.msg)}</div>` : ''}`
     + `<div class="iwH">PRIVACY</div><div style="color:#a8b8a0">YOUR HOME STAYS ON THIS COMPUTER. OUTSIDE SERVICES ONLY SEE ROUNDED POSITIONS (WEATHER AND AIR 2 DECIMALS, ROUTE STARTS 3, CRIME AREA ROUNDED), YOUR STATE NAME FOR NEWS, AND YOUR OWN TEXT-ALERT TOPIC OR TWILIO NUMBER. TEXTS NEVER INCLUDE YOUR ADDRESS OR COORDINATES.</div>`;
@@ -7472,6 +7941,9 @@ $('adOut').addEventListener('click', e=>{
   if (e.target.id==='adResetBase' && confirm('Forget the learned “usual” levels (unusual activity, military flights by region, news coverage)? They start learning again from now, so comparisons need about a week. Your flyover log and settings are kept.')){
     try { AN.s={}; AN.ev=[]; AN.cur=[]; lsS('aegis.anom', {}); lsS('aegis.anomEv', []); } catch(e){}
     try { IW.hist={}; IW.pl={}; lsS('aegis.iwHist', {}); lsS('aegis.iwPl', {}); } catch(e){} adUI(); return; }
+  if (e.target.id==='adLinks'){ linkCheck(); return; }
+  if (e.target.id==='adResetSw' && confirm('Put every layer, overlay and display switch back to its default? AEGIS reloads. Your home, watches, logs and keys are kept.')){
+    try { swLast = '\u0000'; localStorage.removeItem(SW_KEY); removeEventListener('pagehide', swSave); window.__swOff = true; } catch(e){} location.reload(); return; }
   if (e.target.id==='adResetTl' && confirm('Clear the indicators-and-warnings timeline and level history?')){ try { IW.tl=[]; IW.lvlLog=[]; IW.knownM={}; lsS('aegis.iwTl', []); lsS('aegis.iwLvl', []); lsS('aegis.iwKnown', {}); IW.html=''; } catch(e){} adUI(); return; }
   if (e.target.id==='adSatOwn'){ satOwnLoad(true); return; }
 });
@@ -8136,7 +8608,7 @@ async function abAsk(){
   if (AB.aiBusy || !AB.data) return; const s=await aiS(); if (!s){ AB.aiErr='CLAUDE SUMMARIES NEED THE CLAUDE APP.'; return abRender(); }
   AB.aiBusy=true; AB.aiErr=''; AB.tab='ov'; abRender(); const key=AB.key;
   const P=aiSys()+`\n\nWrite a short intelligence brief for ONE AREA from the facts below. Every number was counted by AEGIS from live feeds: do not invent numbers, and say when something is unknown. You may call get_activity_near for more detail on this area. Return JSON only, exactly:\n{"headline":"under 90 characters","summary":"3 to 5 sentences, most important first","notable":["up to 5 short items"],"watch":["up to 3 things to watch next"],"confidence":"HIGH, MEDIUM or LOW","why_confidence":"one sentence"}\n\nAREA FACTS:\n`+JSON.stringify(abFacts(AB.data));
-  try { let v; try { v=await s.json(P, { tools:AI_TOOLS, cache:false, modelTier:'default' }); } catch(e){ if (e && e.code) throw e; const r=await s(P, { tools:AI_TOOLS, cache:false, modelTier:'default' }); v=JSON.parse(String(r.text).replace(/^[^{]*/, '').replace(/[^}]*$/, '')); }
+  try { let v; try { v=await s.json(P, { tools:aiPick('', true), cache:false, modelTier:'default' }); } catch(e){ if (e && e.code) throw e; const r=await s(P, { tools:aiPick('', true), cache:false, modelTier:'default' }); v=JSON.parse(String(r.text).replace(/^[^{]*/, '').replace(/[^}]*$/, '')); }
     if (!v || !v.headline) throw new Error('EMPTY SUMMARY'); AB.ai={ ...v, t:Date.now(), key }; }
   catch(e){ AB.aiErr='SUMMARY FAILED: '+(typeof aiErrTxt==='function' ? aiErrTxt(e) : String((e && e.message) || e)); }
   AB.aiBusy=false; abRender();
@@ -8519,7 +8991,7 @@ function dqAir(o){
 function dqSea(o){
   const now=dqNow(), f=o.fix||{}, R={ kind:'SHIP', notes:[] };
   R.age=f.ts ? (now-f.ts)/1000 : null; R.ageLab='SINCE THE LAST AIS POSITION';
-  R.src = o.src==='aisstream' ? 'AISSTREAM.IO · TERRESTRIAL AIS' : o.src==='digitraffic' ? 'FINTRAFFIC DIGITRAFFIC · OPEN AIS' : o.src==='replay' ? 'RECORDED REPLAY' : 'AIS';
+  R.src = o.src==='aisstream' ? 'OPEN WATERS AIS' : o.src==='digitraffic' ? 'FINTRAFFIC DIGITRAFFIC · OPEN AIS' : o.src==='replay' ? 'RECORDED REPLAY' : 'AIS';
   R.ptype = `AIS CLASS ${o.cls||'?'} · THE SHIP'S OWN GNSS${o.raim===true ? ' · RAIM ON' : ''}`;
   if (o.pa===true){ R.pos=10; R.posB='AIS POSITION-ACCURACY FLAG HIGH: ≤10 M (DIFFERENTIAL GNSS)'; }
   else if (o.pa===false){ R.pos=30; R.typ=true; R.posB='AIS POSITION-ACCURACY FLAG LOW: MORE THAN 10 M (PLAIN GNSS, TYPICALLY 10–30 M; 30 M SHOWN)'; }
@@ -9338,7 +9810,7 @@ setTimeout(eyeTick, 40e3); setInterval(eyeTick, 10*60e3); setInterval(()=>{ if (
    Not a new data source -- the same World Imagery service the globe's own HI-RES IMAGERY layer already uses.
    Periodically asks Esri's own identify/metadata for the capture date at home and compares it with the last
    one seen, alerting (and texting, if that category is on) only when it actually changes. Purely additive. */
-var IMGW = { on: lsG('aegis.imgwOn','0')==='1', last: lsG('aegis.imgwDate',''), st:'OFF', busy:false, t:0 };
+var IMGW = { on: lsG('aegis.imgwOn','1')==='1', last: lsG('aegis.imgwDate',''), st:'OFF', busy:false, t:0 };
 try { TX_CATS.unshift(['imagery','NEW SATELLITE IMAGE OF HOME', /^NEW SATELLITE IMAGE/]); TX_HOMEONLY.add('imagery');
   if (lsG('aegis.txImgw','')!=='1'){ TX.cats.add('imagery'); lsS('aegis.txCats', [...TX.cats]); lsS('aegis.txImgw', '1'); } } catch(e){}
 function imgwFmt(d){ return /^\d{8}$/.test(d) ? `${d.slice(4,6)}/${d.slice(6,8)}/${d.slice(0,4)}` : d; }
@@ -9380,7 +9852,7 @@ try {
 } catch(e){ console.warn('home imagery watch', e); }
 
 /* ==================== AEGIS ANALYST: Claude as the household's intelligence officer, reading the live data through tools ==================== */
-var AI = { s:undefined, t:undefined, msgs:[], busy:false, ctl:null, ok:lsG('aegis.aiOk','0')==='1', brief:lsJ('aegis.aiBrief', null), auto:lsG('aegis.aiAuto','1')==='1', hr:+lsG('aegis.aiHr','7'),
+var AI = { s:undefined, t:undefined, msgs:[], busy:false, ctl:null, ok:lsG('aegis.aiOk','0')==='1', brief:lsJ('aegis.aiBrief', null), auto:lsG('aegis.aiAuto','0')==='1', hr:+lsG('aegis.aiHr','7'),
   w:lsJ('aegis.aiWatch', []), every:+lsG('aegis.aiEvery','30'), wT:0, wBusy:false, back:0, err:'', html:'', speaking:false };
 TX_CATS.unshift(['brief','DAILY ANALYST BRIEF', /^ANALYST BRIEF/], ['aiwatch','ANALYST WATCHES YOU SET', /^ANALYST WATCH/]);   // first, so a brief about a storm is not filed as a storm
 TX_HOMEONLY.add('brief'); TX_HOMEONLY.add('aiwatch');   // about you by definition: they pass the my-area filter
@@ -9549,6 +10021,17 @@ async function aiActivityNear(i){
     note:'Found by real distance from the resolved place (great-circle kilometres), not by keyword matching. Nationwide items such as internet outages or key-airspace counts are not geographic points: use get_indicators or get_world for those.' };
 }
 const AI_NO = { type:'object', properties:{} };
+// Claude takes at most 16 tools per request: send the ones that fit the question, dropping the least likely first
+function aiPick(q, summary){
+  const MAX=16, t0=String(q||'').toLowerCase();
+  let t=AI_TOOLS.slice(); if (summary) t=t.filter(x=>!['goto_location','get_sky','get_data_quality'].includes(x.name) || (x.name==='get_sky' && /sky|planet|star|meteor|moon/.test(t0)));
+  const rel={ get_sky:/sky|planet|star|meteor|moon|astro|shoot|tonight|aurora/, get_night_lights:/light|blackout|outage|power/, get_data_quality:/accura|latenc|quality|stale|feed|data source/,
+    get_timeline:/timeline|week|yesterday|trend|history|over time|days|changed/, get_area_statistics:/statistic|average|normal|compare|how many|count/, find_patterns:/pattern|connect|link|related|together/,
+    get_corroboration:/verif|corrobor|confirm|true|real|reliab|source/, get_deviations:/unusual|normal|deviat|abnormal|odd/, get_fused_incidents:/incident|fused|happening/, find_tracks:/plane|aircraft|flight|ship|vessel|satellite|track|callsign/ };
+  for (const n of ['get_sky','get_data_quality','get_night_lights','get_timeline','get_area_statistics','find_patterns','get_corroboration','get_deviations','get_fused_incidents','find_tracks']){
+    if (t.length<=MAX) break; if (rel[n] && rel[n].test(t0)) continue; t=t.filter(x=>x.name!==n); }
+  return t.slice(0, MAX);
+}
 const AI_TOOLS = [
   { name:'goto_location', description:'Moves the globe camera to a named place, address, strait/chokepoint, or "lat,lon". Use this whenever the user asks to see, go to, show, or look at a specific place.', inputSchema:{ type:'object', properties:{ query:{ type:'string' } }, required:['query'] }, execute:i=>aiGoto(i||{}) },
   { name:'get_activity_near', description:'Everything within a radius of a named place, address, strait/chokepoint, or "lat,lon", found by real distance (not keyword matching): indicators and warnings, news, fused incidents, earthquakes and disasters, plus a live count of aircraft and ships nearby. Optional radius_km (default 300, max 2000) and hours (default 24, max 168, how far back to look).', inputSchema:{ type:'object', properties:{ query:{ type:'string' }, radius_km:{ type:'number' }, hours:{ type:'number' } }, required:['query'] }, execute:i=>aiActivityNear(i||{}) },
@@ -9581,7 +10064,7 @@ async function aiAsk(q){
   let hist=AI.msgs.filter(m=>m!==a && m.content).slice(-12); while (hist.length && hist[0].role!=='user') hist.shift();
   hist=hist.map((m, i)=>({ role:m.role, content:i===0 ? aiSys()+'\n\n'+m.content : m.content }));
   AI.ctl=new AbortController();
-  try { const r=await s(hist, { tools:AI_TOOLS, signal:AI.ctl.signal, cache:false, modelTier:'default', onText:({ text })=>{ a.content=text; aiLive(a); } });
+  try { const r=await s(hist, { tools:aiPick(q), signal:AI.ctl.signal, cache:false, modelTier:'default', onText:({ text })=>{ a.content=text; aiLive(a); } });
     a.content=r.text || a.content || '(NO ANSWER)'; if (!AI.ok){ AI.ok=true; lsS('aegis.aiOk', '1'); } }
   catch(e){ if (e && e.code==='rate_limited') AI.back=Date.now()+60e3; a.content=(e && e.text) || a.content || ''; if (!(e && e.name==='AbortError')) AI.err=aiErrTxt(e); if (!a.content) AI.msgs.splice(AI.msgs.indexOf(a), 1); }
   a.live=false; AI.busy=false; AI.ctl=null; AI.html=''; aiUI();
@@ -9593,7 +10076,7 @@ async function aiBrief(auto){
   AI.busy=true; AI.err=''; AI.bst='WRITING THE BRIEF…'; aiUI();
   const P=aiSys()+`\n\nWrite today's intelligence brief for this household. First call get_overview, get_home, get_world and get_timeline (and get_news if useful). Return JSON only, exactly:
 {"headline":"one line under 90 characters","home":"2 to 4 sentences on home and the local area","usa":"2 to 3 sentences","world":"3 to 5 sentences, most important first","watch_today":["up to 4 short items"],"confidence":"HIGH, MEDIUM or LOW overall","text":"a summary in at most 3 short lines and under 300 characters, for a phone text, with no address"}`;
-  try { let v; try { v=await s.json(P, { tools:AI_TOOLS, cache:false, modelTier:'default' }); } catch(e){ if (e && e.code) throw e; const r=await s(P, { tools:AI_TOOLS, cache:false, modelTier:'default' }); v=JSON.parse(String(r.text).replace(/^[^{]*/, '').replace(/[^}]*$/, '')); }
+  try { let v; try { v=await s.json(P, { tools:aiPick('', true), cache:false, modelTier:'default' }); } catch(e){ if (e && e.code) throw e; const r=await s(P, { tools:aiPick('', true), cache:false, modelTier:'default' }); v=JSON.parse(String(r.text).replace(/^[^{]*/, '').replace(/[^}]*$/, '')); }
     if (!v || !v.headline) throw new Error('EMPTY BRIEF');
     AI.brief={ day:new Date().toDateString(), t:Date.now(), headline:String(v.headline), home:String(v.home||''), usa:String(v.usa||''), world:String(v.world||''), watch:(Array.isArray(v.watch_today) ? v.watch_today : []).map(String).slice(0, 5), conf:String(v.confidence||''), text:String(v.text||'') };
     lsS('aegis.aiBrief', AI.brief); if (!AI.ok){ AI.ok=true; lsS('aegis.aiOk', '1'); }
@@ -9605,7 +10088,7 @@ async function aiWatchRun(force){
   if (AI.wBusy || AI.busy || !AI.w.length || !AI.ok || Date.now()<AI.back) return; if (!force && Date.now()-AI.wT<AI.every*60e3) return;
   const s=await aiS(); if (!s) return; AI.wBusy=true; AI.wT=Date.now(); aiUI();
   for (const w of AI.w){
-    try { const v=await s.json(aiSys()+`\n\nSTANDING WATCH the user set: "${w.q}"\nYour previous check (${w.t ? new Date(w.t).toString().slice(0, 21) : 'none yet'}): ${w.sum || 'none'}\nCheck the current data with the tools. Return JSON only: {"level":0,"changed":false,"summary":""} where level is 0 nothing notable, 1 worth knowing, 2 significant, 3 urgent; changed is true only if the situation meaningfully changed since your previous check; summary is under 220 characters on what the data shows now.`, { tools:AI_TOOLS, cache:false, modelTier:'quick' });
+    try { const v=await s.json(aiSys()+`\n\nSTANDING WATCH the user set: "${w.q}"\nYour previous check (${w.t ? new Date(w.t).toString().slice(0, 21) : 'none yet'}): ${w.sum || 'none'}\nCheck the current data with the tools. Return JSON only: {"level":0,"changed":false,"summary":""} where level is 0 nothing notable, 1 worth knowing, 2 significant, 3 urgent; changed is true only if the situation meaningfully changed since your previous check; summary is under 220 characters on what the data shows now.`, { tools:aiPick(w.q, true), cache:false, modelTier:'quick' });
       const lvl=Math.max(0, Math.min(3, Math.round(+v.level||0))), first=!w.t;
       if (!first && v.changed && lvl>=1) intelToast(IW_SEV[lvl], '◆', `ANALYST WATCH · ${cut(w.q, 50)}`, String(v.summary||''), null, null, ()=>aiGo());
       Object.assign(w, { t:Date.now(), sum:String(v.summary||''), lvl, ch:!first && !!v.changed, err:'' });
@@ -10007,7 +10490,7 @@ setInterval(sumMenu, 3000); setTimeout(sumMenu, 1500);
    Not wired through any backend: fetched directly from the browser (or the installed app's fetcher) against
    OCEARCH's own public Mapotic map. If the browser's CORS policy or Cloudflare refuses the request, this
    fails closed -- the toggle still appears and the status line says so -- and nothing else in the app is touched. */
-var OCE = { list:[], st:'OFF', t:0, busy:false, err:'', days:+lsG('aegis.oceDays', 0) };
+var OCE = { list:[], st:'OFF', t:0, busy:false, err:'', days:+lsG('aegis.oceDays', 7) };
 try { if (state.intel && state.intel.ocearch===undefined) state.intel.ocearch = 1; } catch(e){}
 const OCE_URLS = ['https://www.mapotic.com/api/v1/maps/3413/pois.geojson/?h=20', 'https://map.ocearch.org/api/v1/maps/3413/pois.geojson/?h=20'];
 function oceCol(sp){ sp=String(sp||'').toUpperCase(); return /SHARK/.test(sp) ? '#3fd0ff' : /WHALE/.test(sp) ? '#ffd84a' : /TURTLE/.test(sp) ? '#7dffb0' : /SEAL|SEA LION/.test(sp) ? '#c9a27a' : '#9dffc4'; }
@@ -10073,7 +10556,7 @@ try {
    Fetched directly from the browser; if CORS or the service refuses, this fails closed and the status line says so. */
 var BUOY = { list:[], st:'OFF', t:0, busy:false };
 var TIDE = { list:[], st:'OFF', t:0, busy:false };
-try { if (state.intel && state.intel.buoy===undefined) state.intel.buoy = 0; if (state.intel && state.intel.tide===undefined) state.intel.tide = 0; } catch(e){}
+try { if (state.intel && state.intel.buoy===undefined) state.intel.buoy = 1; if (state.intel && state.intel.tide===undefined) state.intel.tide = 1; } catch(e){}
 function buoySev(b){ const w=Math.max(b.wspd||0, (b.gst||0)*0.8), h=b.wvht||0; return (w>=18 || h>=4) ? '#ff5a5a' : (w>=10 || h>=2) ? '#ffd84a' : '#3fd0ff'; }
 function buoyMarker(b){ const parts=[]; if (b.wdir!=null && b.wspd!=null) parts.push(`WIND ${compass(b.wdir)} ${Math.round(b.wspd*1.94384)} KT`); if (b.gst!=null) parts.push(`GUST ${Math.round(b.gst*1.94384)} KT`);
   if (b.wvht!=null) parts.push(`WAVES ${(b.wvht*3.28084).toFixed(1)} FT`); if (b.wtmp!=null) parts.push(`WATER ${Math.round(b.wtmp*9/5+32)}°F`);
@@ -10411,7 +10894,7 @@ const GD = { items:[], st:'', busy:false, t:0 };
 try { const c=JSON.parse(localStorage.getItem('aegis.gdCache')||'null'); if (c && Array.isArray(c.items) && Date.now()-c.t<24*3600e3){ GD.items=c.items; GD.t=c.t; GD.st=c.items.length+' ARTICLES · AS OF '+new Date(c.t).toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' }); } } catch(e){}
 const GD_Q = '(unrest OR coup OR insurgency OR "state of emergency" OR sanctions OR "martial law" OR clashes OR airstrike)';
 async function gdRun(){
-  if (GD.busy) return; GD.busy=true; GD.st='…'; gdUI();
+  if (GD.busy) return; GD.busy=true; GD.st='…'; GD.t0=Date.now(); gdUI(); clearInterval(GD.tick); GD.tick=setInterval(()=>{ if (GD.busy) gdUI(); else clearInterval(GD.tick); }, 1000);
   try {
     const u='https://api.gdeltproject.org/api/v2/doc/doc?query='+encodeURIComponent(GD_Q+' sourcelang:english')+'&mode=artlist&format=json&maxrecords=40&sort=datedesc&timespan=3h';
     const j = await gdelt(u, 25);
@@ -10431,7 +10914,7 @@ async function gdRun(){
 }
 function gdUI(){
   const el=$('gdOut'); if (!el) return; const stEl=$('gdStat'); if (stEl) stEl.textContent=GD.st;
-  if (!GD.items.length){ const msg = GD.busy ? 'LOADING…' : (/UNAVAILABLE|BUSY/.test(GD.st) ? GD.st : 'PRESS REFRESH'); el.innerHTML = `<div style="color:#4f8a68">${esc(msg)}</div>`; return; }
+  if (!GD.items.length){ const msg = GD.busy ? `WAITING FOR GDELT${GD.t0 ? ' · '+Math.round((Date.now()-GD.t0)/1000)+' S' : ''} (IT ALLOWS ONE REQUEST EVERY 5 S)` : (/UNAVAILABLE|BUSY/.test(GD.st) ? GD.st : 'PRESS REFRESH'); el.innerHTML = `<div style="color:#4f8a68">${esc(msg)}</div>`; return; }
   el.innerHTML = GD.items.map(a=>`<div style="border-left:3px solid #ff9d4d;padding:4px 8px;margin:4px 0;background:rgba(255,255,255,.02)">
     <a href="${esc(a.url)}" target="_blank" rel="noopener noreferrer" style="color:#ffcf9d">${esc(cut(a.title,100))}</a>
     <div style="color:#a8b8a0;font-size:10px">${esc(a.domain)}${a.country ? ' · '+esc(a.country) : ''}</div></div>`).join('');
@@ -10443,6 +10926,7 @@ try {
 
 /* ==================== MY NETWORK EXPOSURE: what this device looks like from outside ==================== */
 const NET = { ip:'', info:null, abuse:null, key:'', busy:false, err:'' };
+const ABUSE_CAT = { 1:'DNS COMPROMISE', 2:'DNS POISONING', 3:'FRAUD ORDERS', 4:'DDOS ATTACK', 5:'FTP BRUTE-FORCE', 6:'PING OF DEATH', 7:'PHISHING', 8:'FRAUD VOIP', 9:'OPEN PROXY', 10:'WEB SPAM', 11:'EMAIL SPAM', 12:'BLOG SPAM', 13:'VPN IP', 14:'PORT SCAN', 15:'HACKING', 16:'SQL INJECTION', 17:'SPOOFING', 18:'BRUTE-FORCE', 19:'BAD WEB BOT', 20:'EXPLOITED HOST', 21:'WEB APP ATTACK', 22:'SSH', 23:'IOT TARGETED' };
 try { NET.key=localStorage.getItem('aegis.abuseKey')||''; } catch(e){}
 async function netRun(){
   if (NET.busy) return; NET.busy=true; NET.err=''; netUI();
@@ -10451,7 +10935,7 @@ async function netRun(){
     if (!info || info.error) throw new Error((info && info.reason) || 'lookup failed');
     NET.info=info; NET.ip=info.ip||'';
     if (NET.key && NET.ip){
-      try { NET.abuse = await getJx('https://api.abuseipdb.com/api/v2/check?ipAddress='+encodeURIComponent(NET.ip)+'&maxAgeInDays=90', 15, { Key:NET.key, Accept:'application/json' }); }
+      try { NET.abuse = await getJx('https://api.abuseipdb.com/api/v2/check?ipAddress='+encodeURIComponent(NET.ip)+'&maxAgeInDays=90&verbose', 20, { Key:NET.key, Accept:'application/json' }); }
       catch(e){ NET.abuse=null; }
     } else NET.abuse=null;
   } catch(e){ NET.err='UNAVAILABLE: ' + String((e&&e.message)||e||'').slice(0,70); }
@@ -10471,6 +10955,17 @@ function netUI(){
   if (NET.abuse && NET.abuse.data){
     const d=NET.abuse.data, sc=d.abuseConfidenceScore||0;
     h += `<div style="margin-top:6px;color:${sc>25?'#ff8c2e':'#7dffb0'}">ABUSE CONFIDENCE: ${sc}% (${d.totalReports||0} REPORTS)</div>`;
+    const ut=String(d.usageType||''), shared=/hosting|data center|datacenter/i.test(ut) || d.isTor;
+    h += `<div style="color:#a8b8a0;font-size:10px">${esc(ut||'USAGE TYPE UNKNOWN')}${d.isp ? ' · '+esc(d.isp) : ''}${d.isTor ? ' · <b style="color:#ff8c2e">TOR EXIT NODE</b>' : ''}${d.numDistinctUsers ? ' · '+d.numDistinctUsers+' DIFFERENT REPORTERS' : ''}${d.lastReportedAt ? ' · LAST '+esc(String(d.lastReportedAt).slice(0,10)) : ''}</div>`;
+    if (d.totalReports) h += `<div style="color:#cfe;font-size:10px;margin-top:3px">${shared
+      ? 'THIS ADDRESS BELONGS TO A HOSTING / VPN PROVIDER AND IS SHARED BY MANY USERS (A VPN EXIT, FOR EXAMPLE). THE REPORTS ARE ABOUT TRAFFIC FROM THAT SHARED ADDRESS, NOT NECESSARILY YOUR DEVICE.'
+      : 'REPORTS ARE ABOUT TRAFFIC SEEN FROM THIS ADDRESS. IF IT IS YOUR HOME CONNECTION, CHECK THE DEVICES ON YOUR NETWORK.'}</div>`;
+    const reps = (d.reports||[]).slice().sort((a,b)=>String(b.reportedAt).localeCompare(String(a.reportedAt))).slice(0, 25);
+    for (const r of reps) h += `<div style="border-left:3px solid #ff8c2e;padding:3px 7px;margin:4px 0;background:rgba(255,255,255,.02);font-size:10px">
+      <div style="color:#ffcf9d">${esc(String(r.reportedAt||'').replace('T',' ').slice(0,16))}Z · ${esc((r.categories||[]).map(c=>ABUSE_CAT[c]||('CATEGORY '+c)).join(', ') || 'NO CATEGORY')}</div>
+      <div style="color:#a8b8a0">REPORTER IN ${esc(r.reporterCountryName||r.reporterCountryCode||'?')}</div>
+      ${r.comment ? `<div style="color:#cfe;white-space:pre-wrap;word-break:break-word">${esc(cut(String(r.comment), 300))}</div>` : ''}</div>`;
+    if (NET.ip) h += `<div style="margin-top:4px"><a href="https://www.abuseipdb.com/check/${encodeURIComponent(NET.ip)}" target="_blank" rel="noopener noreferrer" style="color:var(--cy)">FULL REPORT ON ABUSEIPDB ↗</a></div>`;
   } else if (!NET.key){
     h += `<div style="margin-top:6px;color:#4f8a68">ADD AN ABUSEIPDB KEY BELOW FOR AN ABUSE SCORE.</div>`;
   }
@@ -10754,7 +11249,7 @@ try {
 /* ==================== 49ERS GAME LOCATION: where the next/current SF game is being played ====================
    ESPN's public, unofficial team-schedule endpoint; no key needed, but the shape could change without notice,
    so this fails to an "unavailable" state rather than guessing or fabricating a game. */
-try { if (state.intel && state.intel.nfl===undefined) state.intel.nfl = 0; } catch(e){}
+try { if (state.intel && state.intel.nfl===undefined) state.intel.nfl = 1; } catch(e){}
 const NFL_STADIUMS = {
   SF:[37.7030,-121.9696], SEA:[47.5952,-122.3316], LAR:[33.9535,-118.3392], LAC:[33.9535,-118.3392],
   ARI:[33.5276,-112.2626], DAL:[32.7473,-97.0945], NYG:[40.8135,-74.0745], NYJ:[40.8135,-74.0745],
@@ -10853,6 +11348,77 @@ animate();
   setTimeout(()=>{ $('boot').classList.add('done'); booted=true; }, 450);
   startIntel();
 })();
+
+/* ==================== menu bar item and desktop notifications (installed app only) ==================== */
+const MB = { on:false, nOn:true, sent:new Map(), hour:[], asked:false, timer:0 };
+try { MB.nOn = localStorage.getItem('aegis.macNotif') !== '0'; } catch(e){}
+const MB_RX = /AURORA|GEOMAGNETIC STORM|SOLAR FLARE|TORNADO|LIFE FLIGHT|OVERHEAD|EARTHQUAKE|TSUNAMI|SITUATION|INCIDENT|WATCHED|LAUNCH IN|CONJUNCTION|MILITARY (ORBIT|RACETRACK)|FLOOD|LIGHTNING|FIRE DETECTED|TFR NEAR HOME|FORECAST TO PASS|FORECAST LANDFALL|COMBINED WARNING|INDICATOR|ANALYST WATCH|SQUAWK|EMERGENCY|LOOK UP SOON/;
+function mbIcon(){
+  const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d');
+  x.strokeStyle = '#000'; x.lineWidth = 5; x.beginPath(); x.arc(32,32,24,0,7); x.stroke();
+  x.lineWidth = 3; x.beginPath(); x.ellipse(32,32,10,24,0,0,7); x.stroke();
+  x.beginPath(); x.moveTo(9,24); x.lineTo(55,24); x.moveTo(9,40); x.lineTo(55,40); x.stroke();
+  x.fillStyle = '#000'; x.beginPath(); x.arc(52,12,7,0,7); x.fill();
+  return c.toDataURL('image/png');
+}
+function mbLines(){
+  const L = [];
+  try { const lv = (typeof IW!=='undefined' && IW && IW.lvl!=null) ? IW_LVL[IW.lvl][0] : 'STARTING'; L.push('Situation: ' + lv); } catch(e){}
+  try { if (intel.kp) L.push('Geomagnetic Kp ' + intel.kp.kp.toFixed(1) + (intel.kp.kp >= 5 ? ' (storm)' : '')); } catch(e){}
+  try { let a=0, v=0, st=0; for (const o of objects){ if (o.kind==='air' && o.live) a++; else if (o.kind==='sea' && o.live) v++; else if (o.kind==='sat') st++; }
+    L.push(`Tracking ${st.toLocaleString()} satellites · ${a.toLocaleString()} aircraft · ${v.toLocaleString()} ships`); } catch(e){}
+  try { const h = AURH && AURH.last; if (h && h.b && Date.now()-h.t < 3*3600e3) L.push(h.dark ? 'Aurora may be visible from home' : 'Aurora near home (not dark yet)'); } catch(e){}
+  L.push((state.alerts||0) + ' alerts since AEGIS opened');
+  return L;
+}
+function mbTitle(){
+  let t = 'AEGIS';
+  try { if (typeof IW!=='undefined' && IW && IW.lvl>=1) t += ' ' + ['','ADV','WATCH','WARN'][IW.lvl]; } catch(e){}
+  try { if (intel.kp) t += ' · KP ' + intel.kp.kp.toFixed(1); } catch(e){}
+  return t.slice(0, 30);
+}
+async function mbSet(){
+  if (!MB.on) return;
+  const lines = mbLines();
+  const menu = [
+    { label:'Show AEGIS', click:()=>{ DESKAPI.window.show().catch(()=>{}); } },
+    { type:'separator' },
+    ...lines.map(l=>({ label:l, enabled:false })),
+    { type:'separator' },
+    { label:(desk.os==='win32' ? 'Desktop' : 'Mac') + ' notifications for important alerts', type:'checkbox', checked:MB.nOn, click:()=>{ MB.nOn = !MB.nOn; try { localStorage.setItem('aegis.macNotif', MB.nOn?'1':'0'); } catch(e){} mbSet(); } },
+  ];
+  try { await DESKAPI.tray.set({ icon:MB.icon, title:mbTitle(), toolTip:lines.slice(0,2).join(' · ').slice(0,100), menu }); }
+  catch(e){ console.warn('AEGIS menu bar', e); if (/^EPERM|^ENOSYS/.test(e.message||'')){ MB.on = false; clearInterval(MB.timer); } }
+}
+async function mbStart(){
+  if (MB.on || !DESKAPI || !DESKAPI.tray || !DESKAPI.permissions) return;
+  let st = 'unavailable'; try { st = await DESKAPI.permissions.state('menu-bar'); } catch(e){}
+  if (st !== 'granted') return st;
+  MB.icon = mbIcon(); MB.on = true; await mbSet(); setTimeout(mbSet, 12e3); clearInterval(MB.timer); MB.timer = setInterval(mbSet, 30e3); return st;
+}
+function mbNotify(title, detail, scope){
+  if (!MB.nOn || !DESKAPI || !DESKAPI.notification || !MB_RX.test(String(title))) return;
+  if (document.hasFocus() && document.visibilityState === 'visible') return;     // you are looking at AEGIS: the on-screen alert is enough
+  const now = Date.now(), key = String(title).replace(/\d+/g,'#');
+  if (now - (MB.sent.get(key)||0) < 10*60e3) return;
+  MB.hour = MB.hour.filter(t=>now-t < 3600e3); if (MB.hour.length >= 8) return;
+  MB.sent.set(key, now); MB.hour.push(now);
+  const body = (String(title) + ' — ' + String(detail||'').replace(/<[^>]*>/g,'')).slice(0, 300);
+  DESKAPI.notification.show({ body }).catch(e=>console.warn('AEGIS notification', e));
+}
+if (DESKAPI && DESKAPI.tray && DESKAPI.permissions){
+  (async()=>{
+    const st = await mbStart();
+    let nst = 'unavailable'; try { nst = await DESKAPI.permissions.state('notifications'); } catch(e){}
+    const need = []; if (st === 'prompt') need.push('menu-bar'); if (nst === 'prompt') need.push('notifications');
+    if (!need.length) return;
+    // a new version asks again: do it on your first click in the window, never on its own while the page loads
+    const ask = async()=>{ removeEventListener('pointerdown', ask, true); if (MB.asked) return; MB.asked = true;
+      try { await DESKAPI.permissions.request(need); } catch(e){ console.warn('AEGIS permissions', e); }
+      mbStart(); };
+    addEventListener('pointerdown', ask, true);
+  })();
+}
 </script>
 </body>
 </html>
