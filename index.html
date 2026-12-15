@@ -73,7 +73,7 @@ body.chase #chaseBar{display:flex} #cbMsg{flex-basis:100%;background:rgba(2,16,1
 #skyI{flex:1;overflow:auto;font-size:11px;color:#9dffc4;line-height:1.5;display:flex;flex-direction:column;gap:5px}
 #clip{left:50%;top:50%;transform:translate(-50%,-50%);width:min(560px,92vw);z-index:21;padding:0 0 10px} #clip video{display:block;width:100%;background:#000;max-height:60vh}
 #clip .row{display:flex;gap:8px;align-items:center;padding:8px 12px 0;font-size:10px;color:#9dffc4} #clipA{color:#02100a;background:#38ff8b;padding:5px 10px;text-decoration:none;letter-spacing:.1em}
-.if.lu.sel{background:rgba(255,216,74,.08)} #luList,#ffBtns{display:flex;flex-direction:column;gap:3px;margin-top:5px} #ffBtns[hidden]{display:none}
+.if.lu.sel{background:rgba(255,216,74,.08)} .geoMsg{font-size:12px;line-height:1.5;margin-top:6px} .geoMsg:empty{display:none} .geoMsg button{margin:3px 4px 0 0} #luList,#ffBtns{display:flex;flex-direction:column;gap:3px;margin-top:5px} #ffBtns[hidden]{display:none}
 #ffBtns .r{display:flex;gap:4px;flex-wrap:wrap} #ffBtns button.on,#luAlert.on{border-color:#ffd84a;color:#ffd84a} #ffStat{user-select:text;font-size:10px;margin-top:4px;line-height:1.4}
 .luh{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px} #luHome{font-size:11px;color:#9dffc4;line-height:1.4}
 #tFeed,#tAtc{margin:0 12px 6px;border:1px solid var(--line);background:#000;font-size:10px;color:#7fbf98}
@@ -573,6 +573,7 @@ setTimeout(()=>{ if (!window.__aegisStarted){ const l=document.getElementById('b
   <div class="sec" data-tab="space"><div class="sec-t">LOOK UP TONIGHT <span>WHAT YOU CAN SEE FROM HOME</span></div>
     <div id="luHome"></div>
     <div class="luh"><button id="luGeo">◎ USE MY LOCATION</button><button id="luSky">✦ OPEN SKY VIEW</button><button id="luAlert" title="A heads-up 10 minutes before each pass, and the sky view opens as it starts (this page must be open)">🔔 ALERT ME</button></div>
+    <div class="geoMsg" id="luGeoMsg"></div>
     <div id="luList"></div></div>
   <div class="sec" data-tab="warn"><div class="sec-t">INDICATORS &amp; WARNINGS <span id="iwStat"></span></div><div id="iwOut" class="drO"></div></div>
   <div class="sec homeSec" data-tab="warn"><div class="sec-t">HOME · SITUATION INDEX <span id="hsiStat"></span></div><div id="hsiOut" class="drO"></div></div>
@@ -647,7 +648,7 @@ setTimeout(()=>{ if (!window.__aegisStarted){ const l=document.getElementById('b
 <div class="sec" data-tab="sky"><div class="sec-t">SKY QUALITY & LIGHT POLLUTION</div><div id="skyQ"></div><div class="catN">LIGHT POLLUTION FROM THE WORLD ATLAS 2025 (VIIRS SATELLITE DATA, D. LORENZ): ONLY THE 5° MAP TILE IS DOWNLOADED. CLOUDS AND SEEING FROM OPEN-METEO AT A ROUNDED POSITION.</div></div>
 <div class="sec" data-tab="sky"><div class="sec-t">CAMERA PLANNER · SONY A7</div><div class="skG"><label>BODY <select id="skyBody"></select></label><label>LENS MM <input id="skyF" type="number" min="8" max="5000" step="1"></label><label>f/ <select id="skyN"></select></label><label>MOUNT <select id="skyMount"></select></label></div><div id="skyCam"></div></div>
 <div class="sec" data-tab="sum"><div class="sec-t">AT A GLANCE</div><div id="sumOut"></div></div>
-  <div class="sec" data-tab="admin"><div class="sec-t">HOME LOCATION</div><div id="adHome"></div><div class="luh" style="margin-top:4px"><button id="adGeo">◎ USE MY LOCATION</button><button id="adFly">⌂ FLY HOME [H]</button></div></div>
+  <div class="sec" data-tab="admin"><div class="sec-t">HOME LOCATION</div><div id="adHome"></div><div class="luh" style="margin-top:4px"><button id="adGeo">◎ USE MY LOCATION</button><button id="adIp" title="Guess your town from your internet connection. Only roughly right, and wrong while a VPN is on">≈ APPROXIMATE FROM MY CONNECTION</button><button id="adFly">⌂ FLY HOME [H]</button></div><div class="geoMsg" id="adGeoMsg"></div></div>
   <div class="sec" data-tab="admin"><div class="sec-t">SETTINGS AND DATA</div><div id="adOut" class="drO"></div></div>
 </aside>
 
@@ -4545,12 +4546,93 @@ function renderLookUp(){
         <small>${esc(luLine(p))}</small></div>`; }).join('')
       + `<div style="color:#4f8a68;font-size:10px">NEXT 10 DAYS · SGP4 FROM CELESTRAK ELEMENTS · TIMES WITHIN SECONDS NOW, LESS SURE A WEEK OUT · COMPUTED ${luTime(LU.t)} · YOUR HOME STAYS IN THIS BROWSER</div>`;
 }
-$('luGeo').onclick = ()=>{
-  if (!navigator.geolocation){ $('luList').innerHTML='<div style="color:#ffb347">THIS BROWSER CANNOT SHARE A LOCATION</div>'; return; }
-  $('luList').innerHTML='<div style="color:#4f8a68">ASKING THE BROWSER FOR YOUR LOCATION…</div>';
-  navigator.geolocation.getCurrentPosition(p=>setHome(p.coords.latitude, p.coords.longitude, 'MY LOCATION'),
-    e=>{ $('luList').innerHTML=`<div style="color:#ffb347">LOCATION NOT AVAILABLE (${esc(e.message||'denied')}). SEARCH YOUR TOWN AND PRESS “⌂ SET AS HOME” INSTEAD.</div>`; }, { timeout:15000, maximumAge:600e3 });
-};
+/* ---- USE MY LOCATION: the browser's location service, then the operating system's (Windows), then a guess from the connection ---- */
+const GEO = { busy:false };
+function geoMsg(html, col){ for (const id of ['luGeoMsg','adGeoMsg']){ const e=$(id); if (e){ e.style.color=col||'#4f8a68'; e.innerHTML=html; } } }
+function geoDone(lat, lon, name, how){
+  setHome(lat, lon, name); GEO.busy=false;
+  geoMsg(`✓ HOME SET ${esc(how)}: ${fmtLat(lat)} ${fmtLon(lon)}. PRESS ◎ AGAIN WHEREVER YOU STOP.`, '#7dffb0');
+  if (typeof adUI==='function') adUI();
+  geoName(lat, lon);
+}
+function geoAcc(m){ m=+m||0; return m<1000 ? (isMetric() ? Math.round(m)+' M' : Math.round(m*3.28084)+' FT') : uDist(m/1000, 1); }
+async function geoName(lat, lon){   // a town name for the home card, looked up with the position rounded to about 1 km
+  try { const r = await getJx(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=10&lat=${lat.toFixed(2)}&lon=${lon.toFixed(2)}`, 15, { 'Accept-Language':'en' });
+    const a=r && r.address || {}, town=a.city||a.town||a.village||a.municipality||a.county||'', ctry=a.country||'';
+    if (town && LU.home && Math.abs(LU.home.lat-lat)<1e-3 && Math.abs(LU.home.lon-lon)<1e-3){ setHome(lat, lon, 'MY LOCATION · '+[town, ctry].filter(Boolean).join(', ')); if (typeof adUI==='function') adUI(); }
+  } catch(e){}
+}
+function geoWhy(e){
+  const m=String(e && e.message || ''), c=e && e.code;
+  if (c===1 && /polic|disabled in this document|not allowed/i.test(m)) return 'THE WINDOW AEGIS RUNS IN DOES NOT LET PAGES ASK FOR YOUR LOCATION.';
+  if (c===1) return 'LOCATION PERMISSION IS OFF FOR THIS APP. ON A MAC: SYSTEM SETTINGS › PRIVACY & SECURITY › LOCATION SERVICES › CLAUDE. ON WINDOWS: SETTINGS › PRIVACY & SECURITY › LOCATION (TURN ON “LET DESKTOP APPS ACCESS YOUR LOCATION”).';
+  if (c===2) return 'YOUR COMPUTER COULD NOT WORK OUT WHERE IT IS. CHECK LOCATION SERVICES ARE ON AND WI-FI IS SWITCHED ON (IT ONLY NEEDS TO SEE NEARBY NETWORKS, NOT JOIN ONE).';
+  if (c===3) return 'YOUR COMPUTER TOOK TOO LONG TO ANSWER.';
+  return 'LOCATION IS NOT AVAILABLE HERE' + (m ? ' ('+esc(m.toUpperCase().slice(0,80))+')' : '') + '.';
+}
+function geoFail(why){
+  GEO.busy=false;
+  geoMsg(`✗ ${why}<br>INSTEAD: <button data-geo="ip">≈ APPROXIMATE FROM MY CONNECTION</button> (CITY-LEVEL, WRONG ON A VPN), OR SEARCH YOUR TOWN AT THE TOP OF THE PANEL AND PRESS “⌂ SET AS HOME” ON ITS CARD (ALWAYS WORKS).`, '#ffb347');
+}
+function geoBrowser(){
+  return new Promise((res, rej)=>{
+    if (!navigator.geolocation) return rej({ code:0, message:'no location service in this window' });
+    try { if (document.featurePolicy && document.featurePolicy.allowsFeature && !document.featurePolicy.allowsFeature('geolocation')) return rej({ code:1, message:'disabled in this document by permissions policy' }); } catch(e){}
+    navigator.geolocation.getCurrentPosition(p=>res(p.coords), e=>rej(e), { enableHighAccuracy:true, timeout:20000, maximumAge:60e3 });
+  });
+}
+function geoPsScript(){
+  return ["$ErrorActionPreference='Stop'", '[Console]::OutputEncoding=[Text.Encoding]::UTF8',
+    'try { Add-Type -AssemblyName System.Device } catch { "__AEGIS_GEO__ NOAPI"; exit }',
+    '$w = New-Object System.Device.Location.GeoCoordinateWatcher([System.Device.Location.GeoPositionAccuracy]::High)',
+    '$null = $w.TryStart($false, [TimeSpan]::FromSeconds(2))',
+    '$n = 0; while ($w.Status -ne "Ready" -and $w.Permission -ne "Denied" -and $n -lt 200) { Start-Sleep -Milliseconds 100; $n++ }',
+    'if ($w.Permission -eq "Denied") { "__AEGIS_GEO__ DENIED"; exit }',
+    '$c = $w.Position.Location',
+    'if ($c.IsUnknown) { "__AEGIS_GEO__ UNKNOWN"; exit }',
+    '$ic = [Globalization.CultureInfo]::InvariantCulture',
+    '"__AEGIS_GEO__ OK " + $c.Latitude.ToString($ic) + " " + $c.Longitude.ToString($ic) + " " + $c.HorizontalAccuracy.ToString($ic)',
+    '$w.Stop()'].join('\n');
+}
+function geoWindows(){   // Windows' own location service (Wi-Fi and GPS based, not the internet address, so a VPN does not move it)
+  return new Promise(res=>{
+    let out='', done=false, p; const fin=v=>{ if (done) return; done=true; try { p && p.kill && p.kill(); } catch(e){} res(v); };
+    try { p=DESKAPI.childProcess.spawn('powershell.exe', ['-NoProfile','-NonInteractive','-ExecutionPolicy','Bypass','-EncodedCommand', psEnc(geoPsScript())]); }
+    catch(e){ return fin({ err:'COULD NOT START POWERSHELL' }); }
+    const parse=()=>{ const m=out.match(/__AEGIS_GEO__ (\w+)(?: (\S+) (\S+) (\S+))?/); if (!m) return null;
+      if (m[1]==='OK'){ const lat=+m[2], lon=+m[3]; return isFinite(lat) && isFinite(lon) && Math.abs(lat)<=90 && Math.abs(lon)<=180 ? { lat, lon, acc:+m[4] } : { err:'WINDOWS GAVE AN UNREADABLE POSITION' }; }
+      return { err: m[1]==='DENIED' ? 'WINDOWS LOCATION IS OFF FOR DESKTOP APPS: SETTINGS › PRIVACY & SECURITY › LOCATION, TURN ON “LET DESKTOP APPS ACCESS YOUR LOCATION”.'
+                  : m[1]==='UNKNOWN' ? 'WINDOWS COULD NOT WORK OUT WHERE IT IS (LOCATION SERVICE OFF, OR WI-FI SWITCHED OFF).' : 'THIS VERSION OF WINDOWS HAS NO LOCATION SERVICE AEGIS CAN USE.' }; };
+    p.stdout.on('data', c=>{ out+=c; const r=parse(); if (r) fin(r); });
+    p.stderr.on('data', ()=>{}); p.on('error', ()=>fin({ err:'COULD NOT START POWERSHELL' }));
+    p.on('close', ()=>fin(parse() || { err:'WINDOWS DID NOT ANSWER' })); setTimeout(()=>fin({ err:'WINDOWS TOOK TOO LONG TO ANSWER' }), 35000);
+  });
+}
+async function geoIP(){
+  if (GEO.busy) return; GEO.busy=true; geoMsg('≈ ASKING WHERE YOUR INTERNET CONNECTION COMES FROM…');
+  try { const r=await getJx('https://ipapi.co/json/', 15);
+    if (!r || r.error || !isFinite(+r.latitude) || !isFinite(+r.longitude)) throw new Error(r && r.reason || 'no answer');
+    const name='APPROX · '+[r.city, r.country_name].filter(Boolean).join(', ');
+    setHome(+r.latitude, +r.longitude, name); GEO.busy=false; if (typeof adUI==='function') adUI();
+    geoMsg(`≈ HOME SET NEAR <b>${esc(String([r.city, r.region, r.country_name].filter(Boolean).join(', ')).toUpperCase())}</b>, GUESSED FROM YOUR CONNECTION: OFTEN 5–50 KM OUT. ON A VPN THIS IS THE VPN SERVER'S CITY, NOT YOURS: SEARCH YOUR TOWN AND PRESS “⌂ SET AS HOME” INSTEAD.`, '#fbb315');
+  } catch(e){ GEO.busy=false; geoMsg(`✗ THE CONNECTION LOOKUP FAILED (${esc(String(e && e.message || e).toUpperCase().slice(0,60))}). SEARCH YOUR TOWN AT THE TOP OF THE PANEL AND PRESS “⌂ SET AS HOME” ON ITS CARD.`, '#ffb347'); }
+}
+async function geoLocate(){
+  if (GEO.busy) return; GEO.busy=true;
+  geoMsg('◎ ASKING YOUR COMPUTER WHERE IT IS… IF A PERMISSION BOX APPEARS, PRESS ALLOW.');
+  let why='';
+  try { const c=await geoBrowser(); return geoDone(c.latitude, c.longitude, 'MY LOCATION', `FROM YOUR COMPUTER'S LOCATION SERVICE (±${geoAcc(c.accuracy)})`); }
+  catch(e){ why=geoWhy(e); }
+  if (DESK && desk.os==='win32'){
+    geoMsg('◎ THE WINDOW SAID NO; ASKING WINDOWS DIRECTLY…');
+    const w=await geoWindows();
+    if (w.lat!=null) return geoDone(w.lat, w.lon, 'MY LOCATION', `FROM WINDOWS LOCATION (±${geoAcc(w.acc)})`);
+    why=w.err;
+  }
+  geoFail(why);
+}
+$('luGeo').onclick = ()=>geoLocate();
+document.addEventListener('click', e=>{ const b=e.target.closest && e.target.closest('[data-geo="ip"]'); if (b) geoIP(); });
 $('luSky').onclick = ()=>openSky(null);
 $('luAlert').onclick = async ()=>{
   LU.alerts=!LU.alerts; localStorage.setItem('aegis.luAlert', LU.alerts?'1':'0');
@@ -7987,7 +8069,8 @@ function bkPasteBox(){
   $('adOut').after(b);   // outside the panel that redraws itself, so a paste is never wiped
   $('bkGo').onclick=()=>bkApply($('bkTxt').value.trim()); $('bkCancel').onclick=()=>b.remove(); $('bkTxt').focus();
 }
-$('adGeo').onclick=()=>{ const b=$('luGeo'); if (b) b.click(); setTimeout(adUI, 4000); };
+$('adGeo').onclick=()=>geoLocate();
+$('adIp').onclick=()=>geoIP();
 $('adFly').onclick=()=>{ const b=$('goHome'); if (b) b.click(); };
 
 /* ==================== FAN FAVOURITES: jet stream & ocean currents · hurricane landfall · active shooter watch · aircraft emergencies ==================== */
@@ -10812,6 +10895,9 @@ try {
    topbar button, and a small unseen-update dot driven by one localStorage key. Add a new { date, items }
    group to the top of CHANGELOG the next time something ships. */
 const CHANGELOG = [
+  { date:'2026-12-15', items:[
+    `USE MY LOCATION FIXED: the button in Settings now shows what happened right below it (before, its message went to the Space tab). When it cannot get a position it says why (permission off, window blocks it, Wi-Fi off) and offers a fallback. In the Windows desktop app it asks Windows' own location service if the window says no. New ≈ APPROXIMATE FROM MY CONNECTION button guesses your town from your internet connection (rough, and wrong on a VPN). Press ◎ again at each stop while travelling.`,
+  ]},
   { date:'2026-12-11', items:[
     `FLASHING RED WARNING on any aircraft squawking 7500 (hijack), 7600 (radio failure) or 7700 (emergency), or broadcasting an emergency status: a blinking red ▲! above it, a pulsing ring, and its callsign with the code and meaning. Aircraft in an emergency now always show, whatever the filters (ATC-only, categories, countries).`,
     `ACCURACY IS NOW MEASURED, NOT ASSUMED. Each time a new aircraft or ship position arrives, AEGIS records how far the dot on the globe was from it: the real error of what you saw, grouped by how long the dot had been projected forward (shown as MEASURED, with the number of updates checked). Satellite element sets are checked against newer downloads, and the desktop app now downloads fresh elements every 2 h. Every request is timed, and your computer's clock is checked against adsb.lol's server time, with ages corrected if it is off. Every figure is tagged MEASURED, STATED BY SOURCE or ESTIMATE; layer grades use the 95th percentile, not a median.`,
