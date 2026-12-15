@@ -63,7 +63,7 @@ button:hover{background:var(--gd);border-color:var(--g)}
 .cm i.on{opacity:1;background:rgba(255,255,255,.05);box-shadow:0 0 8px -3px var(--cc) inset}
 .catN{font-size:20px;color:#4f8a68;line-height:1.35;margin-top:3px}
 body.chase #left,body.chase #tele,body.chase #scope,body.chase #legend,body.chase #shipLegend,body.chase #intelLegend,body.chase #hint,body.chase #zoomBox,body.chase #replay,body.chase #reticle,body.chase #icard,body.chase #pp{display:none!important}
-body.chase.chase #alerts{left:50%;top:96px;max-height:30vh;overflow:hidden;opacity:.85}
+body.chase.chase #alWrap{left:50%;right:auto!important;top:96px;bottom:auto!important;transform:translateX(-50%);opacity:.85} body.chase.chase #alerts{max-height:30vh;overflow:hidden}
 @media (max-width:900px),(max-height:620px){body.chase.chase #alerts>.toast:not(.keep){display:none}}
 #chaseBar{position:fixed;top:54px;left:50%;transform:translateX(-50%);z-index:12;display:none;gap:4px;flex-wrap:wrap;justify-content:center;max-width:96vw}
 body.chase #chaseBar{display:flex} #cbMsg{flex-basis:100%;background:rgba(2,16,10,.9);border:1px solid #38ff8b;color:#9dffc4;font-size:11px;padding:5px 8px;user-select:text;pointer-events:auto} #chaseBar button{background:rgba(2,16,10,.85)}
@@ -138,17 +138,20 @@ body.chase #chaseBar{display:flex} #cbMsg{flex-basis:100%;background:rgba(2,16,1
 #hovertag{position:fixed;z-index:7;pointer-events:none;padding:4px 9px;background:rgba(0,10,5,.85);border:1px solid var(--line);font-size:15px;display:none;white-space:nowrap;letter-spacing:.08em}
 
 /* alerts */
-#alerts{position:fixed;z-index:8;top:56px;left:50%;transform:translateX(-50%);width:min(440px,44vw);display:flex;flex-direction:column-reverse;gap:6px;pointer-events:none;transition:left .3s}
-body.trk #alerts{left:calc((100% - 374px)/2)}
+#alWrap{position:fixed;z-index:8;right:12px;bottom:28px;width:min(310px,30vw);display:flex;flex-direction:column;gap:4px;pointer-events:none;transition:right .3s,bottom .3s}
+#alerts{display:flex;flex-direction:column;gap:5px;pointer-events:none}
+#alHd{pointer-events:auto;cursor:pointer;align-self:flex-end;display:flex;gap:8px;align-items:center;font:700 11px var(--head);letter-spacing:.14em;color:#d8f5e2;background:rgba(2,14,9,.9);border:1px solid rgba(157,255,196,.45);border-radius:4px;padding:3px 8px}
+#alWrap.cap2 #alerts>.toast:nth-last-child(n+3){display:none}   /* above an open map key: only the newest two */
+#alHd[hidden]{display:none} #alHd b{color:#ffb347} #alWrap.min #alerts{display:none}
 body.trk #legend,body.trk #shipLegend,body.trk #intelLegend,body.trk #hint,body.trk #zoomBox{right:374px}
 @media (max-width:1180px){body.trk #legend,body.trk #shipLegend,body.trk #intelLegend,body.trk #hint{display:none}}
 .scope-geo{font-size:10px;color:#9dffc4;letter-spacing:.1em;padding:2px 2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.toast{pointer-events:auto;cursor:pointer;background:rgba(10,4,4,.86);border:1px solid;border-left-width:4px;padding:6px 10px;display:grid;grid-template-columns:auto 1fr auto;gap:2px 10px;
+.toast{pointer-events:auto;cursor:pointer;background:rgba(10,4,4,.88);border:1px solid;border-left-width:3px;padding:4px 8px;display:grid;grid-template-columns:auto 1fr auto;gap:1px 8px;
   animation:tin .35s cubic-bezier(.2,1.3,.4,1);backdrop-filter:blur(4px)}
-.toast .ic{grid-row:span 2;font-size:24px;align-self:center;animation:blink .6s 5}
-.toast .tt{font:700 18px var(--head);letter-spacing:.14em}
-.toast .tm{color:#888;font-size:13px}
-.toast .td{grid-column:2 / span 2;color:#cfd;font-size:15px}
+.toast .ic{grid-row:span 2;font-size:17px;align-self:center;animation:blink .6s 5}
+.toast .tt{font:700 13px var(--head);letter-spacing:.12em}
+.toast .tm{color:#888;font-size:10px}
+.toast .td{grid-column:2 / span 2;color:#cfd;font-size:11.5px;line-height:1.35}
 .toast.out{animation:tout .4s forwards}
 @keyframes tin{from{transform:translateY(30px) scale(.9);opacity:0}}
 @keyframes tout{to{transform:translateX(60px);opacity:0}}
@@ -259,7 +262,7 @@ body.ops #left,body.ops #tele,body.ops #legend,body.ops #shipLegend,body.ops #in
 @media (max-width:1100px){ .bsub{display:none} } @media (max-width:1400px){ #iwBar{max-width:24vw} }
 #menu{position:fixed;top:70px;left:0;right:0;height:46px;z-index:6;margin:0;padding:0 12px;gap:2px;align-items:stretch;flex-wrap:nowrap;background:rgba(0,12,6,.82);border-bottom:1px solid var(--line)} @media (max-width:1150px){ #menu .mnB{padding:0 6px;font-size:29px;letter-spacing:.03em} }
 #menu .mnB{height:100%;padding:0 16px} .mn[data-tab="sum"] .mnB{color:#ffe2b8}
-#tele,#pp{top:126px} #left{top:126px;max-height:min(60vh,620px)} #tele{max-height:calc(100vh - 138px)} #chaseBar{top:122px} #alerts{top:124px}
+#tele,#pp{top:126px} #left{top:126px;max-height:min(60vh,620px)} #tele{max-height:calc(100vh - 138px)} #chaseBar{top:122px}
 .sumL{padding:5px 7px;margin:3px 0;border:1px solid rgba(56,255,139,.18);background:rgba(0,20,12,.5);cursor:pointer;font-size:22px;line-height:1.35;color:#d8f5e2} .sumL:hover{border-color:var(--cy);color:#fff}
 .sumBig{border-width:1px 1px 1px 3px;font-size:23px} .sumG{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:4px 0} .sumG .sumL{margin:0;text-align:center} .sumG small{display:block;color:#6fae88;font-size:17px;letter-spacing:.08em} .sumG b{font-size:26px;color:#eafff1}
 .sumChk{display:flex;gap:6px;align-items:center;font-size:9.5px;color:#9dc8ae;margin:8px 0 4px;cursor:pointer}
@@ -678,7 +681,7 @@ setTimeout(()=>{ if (!window.__aegisStarted){ const l=document.getElementById('b
   <div class="tele-actions"><button id="tLock" class="on">◎ LOCK TRACK</button><button id="tPing" title="Copy this track's position">⧉ COPY POSITION</button><button id="tWatch">☆ WATCH</button><button id="tPass" title="Imaging, radar and military satellites passing over this track's position in the next 24 h">◔ PASSES</button></div>
 </aside>
 
-<div id="alerts"></div>
+<div id="alWrap"><div id="alHd" hidden title="Click to fold the pop-up alerts away or bring them back"></div><div id="alerts"></div></div>
 <div id="keyBox" title="What the shapes and colours on the map mean. Click the header to fold it away"><div id="keyHd"><span>▣ MAP KEY</span><small id="keyTg">▾ HIDE</small></div><div id="legend"><span class="kL">SHAPE = WHAT IT IS</span><span>● SATELLITE</span><span>◆ AIRCRAFT</span><span>■ VESSEL</span><span class="kL">COLOUR = WHO IT IS (AIRCRAFT &amp; SATELLITES)</span><span><i style="background:var(--t0)"></i>COMMERCIAL</span><span><i style="background:var(--t1)"></i>CIVIL GOV · NAV · CREWED</span><span><i style="background:var(--t2)"></i>MILITARY</span><span><i style="background:var(--t3)"></i>RECON SAT · AIR EMERGENCY</span><span><b style="color:#ff2b4e">▲!</b> FLASHING = SQUAWKING 7500 / 7600 / 7700</span><span><b style="color:#fbb315">◆</b> DASHED AMBER RING = UNUSUAL FLIGHT (HOLDING, GO-AROUND, TURN-BACK, DIVERSION, RAPID DESCENT)</span></div>
 <div id="shipLegend"></div></div>
 <div id="zoomBox"><button id="goHome" title="Fly to my home [H]" style="font-size:20px">⌂</button><button id="goUSA" title="Fly to the USA [U]" style="font-size:13px">USA</button><button id="goUA" class="zReg" title="Fly to Ukraine: the front lines and the conflict headlines pinned there">UKRAINE</button><button id="goIR" class="zReg" title="Fly to Iran and the Strait of Hormuz: the conflict headlines pinned there">IRAN / HORMUZ</button><button id="zIn" title="Zoom in (+)">+</button><button id="zOut" title="Zoom out (−)">−</button><button id="z3d" title="Tilt to a 3D horizon view when close [T]" style="font-size:15px">3D</button><span id="zAlt"></span></div>
@@ -2293,6 +2296,22 @@ loadCountries();
 
 /* ==================== alerts ==================== */
 const alertsEl = $('alerts'); const pings2D = [];
+// the pop-up alerts sit in the lower right, above the map key; the bar above them folds them away (remembered)
+const AL = { min:(()=>{ try { return localStorage.getItem('aegis.alMin')==='1'; } catch(e){ return false; } })(), unseen:0 };
+function alHd(){ const h=$('alHd'), w=$('alWrap'); if (!h || !w) return; w.classList.toggle('min', AL.min);
+  const n=alertsEl.children.length; h.hidden = !AL.min && n===0;
+  h.innerHTML = AL.min ? `◆ ALERTS FOLDED${AL.unseen ? ` · <b>${AL.unseen} NEW</b>` : ''} · ▴ SHOW` : `◆ ALERTS · ▾ FOLD AWAY`; }
+$('alHd').onclick=()=>{ AL.min=!AL.min; if (!AL.min) AL.unseen=0; try { localStorage.setItem('aegis.alMin', AL.min ? '1' : '0'); } catch(e){} alHd(); };
+new MutationObserver(ms=>{ if (AL.min) for (const m of ms) AL.unseen+=m.addedNodes.length; alHd(); }).observe(alertsEl, { childList:true });
+function alPos(){   // stack just above the map key when it shows, else in the corner
+  const w=$('alWrap'), k=$('keyBox'); if (!w || document.body.classList.contains('chase')) return;
+  let right=document.body.classList.contains('trk') ? 444 : 12, bottom=28;
+  if (k && getComputedStyle(k).display!=='none'){ const r=k.getBoundingClientRect(); if (r.height){ bottom=Math.round(innerHeight-r.top+8); right=Math.max(12, Math.round(innerWidth-r.right)); } }
+  if (bottom>innerHeight*0.6) bottom=28;   // a tall key would push alerts mid-screen: sit at the bottom instead
+  w.classList.toggle('cap2', bottom>120);
+  const rs=right+'px', bs=bottom+'px'; if (w.style.right!==rs) w.style.right=rs; if (w.style.bottom!==bs) w.style.bottom=bs;
+}
+setInterval(alPos, 700); addEventListener('resize', alPos); setTimeout(()=>{ alPos(); alHd(); }, 0);
 function addPing(o, color, label){ pings2D.push({ o, color, label, t0: performance.now() }); }
 const CITY = { JFK:'NEW YORK',LAX:'LOS ANGELES',ORD:'CHICAGO',ATL:'ATLANTA',DFW:'DALLAS',SFO:'SAN FRANCISCO',SEA:'SEATTLE',MIA:'MIAMI',YYZ:'TORONTO',
   MEX:'MEXICO CITY',GRU:'SÃO PAULO',EZE:'BUENOS AIRES',BOG:'BOGOTÁ',LIM:'LIMA',LHR:'LONDON',CDG:'PARIS',FRA:'FRANKFURT',AMS:'AMSTERDAM',MAD:'MADRID',
@@ -4932,7 +4951,7 @@ async function wxLoad(){
 function wxLabel(){
   const el=$('wxLbl'); if (!el) return; const on=!!state.layers.wxradar; el.hidden=!on; if (!on) return;
   const n=WX.frames.filter(f=>f.tex).length;
-  const sharp = WXR && WXR.on ? (WXR.us ? (WXR.usTex ? ` · CLOSE-UP: NWS NEXRAD (IOWA MESONET) ${agoShort(WXR.usT)}, LATEST PICTURE, NOT ANIMATED` : ' · LOADING US CLOSE-UP RADAR…') : WXR.tex.has(WX.cur) ? ` · DETAIL ${WXR.tex.size}/${WX.frames.length}` : ' · LOADING DETAIL…') : '';
+  const sharp = WXR && WXR.on ? (WXR.us ? (WXR.usTex ? ` · CLOSE-UP: NWS NEXRAD (IOWA MESONET) ${agoShort(WXR.usT)}, LATEST PICTURE, NOT ANIMATED · DETAIL ABOUT 1 KM: CLOSER IN, THE RADAR CANNOT SHOW MORE, SO ITS SQUARES ARE SMOOTHED` : ' · LOADING US CLOSE-UP RADAR…') : WXR.tex.has(WX.cur) ? ` · DETAIL ${WXR.tex.size}/${WX.frames.length}` : ' · LOADING DETAIL…') : '';
   const t = n ? `☂ WEATHER RADAR ${WX.cur ? utcTxt(WX.cur*1000)+' · '+agoShort(WX.cur*1000) : ''} · RAINVIEWER${n<WX.frames.length ? ` · LOADING ${n}/${WX.frames.length}` : ''}${sharp}` : '☂ LOADING WEATHER RADAR…';
   if (el.textContent!==t) el.textContent=t;
 }
@@ -4961,13 +4980,14 @@ function wxPatchGeom(z, x0, y0, n){
   for (let j=0;j<seg;j++) for (let i=0;i<seg;i++){ const a=j*(seg+1)+i, b=a+1, c=a+seg+1, d=c+1; idx.push(a,c,b, b,c,d); }
   const g=new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos,3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv,2)); g.setIndex(idx); return g;
 }
-async function wxPatchTex(path, z, x0, y0, n, urlOf){
+async function wxPatchTex(path, z, x0, y0, n, urlOf, blur){
   const T=256, N=2**z, c=document.createElement('canvas'); c.width=c.height=n*T; const g=c.getContext('2d'), jobs=[]; let got=0;
   urlOf = urlOf || ((z, x, y)=>`${WX.host}${path}/256/${z}/${x}/${y}/2/1_1.png`);
   for (let y=0;y<n;y++) for (let x=0;x<n;x++){ const tx=(((x0+x)%N)+N)%N;
     jobs.push(wxImg(urlOf(z, tx, y0+y)).then(im=>{ if (im){ got++; g.drawImage(im, x*T, y*T); } })); }
   await Promise.all(jobs);
-  const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=8; t.got=got; return t;
+  let out=c; if (blur && got){ out=document.createElement('canvas'); out.width=out.height=n*T; const o=out.getContext('2d'); o.filter=`blur(${blur}px)`; o.drawImage(c, 0, 0); }   // soften the radar's square cells instead of drawing them as blocks
+  const t=new THREE.CanvasTexture(out); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=8; t.got=got; return t;
 }
 /* US close-up: the National Weather Service NEXRAD composite (base reflectivity, about 1 km detail, new every 5 minutes),
    as map tiles from the Iowa Environmental Mesonet, Iowa State University. Used instead of RainViewer when the view is over
@@ -4977,7 +4997,7 @@ const WX_US = { box:[23.5, 50.5, -126, -65.5], zMax:10, every:300e3,
 const wxInUS = (lat, lon)=>lat>=WX_US.box[0] && lat<=WX_US.box[1] && lon>=WX_US.box[2] && lon<=WX_US.box[3];
 async function wxUsLoad(gen){
   WXR.busy=true;
-  try { const t=await wxPatchTex('', WXR.z, WXR.x0, WXR.y0, WXR.n, WX_US.url);
+  try { const t=await wxPatchTex('', WXR.z, WXR.x0, WXR.y0, WXR.n, WX_US.url, WXR.z>=10 ? 4 : WXR.z>=9 ? 2.5 : WXR.z>=8 ? 1.2 : 0);
     if (gen!==WXR.gen){ t.dispose(); }
     else if (!t.got){ t.dispose(); WXR.usFail=Date.now(); WXR.z=-1; console.warn('US radar tiles did not load: back to RainViewer for 10 min'); }   // z=-1 forces a rebuild from RainViewer
     else { if (WXR.usTex) WXR.usTex.dispose(); WXR.usTex=t; WXR.usT=Date.now(); WXR.usFail=0; wxSync(); wxLabel(); }
@@ -5011,6 +5031,7 @@ setInterval(()=>{
     const geo=wxPatchGeom(z, x0, y0, n);
     if (!WXR.mesh){ WXR.mesh=new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ transparent:true, opacity:.85, depthWrite:false })); WXR.mesh.renderOrder=2; WXR.mesh.visible=false; earthGroup.add(WXR.mesh); }
     else { WXR.mesh.geometry.dispose(); WXR.mesh.geometry=geo; }
+    WXR.mesh.material.opacity = z>=10 ? .55 : z>=9 ? .65 : z>=8 ? .75 : .85;   // closer in, let the map show through the radar
     WX.mesh.material.uniforms.uCut.value.set(x0/N, (wxMercLat(y0+n, N)+90)/180, (x0+n)/N, (wxMercLat(y0, N)+90)/180);
     WXR.busy=false;
   }
@@ -11327,6 +11348,8 @@ setTimeout(()=>{ try { wkUI(); ufUI(); } catch(e){} }, 8000);
    group to the top of CHANGELOG the next time something ships. */
 const CHANGELOG = [
   { date:'2026-12-15', items:[
+    `POP-UP ALERTS MOVED to the lower right (just above the map key), smaller, and foldable: click the ◆ ALERTS bar to fold them away (it counts new ones while folded, and remembers your choice).`,
+    `CLOSE-UP US RADAR SMOOTHED: the NWS radar measures in roughly 1 km squares, so at town level it showed hard blocks. Those squares are now softened, and the radar fades a little as you zoom in so the map shows through. Zooming in cannot add detail the radar does not have.`,
     `UNUSUAL FLIGHTS (AIR tab, and pop-up alerts): AEGIS now reads every live flight's track for HOLDING / CIRCLING, GO-AROUNDS (and a second one), TURNING BACK, RAPID DESCENTS and DESCENDING TOWARD A DIFFERENT AIRPORT THAN FILED. Flagged aircraft get a dashed amber ring on the globe and an amber box in the aircraft panel saying what it is doing and why that matters. Military and helicopters are left out. Switch: UNUSUAL FLIGHTS (Settings › Air).`,
     `ROUTE LABELS CHECKED: the route shown for a flight comes from a callsign database that is often out of date (flight numbers get reused). A route that cannot be the flight (e.g. "SFO → HONOLULU" on a plane over South Carolina, or one flying straight away from its "destination") is now set aside and the aircraft panel says why, instead of showing the wrong cities.`,
     `TRAVEL MODE (Settings › Home location): AEGIS follows where you are for the trip (checked every 10 minutes) and every home-based feature uses that spot; your real home comes back when you end the trip. A TRAVEL BRIEF on the LOCAL tab shows warnings, weather alerts, hazards, nearby airports with delay links, and emergencies, unusual flights and GPS jamming nearby.`,
