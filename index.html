@@ -745,6 +745,7 @@ setTimeout(()=>{ if (!window.__aegisStarted){ const l=document.getElementById('b
     <div id="guPanel" hidden>
       <label class="guL">VOICE <select id="guVoice"></select></label>
       <label class="guL">SPEED <input id="guRate" type="range" min="0.7" max="1.5" step="0.05"> <span id="guRateL"></span></label>
+      <label class="guL" title="AUTO: quick answers for everyday questions, the full model for what-ifs, comparisons and plans">ANSWERS <select id="guSpeed"><option value="auto">AUTO (QUICK UNLESS IT NEEDS THINKING)</option><option value="fast">ALWAYS FAST</option><option value="deep">ALWAYS THOROUGH</option></select></label>
       <label class="guL">PERSONALITY <select id="guMood"><option value="friendly">FRIENDLY</option><option value="witty">DRY WIT</option><option value="sarcastic">SARCASTIC</option></select></label>
       <details id="guMemD"><summary id="guMemS">MEMORY</summary><div class="guNote">WHAT GUIDO HAS LEARNED: THINGS YOU TOLD HIM, SAVED PLACES, WHAT YOU ASK MOST AND THE LAST FEW EXCHANGES (3 DAYS). KEPT ON THIS COMPUTER ONLY, AND SENT ALONG WITH QUESTIONS THAT GO TO CLAUDE.</div><div id="guMemL"></div>
         <div class="guRow"><button id="guLearn" title="Keep the recent conversation and what you ask most between sessions">◉ LEARNING: ON</button><button id="guForgetAll">FORGET EVERYTHING</button></div></details>
@@ -4753,6 +4754,18 @@ function geoBrowser(){
     navigator.geolocation.getCurrentPosition(p=>res(p.coords), e=>rej(e), { enableHighAccuracy:true, timeout:20000, maximumAge:60e3 });
   });
 }
+const GEO_MAC_BIN = ['/opt/homebrew/bin/CoreLocationCLI', '/usr/local/bin/CoreLocationCLI'];
+async function geoMac(){   // the Mac's own Location Services (Wi-Fi based, not the internet address, so a VPN does not move it)
+  if (typeof lxOK!=='function' || !lxOK() || desk.os!=='darwin') return { err:'' };
+  const bin=await lxFind(GEO_MAC_BIN); if (!bin) return { missing:true, err:"THE MAC'S LOCATION HELPER IS NOT INSTALLED. IN TERMINAL: brew install corelocationcli · THEN PRESS ◎ AGAIN" };
+  return new Promise(res=>{ let out='', err='', done=false, p; const fin=v=>{ if (done) return; done=true; clearTimeout(tm); try { p && p.kill(); } catch(e){} res(v); };
+    try { p=DESKAPI.childProcess.spawn(bin, []); } catch(e){ return res({ err:'COULD NOT START THE MAC LOCATION HELPER' }); }
+    const tm=setTimeout(()=>fin({ err:"THE MAC DID NOT ANSWER WITH A POSITION IN 25 S. CHECK SYSTEM SETTINGS › PRIVACY & SECURITY › LOCATION SERVICES: ON, AND ON FOR CLAUDE" }), 25e3);
+    const look=()=>{ const m=/(-?\d{1,2}\.\d{3,})\s*[, ]\s*(-?\d{1,3}\.\d{3,})/.exec(out); if (m){ const lat=+m[1], lon=+m[2]; if (Math.abs(lat)<=90 && Math.abs(lon)<=180) fin({ lat, lon, acc:null }); } };
+    p.stdout.on('data', c=>{ out+=c; if (out.length>4000) out=out.slice(-4000); look(); }); p.stderr.on('data', c=>{ err+=c; if (err.length>2000) err=err.slice(-2000); });
+    const end=()=>setTimeout(()=>{ look(); fin({ err: /denied|not authori|disabled|restricted/i.test(err+out) ? 'LOCATION ACCESS IS OFF FOR CLAUDE. TURN IT ON: SYSTEM SETTINGS › PRIVACY & SECURITY › LOCATION SERVICES (AND THE SWITCH FOR CLAUDE), THEN TRY AGAIN' : 'THE MAC LOCATION HELPER STOPPED: '+String(err||out).trim().split('\n').pop().toUpperCase().slice(0, 140) }); }, 200);
+    p.on('error', ()=>fin({ err:'COULD NOT START THE MAC LOCATION HELPER' })); p.on('close', end); p.on('exit', end); });
+}
 function geoPsScript(){
   return ["$ErrorActionPreference='Stop'", '[Console]::OutputEncoding=[Text.Encoding]::UTF8',
     'try { Add-Type -AssemblyName System.Device } catch { "__AEGIS_GEO__ NOAPI"; exit }',
@@ -4801,6 +4814,12 @@ async function geoLocate(){
     const w=await geoWindows();
     if (w.lat!=null) return geoDone(w.lat, w.lon, 'MY LOCATION', `FROM WINDOWS LOCATION (±${geoAcc(w.acc)})`, 'WINDOWS LOCATION', w.acc);
     why=w.err;
+  }
+  if (DESK && desk.os==='darwin'){
+    geoMsg("◎ THE WINDOW SAID NO; ASKING THE MAC'S LOCATION SERVICES DIRECTLY… IF MACOS ASKS ABOUT LOCATION FOR CLAUDE, PRESS ALLOW.");
+    const w=await geoMac();
+    if (w.lat!=null) return geoDone(w.lat, w.lon, 'MY LOCATION', "FROM THE MAC'S LOCATION SERVICES (WI-FI / GPS)", "THE MAC'S LOCATION SERVICES", 0);
+    if (w.err) why=w.err+(why ? ' · (THE WINDOW SAID: '+why+')' : '');
   }
   geoFail(why);
 }
@@ -11294,6 +11313,7 @@ async function trvFollow(){   // quietly re-read where you are while travelling
   if (!TRV.on || !TRV.on.follow || TRV.busy || GEO.busy) return; TRV.busy=true; TRV.err='';
   let c=null; try { const p=await geoBrowser(); c={ lat:p.latitude, lon:p.longitude }; } catch(e){ TRV.err=geoWhy(e); }
   if (!c && DESK && desk.os==='win32'){ const w=await geoWindows(); if (w.lat!=null){ c=w; TRV.err=''; } else TRV.err=w.err; }
+  if (!c && DESK && desk.os==='darwin'){ const w=await geoMac(); if (w.lat!=null){ c=w; TRV.err=''; } else if (w.err) TRV.err=w.err; }
   TRV.busy=false; TRV.on.last=Date.now(); lsS('aegis.travel', TRV.on);
   if (c){ const tzc=geoTz(c.lat, c.lon); if (tzc){ TRV.err=`A POSITION CAME BACK AT ${fmtLat(c.lat)} ${fmtLon(c.lon)}, WHICH DOES NOT FIT YOUR COMPUTER'S TIME ZONE (PROBABLY THE VPN). KEPT THE LAST GOOD POSITION.`; }
     else if (!LU.home || gcKm(LU.home.lat, LU.home.lon, c.lat, c.lon)>2){ setHome(c.lat, c.lon, 'TRIP · MY LOCATION'); geoName(c.lat, c.lon); if (typeof adUI==='function') adUI(); } }
@@ -12018,16 +12038,21 @@ When the user asks to see, show, go to or turn on something, call the matching t
 When the user tells you something lasting about themselves or a place they go (work, school, family), save it with remember or remember_place without being asked, and say so in a few words. If you are unsure, say so.${gmPrompt()}`; }
 async function guAsk(q){
   q=String(q||'').trim(); if (!q) return; GUIDO.heard=q; guStopDict(); guUI(); gmNote(gmTopic(q));
-  const loc=(typeof guLocal2==='function' && guLocal2(q)) || guLocal(q); if (loc) return loc();
+  const loc2=typeof guLocal2==='function' && guLocal2(q); if (loc2) return loc2();
+  // what-ifs and "when will…" questions go to Claude when it is there, even if they mention storms or planes
+  if (/\b(what if|if (it|the|that|a|this)|when (will|does|would|is|could)|how long until|how soon|compare|why)\b/i.test(q) && await aiS()) return guClaude(q);
+  const loc=guLocal(q); if (loc) return loc();
   return guClaude(q);
 }
 async function guClaude(q){
   const s=await aiS(); if (!s) return guSay("I need the Claude app for that one. I can still do a tour of home, the weather, what's flying overhead, drives and traffic, flight delays, webcams, sums, drones and your scanner.");
   if (Date.now()<(AI.back||0)) return guSay("I'm being asked a lot right now. Give me a minute.");
   GUIDO.busy=true; guSet('thinking'); GUIDO.msgs.push({ role:'user', content:q });
-  let hist=GUIDO.msgs.slice(-10); while (hist.length && hist[0].role!=='user') hist.shift(); hist=hist.map((m, i)=>({ role:m.role, content:i===0 ? guSys()+'\n\n'+m.content : m.content }));
+  const sp=GUIDO.speed||'auto', deep = sp==='deep' || (sp==='auto' && /\b(what if|if (i|we|a|the|it)\b|scenario|compare|versus|vs\.?|why|analy[sz]|explain|calculat|how (much|many|long|far|likely)|should (i|we)|plan|best|fastest|quickest|which|predict|estimate|chance|odds|percent|average|trend)\b/i.test(q));
+  GUIDO.lastTier = deep ? 'thorough' : 'fast';
+  let hist=GUIDO.msgs.slice(deep ? -10 : -6); while (hist.length && hist[0].role!=='user') hist.shift(); hist=hist.map((m, i)=>({ role:m.role, content:i===0 ? guSys()+'\n\n'+m.content : m.content }));
   let a='';
-  try { const r=await s(hist, { tools:guTools(q), cache:false, modelTier:'default' }); a=String(r.text||'').trim(); }
+  try { const r=await s(hist, { tools:guTools(q).slice(0, deep ? 16 : 10), cache:false, modelTier:deep ? 'default' : 'quick' }); a=String(r.text||'').trim(); }
   catch(e){ if (e && e.code==='rate_limited') AI.back=Date.now()+60e3; a = e && e.code==='not_granted' ? 'Claude requests are turned off for this app, so I can only do the quick things: a tour, the weather, planes overhead, drives, delays, webcams, sums, drones and the scanner.' : "Sorry, I couldn't get an answer just now."; }
   GUIDO.busy=false; GUIDO.msgs.push({ role:'assistant', content:a||'' }); if (GUIDO.msgs.length>20) GUIDO.msgs.splice(0, GUIDO.msgs.length-20); gmConvo();
   await guSay(a || 'Done.');
@@ -12060,6 +12085,7 @@ function guUI(){
   addEventListener('keyup', e=>{ if (e.key==='g' || e.key==='G') guTalkUp(); });
   const tx=$('guTxt'); tx && tx.addEventListener('keydown', e=>{ e.stopPropagation(); if (e.key==='Enter'){ const v=tx.value.trim(); tx.value=''; if (v) guAsk(v); } });
   $('guSet') && ($('guSet').onclick=()=>{ const p=$('guPanel'); p.hidden=!p.hidden; guVoices(); gmUI(); });
+  $('guSpeed') && ($('guSpeed').value=GUIDO.speed) && $('guSpeed').addEventListener('change', e=>{ GUIDO.speed=e.target.value; lsS('aegis.guSpeed', GUIDO.speed); });
   $('guMood') && $('guMood').addEventListener('change', e=>{ GUIDO.mood=e.target.value; lsS('aegis.guMood', GUIDO.mood); guSay({ friendly:'Friendly it is.', witty:'Dry wit, then. I will try to contain myself.', sarcastic:'Oh good. Sarcasm. My favourite setting, obviously.' }[GUIDO.mood] || 'Done.'); });
   $('guLearn') && ($('guLearn').onclick=()=>{ GMEM.learn=!GMEM.learn; if (!GMEM.learn){ GMEM.convo=[]; GMEM.asks={}; } gmSave(); gmUI(); });
   $('guForgetAll') && ($('guForgetAll').onclick=()=>{ if (!confirm('Forget everything Guido has learned?')) return; gmForget('everything'); guSay('Done. Fresh start.'); });
@@ -12081,6 +12107,7 @@ function guUI(){
    Everything he learns is kept on this computer only (localStorage); what he remembers is sent along with questions to Claude. */
 // ---------- personality ----------
 const GU_MOODS = [['friendly', 'FRIENDLY'], ['witty', 'DRY WIT'], ['sarcastic', 'SARCASTIC']];
+GUIDO.speed = lsG('aegis.guSpeed', 'auto'); if (!/^(auto|fast|deep)$/.test(GUIDO.speed)) GUIDO.speed='auto';
 GUIDO.mood = lsG('aegis.guMood', 'friendly'); if (!GU_MOODS.some(m=>m[0]===GUIDO.mood)) GUIDO.mood='friendly';
 const GU_MOOD_TXT = {
   friendly:'Your manner: warm, upbeat and helpful.',
@@ -12406,6 +12433,22 @@ function guLocal2(q){
   if ((m=/^(?:please )?(?:remember|note|don't forget)(?: that)? (.{3,200})$/i.exec(raw))) return async()=>{ const r=gmRemember(m[1].replace(/[.!]+$/, '')); guSay(r.ok ? 'Got it. I will remember that.'+guQuip('noted') : 'I did not catch what to remember.'); };
   if (/^what do you (remember|know)( about me)?$|^what have you (learned|learnt)( about me)?$/.test(t)) return ()=>{ const F=GMEM.facts.slice(-6).map(f=>f.text), P=Object.keys(GMEM.places);
     guSay(F.length || P.length ? `${F.length ? 'You told me: '+F.join('. ')+'.' : ''}${P.length ? ' Saved places: '+P.join(', ')+'.' : ''}` : 'Nothing yet. Tell me things worth remembering, like where you work, and I will.'); };
+  const hereName = H=>guShort(String(H && H.name || '').replace(/^(TRIP · )?MY LOCATION( · )?/i, '').trim());
+  if (/^(where am i|where are we)( now| right now)?$|^what'?s my (current )?location$|^what is my (current )?location$/.test(t)) return ()=>{ const H=LU.home;
+    if (!H) return guSay("I don't know yet. Say \"update my location\" and I'll ask your Mac.");
+    const ago=TRV.on && TRV.on.last ? Math.round((Date.now()-TRV.on.last)/60e3) : null, nm=hereName(H) || 'the spot I last saw';
+    guSay(TRV.on ? `You're in travel mode. My last fix puts you near ${nm}${ago!=null ? ', '+(ago<1 ? 'just now' : ago+' minute'+(ago===1 ? '' : 's')+' ago') : ''}. I check again every 10 minutes.` : `As far as I know, you're at home, near ${nm}. If you're somewhere else, say "update my location".`); };
+  if (/\b(update|refresh|check|find|get|use) (my )?(current )?(location|position)\b|^where am i now$|\bi'?m (travel+ing|away|on (a )?trip|on the road|not (at )?home)\b|\bstart travel mode\b|\bfollow me\b|\btrack my location\b/.test(t)) return async()=>{
+    GUIDO.busy=true; guSet('thinking'); const was=LU.home ? { ...LU.home } : null, wasTrv=!!TRV.on; TRV.err='';
+    if (!TRV.on) trvStart(); else { TRV.on.follow=true; trvFollow(); }
+    for (let k=0; k<60 && (GEO.busy || TRV.busy); k++) await new Promise(r=>setTimeout(r, 500));
+    for (let k=0; k<10 && LU.home && !hereName(LU.home); k++) await new Promise(r=>setTimeout(r, 500));   // the town name arrives a moment later
+    GUIDO.busy=false; const H=LU.home, moved=H && (!was || gcKm(was.lat, was.lon, H.lat, H.lon)>0.5);
+    if (H && moved) return guSay(`Got it. You're near ${hereName(H) || 'your new spot'}. Travel mode is on: I'll follow you every 10 minutes, and everything "near me" means here. Say "I'm home" when you're back.`);
+    if (H && wasTrv && !TRV.err && !GEO.pend) return guSay(`You're still near ${hereName(H) || 'the same spot'}. I'll keep following you.`);
+    const why=(GEO.pend ? 'The position I got does not fit your time zone, probably the VPN. Check the Settings tab to accept or fix it.' : TRV.err || '');
+    guSay(H ? `Travel mode is on, but I couldn't get a new position${why ? ': '+guSent(why.split(' · ')[0]) : '.'} Your Mac's location helper may need setting up; the Settings tab under Home location says how.` : "I couldn't get your position. The Settings tab, under Home location, has the details."); };
+  if (/\b(i'?m|we'?re) (back )?home\b|\bend (the |my )?trip\b|\bstop (travel mode|following me|tracking me)\b|\btravel mode off\b/.test(t)) return ()=>{ if (!TRV.on) return guSay("Travel mode isn't on, so home is already home."); trvStop(); guSay('Welcome back. Home is home again.'+guQuip('done')); };
   if ((m=/^forget (.+)$/.exec(t))) return ()=>{ const r=gmForget(m[1]); guSay(r.all ? 'Done. I have forgotten everything you told me.' : r.forgot ? `Forgotten.` : 'I did not have anything like that saved.'); };
   if (/^(clear|remove|hide|delete) (the |that )?(route|directions|traffic)$/.test(t)) return ()=>{ GROUTE.r=null; TT.incT=0; guRouteUI(); guSay('Cleared.'); };
   if ((m=/^(?:what(?:'s| is)|calculate|compute|work out|how much is)\s+([-+\d.(][\d\s.,+\-*/^()%x×÷!]*\d[\d\s.,+\-*/^()%x×÷!)]*)$/.exec(t))){ const r=guCalc(m[1]); if (!r.error) return ()=>guSay(`That's ${guNum(r.result)}.`); }
@@ -12437,6 +12480,7 @@ $('guBack') && ($('guBack').onclick=()=>{ GUIDO.on=!GUIDO.on; GUIDO.min=false; l
    group to the top of CHANGELOG the next time something ships. */
 const CHANGELOG = [
   { date:'2026-12-16', items:[
+    'Guido answers faster: everyday questions use the quick model, what-ifs and plans the full one (ANSWERS in his settings). He also knows where you are: say "update my location" (travel mode follows you every 10 minutes), "where am I" or "I\'m home". On a Mac, USE MY LOCATION can now ask the Mac\'s own Location Services (needs: brew install corelocationcli), so a VPN no longer moves you.',
     'Settings › Admin › Feeds asked this session now says WHY a site failed (refused, too many requests, DNS, timed out…), and a site that keeps failing is paused instead of retried hundreds of times. Close-up US radar is sharp again by default; smoothing is a switch in Display, sound and units.',
     'Guido can now plan the fastest drive (live traffic with a free TomTom key), report traffic near you, FAA flight delays by reason, show only the live webcams in a city, do exact sums and what-ifs, remember what you tell him, and be friendly, dry or sarcastic. He leaves a jet plume when the view flies.',
     `GUIDO, YOUR VOICE GUIDE (bottom left): a 3D robot you talk to. Hold G (or the button) and speak, or switch on "Hey Guido" to talk hands-free; it is heard on your Mac with whisper.cpp, nothing sent anywhere. Say "take me on a tour of my house" and he flies the camera around home and narrates the weather, aircraft, local reports, your scanner, drones, tonight's sky and the nearest airport. He also answers "what's flying overhead", "any storms coming", "play the last sheriff call", "read my weekly report", and anything else through Claude with AEGIS's live data and controls (fly anywhere, open panels, switch layers, select aircraft). Voices: four Claude voices or any voice on your computer, at 0.7–1.5× speed (⚙ on his panel).`,
