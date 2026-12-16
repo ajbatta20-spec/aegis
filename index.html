@@ -833,16 +833,22 @@ async function adsb(path){   // adsb.lol, then adsb.fi (same format) if it fails
   try { const t0=Date.now(), d=await deskJSON('https://api.adsb.lol'+path, 20); dqClockSample(t0, Date.now(), d && d.now); return d; }
   catch(e){ return await deskJSON('https://opendata.adsb.fi/api'+path, 20); }
 }
+// Text from an aircraft feed is never markup: callsigns keep the ADS-B character set, other fields lose <>"'`& and control characters
+function acTxt(v, n){ return String(v==null ? '' : v).replace(/[<>"'`&\\\u0000-\u001f\u007f]/g, '').trim().slice(0, n||60); }
+function acCs(v){ return String(v==null ? '' : v).replace(/[^A-Za-z0-9 @-]/g, '').trim().slice(0, 8); }
+const acSq = v=>/^[0-7]{4}$/.test(String(v==null ? '' : v)) ? String(v) : '';
+const acEm = v=>/^[a-z]{1,12}$/.test(String(v==null ? '' : v)) ? String(v) : 'none';
 function acRow(a, nowS, src){
   if (a.lat==null || a.lon==null) return null;
   const age = a.seen_pos ?? a.seen ?? 0; if (age > 90) return null;
   const ground = a.alt_baro === 'ground';
-  return { hex:String(a.hex||'').replace(/^~/,'').toLowerCase(), flight:String(a.flight||'').trim(), lat:+a.lat, lon:+a.lon, ts:nowS-age,
+  const hex=String(a.hex||'').replace(/^~/,'').toLowerCase(); if (!/^[0-9a-f]{6}$/.test(hex) || !isFinite(+a.lat) || !isFinite(+a.lon)) return null;
+  return { hex, flight:acCs(a.flight), lat:+a.lat, lon:+a.lon, ts:nowS-age,
     gs:+a.gs||0, track:+(a.track ?? a.true_heading ?? a.mag_heading ?? 0), alt: ground ? 0 : (typeof a.alt_baro==='number' ? a.alt_baro : +a.alt_geom||0), ground,
-    vr:+(a.baro_rate ?? a.geom_rate ?? 0), squawk:a.squawk||'', emergency:a.emergency||'none', cat:a.category||'', flags:+a.dbFlags||0,
-    t:a.t||'', r:a.r||'', desc:a.desc||'', own:a.ownOp||'', nic:a.nic==null ? null : +a.nic, src,
+    vr:+(a.baro_rate ?? a.geom_rate ?? 0), squawk:acSq(a.squawk), emergency:acEm(a.emergency), cat:/^[A-D][0-9]$/.test(a.category||'') ? a.category : '', flags:+a.dbFlags||0,
+    t:acTxt(a.t, 8), r:acTxt(a.r, 12), desc:acTxt(a.desc, 60), own:acTxt(a.ownOp, 60), nic:a.nic==null ? null : +a.nic, src,
     nacp:a.nac_p==null ? null : +a.nac_p, rc:a.rc==null ? null : +a.rc, sil:a.sil==null ? null : +a.sil, gva:a.gva==null ? null : +a.gva, nacv:a.nac_v==null ? null : +a.nac_v,
-    ptype:a.type||'', mlatF:Array.isArray(a.mlat) && a.mlat.includes('lat'), rx:nowS };
+    ptype:acTxt(a.type, 20), mlatF:Array.isArray(a.mlat) && a.mlat.includes('lat'), rx:nowS };
 }
 // GPS interference, the GPSJam way: for each aircraft and 1° square over the last 6 h, did it report a degraded GPS
 // integrity (NIC below 7)? Only adsb.lol rows carry NIC (the worldwide military feed, your view and home), not OpenSky.
@@ -902,9 +908,10 @@ function deskWorld(){
     for (const s of d.states||[]){
       const ts = s[3] ?? s[4]; if (s[6]==null || s[5]==null || !ts || nowS - ts > 1200) continue;
       const ground = !!s[8];
-      rows.push({ hex:String(s[0]||'').toLowerCase(), flight:String(s[1]||'').trim(), lat:+s[6], lon:+s[5], ts,
+      const hx=String(s[0]||'').toLowerCase(); if (!/^[0-9a-f]{6}$/.test(hx)) continue;
+      rows.push({ hex:hx, flight:acCs(s[1]), lat:+s[6], lon:+s[5], ts,
         gs:(+s[9]||0)*1.94384, track:+s[10]||0, alt: ground ? 0 : Math.round((s[7] ?? s[13] ?? 0)*3.28084), ground,
-        vr:(+s[11]||0)*196.85, squawk:s[14]||'', emergency:'none', cat:OSK_CAT[s[17]]||'', flags:0, t:'', r:'', desc:'', src:'world', psrc:s[16]==null ? null : +s[16], rx:nowS });
+        vr:(+s[11]||0)*196.85, squawk:acSq(s[14]), emergency:'none', cat:OSK_CAT[s[17]]||'', flags:0, t:'', r:'', desc:'', src:'world', psrc:s[16]==null ? null : +s[16], rx:nowS });
     }
     m.world = rows; m.worldErr = null; m.worldWait = 15*60e3;
   }).catch(e=>{ m.worldErr = e.message; m.worldWait = /429/.test(e.message) ? 3600e3 : 5*60e3; console.warn('OpenSky', e.message); })
@@ -2332,9 +2339,10 @@ function alHd(){ const h=$('alHd'), w=$('alWrap'); if (!h || !w) return; w.class
   const n=alertsEl.children.length; h.hidden = !AL.min && n===0;
   h.innerHTML = AL.min ? `◆ ALERTS FOLDED${AL.unseen ? ` · <b>${AL.unseen} NEW</b>` : ''} · ▴ SHOW` : `◆ ALERTS · ▾ FOLD AWAY`; }
 $('alHd').onclick=()=>{ AL.min=!AL.min; if (!AL.min) AL.unseen=0; try { localStorage.setItem('aegis.alMin', AL.min ? '1' : '0'); } catch(e){} alHd(); };
-new MutationObserver(ms=>{ if (AL.min) for (const m of ms) AL.unseen+=m.addedNodes.length; alHd(); }).observe(alertsEl, { childList:true });
+new MutationObserver(ms=>{ if (AL.min) for (const m of ms) AL.unseen+=m.addedNodes.length; alHd(); alPos(); }).observe(alertsEl, { childList:true });
 function alPos(){   // stack just above the map key when it shows, else in the corner
   const w=$('alWrap'), k=$('keyBox'); if (!w || document.body.classList.contains('chase')) return;
+  if (!alertsEl.children.length && !AL.min) return;   // nothing on screen to place
   let right=document.body.classList.contains('trk') ? 444 : 12, bottom=28;
   if (k && getComputedStyle(k).display!=='none'){ const r=k.getBoundingClientRect(); if (r.height){ bottom=Math.round(innerHeight-r.top+8); right=Math.max(12, Math.round(innerWidth-r.right)); } }
   if (bottom>innerHeight*0.6) bottom=28;   // a tall key would push alerts mid-screen: sit at the bottom instead
@@ -2356,7 +2364,7 @@ function showAlert(o, title, detail, escalated=false){
   const sev = o.threat, col = THREATS[sev].c;
   state.alerts++; $('cAlerts').textContent = state.alerts;
   const el = document.createElement('div'); el.className='toast'; el.style.borderColor=col;
-  el.innerHTML = `<span class="ic" style="color:${col}">${sev>=3?'⚠':sev>=2?'▲':'◉'}</span><span class="tt" style="color:${col}">${title}${escalated?' · ESCALATED → '+THREATS[sev].k:''}</span><span class="tm">${new Date(state.simMs).toISOString().slice(11,19)}Z${o.replay?' · REPLAY':o.live?' · LIVE':' · SIM'}</span><span class="td">${o.kind==='sat'?'●':o.kind==='air'?'◆':'■'} ${o.name} — ${detail}</span><span class="td" style="color:#9dffc4">⌖ ${regionOf(o.lat,o.lon)||'—'} · ${fmtLat(o.lat)} ${fmtLon(o.lon)}</span>`;
+  el.innerHTML = `<span class="ic" style="color:${col}">${sev>=3?'⚠':sev>=2?'▲':'◉'}</span><span class="tt" style="color:${col}">${esc(title)}${escalated?' · ESCALATED → '+THREATS[sev].k:''}</span><span class="tm">${new Date(state.simMs).toISOString().slice(11,19)}Z${o.replay?' · REPLAY':o.live?' · LIVE':' · SIM'}</span><span class="td">${o.kind==='sat'?'●':o.kind==='air'?'◆':'■'} ${esc(o.name)} — ${esc(detail)}</span><span class="td" style="color:#9dffc4">⌖ ${regionOf(o.lat,o.lon)||'—'} · ${fmtLat(o.lat)} ${fmtLon(o.lon)}</span>`;
   el.onclick = ()=>{ const cur = o.kind==='air' && typeof liveIdx!=='undefined' && liveIdx.get(o.hex) || o; select(cur); };   // the live object, in case the feed replaced it
   alertsEl.appendChild(el);
   while (alertsEl.children.length>3) alertsEl.firstChild.remove();
@@ -2576,7 +2584,7 @@ function drawOverlay(now, dt){
   if (o && o.on){
     reticle.style.display='block'; reticle.style.left=o.sx+'px'; reticle.style.top=o.sy+'px';
     reticle.querySelectorAll('.c').forEach(c=>c.style.borderColor=colorOf(o));
-    const rl=$('reticleLabel'), txt=`${o.name}<small>${o.kind==='sat'?uAltKm(o.alt):o.kind==='air'?'FL'+Math.round(o.altFt/100):uSpdKt(o.kn)} · ${o.hdg.toFixed(0)}°</small>`;
+    const rl=$('reticleLabel'), txt=`${esc(o.name)}<small>${o.kind==='sat'?uAltKm(o.alt):o.kind==='air'?'FL'+Math.round(o.altFt/100):uSpdKt(o.kn)} · ${o.hdg.toFixed(0)}°</small>`;
     if (rl.innerHTML!==txt) rl.innerHTML=txt;
     const tr=tele.getBoundingClientRect();
     if (!tele.classList.contains('hidden')){
@@ -2768,7 +2776,7 @@ function animate(){
       hovertag.innerHTML=`<span style="color:${ih.col}">${ih.icon} ${esc(ih.title)}</span><br><span style="color:#9dffc4">${esc(ih.sub||'')}</span>`; renderer.domElement.style.cursor='pointer'; }
     else if (h){ hovertag.style.display='block'; hovertag.style.left=(mouse.x+16)+'px'; hovertag.style.top=(mouse.y+12)+'px';
       hovertag.style.borderColor=colorOf(h);
-      hovertag.innerHTML=`<span style="color:${colorOf(h)}">${h.kind==='sat'?'●':h.kind==='air'?'◆':'■'} ${h.name}</span> · ${h.kind==='sat'?h.cls:h.kind==='air'?h.type:h.vtype} · ${CAT_DEF.find(c=>c.k===catOf(h)).l}<br><span style="color:#9dffc4">⌖ ${regionOf(h.lat,h.lon)||'—'}</span>`;
+      hovertag.innerHTML=`<span style="color:${colorOf(h)}">${h.kind==='sat'?'●':h.kind==='air'?'◆':'■'} ${esc(h.name)}</span> · ${esc(h.kind==='sat'?h.cls:h.kind==='air'?h.type:h.vtype)} · ${CAT_DEF.find(c=>c.k===catOf(h)).l}<br><span style="color:#9dffc4">⌖ ${regionOf(h.lat,h.lon)||'—'}</span>`;
       renderer.domElement.style.cursor='pointer'; }
     else { hovertag.style.display='none'; renderer.domElement.style.cursor= down?'grabbing':'grab'; }
   }
@@ -2823,14 +2831,15 @@ function rebuildObjects(){ objects.length = 0; for (const x of sats) objects.pus
 function ingestAir(d){
   const seen = new Set(); (self.DQF ||= {}).air = Date.now();
   for (const a of d.ac){
+    if (!/^[0-9a-f]{6}$/.test(String(a.hex||''))) continue;
     seen.add(a.hex);
     let o = liveIdx.get(a.hex);
     if (!o){ o = { kind:'air', live:true, hex:a.hex, icao:a.hex.toUpperCase(), world:new THREE.Vector3(), local:new THREE.Vector3() }; liveIdx.set(a.hex, o); }
     if (o.fix && a.ts*1000>o.fix.ts){ const dt=(a.ts*1000-o.fix.ts)/1000; if (dt<1800) o.upd = o.upd ? o.upd*0.7+dt*0.3 : dt; dqMeasure(o, 'air', a.lat, a.lon, a.ts*1000); }
     Object.assign(o, { nic:a.nic, nacp:a.nacp, rc:a.rc, sil:a.sil, gva:a.gva, nacv:a.nacv, ptype:a.ptype, mlat:!!a.mlatF, psrc:a.psrc, rx:a.rx || d.now || Date.now()/1000 });
     Object.assign(o, { fix:{ lat:a.lat, lon:a.lon, ts:a.ts*1000 }, gs:a.gs, kms:a.gs*1.852/3600, track:a.track, altFt:a.alt, ground:a.ground, vr:a.vr,
-      squawk:a.squawk, emergency:a.emergency, cat:a.cat, mil:!!(a.flags&1), type:a.t||'UNKNOWN', reg:a.r||'—', desc:a.desc, own:a.own||'', src:a.src, trail:a.trail,
-      name: a.flight || a.r || o.icao });
+      squawk:acSq(a.squawk), emergency:acEm(a.emergency), cat:a.cat, mil:!!(a.flags&1), type:acTxt(a.t, 8)||'UNKNOWN', reg:acTxt(a.r, 12)||'—', desc:acTxt(a.desc, 60), own:acTxt(a.own, 60), src:a.src, trail:a.trail,
+      name: acCs(a.flight) || acTxt(a.r, 12) || o.icao });
     if (o.lat===undefined){ o.lat=a.lat; o.lon=a.lon; o.hdg=a.track; }
     const em = EMERG.includes(o.squawk) || (o.emergency && o.emergency!=='none');
     o.threat = em ? 3 : o.mil ? 2 : (a.flags&2) ? 1 : 0;   // tiers from real data: emergency / military / flagged interesting / civil
@@ -11160,7 +11169,8 @@ function ufCheck(o){
 setInterval(()=>{
   if (!UF || state.replayOn) return; const now=Date.now();
   for (const o of airs){ if (!o.live || o.replay || o.src==='world' || o.ground || !o.fix || now-o.fix.ts>120e3) continue;
-    ufSample(o); try { if (o.routeInfo) rtVerify(o); if (o.routeInfo!==undefined || o.ufh.length>3) ufCheck(o); } catch(e){ console.warn('unusual flights', e); } }
+    ufSample(o); try { if (o.routeInfo && (!o._rtv || gcKm(o._rtv[0], o._rtv[1], o.lat, o.lon)>25)){ o._rtv=[o.lat, o.lon]; rtVerify(o); }   // the answer only changes once it has moved
+      if (o.routeInfo!==undefined || o.ufh.length>3) ufCheck(o); } catch(e){ console.warn('unusual flights', e); } }
   if ($('left').dataset.tab==='air') ufUI();
 }, 15e3);
 function ufUI(){
@@ -11462,7 +11472,8 @@ async function stxRun(){
     if (!(await stxTools())){ STX.state='NEEDS SETUP'; STX.err=!STX.w && !STX.f ? 'WHISPER AND FFMPEG ARE NOT INSTALLED' : !STX.w ? 'WHISPER (whisper-cpp) IS NOT INSTALLED' : 'FFMPEG IS NOT INSTALLED'; STX.q=[]; return; }
     const model=await lxPath(STX.model); if (!(await DESKAPI.fs.exists(model))){ STX.state='NEEDS SETUP'; STX.err='NO SPEECH MODEL AT '+STX.model.toUpperCase(); STX.q=[]; return; }
     const c=STX.q.shift(); STX.state='TRANSCRIBING'; sdUI();
-    const wav=(desk.tmp||'/tmp')+'/aegis-stx.wav', src=await lxPath(c.p);
+    const wd=await lxPath('~/.aegis-work'); try { await DESKAPI.fs.mkdir(wd, { recursive:true, mode:0o700 }); } catch(e){}
+    const wav=wd+'/stx.wav', src=await lxPath(c.p);
     const r1=await lxRun(STX.f, ['-y', '-loglevel', 'error', '-i', src, '-ar', '16000', '-ac', '1', '-c:a', 'pcm_s16le', wav], 60e3);
     if (r1.code!==0){ c.tx=''; c.txErr='COULD NOT READ THE AUDIO'; throw new Error('FFMPEG: '+(r1.err||'').trim().slice(-140)); }
     const r2=await lxRun(STX.w, ['-m', model, '-f', wav, '-nt', '-np', '-l', 'en'], 180e3);
@@ -11578,8 +11589,8 @@ function ridCheck(D){
 async function ridStart(){
   if (!lxOK() || RID.proc) return; if (desk.os==='win32'){ RID.state='MAC ONLY FOR NOW'; return ridUI(); }
   const py=await lxFind(RID_PY); if (!py){ RID.state='NEEDS SETUP'; RID.err='PYTHON 3 IS NOT INSTALLED'; return ridUI(); }
-  const f=(desk.tmp||'/tmp')+'/aegis_rid.py'; try { await DESKAPI.fs.writeFile(f, RID_SCRIPT, 'utf8'); } catch(e){ RID.state='ERROR'; RID.err='COULD NOT WRITE THE HELPER: '+String(e).toUpperCase().slice(0, 100); return ridUI(); }
-  let p; try { p=DESKAPI.childProcess.spawn(py, ['-u', f]); } catch(e){ RID.state='ERROR'; RID.err='COULD NOT START PYTHON'; return ridUI(); }
+  // -I: isolated mode, so no folder's files can stand in for Python's own modules; the helper runs from memory, no script file
+  let p; try { p=DESKAPI.childProcess.spawn(py, ['-I', '-u', '-c', RID_SCRIPT]); } catch(e){ RID.state='ERROR'; RID.err='COULD NOT START PYTHON'; return ridUI(); }
   RID.proc=p; RID.state='STARTING'; RID.err=''; let buf='', err='';
   p.stdout.on('data', c=>{ buf+=c; let i; while ((i=buf.indexOf('\n'))>=0){ const l=buf.slice(0, i).trim(); buf=buf.slice(i+1); if (l) ridLine(l); } });
   p.stderr.on('data', c=>{ err=(err+c).slice(-500); });
@@ -11651,6 +11662,7 @@ document.addEventListener('click', e=>{ const a=e.target.closest && e.target.clo
    group to the top of CHANGELOG the next time something ships. */
 const CHANGELOG = [
   { date:'2026-12-16', items:[
+    `SECURITY HARDENING: every text field arriving in an aircraft feed (callsign, type, registration, squawk, emergency status) is now cleaned before use, and the alert pop-up, hover label and selected-aircraft label escape it too, so a tampered feed (for example a spoofed aircraft.json on your home network) cannot inject anything into the page. The drone helper runs in Python's isolated mode with no script file, and transcription scratch files live in a folder only you can read.`,
     `MY OWN RECEIVER (AIR tab): plug a spare RTL-SDR and a 1090 MHz antenna into the Mac, install dump1090 (brew install dump1090-fa) and AEGIS starts it and reads its aircraft straight away: every aircraft near home, about a second old, including low helicopters the internet feeds miss. They replace the internet feed wherever yours is fresher and show as "YOUR OWN RECEIVER". Also reads any decoder's aircraft.json (PiAware, readsb, a Raspberry Pi).`,
     `SCANNER TRANSCRIPTS (LOCAL › MY SCANNER): with whisper.cpp on the Mac, each SDRTrunk call is turned into text on your computer. Alert words now match what is said, and street addresses or cross streets heard are pinned on the map near home (blue 📻).`,
     `DRONES NEARBY (DRONE tab): the Mac's Bluetooth listens for FAA Remote ID broadcasts: each drone's position, height, speed and serial, and where its pilot is, drawn on the map, with an alert when one is within 1 km of home and a 7-day log.`,
