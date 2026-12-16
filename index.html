@@ -159,6 +159,8 @@ body.chase #chaseBar{display:flex} #cbMsg{flex-basis:100%;background:rgba(2,16,1
 .guNo{aspect-ratio:16/9;display:grid;place-items:center;color:#6fae88} .guCt{padding:3px 5px;color:#d8f5e2;line-height:1.3} .guCl{padding:0 5px 4px} .guCl a{color:#3fd0ff} .guLive{color:#ff2b4e}
 .guMi{display:flex;gap:6px;align-items:flex-start;font-size:10.5px;padding:2px 0;border-bottom:1px solid rgba(157,255,196,.12)} .guMi span{flex:1} .guMi button{padding:0 5px;min-width:0}
 .guNote{font-size:9.5px;color:#6fae88;margin:3px 0;line-height:1.35;letter-spacing:.03em} #guChips{margin:4px 0 0;gap:4px} #guChips button{font-size:9.5px;padding:2px 6px;border-radius:10px;border-color:rgba(255,216,74,.45);color:#ffe98a} #guChips:empty{display:none} #guChat.on{border-color:#38ff8b;color:#7dffb0} #guCv{cursor:pointer}
+#guFlt{margin-top:4px;padding:3px 6px;border:1px solid rgba(255,216,74,.45);border-radius:6px;color:#ffe98a;font-size:10.5px} #guFlt[hidden]{display:none} #guFlt button{padding:0 5px;min-width:0;float:right}
+#guWatchD{margin-top:4px} #guWatchD summary{cursor:pointer;color:#ffe98a;font-size:10px}
 #guMemD{margin-top:4px} #guMemD summary{cursor:pointer;color:#9dffc4;font-size:10px} #guLearn.on{border-color:#38ff8b;color:#7dffb0} #guRouteX[hidden]{display:none}
 body.chase #guWall,body.cine #guWall{display:none!important}
 body.chase #guido,body.chase #guOpen,body.cine #guido,body.ops #guido{display:none!important}
@@ -744,11 +746,13 @@ setTimeout(()=>{ if (!window.__aegisStarted){ const l=document.getElementById('b
     <div id="guHeard"></div><div id="guSaid">Hello, I'm Guido. Hold G, or the button, and talk to me. Try "take me on a tour of my house", "fastest route to work", "flights delayed by weather", "live cameras in Charlotte" or "what's 18% of 240".</div>
     <div class="guRow"><button id="guTalk" title="Hold to talk (or hold the G key). Press while I'm talking to stop me">● HOLD TO TALK</button><input id="guTxt" type="text" autocomplete="off" spellcheck="false" placeholder="…OR TYPE TO GUIDO ↵"><button id="guRouteX" hidden title="Take Guido's route and traffic marks off the map">✕ ROUTE</button></div>
     <div id="guChips" class="guRow" title="Things to ask Guido. Click one"></div>
+    <div id="guFlt" hidden></div>
     <div id="guPanel" hidden>
       <label class="guL">VOICE <select id="guVoice"></select></label>
       <label class="guL">SPEED <input id="guRate" type="range" min="0.7" max="1.5" step="0.05"> <span id="guRateL"></span></label>
       <label class="guL" title="AUTO: quick answers for everyday questions, the full model for what-ifs, comparisons and plans">ANSWERS <select id="guSpeed"><option value="auto">AUTO (QUICK UNLESS IT NEEDS THINKING)</option><option value="fast">ALWAYS FAST</option><option value="deep">ALWAYS THOROUGH</option></select></label>
       <label class="guL">PERSONALITY <select id="guMood"><option value="friendly">FRIENDLY</option><option value="witty">DRY WIT</option><option value="sarcastic">SARCASTIC</option></select></label>
+      <details id="guWatchD"><summary id="guWatchS">WATCHES</summary><div id="guWatchL"></div></details>
       <details id="guMemD"><summary id="guMemS">MEMORY</summary><div class="guNote">WHAT GUIDO HAS LEARNED: THINGS YOU TOLD HIM, SAVED PLACES, WHAT YOU ASK MOST AND THE LAST FEW EXCHANGES (3 DAYS). KEPT ON THIS COMPUTER ONLY, AND SENT ALONG WITH QUESTIONS THAT GO TO CLAUDE.</div><div id="guMemL"></div>
         <div class="guRow"><button id="guLearn" title="Keep the recent conversation and what you ask most between sessions">◉ LEARNING: ON</button><button id="guForgetAll">FORGET EVERYTHING</button></div></details>
       <div class="guRow"><button id="guWake" title="Listen through this Mac's microphone for &quot;Hey Guido&quot;, transcribed on the Mac with whisper.cpp; nothing is sent anywhere">"HEY GUIDO": OFF</button><button id="guHide" title="Hide Guido. Bring him back in Settings › Display, sound and units">HIDE GUIDO</button><button id="guChat" title="Guido speaks up (at most every 4 minutes) for emergencies, storms with rotation, police activity, drones and big quakes">◉ HEADS-UP: ON</button></div>
@@ -764,7 +768,7 @@ setTimeout(()=>{ if (!window.__aegisStarted){ const l=document.getElementById('b
 <button id="guOpen" hidden title="Bring Guido back">◉ GUIDO</button>
 <div id="guWall" hidden><div id="guWallHd"><b id="guWallT"></b><button id="guWallX" aria-label="Close the camera wall" title="Close the camera wall">✕</button></div><div class="guNote">THE LATEST PICTURE FROM EACH CAMERA · ● LIVE = A LIVE VIDEO STREAM · CLICK A PICTURE TO FLY THERE · WINDY.COM</div><div id="guWallG"></div></div>
 <div id="alWrap"><div id="alHd" hidden title="Click to fold the pop-up alerts away or bring them back"></div><div id="alerts"></div></div>
-<div id="keyBox" title="What the shapes and colours on the map mean. Click the header to fold it away"><div id="keyHd"><span>▣ MAP KEY</span><small id="keyTg">▾ HIDE</small></div><div id="legend"><span class="kL">SHAPE = WHAT IT IS</span><span>● SATELLITE</span><span>◆ AIRCRAFT</span><span>■ VESSEL</span><span class="kL">COLOUR = WHO IT IS (AIRCRAFT &amp; SATELLITES)</span><span><i style="background:var(--t0)"></i>COMMERCIAL</span><span><i style="background:var(--t1)"></i>CIVIL GOV · NAV · CREWED</span><span><i style="background:var(--t2)"></i>MILITARY</span><span><i style="background:var(--t3)"></i>RECON SAT · AIR EMERGENCY</span><span><b style="color:#ff2b4e">▲!</b> FLASHING = SQUAWKING 7500 / 7600 / 7700</span><span><b style="color:#fbb315">◆</b> DASHED AMBER RING = UNUSUAL FLIGHT (HOLDING, GO-AROUND, TURN-BACK, DIVERSION, RAPID DESCENT)</span></div>
+<div id="keyBox" title="What the shapes and colours on the map mean. Click the header to fold it away"><div id="keyHd"><span>▣ MAP KEY</span><small id="keyTg">▾ HIDE</small></div><div id="legend"><span class="kL">SHAPE = WHAT IT IS</span><span>● SATELLITE</span><span>◆ AIRCRAFT</span><span>■ VESSEL</span><span class="kL">COLOUR = WHO IT IS (AIRCRAFT &amp; SATELLITES)</span><span><i style="background:var(--t0)"></i>COMMERCIAL</span><span><i style="background:var(--t1)"></i>CIVIL GOV · NAV · CREWED</span><span><i style="background:var(--t2)"></i>MILITARY</span><span><i style="background:var(--t3)"></i>RECON SAT · AIR EMERGENCY</span><span><b style="color:#ff2b4e">▲!</b> FLASHING = SQUAWKING 7500 / 7600 / 7700</span><span><b style="color:#fbb315">◆</b> DASHED AMBER RING = UNUSUAL FLIGHT (HOLDING, GO-AROUND, TURN-BACK, DIVERSION, RAPID DESCENT)</span><span class="kL">LINES</span><span><b style="color:#ffd84a">━ ☀</b> / <b style="color:#dfe8ff">━ ☾</b> = WHERE THE ISS OR TIANGONG WILL BE SEEN CROSSING THE SUN / MOON. STAND ON THE LINE AT THE TIME SHOWN (SPACE TAB › TRANSITS)</span><span><b style="color:#38ff8b">◢</b> SWEEPING GREEN WEDGE = RADAR SWEEP EFFECT ONLY (SETTINGS › SWEEP [R])</span><span><b style="color:#ffd84a">◎</b> NUMBERED GOLD RINGS = WHAT GUIDO FOUND</span></div>
 <div id="shipLegend"></div></div>
 <div id="zoomBox"><button id="goHome" title="Fly to my home [H]" style="font-size:20px">⌂</button><button id="goUSA" title="Fly to the USA [U]" style="font-size:13px">USA</button><button id="goUA" class="zReg" title="Fly to Ukraine: the front lines and the conflict headlines pinned there">UKRAINE</button><button id="goIR" class="zReg" title="Fly to Iran and the Strait of Hormuz: the conflict headlines pinned there">IRAN / HORMUZ</button><button id="zIn" title="Zoom in (+)">+</button><button id="zOut" title="Zoom out (−)">−</button><button id="z3d" title="Tilt to a 3D horizon view when close [T]" style="font-size:15px">3D</button><span id="zAlt"></span></div>
 <div id="imgCredit">IMAGERY: ESRI, MAXAR, EARTHSTAR GEOGRAPHICS · LABELS: ESRI</div>
@@ -6786,7 +6790,7 @@ function trRun(){
   };
   setTimeout(coarse, 50);
 }
-const trT = ms => new Date(ms).toLocaleTimeString(undefined, { hour:'2-digit', minute:'2-digit', second:'2-digit' }) + '.' + String(Math.floor(ms%1000/100));
+const trT = ms => { try { return new Intl.DateTimeFormat(undefined, { hour:'numeric', minute:'2-digit', second:'2-digit' }).formatToParts(new Date(ms)).map(p=>p.type==='second' ? p.value+'.'+Math.floor(ms%1000/100) : p.value).join(''); } catch(e){ return new Date(ms).toLocaleTimeString(); } };
 function trLine(x){ return `${x.dur ? x.dur.toFixed(1)+' S' : '<1 S'} · CENTRE LINE ${x.dist<1 ? 'THROUGH HOME' : uDist(x.dist,1)+' '+compass(x.brg)+' OF HOME'} · STRIP ≈${uDist(x.width,1)} WIDE · ${x.body==='SUN' ? 'SUN' : 'MOON ('+x.illum+'% LIT)'} ${Math.round(x.bodyEl)}° UP ${compass(x.bodyAz)}`; }
 function trUI(){
   const el=$('trList'); if (!el) return;
@@ -6812,7 +6816,7 @@ function drawTransits(M){
         for (let i=0;i<x.path.length;i++){ const a=x.path[Math.max(0,i-1)], b=x.path[Math.min(x.path.length-1,i+1)], brg=bearing(a[0],a[1],b[0],b[1]), [la,lo]=destPt(x.path[i][0], x.path[i][1], brg+side, x.width/2), q=scr(la, lo, 1.0009);
           if (!q){ o2=false; continue; } if (o2) octx.lineTo(q[0],q[1]); else { octx.moveTo(q[0],q[1]); o2=true; } } octx.stroke(); octx.setLineDash([]); } }
     const q=scr(x.lat, x.lon, 1.0009); if (!q) continue; octx.fillStyle=col; octx.beginPath(); octx.arc(q[0], q[1], 4, 0, 7); octx.fill();
-    if (alt<0.4) octx.fillText(`${x.body==='SUN'?'☀':'☾'} ${x.st} ${trT(x.t)}`, q[0]+7, q[1]);
+    if (alt<0.4){ octx.fillText(`${x.body==='SUN'?'☀':'☾'} ${x.st} CROSSES THE ${x.body} · ${luDay(x.t)} ${trT(x.t)}`, q[0]+7, q[1]); if (alt<0.12 || TR.sel===x.id){ octx.save(); octx.font='10px "Share Tech Mono",monospace'; octx.globalAlpha=0.85; octx.fillText(`STAND ON THIS LINE AT THAT MOMENT TO SEE IT IN FRONT OF THE ${x.body} (${x.dur ? x.dur.toFixed(1)+' S' : '<1 S'})`, q[0]+7, q[1]+13); octx.restore(); } }
     if (TR.sel===x.id && LU.home){ const h=scr(LU.home.lat, LU.home.lon, 1.0009); if (h){ octx.strokeStyle=col; octx.setLineDash([2,4]); octx.beginPath(); octx.moveTo(h[0],h[1]); octx.lineTo(q[0],q[1]); octx.stroke(); octx.setLineDash([]); } }
     M.push(Object.assign(trMarker(x), { x:q[0], y:q[1] })); }
 }
@@ -12053,12 +12057,12 @@ function guSys(){ return `You are Guido, the voice guide inside AEGIS, a persona
 ${GU_MOOD_TXT[GUIDO.mood] || GU_MOOD_TXT.friendly}
 Everything you write is SPOKEN aloud: usually one to four short sentences, under 70 words; up to about 110 words when the user asks for analysis, a scenario, a comparison or a calculation. Plain conversational English: no lists, markdown, symbols, coordinates or codes read letter by letter; say numbers naturally and use "home" rather than an address (you are not given it).
 Use the tools for anything current and never invent events, numbers or sources. Use calculate for every sum, rate, conversion or what-if number. For scenarios ("what if", "how long until", "which is faster"), get the real data with tools first, work it through, give the answer first, then the one assumption that matters most.
-When the user asks to find, show, highlight or locate anything (a satellite like Hubble, sharks, the buoy with the highest waves, the fastest plane, a ship, the biggest quake…), call find_and_show: it works anywhere in the world, not only near home, selects the first result and rings the rest. For pictures of space call show_space_images. For crime, crime_near. For anything else you can show, call the matching tool (goto_location, show_webcams, plan_drive, open_tab, set_map_layer, select_aircraft, start_home_tour, play_scanner_call, listen_for_drones). Then say briefly what you are showing. Always show rather than just describe. Flight delays come from the FAA by airport, so never claim a count of delayed flights.
+When the user asks to find, show, highlight or locate anything (a satellite like Hubble, sharks, the buoy with the highest waves, the fastest plane, a ship, the biggest quake…), call find_and_show: it works anywhere in the world, not only near home, selects the first result and rings the rest. For pictures of space call show_space_images. For crime, crime_near. For "tell me when…" requests use add_watch; for a flight someone is on, track_flight (pickup true if they are collecting someone); for what the scanner heard, scanner_summary (summarise the transcripts, never invent calls); for trips, plan_trip; for the night sky, sky_tonight. For anything else you can show, call the matching tool (goto_location, show_webcams, plan_drive, open_tab, set_map_layer, select_aircraft, start_home_tour, play_scanner_call, listen_for_drones). Then say briefly what you are showing. Always show rather than just describe. Flight delays come from the FAA by airport, so never claim a count of delayed flights.
 When the user tells you something lasting about themselves or a place they go (work, school, family), save it with remember or remember_place without being asked, and say so in a few words. If you are unsure, say so.${gmPrompt()}`; }
 async function guAsk(q){
   q=String(q||'').trim(); if (!q) return; GUIDO.heard=q; guStopDict(); guUI(); gmNote(gmTopic(q));
   GUIDO.lastAct=Date.now();
-  const loc2=(typeof guLocal2==='function' && guLocal2(q)) || (typeof guLocal3==='function' && guLocal3(q)); if (loc2) return loc2();
+  const loc2=(typeof guLocal4==='function' && guLocal4(q)) || (typeof guLocal2==='function' && guLocal2(q)) || (typeof guLocal3==='function' && guLocal3(q)); if (loc2) return loc2();
   // what-ifs and "when will…" questions go to Claude when it is there, even if they mention storms or planes
   if (/\b(what if|if (it|the|that|a|this)|when (will|does|would|is|could)|how long until|how soon|compare|why)\b/i.test(q) && await aiS()) return guClaude(q);
   const loc=guLocal(q); if (loc) return loc();
@@ -12446,6 +12450,8 @@ function guTools(q){
     ['select_aircraft', /plane|aircraft|flight|jet|helicopter|callsign|follow|select/], ['distance_between', /distance|far|miles|km|kilomet|between/], ['start_home_tour', /tour|show me around/],
     ['play_scanner_call', /scanner|radio|call|police|sheriff|fire|dispatch/], ['get_home_briefing', /home|house|brief|around|near me|local|weather|storm|safe/], ['listen_for_drones', /drone/],
     ['remember_place', /remember|save|my |is at|lives|work|office|school/], ['forget', /forget|delete|erase|remove/], ['clear_route', /clear|remove|hide|route/], ['fly_home', /home/]];
+  rel.unshift(['add_watch', /tell me when|let me know|alert me|warn me|notify|watch for|keep an eye/], ['track_flight', /track|flight|land|pick(ing)? up|arriv/], ['scanner_summary', /scanner|radio|dispatch|last night|overnight/],
+    ['plan_trip', /trip|travel|road ?trip|drive to|leaving/], ['sky_tonight', /sky|stars|planet|meteor|tonight|stargaz|moon/]);
   rel.unshift(['crime_near', /crime|police report|burglar|theft|break.?in|robber|safe/], ['show_space_images', /picture|image|photo|hubble|webb|nasa|galaxy|nebula/]);
   const out=['find_and_show', 'calculate', 'remember', 'goto_location', 'open_tab', 'set_map_layer'].map(by).filter(Boolean);
   for (const [n, re] of rel) if (re.test(t)){ const x=by(n); if (x && !out.includes(x)) out.push(x); }
@@ -12652,7 +12658,7 @@ try { const _sa=showAlert; showAlert=function(o, title, detail){ const r=_sa.app
 try { const _it=intelToast; intelToast=function(col, icon, title){ const r=_it.apply(this, arguments); try { guHeadsUp(title); } catch(e){} return r; }; } catch(e){}
 
 // ---------- suggestion chips ----------
-const GU_CHIPS = ['Find sharks', 'Buoy with the highest waves', 'Where is Hubble?', 'Hubble pictures', 'Biggest earthquake today', 'Highest plane near me', 'Crime near home this week', 'Fastest route to work', 'Roast my commute'];
+const GU_CHIPS = ['What\'s in the sky tonight?', 'What happened on the scanner last night?', 'Tell me when the ISS is overhead', 'Plan a trip to Asheville tomorrow at 8', 'Warn me if a storm is 30 minutes out', 'Find sharks', 'Buoy with the highest waves', 'Where is Hubble?', 'Hubble pictures', 'Biggest earthquake today', 'Highest plane near me', 'Crime near home this week', 'Fastest route to work', 'Roast my commute'];
 function guChips(){ const el=$('guChips'); if (!el) return; const pick=GU_CHIPS.slice().sort(()=>Math.random()-0.5).slice(0, 4);
   el.innerHTML=pick.map(c=>`<button type="button" data-chip="${esc(c)}">${esc(c.toUpperCase())}</button>`).join(''); }
 $('guChips') && $('guChips').addEventListener('click', e=>{ const b=e.target.closest('[data-chip]'); if (b){ guAsk(b.dataset.chip); setTimeout(guChips, 4000); } });
@@ -12688,7 +12694,245 @@ function guLocal3(q){
   return null;
 }
 
-gmUI(); guRouteUI(); guChips();
+/* ==================== GUIDO, part 4: watches, flight pickups, scanner summaries, trip planner, sky tonight ==================== */
+const guMi = km=>Math.round(km*0.621371), guClock = ms=>new Date(ms).toLocaleTimeString([], { hour:'numeric', minute:'2-digit' });
+function guSatElev(o, la, lo){ const g=gcKm(la, lo, o.lat, o.lon)/RE, h=Math.max(0, o.alt||0); return Math.atan2(Math.cos(g)-RE/(RE+h), Math.sin(g))/DEG; }
+function guSatKey(text){ const t=String(text||'').toLowerCase(); for (const [re, k] of GU_SAT_ALIAS) if (re.test(t)) return k; const m=/\b(starlink[- ]?\d+|noaa ?\d+|goes ?\d+)\b/.exec(t); return m ? m[1].toUpperCase().replace(/ /g, ' ') : ''; }
+const guSatNice = k=>({ 'HST':'Hubble', 'ISS (ZARYA)':'the ISS', 'CSS (TIANHE)':'Tiangong' })[k] || guName(k);
+
+// ---------- 2 · watch mode: "tell me when…" ----------
+var GW = { list:(lsJ('aegis.guWatch', [])||[]).filter(w=>w && w.kind), seen:new Map() };
+function gwSave(){ lsS('aegis.guWatch', GW.list); gwUI(); }
+function gwAdd(w){ w.id=Date.now().toString(36)+Math.random().toString(36).slice(2, 5); w.t=Date.now(); GW.list.push(w); if (GW.list.length>20) GW.list.shift(); gwSave(); return w; }
+function gwDesc(w){ const mi=w.miles ? ` within ${w.miles} miles` : '';
+  return w.kind==='satellite' ? `${guSatNice(w.target)} ${w.visible ? 'makes a visible pass' : 'is overhead (above '+(w.min||25)+'°)'}`
+    : w.kind==='animal' ? `a tagged ${w.target||'shark'} pings${mi || ' within 50 miles'} of home`
+    : w.kind==='aircraft' ? `${w.filter==='military' ? 'a military aircraft' : w.filter==='helicopter' ? 'a helicopter flies low' : w.filter==='emergency' ? 'an aircraft squawks an emergency' : w.target ? w.target+' appears' : 'an aircraft flies below '+(w.below||3000)+' ft'}${mi} of home`
+    : w.kind==='quake' ? `an earthquake of magnitude ${w.min||5}+ strikes${w.miles ? mi+' of home' : ' anywhere'}`
+    : w.kind==='storm' ? `a storm cell is within ${w.min||30} minutes of home` : w.kind==='drone' ? 'a drone broadcasts near home'
+    : w.kind==='delay' ? `the FAA reports delays at ${w.target}` : w.kind; }
+function gwFire(w, key, text, lat, lon){
+  const k=w.id+'|'+key, last=GW.seen.get(k); if (last && (!w.repeat || Date.now()-last<30*60e3)) return; GW.seen.set(k, Date.now());
+  GUIDO.lastChat=Date.now(); try { intelToast('#ffd84a', '👁', 'GUIDO WATCH: '+text.toUpperCase().slice(0, 90), gwDesc(w).toUpperCase(), lat, lon); } catch(e){}
+  if (lat!=null) guHilite([{ lat, lon, label:text.slice(0, 40), sub:'Guido watch' }], 'watch');
+  guGest('wave'); guExpr('surprised', 1500); guSay((GUIDO.mood==='sarcastic' ? 'Drop everything. ' : 'Heads up. ')+text.charAt(0).toUpperCase()+text.slice(1));
+  if (!w.repeat){ GW.list=GW.list.filter(x=>x.id!==w.id); gwSave(); }
+}
+function gwTick(){
+  const H=LU.home, now=Date.now(); if (!H || !GW.list.length) return;
+  for (const w of GW.list.slice()){ try {
+    if (w.kind==='satellite'){
+      const p=(LU.passes||[]).find(p=>p.start-now<=120e3 && p.end>now && (p.c.s && String(p.c.s.name).toUpperCase().startsWith(w.target)));
+      if (p) gwFire(w, 'p'+p.start, `${guSatNice(w.target)} is about to pass over, rising in the ${guCompass(p.pts && p.pts[0] ? p.pts[0][2] : (p.azMax||0))} and climbing to ${Math.round(p.maxEl)} degrees at ${guClock(p.tMax)}. It should be easy to see.`);
+      else if (!w.visible){ const o=sats.find(s=>s.lat!=null && String(s.name).toUpperCase().startsWith(w.target)); if (o){ const el=guSatElev(o, H.lat, H.lon); if (el>=(w.min||25)) gwFire(w, 'o'+Math.floor(now/1800e3), `${guSatNice(w.target)} is overhead right now, ${Math.round(el)} degrees up${sunElAt(H.lat, H.lon, now)>-6 ? ', though it is too bright out to see it' : ''}.`, o.lat, o.lon); } } }
+    else if (w.kind==='animal'){ if (!state.intel.ocearch){ state.intel.ocearch=1; ocePoll(); } const re=new RegExp((w.target||'shark').toUpperCase().replace(/S$/, ''));
+      for (const a of OCE.list){ if (!re.test(String(a.species).toUpperCase()) || !a.t || now-a.t>3*864e5 || a.t<w.t-864e5) continue; const d=guMi(gcKm(H.lat, H.lon, a.lat, a.lon)); if (d<=(w.miles||50)) gwFire(w, a.id+'|'+a.t, `${a.name || 'A tagged '+String(a.species).toLowerCase()}, a ${String(a.species).toLowerCase()}, just pinged ${d} miles ${guCompass(bearing(H.lat, H.lon, a.lat, a.lon))} of home.`, a.lat, a.lon); } }
+    else if (w.kind==='aircraft'){ if (!liveAir) continue; const R=w.miles || (w.filter==='military' ? 25 : w.filter==='emergency' ? 100 : 5);
+      for (const o of airs){ if (!o.live || o.lat==null || o.ground) continue; const d=guMi(gcKm(H.lat, H.lon, o.lat, o.lon)); if (d>R) continue;
+        const heli=/heli|rotor|EC1|EC3|AS3|R44|R22|B06|B407|S76|A109|H60|UH/i.test((o.desc||'')+' '+(o.type||'')), cs=String(o.name||'').trim();
+        const hit = w.filter==='military' ? o.mil : w.filter==='helicopter' ? heli && (o.altFt||0)<(w.below||3000) : w.filter==='emergency' ? acEmerg(o) : w.target ? cs.toUpperCase()===String(w.target).toUpperCase() : (o.altFt||0)<(w.below||3000);
+        if (hit) gwFire(w, o.hex, `${cs || 'An aircraft'}${o.desc ? ', '+guA(o.desc)+' '+guName(o.desc)+',' : ''} is ${d} miles ${guCompass(bearing(H.lat, H.lon, o.lat, o.lon))} of home at ${Math.round((o.altFt||0)/100)*100} feet${acEmerg(o) ? ', squawking '+o.squawk : ''}.`, o.lat, o.lon); } }
+    else if (w.kind==='quake'){ for (const e of intel.events||[]){ if (e.kind!=='quake' || (e.mag||0)<(w.min||5) || (e.t||0)<w.t-3600e3) continue; const d=guMi(gcKm(H.lat, H.lon, e.lat, e.lon)); if (w.miles && d>w.miles) continue;
+      gwFire(w, e.id, `a magnitude ${(+e.mag).toFixed(1)} earthquake just hit ${guPl(e.place||regionOf(e.lat, e.lon))}, ${d.toLocaleString()} miles from home.`, e.lat, e.lon); } }
+    else if (w.kind==='storm'){ const c=(SC.list||[]).filter(c=>c.eta!=null && c.eta<=(w.min||30)).sort((a, b)=>a.eta-b.eta)[0];
+      if (c) gwFire(w, 'c'+Math.floor(now/3600e3), `a storm cell could reach home in about ${c.eta} minutes${c.tvs || c.meso ? ', and it shows rotation' : ''}${c.hail>=1 ? ', with possible hail' : ''}.`, c.lat, c.lon); }
+    else if (w.kind==='drone'){ if (typeof RID==='undefined') continue; for (const [id, d] of RID.drones||[]){ if (d.lat==null) continue; const km=gcKm(H.lat, H.lon, d.lat, d.lon); if (km<=(w.miles ? w.miles/0.621371 : 1.5)) gwFire(w, id, `a drone is flying ${Math.round(km*3281)} feet from home${d.alt!=null ? ' at about '+Math.round(d.alt*3.28)+' feet up' : ''}.`, d.lat, d.lon); } }
+    else if (w.kind==='delay'){ const x=((IW.faa||{}).list||[]).find(x=>x.apt===w.target); if (x) gwFire(w, x.k+x.apt, `the FAA has a ${x.k.toLowerCase()} at ${x.apt}: ${String(x.why).replace(/^!/, '').toLowerCase()}${x.more ? ', '+x.more.toLowerCase() : ''}.`); }
+  } catch(e){ console.warn('watch', e); } }
+}
+setInterval(gwTick, 20e3);
+function gwUI(){ const el=$('guWatchL'); if (!el) return; const h=GW.list.length ? GW.list.map(w=>`<div class="guMi"><span>👁 ${esc(gwDesc(w).toUpperCase())}${w.repeat ? ' · EVERY TIME' : ' · ONCE'}</span><button data-gw="${esc(w.id)}" title="Stop watching">✕</button></div>`).join('') : '<div class="guNote">NONE. SAY "TELL ME WHEN THE ISS IS OVERHEAD" OR "WARN ME IF A STORM IS 30 MINUTES OUT".</div>';
+  if (el._h!==h){ el._h=h; el.innerHTML=h; } const s=$('guWatchS'); if (s) s.textContent=`WATCHES: ${GW.list.length}`; }
+$('guWatchL') && $('guWatchL').addEventListener('click', e=>{ const b=e.target.closest('[data-gw]'); if (b){ GW.list=GW.list.filter(w=>w.id!==b.dataset.gw); gwSave(); } });
+function gwParse(t){
+  const mi=(/(\d+)\s*(?:mi|miles?)\b/.exec(t)||[])[1], km=(/(\d+)\s*(?:km|kilomet)/.exec(t)||[])[1], miles=mi ? +mi : km ? Math.round(+km*0.621371) : 0, rep=/\b(every time|each time|whenever|always|any time)\b/.test(t);
+  const sat=guSatKey(t);
+  if (sat && sat!=='__JWST') return { kind:'satellite', target:sat, visible:/\b(visible|see it|can see|bright)\b/.test(t), min:+((/(\d+)\s*(?:°|degrees)/.exec(t)||[])[1]||25), repeat:rep };
+  if (/\b(sharks?|whales?|turtles?|seals?)\b/.test(t)) return { kind:'animal', target:(/(shark|whale|turtle|seal)/.exec(t)||['shark'])[0], miles:miles||50, repeat:rep };
+  if (/\b(earthquakes?|quakes?)\b/.test(t)) return { kind:'quake', min:+((/(?:magnitude|over|above|bigger than|than|of|m)\s*(\d(?:\.\d)?)/.exec(t)||[])[1]||5), miles, repeat:rep };
+  if (/\b(storms?|thunder|lightning|severe weather|tornado)\b/.test(t)) return { kind:'storm', min:+((/(\d+)\s*min/.exec(t)||[])[1]||30), repeat:rep };
+  if (/\bdrones?\b/.test(t)) return { kind:'drone', miles, repeat:rep };
+  if (/\b(delay|delays|ground stop)\b/.test(t)){ const a=/\b(?:at|for|in) ([a-z]{3})\b/.exec(t); if (a && guAptLL(a[1])) return { kind:'delay', target:a[1].toUpperCase(), repeat:rep }; }
+  if (/\bmilitary\b/.test(t)) return { kind:'aircraft', filter:'military', miles, repeat:rep };
+  if (/\b(emergency|squawk|7700|mayday)\b/.test(t)) return { kind:'aircraft', filter:'emergency', miles, repeat:rep };
+  if (/\b(police|sheriff)?\s*(helicopters?|choppers?)\b/.test(t)) return { kind:'aircraft', filter:'helicopter', miles:miles||3, below:+((/(\d{3,5})\s*(?:ft|feet)/.exec(t)||[])[1]||3000), repeat:rep };
+  if (/\b(low|low-flying|buzz)\b.*\b(planes?|aircraft)\b/.test(t)) return { kind:'aircraft', miles:miles||3, below:+((/(\d{3,5})\s*(?:ft|feet)/.exec(t)||[])[1]||2000), repeat:rep };
+  return null;
+}
+
+// ---------- 3 · flight tracker for pickups ----------
+const GU_ALN = { delta:'DAL', american:'AAL', united:'UAL', southwest:'SWA', jetblue:'JBU', alaska:'ASA', spirit:'NKS', frontier:'FFT', allegiant:'AAY', breeze:'MXY', 'sun country':'SCX', hawaiian:'HAL', avelo:'VXP',
+  'air canada':'ACA', westjet:'WJA', porter:'POE', 'british airways':'BAW', lufthansa:'DLH', 'air france':'AFR', klm:'KLM', emirates:'UAE', qatar:'QTR', turkish:'THY', iberia:'IBE', 'aer lingus':'EIN', icelandair:'ICE',
+  'virgin atlantic':'VIR', aeromexico:'AMX', republic:'RPA', endeavor:'EDV', envoy:'ENY', psa:'JIA', skywest:'SKW', piedmont:'PDT', mesa:'ASH', gojet:'GJS', contour:'VTE', fedex:'FDX', ups:'UPS' };
+const GU_IATA = { DL:'DAL', AA:'AAL', UA:'UAL', WN:'SWA', B6:'JBU', AS:'ASA', NK:'NKS', F9:'FFT', G4:'AAY', MX:'MXY', SY:'SCX', HA:'HAL', XP:'VXP', AC:'ACA', WS:'WJA', PD:'POE', BA:'BAW', LH:'DLH', AF:'AFR', KL:'KLM', EK:'UAE', QR:'QTR', TK:'THY', IB:'IBE', EI:'EIN', FI:'ICE', VS:'VIR', AM:'AMX', YX:'RPA', '9E':'EDV', MQ:'ENY', OH:'JIA', OO:'SKW', PT:'PDT', YV:'ASH', G7:'GJS' };
+function guCallsign(text){ const t=String(text||'').toLowerCase();
+  for (const [n, c] of Object.entries(GU_ALN)){ const m=new RegExp('\\b'+n+'(?: airlines?)?(?: flight)?\\s*#?\\s*(\\d{1,4})\\b').exec(t); if (m) return c+m[1]; }
+  let m=/\b([a-z]{3})\s?(\d{1,4}[a-z]?)\b/.exec(t); if (m && Object.values(GU_ALN).includes(m[1].toUpperCase())) return (m[1]+m[2]).toUpperCase();
+  m=/\b([a-z][a-z0-9]|[0-9][a-z])\s?(\d{1,4})\b/.exec(t); if (m && GU_IATA[m[1].toUpperCase()]) return GU_IATA[m[1].toUpperCase()]+m[2];
+  return ''; }
+var GFL = { f:lsJ('aegis.guFlight', null), busy:false, drive:null };
+function gflSave(){ lsS('aegis.guFlight', GFL.f); gflUI(); }
+async function gflPos(cs){
+  const o=airs.find(a=>a.live && String(a.name||'').trim().toUpperCase()===cs); if (o) return { o, lat:o.lat, lon:o.lon, alt:o.altFt||0, gs:o.gs||0, vr:o.vr||0, ground:!!o.ground, type:o.desc||o.type||'' };
+  try { const d=await getJx('https://api.adsb.lol/v2/callsign/'+encodeURIComponent(cs), 20), a=((d||{}).ac||[]).find(a=>isFinite(+a.lat));
+    if (a){ const alt=a.alt_baro==='ground' ? 0 : +a.alt_baro||+a.alt_geom||0; return { lat:+a.lat, lon:+a.lon, alt, gs:+a.gs||0, vr:+a.baro_rate||+a.geom_rate||0, ground:a.alt_baro==='ground' || (alt<200 && (+a.gs||0)<60), type:a.desc||a.t||'', hex:a.hex }; } } catch(e){}
+  return null; }
+async function gflRoute(cs){ try { const r=(await getJ('/api/route?cs='+encodeURIComponent(cs), 12000)).route; if (r && r.dest) return r; } catch(e){} try { if (typeof deskRouteLookup==='function' && DESK){ const r=await deskRouteLookup(cs); if (r && r.dest) return r; } } catch(e){} return null; }
+async function gflDrive(dest){   // quiet drive time home -> the arrival airport (no map drawing), kept 20 min
+  if (GFL.drive && Date.now()-GFL.drive.t<20*60e3) return GFL.drive.min; const H=LU.home; if (!H) return null;
+  let r=[]; try { if (TT.key) r=await ttRoute({ lat:H.lat, lon:H.lon }, dest); } catch(e){} if (!r.length) try { r=await osrmRoute({ lat:H.lat, lon:H.lon }, dest); } catch(e){}
+  const min=r.length ? Math.round(Math.min(...r.map(x=>x.sec))/60) : Math.round(gcKm(H.lat, H.lon, dest.lat, dest.lon)/1.1); GFL.drive={ t:Date.now(), min }; return min; }
+async function guTrack(i){
+  const cs=String(i.flight||'').toUpperCase().replace(/\s+/g, '').replace(/^([A-Z0-9]{2})(\d+)$/, (m, a, n)=>GU_IATA[a] ? GU_IATA[a]+n : m); if (!/^[A-Z]{3}\d{1,4}[A-Z]?$/.test(cs)) return { error:'Tell me the airline and flight number, like Delta 1234.' };
+  const r=await gflRoute(cs), dest=r ? { name:r.dest.municipality || r.dest.name, iata:r.dest.iata_code || '', lat:+r.dest.latitude, lon:+r.dest.longitude } : null;
+  GFL.f={ cs, pickup:!!i.pickup, dest, origin:r ? (r.origin.municipality || r.origin.name) : '', t:Date.now(), said:{}, phase:'' }; GFL.drive=null; gflSave();
+  const s=await gflTick(true); return Object.assign({ tracking:cs, from:GFL.f.origin || null, to:dest ? dest.name+(dest.iata ? ' ('+dest.iata+')' : '') : 'unknown (no filed route)' }, s || {});
+}
+async function gflTick(first){
+  const F=GFL.f; if (!F || GFL.busy) return null; GFL.busy=true;
+  try { const p=await gflPos(F.cs), now=Date.now(); let st={};
+    if (!p){ F.phase = F.phase==='air' || F.phase==='desc' ? 'lost' : 'waiting'; st={ status:F.phase==='lost' ? 'out of receiver range for now' : 'not airborne yet (no signal)' }; }
+    else { const km=F.dest ? gcKm(p.lat, p.lon, F.dest.lat, F.dest.lon) : null;
+      F.last={ lat:p.lat, lon:p.lon, alt:p.alt, gs:p.gs, t:now };
+      if (p.ground && km!=null && km<10) F.phase='landed'; else if (p.ground) F.phase='ground'; else F.phase = p.vr<-700 && km!=null && km<250 ? 'desc' : 'air';
+      F.eta = km!=null && !p.ground && p.gs>80 ? now+(km/(p.gs*1.852))*3600e3+(km>60 ? 8*60e3 : 3*60e3) : F.phase==='landed' ? (F.eta||now) : null;
+      if (p.o) select(p.o); else guHilite([{ lat:p.lat, lon:p.lon, label:`${F.cs} · ${Math.round(p.alt/100)*100} ft`, sub:'Guido is tracking this flight' }], 'flight');
+      st={ status:{ landed:'landed', ground:'on the ground', desc:'descending', air:'in the air' }[F.phase], altitude_ft:Math.round(p.alt/100)*100, speed_kt:Math.round(p.gs), miles_to_go:km!=null ? guMi(km) : null, lands_about:F.eta ? guClock(F.eta) : null, over:regionOf(p.lat, p.lon) }; }
+    if (F.pickup && F.dest && F.eta && F.phase!=='landed'){ const dm=await gflDrive(F.dest); F.driveMin=dm; F.leaveAt=dm!=null ? F.eta+15*60e3-dm*60e3 : null; if (F.leaveAt) st.leave_by=guClock(F.leaveAt); st.drive_minutes=dm; }
+    const say=(k, txt)=>{ if (first || F.said[k]) return; F.said[k]=Date.now(); guGest('wave'); guSay(txt); };
+    const nm=F.cs.replace(/^([A-Z]{3})/, m=>(AIRLINE[m] ? guName(AIRLINE[m])+' ' : m+' '));
+    if (F.phase==='air' && !F.said.air) say('air', `${nm} is in the air${F.eta ? ', landing about '+guClock(F.eta) : ''}.`);
+    if (F.phase==='desc') say('desc', `${nm} has started down${F.eta ? ' and should land about '+guClock(F.eta) : ''}.`);
+    if (F.pickup && F.leaveAt && now>=F.leaveAt && F.phase!=='landed') say('leave', `Time to leave${F.dest ? ' for '+(F.dest.iata ? F.dest.iata.split('').join(' ') : guName(F.dest.name)) : ''}. ${nm} lands about ${guClock(F.eta)} and the drive takes about ${sayDur((F.driveMin||0)*60)}.`+(GUIDO.mood==='sarcastic' ? ' Do not make them wait at the curb.' : ''));
+    if (F.phase==='landed') say('landed', `${nm} has landed${F.dest ? ' at '+guName(F.dest.name) : ''}.`+(F.pickup ? ' Allow 15 minutes or so for the walk out.' : ''));
+    if (F.phase==='landed' && F.said.landed && now-F.said.landed>60*60e3) GFL.f=null;
+    if (now-F.t>20*3600e3) GFL.f=null;
+    gflSave(); return st;
+  } finally { GFL.busy=false; }
+}
+setInterval(()=>{ if (GFL.f) gflTick(false); }, 60e3);
+function gflSay(r){ if (r.error) return r.error; const nm=r.tracking.replace(/^([A-Z]{3})/, m=>(AIRLINE[m] ? guName(AIRLINE[m])+' ' : m+' '));
+  return `Tracking ${nm}${r.from ? ' from '+guName(r.from) : ''} to ${guName(String(r.to).replace(/ \(.+\)$/, ''))}. It's ${r.status}${r.altitude_ft ? ' at '+r.altitude_ft+' feet' : ''}${r.lands_about ? ', landing about '+r.lands_about : ''}.${r.leave_by ? ` Leave by ${r.leave_by}: the drive is about ${sayDur(r.drive_minutes*60)}. I'll tell you when.` : ' I will tell you when it starts down and when it lands.'}`; }
+function gflUI(){ const el=$('guFlt'); if (!el) return; const F=GFL.f; el.hidden=!F; if (!F) return;
+  const h=`✈ <b>${esc(F.cs)}</b>${F.dest ? ' → '+esc(F.dest.iata || cut(F.dest.name, 18)).toUpperCase() : ''} · ${esc(({ landed:'LANDED', ground:'ON THE GROUND', desc:'DESCENDING', air:'IN THE AIR', lost:'OUT OF RANGE', waiting:'NOT AIRBORNE YET' })[F.phase] || '…')}${F.eta ? ' · LANDS ≈ '+esc(guClock(F.eta)) : ''}${F.pickup && F.leaveAt ? ' · LEAVE BY '+esc(guClock(F.leaveAt)) : ''} <button data-gfl="x" title="Stop tracking">✕</button>`;
+  if (el._h!==h){ el._h=h; el.innerHTML=h; } }
+$('guFlt') && $('guFlt').addEventListener('click', e=>{ if (e.target.closest('[data-gfl]')){ GFL.f=null; gflSave(); } });
+
+// ---------- 5 · scanner summaries ----------
+function guScanWin(t){ const now=new Date(), d=x=>new Date(now.getFullYear(), now.getMonth(), now.getDate()+x).getTime(), h=3600e3; t=String(t||'');
+  if (/last night|overnight/.test(t)){ const a=(now.getHours()<14 ? d(-1) : d(0))+20*h; return [a, a+11*h, 'last night']; }
+  if (/this morning/.test(t)) return [d(0)+5*h, Math.min(Date.now(), d(0)+12*h), 'this morning'];
+  if (/today/.test(t)) return [d(0), Date.now(), 'today']; if (/yesterday/.test(t)) return [d(-1), d(0), 'yesterday'];
+  const m=/last (\d+|an?|one) (hour|minute)s?/.exec(t); if (m){ const n=/^\d/.test(m[1]) ? +m[1] : 1; return [Date.now()-n*(m[2]==='hour' ? h : 60e3), Date.now(), `the last ${n===1 ? '' : n+' '}${m[2]}${n===1 ? '' : 's'}`]; }
+  return [Date.now()-12*h, Date.now(), 'the last 12 hours']; }
+const GU_SCAN_KW = [['crashes', /\b(crash|wreck|collision|mva|accident|10-50|rollover|vehicle into)\b/], ['fires or smoke', /\b(fire|smoke|flames|burning|structure fire)\b/], ['alarms', /\balarm\b/],
+  ['medical calls', /\b(medical|ems|unresponsive|cardiac|breathing|overdose|seizure|fall victim|chest pain|stroke)\b/], ['shots or weapons', /\b(shots?|gunfire|gun|weapon|firearm|shooting)\b/],
+  ['pursuits', /\b(pursuit|chase|fled|fleeing|took off)\b/], ['domestic calls', /\bdomestic\b/], ['suspicious people or vehicles', /\bsuspicious\b/], ['break-ins or thefts', /\b(break[- ]?in|burglar\w*|larceny|theft|stolen)\b/], ['traffic stops', /\b(traffic stop|10-38)\b/]];
+function guScanSum(t){
+  if (typeof SD==='undefined' || !SD.calls.length) return { error:'Your scanner has not recorded any calls yet. Point AEGIS at your SDRTrunk recordings folder in the Local tab.' };
+  const [a, b, label]=guScanWin(t), C=SD.calls.filter(c=>c.t>=a && c.t<=b); if (!C.length) return { window:label, calls:0 };
+  const tg={}, hr={}, kw={}; let tx=0;
+  for (const c of C){ tg[c.tg]=(tg[c.tg]||0)+1; const hh=new Date(c.t).getHours(); hr[hh]=(hr[hh]||0)+1; if (c.tx){ tx++; for (const [k, re] of GU_SCAN_KW) if (re.test(c.tx.toLowerCase())) kw[k]=(kw[k]||0)+1; } }
+  const busy=Object.entries(hr).sort((x, y)=>y[1]-x[1])[0], places=(typeof STX!=='undefined' && STX ? STX.pins : []).filter(p=>p.t>=a && p.t<=b).map(p=>p.a);
+  return { window:label, calls:C.length, transcribed:tx, by_talkgroup:Object.entries(tg).sort((x, y)=>y[1]-x[1]).slice(0, 5).map(([k, n])=>({ talkgroup:k, calls:n })),
+    busiest_hour:busy ? new Date(2000, 0, 1, +busy[0]).toLocaleTimeString([], { hour:'numeric' })+' ('+busy[1]+' calls)' : null, mentions:kw, places_heard:[...new Set(places)].slice(0, 8),
+    transcripts:C.filter(c=>c.tx).slice(0, 40).map(c=>({ at:guClock(c.t), talkgroup:c.tg, said:cut(c.tx, 160) })), note:SD.calls.length>=300 ? 'Only the newest 300 calls are kept, so long windows may be cut short.' : '' };
+}
+function guScanSay(r){ if (r.error) return r.error; if (!r.calls) return `Your scanner was quiet ${r.window}: no calls at all.`+guQuip('calm');
+  const top=r.by_talkgroup[0], one={ crashes:'crash', 'fires or smoke':'fire or smoke', alarms:'alarm', 'medical calls':'medical call', pursuits:'pursuit', 'domestic calls':'domestic call', 'suspicious people or vehicles':'suspicious person or vehicle', 'break-ins or thefts':'break-in or theft', 'traffic stops':'traffic stop' }, m=Object.entries(r.mentions).sort((x, y)=>y[1]-x[1]).slice(0, 4).map(([k, n])=>`${n} ${n===1 ? one[k]||k : k}`);
+  return `${guSent(r.window)} your scanner caught ${r.calls} call${r.calls>1 ? 's' : ''}, busiest on ${guName(top.talkgroup)} with ${top.calls}${r.busiest_hour ? ', mostly around '+r.busiest_hour.replace(/ \(.+$/, '') : ''}.`
+    + (m.length ? ` In the transcripts: ${m.join(', ')}.` : r.transcribed ? ' Nothing dramatic in the transcripts.' : ' None of it was transcribed, so I only have the counts.')
+    + (r.places_heard.length ? ` Places mentioned: ${r.places_heard.slice(0, 3).map(guPl).join('; ')}.` : ''); }
+
+// ---------- 6 · trip planner: the route, the weather along it when you'll be there, and traffic ----------
+const GU_WMO = { 0:'clear', 1:'mostly clear', 2:'partly cloudy', 3:'overcast', 45:'fog', 48:'freezing fog', 51:'light drizzle', 53:'drizzle', 55:'heavy drizzle', 56:'freezing drizzle', 57:'freezing drizzle', 61:'light rain', 63:'rain', 65:'heavy rain',
+  66:'freezing rain', 67:'freezing rain', 71:'light snow', 73:'snow', 75:'heavy snow', 77:'snow grains', 80:'showers', 81:'showers', 82:'heavy showers', 85:'snow showers', 86:'heavy snow showers', 95:'thunderstorms', 96:'thunderstorms with hail', 99:'severe thunderstorms with hail' };
+function guWhen(s){ s=String(s||'').toLowerCase(); const now=new Date(); let d=new Date(now);
+  if (!s || /^now|right now|leaving now$/.test(s)) return Date.now();
+  const days=['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'], wd=days.findIndex(x=>s.includes(x)), tm=/\b(\d{1,2})(?::(\d{2}))?\s*(am|pm|a\.m\.|p\.m\.)?\b/.exec(s.replace(/\b(\d+)\s*(days?|hours?|miles?)\b/g, ''));
+  if (/tomorrow/.test(s)) d.setDate(d.getDate()+1); else if (wd>=0){ let k=(wd-now.getDay()+7)%7; if (k===0) k=7; d.setDate(d.getDate()+k); }
+  if (tm){ let h=+tm[1]; const ap=tm[3]||''; if (/p/.test(ap) && h<12) h+=12; if (/a/.test(ap) && h===12) h=0; if (!ap && h<7 && !/morning/.test(s)) h+=12; d.setHours(h, +(tm[2]||0), 0, 0); }
+  else if (/tomorrow|day|week/.test(s) || wd>=0) d.setHours(/evening|tonight/.test(s) ? 18 : /afternoon/.test(s) ? 13 : 8, 0, 0, 0); else if (/tonight|this evening/.test(s)) d.setHours(18, 0, 0, 0);
+  return d.getTime()<Date.now()-60e3 && !/tomorrow/.test(s) && wd<0 ? d.getTime()+864e5 : d.getTime(); }
+async function guTrip(i){
+  i=i||{}; const dep=guWhen(i.depart), r=await guRoute(i.destination, i.origin); if (r.error) return r;
+  const G=GROUTE.r, f=G.routes[0], P=f.full, cum=[0]; for (let k=1; k<P.length; k++) cum.push(cum[k-1]+gcKm(P[k-1][0], P[k-1][1], P[k][0], P[k][1])); const tot=cum[cum.length-1]||1;
+  const fr=[0, 0.33, 0.66, 1], pts=fr.map(x=>{ const k=Math.max(0, cum.findIndex(c=>c>=x*tot)); return { lat:P[k][0], lon:P[k][1], t:dep+x*f.sec*1000, x }; });
+  let wx=[]; try { const d=await getJx(`https://api.open-meteo.com/v1/forecast?latitude=${pts.map(p=>p.lat.toFixed(3)).join(',')}&longitude=${pts.map(p=>p.lon.toFixed(3)).join(',')}&hourly=temperature_2m,precipitation_probability,weather_code,wind_gusts_10m,visibility&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=GMT&forecast_days=8`, 25);
+    const A=Array.isArray(d) ? d : [d];
+    wx=pts.map((p, k)=>{ const h=(A[k]||{}).hourly||{}, T=(h.time||[]).map(s=>Date.parse(s+'Z')); let j=0, best=1e15; T.forEach((x, n)=>{ const dd=Math.abs(x-p.t); if (dd<best){ best=dd; j=n; } }); if (!T.length || best>3*3600e3) return null;
+      return { where:p.x===0 ? 'start' : p.x===1 ? 'arrival' : p.x<0.5 ? 'a third of the way' : 'two thirds of the way', at:guClock(p.t), sky:GU_WMO[h.weather_code[j]] || 'unknown', rain_chance:h.precipitation_probability[j], temp_f:Math.round(h.temperature_2m[j]), gusts_mph:Math.round(h.wind_gusts_10m[j]), fog:(h.visibility[j]||99999)<1000 }; }).filter(Boolean); } catch(e){}
+  const bad=wx.filter(w=>w.rain_chance>=50 || /snow|ice|freez|thunder|fog/.test(w.sky) || w.gusts_mph>=40 || w.fog);
+  return Object.assign({}, r, { depart:new Date(dep).toLocaleString([], { weekday:'short', hour:'numeric', minute:'2-digit' }), arrive:new Date(dep+f.sec*1000).toLocaleString([], { weekday:'short', hour:'numeric', minute:'2-digit' }),
+    weather_along:wx, watch_out:bad.map(w=>`${w.sky}${w.rain_chance>=50 ? ' ('+w.rain_chance+'% chance)' : ''}${w.gusts_mph>=40 ? ', gusts '+w.gusts_mph+' mph' : ''} ${w.where==='arrival' ? 'on arrival' : w.where==='start' ? 'at the start' : w.where} around ${w.at}`),
+    traffic_note:dep-Date.now()>90*60e3 ? 'Leaving later: times use normal traffic; live traffic only applies to now.' : r.note, webcams_tip:CAM.key ? 'Say "webcams in '+r.to+'" to look at the destination.' : '' });
+}
+function guTripSay(r){ if (r.error) return r.error; const f=r.fastest, arr=(r.weather_along||[]).find(w=>w.where==='arrival');
+  return `Leaving ${r.depart}, you'd get to ${r.to} about ${r.arrive.replace(/^\w+ /, '')}: ${sayDur(f.minutes*60)}, ${Math.round(f.miles)} miles${f.via.length ? ' by '+f.via.slice(0, 2).join(' and ') : ''}. `
+    + (r.watch_out.length ? `Watch out for ${r.watch_out.slice(0, 2).join(', and ')}. ` : r.weather_along.length ? 'The weather looks fine the whole way. ' : '')
+    + (arr ? `On arrival it should be ${arr.temp_f} degrees and ${arr.sky}.` : '') + (r.live_traffic && f.traffic_delay_minutes>=5 ? ` Traffic is adding ${sayDur(f.traffic_delay_minutes*60)} right now.` : '') + ' The route is on the map.'; }
+
+// ---------- 7 · sky tonight ----------
+async function guSkyTonight(){
+  const H=LU.home; if (!H) return { error:'Set home first and I can tell you what is up tonight.' }; const now=Date.now(), S=typeof skySum==='function' ? skySum() : null;
+  const until=now+16*3600e3, P=(LU.passes||[]).filter(p=>p.start>now-60e3 && p.start<until).sort((a, b)=>a.minMag-b.minMag).slice(0, 4).sort((a, b)=>a.start-b.start);
+  const met=meteorNext(now), metOn=met && Math.abs(met.signed)<3*864e5;
+  let clouds=null; try { const d=await getJx(`https://api.open-meteo.com/v1/forecast?latitude=${H.lat.toFixed(2)}&longitude=${H.lon.toFixed(2)}&hourly=cloud_cover&timezone=GMT&forecast_days=2`, 20), T=d.hourly.time.map(s=>Date.parse(s+'Z')), C=d.hourly.cloud_cover;
+    const v=T.map((t, k)=>[t, C[k]]).filter(([t])=>t>now && t<now+12*3600e3 && sunElAt(H.lat, H.lon, t)<-12).map(x=>x[1]); if (v.length) clouds=Math.round(v.reduce((a, b)=>a+b, 0)/v.length); } catch(e){}
+  const vis=S && !S.error ? (S.visible||[]).filter(x=>/planet|moon/i.test(x.kind)) : [];
+  return { dark_from:S && S.night ? S.night.dark_from : null, clouds_percent:clouds, planets_and_moon:vis.map(x=>({ name:x.name, best:x.highest_at, direction:x.direction, highest_deg:x.highest_altitude, magnitude:x.magnitude, lit:x.illum })),
+    satellite_passes:P.map(p=>({ what:p.c.label.split(' · ')[0], starts:guClock(p.start), highest_deg:Math.round(p.maxEl), highest_at:guClock(p.tMax), direction:compass(p.azMax||0), magnitude:+(p.minMag||0).toFixed(1) })),
+    meteor_shower:metOn ? { name:met.name, peak:new Date(met.peakMs).toDateString(), per_hour_at_best:met.zhr, peak_is:met.signed>0 ? 'coming up' : 'just past' } : null,
+    bortle:S && S.bortle || null, open_sky_view:'Say "show me the sky" to open the sky chart.' };
+}
+const guCard = c=>{ const w={ N:'north', S:'south', E:'east', W:'west' }, d=String(c||'').toUpperCase().replace(/[^NSEW]/g, ''); return !d ? 'sky' : d.length===1 ? w[d] : d.length===2 ? w[d[0]]+w[d[1]] : w[d[0]]+'-'+w[d[1]]+w[d[2]]; };
+function guSkySay(r){ if (r.error) return r.error; const bits=[];
+  if (r.clouds_percent!=null) bits.push(r.clouds_percent<25 ? 'Skies look clear tonight.' : r.clouds_percent<60 ? `It'll be partly cloudy, about ${r.clouds_percent} percent cover.` : `Bad news: about ${r.clouds_percent} percent cloud cover tonight.`+(GUIDO.mood==='sarcastic' ? ' The sky has called in sick.' : ''));
+  const pl=r.planets_and_moon.filter(x=>!/moon/i.test(x.name)).slice(0, 3); if (pl.length) bits.push(`Look for ${pl.map(x=>`${guName(x.name)} in the ${guCard(x.direction)} around ${x.best}`).join(', ')}.`);
+  const mo=r.planets_and_moon.find(x=>/moon/i.test(x.name)); if (mo && mo.lit!=null) bits.push(`The Moon is ${mo.lit} percent lit.`);
+  const p=r.satellite_passes[0]; if (p) bits.push(`${p.what==='ISS' || /ISS/.test(p.what) ? 'The space station' : guName(p.what)} passes over at ${p.starts}, up to ${p.highest_deg} degrees${r.satellite_passes.length>1 ? `, and there ${r.satellite_passes.length===2 ? 'is one more pass' : 'are '+(r.satellite_passes.length-1)+' more passes'} tonight` : ''}.`);
+  if (r.meteor_shower) bits.push(`The ${guName(r.meteor_shower.name)} ${r.meteor_shower.peak_is==='coming up' ? 'peak '+(new Date(r.meteor_shower.peak).toDateString()===new Date(Date.now()+864e5).toDateString() ? 'tomorrow night' : 'on '+r.meteor_shower.peak.slice(0, 10)) : 'just peaked'}, with up to ${r.meteor_shower.per_hour_at_best} meteors an hour under dark skies.`);
+  if (r.dark_from) bits.push(`It's properly dark from ${r.dark_from}.`); return bits.join(' ') || 'Nothing special tonight.'; }
+
+// ---------- tools for Claude ----------
+GU_TOOLS2.push(
+  { name:'add_watch', description:'Sets up a "tell me when…" watch that Guido checks every 20 seconds and announces out loud. Write what to watch in plain words in request, e.g. "the ISS is overhead", "a shark within 50 miles", "an earthquake over 6", "a storm within 30 minutes", "a police helicopter near home", "a military aircraft within 25 miles", "delays at RDU", "a drone near home". Add "every time" to repeat.',
+    inputSchema:{ type:'object', properties:{ request:{ type:'string' } }, required:['request'] }, execute:i=>{ const w=gwParse(String(i.request||'').toLowerCase()); if (!w) return { ok:false, note:'NOT A WATCH I KNOW HOW TO RUN' }; gwAdd(w); return { ok:true, watching:gwDesc(w), repeat:!!w.repeat }; } },
+  { name:'list_watches', description:'The watches Guido is running.', inputSchema:AI_NO, execute:()=>({ watches:GW.list.map(w=>gwDesc(w)+(w.repeat ? ' (every time)' : '')) }) },
+  { name:'remove_watch', description:'Stops watches whose description contains the words given, or all of them with "all".', inputSchema:{ type:'object', properties:{ what:{ type:'string' } }, required:['what'] },
+    execute:i=>{ const q=String(i.what||'').toLowerCase(), n=GW.list.length; GW.list = /^(all|everything)$/.test(q) ? [] : GW.list.filter(w=>!q.split(/\W+/).filter(x=>x.length>2).every(x=>gwDesc(w).toLowerCase().includes(x))); gwSave(); return { removed:n-GW.list.length }; } },
+  { name:'track_flight', description:'Tracks a commercial flight by airline and number (e.g. "Delta 1234", "DL1234", "DAL1234"): where it is, when it lands, and, with pickup true, when to leave home for the airport given the drive. Guido announces take-off, descent, "time to leave" and landing.',
+    inputSchema:{ type:'object', properties:{ flight:{ type:'string' }, pickup:{ type:'boolean' } }, required:['flight'] }, execute:i=>guTrack({ flight:guCallsign(i.flight) || i.flight, pickup:i.pickup }) },
+  { name:'stop_tracking_flight', description:'Stops tracking the flight.', inputSchema:AI_NO, execute:()=>{ GFL.f=null; gflSave(); return { ok:true }; } },
+  { name:'scanner_summary', description:'What the user\'s own scanner heard in a window ("last night", "today", "this morning", "the last 3 hours"): call counts by talkgroup, busiest hour, keyword counts (crashes, fires, alarms, medical, shots, pursuits…), places heard, and up to 40 transcripts to summarise.',
+    inputSchema:{ type:'object', properties:{ window:{ type:'string' } } }, execute:i=>guScanSum(i && i.window) },
+  { name:'plan_trip', description:'Plans a drive: the route on the map, arrival time, and the forecast at the start, a third, two thirds and arrival for the time you will be there (rain, snow, storms, fog, gusts). depart in plain words ("now", "tomorrow 8am", "Saturday at 7"). Origin defaults to home.',
+    inputSchema:{ type:'object', properties:{ destination:{ type:'string' }, origin:{ type:'string' }, depart:{ type:'string' } }, required:['destination'] }, execute:i=>guTrip(i) },
+  { name:'sky_tonight', description:'What to look at in the sky tonight from home: cloud cover, planets and the Moon with times and directions, the brightest satellite passes (ISS, Tiangong, Starlink trains), and any meteor shower near its peak.', inputSchema:AI_NO, execute:()=>guSkyTonight() });
+
+// ---------- quick answers (no Claude needed) ----------
+function guLocal4(q){
+  const t=String(q||'').toLowerCase().replace(/^(hey|hi|ok|okay|hello)?[ ,]*guido[ ,.!]*/i, '').replace(/[?!.]+$/, '').trim(); let m;
+  if ((m=/^(?:please )?(?:tell|alert|warn|notify|ping|let) me (?:know )?(?:when|if|whenever|the moment|as soon as) (.+)$|^(?:watch|keep an eye out|keep watch) (?:for |on )?(.+)$/.exec(t))){
+    const body=m[1]||m[2], cs=guCallsign(body);
+    if (cs && /\b(land|lands|landed|arriv|takes? off|depart|leaves?)\b/.test(body)) return async()=>{ GUIDO.busy=true; guSet('thinking'); const r=await guTrack({ flight:cs, pickup:/pick/.test(body) }); GUIDO.busy=false; await guSay(gflSay(r)); };
+    const w=gwParse(body); if (w) return ()=>{ gwAdd(w); guGest('nod'); guSay(`Okay. I'll tell you when ${gwDesc(w)}.`+(GUIDO.mood==='sarcastic' ? ' Go do something useful meanwhile.' : '')); };
+  }
+  if (/^(what are you watching|what('s| is) on (my )?watch( ?list)?|list (my )?watches)$/.test(t)) return ()=>guSay(GW.list.length ? 'I am watching for: '+GW.list.map(gwDesc).join('; ')+'.' : 'Nothing right now.');
+  if (/^(stop|cancel|clear) (all )?(the |my )?watch(es|ing)?( everything)?$/.test(t)) return ()=>{ GW.list=[]; gwSave(); guSay('All watches cleared.'); };
+  const cs=guCallsign(t);
+  if (cs && /\b(track|follow|where is|where's|status|when (does|will)|pick(ing)? up|picking|landing|land|arrive|eta)\b/.test(t)) return async()=>{ GUIDO.busy=true; guSet('thinking'); const r=await guTrack({ flight:cs, pickup:/\bpick(ing)? (up|someone|him|her|them)\b|\bpickup\b|\bget them\b/.test(t) }); GUIDO.busy=false; await guSay(gflSay(r)); };
+  if (/^(stop|cancel) (tracking|following) (the |that )?flight$/.test(t)) return ()=>{ GFL.f=null; gflSave(); guSay('Stopped tracking the flight.'); };
+  if (/\bscanner\b/.test(t) && /\b(what happened|summar|recap|what did|anything|overnight|last night|today|this morning|last \d+ hours?|last hour|yesterday|busy|quiet)\b/.test(t)) return ()=>guSay(guScanSum(t).error ? guScanSum(t).error : guScanSay(guScanSum(t)));
+  if ((m=/\b(?:plan|planning)\b.*\btrip\b.*\bto (.+?)(?: (?:leaving|departing|on|this|next|tomorrow|tonight|at)\b(.*))?$/.exec(t)) || (m=/^(?:road )?trip to (.+?)(?: (?:leaving|departing|on|tomorrow|tonight|at)\b(.*))?$/.exec(t)))
+    return async()=>{ GUIDO.busy=true; guSet('thinking'); const dep=(t.match(/\b(tomorrow|tonight|today|sunday|monday|tuesday|wednesday|thursday|friday|saturday)\b[^,]*|\bat \d{1,2}(:\d\d)?\s*(am|pm)?/)||[''])[0]; const r=await guTrip({ destination:m[1].replace(/\b(tomorrow|tonight|today|this weekend)\b.*$/, '').trim(), depart:dep }); GUIDO.busy=false;
+      if (r.error && /^No place matching/.test(r.error) && await aiS()) return guClaude(q); await guSay(guTripSay(r)); };
+  if (/\b(sky|stars|planets?|meteors?|stargaz\w*)\b.*\b(tonight|now|this evening)\b|\bwhat('s| is) up (there )?tonight\b|\bwhat can i see (in the sky|tonight)\b/.test(t)) return async()=>{ GUIDO.busy=true; guSet('thinking'); const r=await guSkyTonight(); GUIDO.busy=false; await guSay(guSkySay(r)); };
+  if (/^(show|open) (me )?(the )?sky( view| chart)?$/.test(t)) return ()=>{ try { skOpen(); } catch(e){} guSay('Here is tonight\'s sky.'); };
+  return null;
+}
+
+gmUI(); guRouteUI(); guChips(); gwUI(); gflUI(); if (GFL.f) setTimeout(()=>gflTick(true), 8000);
 $('guCv') && $('guCv').addEventListener('click', ()=>guPoke());
 { const c=$('guChat'), ui=()=>{ if (c){ c.classList.toggle('on', GUIDO.chatty); c.textContent = GUIDO.chatty ? '◉ HEADS-UP: ON' : '○ HEADS-UP: OFF'; } }; ui(); c && (c.onclick=()=>{ GUIDO.chatty=!GUIDO.chatty; lsS('aegis.guChatty', GUIDO.chatty ? '1' : '0'); ui(); }); }
 
@@ -12702,6 +12946,7 @@ $('guBack') && ($('guBack').onclick=()=>{ GUIDO.on=!GUIDO.on; GUIDO.min=false; l
    group to the top of CHANGELOG the next time something ships. */
 const CHANGELOG = [
   { date:'2026-12-16', items:[
+    'Guido can now watch for things ("tell me when the ISS is overhead / a shark is within 50 miles / a storm is 30 minutes out / a police helicopter is near home / an earthquake over 6"), track a flight you are picking someone up from and tell you when to leave, sum up what your scanner heard last night, plan a trip with the weather along the way, and tell you what is in the sky tonight. The ISS / Tiangong Sun and Moon crossing lines on the map now say what they are, and the map key explains them.',
     'Guido finds and shows anything, anywhere: "find sharks", "buoy with the highest waves", "where is Hubble", "fastest plane", "biggest earthquake" select it and ring the top results. "Hubble pictures" opens NASA\'s newest images; "crime near …" searches Raleigh and Charlotte police data. He waves, nods, spins, shrugs and pulls faces, reacts when poked, speaks up for serious alerts (HEADS-UP), and his sarcastic mode now talks smack.',
     'Guido answers faster: everyday questions use the quick model, what-ifs and plans the full one (ANSWERS in his settings). He also knows where you are: say "update my location" (travel mode follows you every 10 minutes), "where am I" or "I\'m home". On a Mac, USE MY LOCATION can now ask the Mac\'s own Location Services (needs: brew install corelocationcli), so a VPN no longer moves you.',
     'Settings › Admin › Feeds asked this session now says WHY a site failed (refused, too many requests, DNS, timed out…), and a site that keeps failing is paused instead of retried hundreds of times. Close-up US radar is sharp again by default; smoothing is a switch in Display, sound and units.',
