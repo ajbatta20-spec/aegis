@@ -142,6 +142,18 @@ body.chase #chaseBar{display:flex} #cbMsg{flex-basis:100%;background:rgba(2,16,1
 #alerts{display:flex;flex-direction:column;gap:5px;pointer-events:none}
 #alHd{pointer-events:auto;cursor:pointer;align-self:flex-end;display:flex;gap:8px;align-items:center;font:700 11px var(--head);letter-spacing:.14em;color:#d8f5e2;background:rgba(2,14,9,.9);border:1px solid rgba(157,255,196,.45);border-radius:4px;padding:3px 8px}
 #alWrap.cap2 #alerts>.toast:nth-last-child(n+3){display:none}   /* above an open map key: only the newest two */
+#guido{position:fixed;left:12px;bottom:56px;z-index:7;display:flex;gap:4px;align-items:flex-end;width:min(440px,calc(100vw - 24px));pointer-events:none}
+#guido[hidden],#guOpen[hidden],#guPanel[hidden]{display:none}
+#guCv{width:150px;height:178px;flex:none;pointer-events:auto;filter:drop-shadow(0 6px 12px rgba(0,0,0,.6))}
+#guBody{flex:1;min-width:0;background:rgba(2,14,9,.9);border:1px solid rgba(157,255,196,.4);border-radius:8px;padding:6px 8px;pointer-events:auto;font-size:11.5px;line-height:1.45;color:#d8f5e2;max-height:60vh;overflow:auto}
+#guHd{display:flex;align-items:center;gap:6px} #guHd b{font:700 14px var(--head);letter-spacing:.14em;color:#9dffc4} #guState{flex:1;font-size:9.5px;color:#6fae88;letter-spacing:.06em} #guHd button{padding:1px 7px;min-width:26px}
+#guHeard{color:#9fc2ff;font-style:italic;margin-top:3px} #guHeard:empty{display:none} #guSaid{margin:3px 0 5px;color:#eafff1}
+.guRow{display:flex;gap:5px;align-items:center;flex-wrap:wrap} .guRow input{flex:1;min-width:120px} #guTalk.on,#guWake.on{background:rgba(79,157,255,.22);border-color:#4f9dff;color:#fff}
+.guL{display:flex;gap:6px;align-items:center;margin:4px 0;font-size:10px;color:#6fae88} .guL select{flex:1;min-width:0} #guWakeSt{font-size:10px;color:#ffb347;margin:3px 0} #guWakeSt:empty{display:none}
+#guido[data-st="listening"] #guBody{border-color:#4f9dff;box-shadow:0 0 14px -4px #4f9dff} #guido[data-st="speaking"] #guBody{border-color:#3fd0ff}
+#guOpen{position:fixed;left:12px;bottom:56px;z-index:7}
+body.chase #guido,body.chase #guOpen,body.cine #guido,body.ops #guido{display:none!important}
+@media (max-width:700px){#guCv{width:96px;height:112px}}
 #alHd[hidden]{display:none} #alHd b{color:#ffb347} #alWrap.min #alerts{display:none}
 body.trk #legend,body.trk #shipLegend,body.trk #intelLegend,body.trk #hint,body.trk #zoomBox{right:374px}
 @media (max-width:1180px){body.trk #legend,body.trk #shipLegend,body.trk #intelLegend,body.trk #hint{display:none}}
@@ -489,6 +501,7 @@ setTimeout(()=>{ if (!window.__aegisStarted){ const l=document.getElementById('b
     <div class="tg" id="display">
       <div class="tog" data-d="crt">CRT [C]</div><div class="tog on" data-d="radar">SWEEP [R]</div>
       <div class="tog on" data-d="rotate">AUTO-ORBIT</div><div class="tog on" data-d="audio">AUDIO</div>
+      <button id="guBack" type="button" title="Show or hide Guido, the talking voice guide">GUIDO VOICE GUIDE</button>
       <div class="tog on" data-d="paths">TRACK PATHS</div><div class="tog on" data-d="flags">FLAGS (ZOOMED)</div><div class="tog on" data-d="declutter" title="Hides labels that would sit on top of another one; the label kept shows +N for the ones hidden. Zoom in to split them apart">DECLUTTER LABELS</div>
       <div class="tog" data-d="perf" title="Caps render resolution, slows satellite updates further, and hides commercial satellites to reduce load on slower computers">PERFORMANCE MODE</div>
     </div><div class="warp" id="unitsW" style="margin-top:6px"></div></div>
@@ -710,6 +723,26 @@ setTimeout(()=>{ if (!window.__aegisStarted){ const l=document.getElementById('b
   <div class="tele-actions"><button id="tLock" class="on">◎ LOCK TRACK</button><button id="tPing" title="Copy this track's position">⧉ COPY POSITION</button><button id="tWatch">☆ WATCH</button><button id="tPass" title="Imaging, radar and military satellites passing over this track's position in the next 24 h">◔ PASSES</button></div>
 </aside>
 
+<div id="guido" hidden data-st="idle">
+  <canvas id="guCv" title="Guido, your voice guide"></canvas>
+  <div id="guBody">
+    <div id="guHd"><b>GUIDO</b><span id="guState"></span><button id="guSet" title="Voice, speed and hands-free listening" aria-label="Guido settings">⚙</button><button id="guMin" title="Fold Guido away" aria-label="Fold Guido away">▾</button></div>
+    <div id="guHeard"></div><div id="guSaid">Hello, I'm Guido. Hold G, or the button, and talk to me. Try "take me on a tour of my house", "what's flying overhead" or "any storms coming".</div>
+    <div class="guRow"><button id="guTalk" title="Hold to talk (or hold the G key). Press while I'm talking to stop me">● HOLD TO TALK</button><input id="guTxt" type="text" autocomplete="off" spellcheck="false" placeholder="…OR TYPE TO GUIDO ↵"></div>
+    <div id="guPanel" hidden>
+      <label class="guL">VOICE <select id="guVoice"></select></label>
+      <label class="guL">SPEED <input id="guRate" type="range" min="0.7" max="1.5" step="0.05"> <span id="guRateL"></span></label>
+      <div class="guRow"><button id="guWake" title="Listen through this Mac's microphone for &quot;Hey Guido&quot;, transcribed on the Mac with whisper.cpp; nothing is sent anywhere">"HEY GUIDO": OFF</button><button id="guHide" title="Hide Guido. Bring him back in Settings › Display, sound and units">HIDE GUIDO</button></div>
+      <div id="guWakeSt"></div>
+      <details><summary>SETUP FOR "HEY GUIDO" (MAC, ONCE)</summary><ol>
+        <li>IN TERMINAL: <code>brew install whisper-cpp ffmpeg</code> (SKIP IF YOU DID IT FOR SCANNER TRANSCRIPTS)</li>
+        <li>A SMALL, FAST SPEECH MODEL: <code>mkdir -p ~/whisper-models &amp;&amp; curl -L -o ~/whisper-models/ggml-tiny.en.bin https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-tiny.en.bin</code></li>
+        <li>PRESS "HEY GUIDO". THE FIRST TIME, MACOS ASKS TO LET CLAUDE USE THE MICROPHONE: ALLOW IT.</li>
+        <li>SAY "HEY GUIDO" (OR "GOOD AFTERNOON GUIDO"), THEN WHAT YOU WANT. THE EARS TURN BLUE WHILE HE LISTENS. AUDIO STAYS ON YOUR MAC IN 2-SECOND PIECES THAT ARE OVERWRITTEN AS IT GOES.</li></ol></details>
+    </div>
+  </div>
+</div>
+<button id="guOpen" hidden title="Bring Guido back">◉ GUIDO</button>
 <div id="alWrap"><div id="alHd" hidden title="Click to fold the pop-up alerts away or bring them back"></div><div id="alerts"></div></div>
 <div id="keyBox" title="What the shapes and colours on the map mean. Click the header to fold it away"><div id="keyHd"><span>▣ MAP KEY</span><small id="keyTg">▾ HIDE</small></div><div id="legend"><span class="kL">SHAPE = WHAT IT IS</span><span>● SATELLITE</span><span>◆ AIRCRAFT</span><span>■ VESSEL</span><span class="kL">COLOUR = WHO IT IS (AIRCRAFT &amp; SATELLITES)</span><span><i style="background:var(--t0)"></i>COMMERCIAL</span><span><i style="background:var(--t1)"></i>CIVIL GOV · NAV · CREWED</span><span><i style="background:var(--t2)"></i>MILITARY</span><span><i style="background:var(--t3)"></i>RECON SAT · AIR EMERGENCY</span><span><b style="color:#ff2b4e">▲!</b> FLASHING = SQUAWKING 7500 / 7600 / 7700</span><span><b style="color:#fbb315">◆</b> DASHED AMBER RING = UNUSUAL FLIGHT (HOLDING, GO-AROUND, TURN-BACK, DIVERSION, RAPID DESCENT)</span></div>
 <div id="shipLegend"></div></div>
@@ -11656,12 +11689,330 @@ function scnTele(o){
 }
 document.addEventListener('click', e=>{ const a=e.target.closest && e.target.closest('[data-sdp]'); if (!a) return; e.preventDefault(); const c=SD.calls.find(x=>x.id===+a.dataset.sdp); if (c) sdPlay(c, true); });
 
+/* ==================== GUIDO: a talking 3D guide ====================
+   Voice in: hold-to-talk (Claude dictation) or "Hey Guido" heard on this Mac (ffmpeg + whisper.cpp, nothing leaves the computer).
+   Brain: quick local answers for the common asks, Claude with AEGIS's own tools for the rest. Voice out: a Claude voice or a Mac voice. */
+var GUIDO = { on:lsG('aegis.guOn', '1')==='1', voice:lsG('aegis.guVoice', 'claude:buttery'), rate:+lsG('aegis.guRate', '1') || 1, min:lsG('aegis.guMin', '0')==='1',
+  state:'idle', said:'', heard:'', msgs:[], busy:false, tour:null, dict:null, dictText:'', ptt:false, R:null, after:null, look:{ x:0, y:0 } };
+var GWAKE = { on:lsG('aegis.guWake', '0')==='1', proc:null, state:'OFF', err:'', prev:null, busy:false, cap:null, ff:null, w:null, model:null };
+const GU_VOICES = [['claude:buttery', 'Buttery: warm (Claude)'], ['claude:airy', 'Airy: light, bright (Claude)'], ['claude:glassy', 'Glassy: crisp, clear (Claude)'], ['claude:rounded', 'Rounded: deeper, softer (Claude)']];
+const guSet = s=>{ GUIDO.state=s; guUI(); };
+
+// ---------- the 3D model: ceramic shell, glass visor, glowing eyes, metal ears and thruster, lit by a studio environment ----------
+async function guAvatar(){
+  const cv=$('guCv'); if (!cv || GUIDO.R) return; let R;
+  try { R=new THREE.WebGLRenderer({ canvas:cv, antialias:true, alpha:true, powerPreference:'low-power' }); } catch(e){ return; }
+  const W=cv.clientWidth||150, H=cv.clientHeight||170; R.setPixelRatio(Math.min(devicePixelRatio, 2)); R.setSize(W, H, false);
+  R.toneMapping=THREE.ACESFilmicToneMapping; R.toneMappingExposure=1.1; R.outputColorSpace=THREE.SRGBColorSpace;
+  const S=new THREE.Scene(), C=new THREE.PerspectiveCamera(28, W/H, 0.1, 50); C.position.set(0, 0.25, 6.4); C.lookAt(0, -0.05, 0);
+  try { const { RoomEnvironment }=await import('three/addons/environments/RoomEnvironment.js'); const pm=new THREE.PMREMGenerator(R); S.environment=pm.fromScene(new RoomEnvironment(), 0.04).texture; pm.dispose(); } catch(e){}
+  S.add(new THREE.HemisphereLight(0xdff6ff, 0x0a1a12, 0.6));
+  const key=new THREE.DirectionalLight(0xffffff, 2.2); key.position.set(2.5, 3, 4); S.add(key);
+  const rim=new THREE.PointLight(0x38ff8b, 6, 12); rim.position.set(-2.5, 1.2, -2); S.add(rim);
+  const rim2=new THREE.PointLight(0x3fd0ff, 5, 12); rim2.position.set(2.6, -0.4, -1.8); S.add(rim2);
+  const shell=new THREE.MeshPhysicalMaterial({ color:0xf1f3f5, roughness:0.3, metalness:0, clearcoat:1, clearcoatRoughness:0.07 });
+  const metal=new THREE.MeshStandardMaterial({ color:0x9aa4b0, metalness:1, roughness:0.27 });
+  const gun=new THREE.MeshStandardMaterial({ color:0x2a3038, metalness:0.9, roughness:0.35 });
+  const glass=new THREE.MeshPhysicalMaterial({ color:0x030507, roughness:0.04, metalness:0.2, clearcoat:1, clearcoatRoughness:0.01, reflectivity:1 });
+  const eyeM=new THREE.MeshBasicMaterial({ color:0x7ff0ff, toneMapped:false }), earM=new THREE.MeshBasicMaterial({ color:0x38ff8b, toneMapped:false }), tipM=new THREE.MeshBasicMaterial({ color:0xff7a3c, toneMapped:false });
+  const glowTex=(()=>{ const c=document.createElement('canvas'); c.width=c.height=64; const g=c.getContext('2d'), r=g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(0.35, 'rgba(255,255,255,.35)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle=r; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
+  const glow=(col, s)=>{ const sp=new THREE.Sprite(new THREE.SpriteMaterial({ map:glowTex, color:col, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending, toneMapped:false })); sp.scale.set(s, s, 1); return sp; };
+  const bot=new THREE.Group(), head=new THREE.Group(); bot.add(head); S.add(bot);
+  // egg-shaped body from a turned profile
+  const prof=[]; for (let i=0;i<=40;i++){ const a=i/40*Math.PI, y=-Math.cos(a)*0.95; prof.push(new THREE.Vector2(Math.sin(a)*0.86*(1-0.12*Math.max(0, -y)), y)); }
+  const body=new THREE.Mesh(new THREE.LatheGeometry(prof, 96), shell); head.add(body);
+  // glass visor over the face
+  const visor=new THREE.Mesh(new THREE.SphereGeometry(1, 96, 48, Math.PI*0.5-0.95, 1.9, 1.08, 0.82), glass); visor.scale.set(0.872, 0.962, 0.872); head.add(visor);
+  const vRim=new THREE.Mesh(new THREE.TorusGeometry(1, 0.012, 8, 96, 1.9), gun); vRim.rotation.set(Math.PI/2, 0, Math.PI*0.5-0.95); vRim.scale.set(0.874, 0.874, 1); vRim.position.y=0.962*Math.cos(1.08)*1.0; head.add(vRim);
+  const seam=new THREE.Mesh(new THREE.TorusGeometry(0.86, 0.012, 12, 128), gun); seam.rotation.x=Math.PI/2; seam.position.y=-0.18; head.add(seam);
+  // eyes and voice bar on the visor, each with a soft glow
+  const eyes=new THREE.Group(); head.add(eyes); const eyeGeo=new THREE.CapsuleGeometry(0.055, 0.11, 6, 16);
+  const eL=new THREE.Mesh(eyeGeo, eyeM), eR=new THREE.Mesh(eyeGeo, eyeM); eL.position.set(-0.24, 0.12, 0.838); eR.position.set(0.24, 0.12, 0.838); for (const e of [eL, eR]) e.lookAt(e.position.x*2, e.position.y*2, e.position.z*2); eyes.add(eL, eR);
+  const gL=glow(0x7ff0ff, 0.55), gR=glow(0x7ff0ff, 0.55); gL.position.copy(eL.position).setZ(0.885); gR.position.copy(eR.position).setZ(0.885); eyes.add(gL, gR);
+  const mouth=new THREE.Mesh(new THREE.CapsuleGeometry(0.018, 0.26, 4, 12), eyeM); mouth.rotation.z=Math.PI/2; mouth.position.set(0, -0.1, 0.872); head.add(mouth);
+  const chest=new THREE.Mesh(new THREE.CircleGeometry(0.05, 24), earM); chest.position.set(0, -0.46, 0.76); chest.lookAt(0, -0.92, 1.6); head.add(chest); const chestG=glow(0x38ff8b, 0.25); chestG.position.set(0, -0.46, 0.8); head.add(chestG);
+  // ears: brushed metal discs with a status ring
+  const ears=[]; for (const sx of [-1, 1]){ const ear=new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.22, 0.14, 48), metal); ear.rotation.z=Math.PI/2; ear.position.set(sx*0.85, 0.02, 0); head.add(ear);
+    const ring=new THREE.Mesh(new THREE.TorusGeometry(0.13, 0.022, 10, 48), earM); ring.rotation.y=Math.PI/2; ring.position.set(sx*0.93, 0.02, 0); head.add(ring); ears.push(ring); }
+  // antenna
+  const antG=new THREE.Group(); antG.position.set(0.26, 0.84, -0.02); antG.rotation.z=-0.28; head.add(antG);
+  const collar=new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.075, 0.07, 24), metal); antG.add(collar);
+  const ant=new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.02, 0.42, 12), metal); ant.position.y=0.23; antG.add(ant);
+  const tip=new THREE.Mesh(new THREE.SphereGeometry(0.045, 16, 12), tipM); tip.position.y=0.46; antG.add(tip); const tipG=glow(0xff7a3c, 0.35); tipG.position.y=0.46; antG.add(tipG);
+  // arms
+  const arms=[]; for (const sx of [-1, 1]){ const a=new THREE.Group(); a.position.set(sx*0.76, -0.3, 0.06);
+    const sh=new THREE.Mesh(new THREE.SphereGeometry(0.11, 24, 16), metal); a.add(sh);
+    const up=new THREE.Mesh(new THREE.CapsuleGeometry(0.068, 0.3, 6, 16), shell); up.position.y=-0.24; a.add(up);
+    const cuff=new THREE.Mesh(new THREE.CylinderGeometry(0.074, 0.074, 0.05, 20), gun); cuff.position.y=-0.43; a.add(cuff);
+    const hand=new THREE.Mesh(new THREE.SphereGeometry(0.085, 24, 16), gun); hand.position.y=-0.52; a.add(hand); a.rotation.z=sx*0.16; bot.add(a); arms.push(a); }
+  // hover thruster with its glow
+  const thr=new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.38, 0.16, 48), metal); thr.position.y=-1.0; bot.add(thr);
+  const nozzle=new THREE.Mesh(new THREE.CircleGeometry(0.27, 40), new THREE.MeshBasicMaterial({ color:0x7ff0ff, toneMapped:false })); nozzle.rotation.x=Math.PI/2; nozzle.position.y=-1.081; bot.add(nozzle);
+  const jet=glow(0x3fd0ff, 1.3); jet.position.y=-1.25; bot.add(jet);
+  const shadow=new THREE.Mesh(new THREE.PlaneGeometry(1.6, 0.5), new THREE.MeshBasicMaterial({ map:glowTex, color:0x000000, transparent:true, opacity:0.55, depthWrite:false })); shadow.position.set(0, -1.9, 0); shadow.rotation.x=-Math.PI/2.4; S.add(shadow);
+  GUIDO.R={ R, S, C, bot, head, eyes, eL, eR, gL, gR, mouth, ears, arms, tipG, jet, shadow, blink:0, nextBlink:performance.now()+2500, glance:{ x:0, y:0, t:0 }, amp:0, last:0 };
+  requestAnimationFrame(guFrame);
+}
+function guFrame(now){
+  const A=GUIDO.R; if (!A) return; requestAnimationFrame(guFrame);
+  if (document.hidden || GUIDO.min || !GUIDO.on || now-A.last<33) return; A.last=now; const t=now/1000, st=GUIDO.state;
+  A.bot.position.y=Math.sin(t*1.7)*0.07; A.bot.rotation.z=Math.sin(t*0.9)*0.04;
+  A.shadow.material.opacity=0.45-Math.sin(t*1.7)*0.08; A.shadow.scale.setScalar(1-Math.sin(t*1.7)*0.05);
+  // where he looks: at you while listening or talking, scanning while thinking, glancing around when idle
+  if (now>A.glance.t){ A.glance={ x:(Math.random()-0.5)*0.7, y:(Math.random()-0.5)*0.3, t:now+2500+Math.random()*3500 }; }
+  const tx = st==='thinking' ? Math.sin(t*2.2)*0.45 : st==='listening' || st==='speaking' ? GUIDO.look.x*0.4 : A.glance.x, ty = st==='thinking' ? 0.15 : st==='listening' || st==='speaking' ? GUIDO.look.y*0.25 : A.glance.y;
+  A.head.rotation.y+=(tx-A.head.rotation.y)*0.08; A.head.rotation.x+=(-ty-A.head.rotation.x)*0.08;
+  // blink
+  if (now>A.nextBlink){ A.blink=now; A.nextBlink=now+2500+Math.random()*4000; }
+  const b=now-A.blink<130 ? 0.12 : 1; A.eL.scale.y=A.eR.scale.y=b;
+  // talking: the voice bar and eyes follow a speech-like rhythm
+  const talk = st==='speaking' ? 0.35+0.65*Math.abs(Math.sin(t*12.7)*Math.sin(t*7.9+1.3)) : 0; A.amp+=(talk-A.amp)*0.35;
+  A.mouth.scale.set(1, 0.25+A.amp*2.4, 1); A.head.rotation.x+= st==='speaking' ? Math.sin(t*6.1)*0.012 : 0;
+  const eyeCol = st==='listening' ? 0x6fb8ff : st==='thinking' ? 0xffd27a : 0x7ff0ff; A.eL.material.color.setHex(eyeCol); A.gL.material.color.setHex(eyeCol); A.gR.material.color.setHex(eyeCol);
+  const ear = st==='listening' ? 0x4f9dff : GWAKE.proc ? 0x2f6f5a : 0x38ff8b; for (const r of A.ears){ r.material.color.setHex(ear); r.scale.setScalar(st==='listening' ? 1+Math.sin(t*8)*0.12 : 1); }
+  A.gL.material.opacity=A.gR.material.opacity=0.55+A.amp*0.45; A.jet.material.opacity=0.55+Math.sin(t*23)*0.08; A.tipG.material.opacity=0.4+0.6*(Math.sin(t*3)>0.6 ? 1 : 0);
+  A.arms[0].rotation.x=Math.sin(t*1.3)*0.08+(st==='speaking' ? Math.sin(t*3.1)*0.12 : 0); A.arms[1].rotation.x=Math.sin(t*1.3+1)*0.08;
+  A.R.render(A.S, A.C);
+}
+
+// ---------- voice out ----------
+async function guSay(text){
+  text=guPlain(text); if (!text) return; GUIDO.said=text; guSet('speaking'); guStopDict();
+  const v=GUIDO.voice; let done=false;
+  if (v.startsWith('claude:')){ try { const t=await aiT(); if (t){ await t.speak(text.slice(0, 2000), { voice:v.slice(7), rate:GUIDO.rate }); done=true; } } catch(e){ if (e && e.code==='viewer_stopped') done=true; } }
+  if (!done) await new Promise(res=>{ try { if (!('speechSynthesis' in window)) return res(); const u=new SpeechSynthesisUtterance(text.slice(0, 3000)), vs=speechSynthesis.getVoices(), name=v.startsWith('sys:') ? v.slice(4) : '';
+    const vo=vs.find(x=>x.name===name) || vs.find(x=>/^en[-_]US/i.test(x.lang) && /premium|enhanced|siri/i.test(x.name)) || vs.find(x=>/^en[-_]US/i.test(x.lang)) || vs.find(x=>/^en/i.test(x.lang)); if (vo) u.voice=vo;
+    u.rate=clamp(GUIDO.rate, 0.5, 2); u.onend=u.onerror=()=>res(); speechSynthesis.cancel(); speechSynthesis.speak(u); setTimeout(res, 4000+text.length*90); } catch(e){ res(); } });
+  if (GUIDO.state==='speaking') guSet('idle');
+  const f=GUIDO.after; GUIDO.after=null; if (f) setTimeout(f, 200);
+}
+function guHush(){ try { aiT().then(t=>{ try { t && t.stop(); } catch(e){} }); } catch(e){} try { speechSynthesis.cancel(); } catch(e){} if (GUIDO.tour) GUIDO.tour.c=true; GUIDO.tour=null; if (GUIDO.state==='speaking') guSet('idle'); }
+function guPlain(s){ return String(s||'').replace(/[*_#`>|]+/g, ' ').replace(/^\s*[-•]\s+/gm, '').replace(/°/g, ' degrees').replace(/\s+—\s+|\s+–\s+/g, ', ').replace(/\s+/g, ' ').trim(); }
+const guCompass = az=>{ const d=compass(az), w={ N:'north', S:'south', E:'east', W:'west' }; return d.length===1 ? w[d] : d.length===2 ? w[d[0]]+w[d[1]] : w[d[0]]+'-'+w[d[1]]+w[d[2]]; };
+const guSent = s=>{ s=String(s||'').toLowerCase().replace(/\s+/g, ' ').trim(); return s.charAt(0).toUpperCase()+s.slice(1); };
+const guName = s=>String(s||'').trim().replace(/\s+/g, ' ').split(/([ /-])/).map(w=>/\d/.test(w) || w.length<=2 && /^[A-Z]+$/.test(w) ? w : w.charAt(0).toUpperCase()+w.slice(1).toLowerCase()).join('');
+const guGreet = ()=>{ const h=new Date().getHours(); return h<12 ? 'Good morning' : h<18 ? 'Good afternoon' : 'Good evening'; };
+
+// ---------- voice in: hold to talk ----------
+async function guDictInit(){ try { GUIDO.dict = window.claude && window.claude.use ? await window.claude.use('dictation') : null; } catch(e){ GUIDO.dict=null; }
+  const d=GUIDO.dict; if (!d) return guUI();
+  d.onPartial(({ text })=>{ if (GUIDO.ptt){ GUIDO.heard=(GUIDO.dictText+' '+text).trim(); guUI(); } });
+  d.onFinal(({ text })=>{ GUIDO.dictText=(GUIDO.dictText+' '+text).trim(); GUIDO.heard=GUIDO.dictText; guUI(); });
+  d.onState(({ state })=>{ if (state==='idle' && GUIDO.state==='listening' && !GUIDO.ptt && !GWAKE.cap) guSet('idle'); }); guUI(); }
+function guTalkDown(){   // straight from the click or key press: nothing awaited before start()
+  if (GUIDO.ptt) return; guHush(); const d=GUIDO.dict;
+  if (!d){ const i=$('guTxt'); if (i){ i.focus(); i.placeholder='SPEAK WITH MAC DICTATION (PRESS FN TWICE) OR TYPE ↵'; } return; }
+  GUIDO.ptt=true; GUIDO.dictText=''; GUIDO.heard=''; guSet('listening');
+  try { d.start().catch(e=>{ GUIDO.ptt=false; GUIDO.said = e && e.code==='not_granted' ? 'Microphone access was declined. You can type to me instead.' : 'I could not start listening just then.'; guSet('idle'); }); } catch(e){ GUIDO.ptt=false; guSet('idle'); }
+}
+async function guTalkUp(){ if (!GUIDO.ptt) return; GUIDO.ptt=false; const d=GUIDO.dict; try { await d.stop(); } catch(e){} const q=GUIDO.dictText.trim(); GUIDO.dictText=''; if (q) guAsk(q); else guSet('idle'); }
+function guStopDict(){ if (GUIDO.ptt){ GUIDO.ptt=false; try { GUIDO.dict && GUIDO.dict.stop(); } catch(e){} } }
+
+// ---------- voice in: "Hey Guido", heard on this Mac (2-second slices, transcribed locally, overwritten as they go) ----------
+const GU_WAKE_STRONG = /\b(?:hey|hi|ok|okay|hello|yo|good (?:morning|afternoon|evening))?[ ,]*(?:guido|gweedo|gueedo|guedo|guydo|quido|gwido)\b[,.!?]*/i;
+const GU_WAKE_WEAK = /\b(?:hey|hi|ok|okay|hello|good (?:morning|afternoon|evening))[ ,]+(?:kido|gido|gito|geedo|guida|keto|video|vito)\b[,.!?]*/i;
+async function gwStart(){
+  if (!lxOK() || GWAKE.proc) return; if (desk.os && desk.os!=='darwin'){ GWAKE.state='MAC ONLY FOR NOW'; return guUI(); }
+  GWAKE.ff=await lxFind(STX_F); GWAKE.w=await lxFind(STX_W); GWAKE.model=await lxFind(['~/whisper-models/ggml-tiny.en.bin', STX.model]);
+  if (!GWAKE.ff || !GWAKE.w || !GWAKE.model){ GWAKE.state='NEEDS SETUP'; GWAKE.err=!GWAKE.ff || !GWAKE.w ? 'INSTALL WHISPER AND FFMPEG FIRST: brew install whisper-cpp ffmpeg' : 'DOWNLOAD A SPEECH MODEL FIRST (SEE SETUP)'; return guUI(); }
+  const dir=await lxPath('~/.aegis-work/wake'); try { await DESKAPI.fs.mkdir(dir, { recursive:true, mode:0o700 }); } catch(e){}
+  let p; try { p=DESKAPI.childProcess.spawn(GWAKE.ff, ['-hide_banner', '-loglevel', 'error', '-f', 'avfoundation', '-i', ':0', '-ac', '1', '-ar', '16000', '-f', 'segment', '-segment_time', '2', '-segment_wrap', '12', '-reset_timestamps', '1', '-segment_list', 'pipe:1', '-segment_list_type', 'flat', dir+'/s%02d.wav']); }
+  catch(e){ GWAKE.state='ERROR'; GWAKE.err='COULD NOT START FFMPEG'; return guUI(); }
+  GWAKE.proc=p; GWAKE.state='LISTENING FOR "HEY GUIDO"'; GWAKE.err=''; GWAKE.prev=null; let buf='', err='';
+  p.stdout.on('data', c=>{ buf+=c; let i; while ((i=buf.indexOf('\n'))>=0){ const l=buf.slice(0, i).trim(); buf=buf.slice(i+1); if (l) gwSeg(l.startsWith('/') ? l : dir+'/'+l.split('/').pop()); } });
+  p.stderr.on('data', c=>{ err=(err+c).slice(-400); });
+  const end=()=>{ if (GWAKE.proc!==p) return; GWAKE.proc=null; GWAKE.state='STOPPED'; if (err.trim()) GWAKE.err=err.trim().split('\n').slice(-1)[0].toUpperCase().slice(0, 160)+(/input\/output|permission|not authori|denied|avfoundation/i.test(err) ? ' · ALLOW THE MICROPHONE FOR CLAUDE: SYSTEM SETTINGS › PRIVACY & SECURITY › MICROPHONE' : ''); guUI(); };
+  p.on('error', end); p.on('close', end); p.on('exit', ()=>setTimeout(end, 300)); guUI();
+}
+function gwStop(){ const p=GWAKE.proc; GWAKE.proc=null; GWAKE.cap=null; if (p) try { p.kill(); } catch(e){} GWAKE.state='OFF'; guUI(); }
+async function gwTx(files){
+  const r=await lxRun(GWAKE.w, ['-m', GWAKE.model, '-nt', '-np', '-l', 'en', ...files.flatMap(f=>['-f', f])], 20e3);
+  let t=String(r.out||'').replace(/\[[^\]]*\]|\([^)]*\)|\*[^*]*\*/g, ' ').replace(/\s+/g, ' ').trim(); return STX_JUNK.test(t) ? '' : t;
+}
+async function gwSeg(file){
+  if (GUIDO.state==='speaking' || GUIDO.ptt || GUIDO.busy){ GWAKE.prev=null; return; }   // never hear himself, or talk over a hold-to-talk
+  if (GWAKE.busy){ GWAKE.prev=file; return; } GWAKE.busy=true;
+  try {
+    if (GWAKE.cap){ const t=await gwTx([file]); const C=GWAKE.cap; C.n++; if (t){ C.text=(C.text+' '+t).trim(); C.quiet=0; } else C.quiet++;
+      GUIDO.heard=C.text; guUI();
+      if ((C.quiet>=1 && C.text) || C.n>=6 || (C.quiet>=2)){ GWAKE.cap=null; const q=C.text.trim(); if (q) guAsk(q); else { GUIDO.said='I did not catch that.'; guSet('idle'); } }
+      return; }
+    const files=GWAKE.prev ? [GWAKE.prev, file] : [file]; GWAKE.prev=file; const t=await gwTx(files);
+    const m=GU_WAKE_STRONG.exec(t) || GU_WAKE_WEAK.exec(t); if (!m) return;
+    const rest=t.slice(m.index+m[0].length).trim(); GWAKE.cap={ text:rest, n:0, quiet:0 }; GWAKE.prev=null; GUIDO.heard=rest; guSet('listening');
+  } catch(e){ console.warn('guido wake', e); } finally { GWAKE.busy=false; }
+}
+
+// ---------- what Guido knows about home, in words ----------
+function guBrief(){
+  const H=LU.home, now=Date.now(), near=(la, lo, km)=>H && la!=null && isFinite(la) && gcKm(H.lat, H.lon, la, lo)<=km, B={};
+  const w=((typeof IW!=='undefined' && IW.list)||[]).filter(x=>x.scope==='home' && !/^conv:/.test(x.id)).sort((a, b)=>b.sev-a.sev)[0];
+  B.warn = w && w.sev>=1 ? `there is ${['', 'an advisory', 'a watch', 'a warning'][w.sev]} for home: ${guSent(w.title)}.` : '';
+  // weather
+  const wx=(intel.wx||[]).filter(a=>near(a.lat, a.lon, 60)).map(a=>a.event), cells=(SC.list||[]).filter(c=>near(c.lat, c.lon, 120)).sort((a, b)=>gcKm(H.lat, H.lon, a.lat, a.lon)-gcKm(H.lat, H.lon, b.lat, b.lon));
+  const lt=(LT.strikes||[]).filter(s=>near(s.lat, s.lon, 30) && performance.now()-s.t<15*60e3).length; const W=[];
+  if (wx.length) W.push(`The Weather Service has ${wx.length===1 ? 'an alert' : wx.length+' alerts'} out nearby: ${[...new Set(wx)].slice(0, 2).join(' and ').toLowerCase()}.`);
+  if (cells.length){ const c=cells[0], d=gcKm(H.lat, H.lon, c.lat, c.lon), x=[];
+    if (c.tvs || c.meso) x.push('it shows rotation'); if (c.hail>=1) x.push(`it may have hail about ${c.hail} inch${c.hail>=2 ? 'es' : ''} across`); if (c.eta!=null) x.push(`it could reach home in about ${c.eta} minutes`);
+    W.push(`${cells.length===1 ? 'There is a storm cell' : 'There are '+cells.length+' storm cells'} on radar. The nearest is ${sayDist(d)} to the ${guCompass(bearing(H.lat, H.lon, c.lat, c.lon))}${x.length ? ', and '+x.join(', and ') : ''}.`); }
+  if (lt) W.push(`There ${lt===1 ? 'has been one lightning strike' : 'have been '+lt+' lightning strikes'} within ${sayDist(30)} in the last fifteen minutes.`);
+  B.weather = W.length ? W.join(' ') : `Skies look quiet: no weather alerts, storm cells or lightning near home.`;
+  // air
+  const fly=airs.filter(o=>o.live && !o.ground && o.lat!=null && near(o.lat, o.lon, 25)).map(o=>({ o, d:gcKm(H.lat, H.lon, o.lat, o.lon) })).sort((a, b)=>a.d-b.d);
+  const em=airs.filter(o=>o.live && acEmerg(o) && near(o.lat, o.lon, 150)), uf=airs.filter(o=>o.live && typeof ufAct==='function' && ufAct(o) && near(o.lat, o.lon, 100));
+  const dayStart=new Date(); dayStart.setHours(0, 0, 0, 0); const flown=((typeof FLY!=='undefined' && FLY.log)||[]).filter(r=>r.t>=dayStart.getTime()).length;
+  const orb=typeof LE!=='undefined' && LE.orbits ? [...LE.orbits.values()].filter(x=>near(x.lat, x.lon, 25)) : [];
+  if (!liveAir) B.air='Live aircraft need the installed desktop app, so I cannot see the sky over home from here.';
+  else { const A=[]; A.push(fly.length ? `${fly.length===1 ? 'One aircraft is' : fly.length+' aircraft are'} flying within ${sayDist(25)} of home. The closest is ${String(fly[0].o.name||'').trim()}${fly[0].o.desc ? ', a '+guName(fly[0].o.desc) : fly[0].o.type && fly[0].o.type!=='UNKNOWN' ? ', a '+fly[0].o.type : ''}, at ${sayAlt(Math.round((fly[0].o.altFt||0)/100)*100)}.` : `Nothing is flying within ${sayDist(25)} of home right now.`);
+    if (flown) A.push(`${flown} aircraft have passed over the house today.`);
+    if (em.length) A.push(`${em.length===1 ? 'One aircraft nearby is' : em.length+' aircraft nearby are'} squawking an emergency: ${em.slice(0, 2).map(o=>String(o.name).trim()).join(' and ')}.`);
+    if (uf.length) A.push(`${uf.length===1 ? 'One is' : uf.length+' are'} doing something unusual, like holding or turning back.`);
+    if (orb.length) A.push(`A law-enforcement aircraft is circling nearby.`);
+    B.air=A.join(' '); }
+  // ground
+  const G=[]; const cr=(typeof CR!=='undefined' && CR.list)||[]; if (cr.length){ const top=abCount(cr, c=>c.cls||'')[0]; G.push(`${cr.length} police reports within ${sayDist(CR.km)} in the last ${CR.per} days${top && top[0] ? ', mostly '+String(top[0]).toLowerCase() : ''}.`); }
+  const rd=((typeof RD!=='undefined' && RD.list)||[]).filter(e=>near(e.lat, e.lon, 15)); if (rd.length) G.push(`${rd.length===1 ? 'One road incident' : rd.length+' road incidents'} within ${sayDist(15)}${rd[0].road ? ', including on '+guName(rd[0].road) : ''}.`);
+  const sc=((typeof SD!=='undefined' && SD.calls)||[]).filter(c=>now-c.t<3600e3); if (sc.length){ const b=abCount(sc, c=>c.tg)[0]; G.push(`Your scanner recorded ${sc.length} call${sc.length===1 ? '' : 's'} in the last hour${sc.length>1 ? ', mostly on '+guName(b[0]) : ', on '+guName(b[0])}.`); }
+  B.ground = G.length ? G.join(' ') : 'On the ground, nothing is being reported near home right now.';
+  // drones and the sky
+  const dr=typeof RID!=='undefined' ? [...RID.drones.values()].filter(D=>now-D.t<3*60e3 && near(D.lat, D.lon, 2)) : [];
+  B.drones = typeof RID!=='undefined' && RID.proc ? (dr.length ? `${dr.length===1 ? 'One drone is' : dr.length+' drones are'} broadcasting within ${sayDist(2)}${dr[0].h!=null ? ', the nearest at '+Math.round(dr[0].h)+' metres' : ''}.` : 'No drones are broadcasting nearby.') : 'Drone listening is off; I can switch it on if you like.';
+  const p=(LU.passes||[]).find(x=>x.end>now); B.sky = p ? `Tonight, the next visible pass is ${guSent(String(p.c.label).split(' · ')[0])} at ${luTime(p.tMax)}, highest in the ${guCompass(p.azMax)}.` : '';
+  const ap=nearAps(H.lat, H.lon, 1, 2)[0]; B.apt=ap || null; B.aptTxt = ap ? `Your nearest airport is ${guName(ap.name)}, ${sayDist(ap.d)} away.${((typeof IW!=='undefined' && IW.list)||[]).some(x=>/^faa:/.test(x.id) && x.title.includes(ap.icao.slice(1))) ? ' The FAA is reporting delays there.' : ''}` : '';
+  return B;
+}
+
+// ---------- the guided tour of home ----------
+async function guTour(){
+  const H=LU.home; if (!H) return guSay("I don't know where home is yet. Set it in Settings, under Home location, and ask me again.");
+  guHush(); const tok={ c:false }; GUIDO.tour=tok; const B=guBrief(), wait=ms=>new Promise(r=>setTimeout(r, ms));
+  const stop=async(la, lo, alt, txt)=>{ if (tok.c || !txt) return; flyTo(la, lo, alt); await wait(2200); if (tok.c) return; await guSay(txt); if (tok.c) return; await wait(400); };
+  const d=0.018;
+  await stop(H.lat, H.lon, 0.004, `${guGreet()}. Let's take a look around home. ${B.warn ? 'First, '+B.warn : 'There are no warnings for home right now.'}`);
+  await stop(H.lat+d, H.lon-d, 0.0026, B.weather);
+  await stop(H.lat+d*0.3, H.lon+d*1.4, 0.003, B.air);
+  await stop(H.lat-d, H.lon+d*0.4, 0.0018, B.ground);
+  await stop(H.lat, H.lon, 0.0012, [B.drones, B.sky].filter(Boolean).join(' '));
+  if (B.apt) await stop(B.apt.lat, B.apt.lon, 0.006, B.aptTxt);
+  await stop(H.lat, H.lon, 0.004, "That's the tour. Ask me about anything you saw.");
+  if (GUIDO.tour===tok) GUIDO.tour=null;
+}
+
+// ---------- quick answers that need no Claude ----------
+function guOverhead(){
+  const H=LU.home; if (!H) return guSay('Set your home first, and I can tell you what is flying over it.');
+  if (!liveAir) return guSay('Live aircraft need the installed desktop app.');
+  const L=airs.filter(o=>o.live && !o.ground && o.lat!=null).map(o=>({ o, d:gcKm(H.lat, H.lon, o.lat, o.lon) })).filter(x=>x.d<=30).sort((a, b)=>a.d-b.d);
+  if (!L.length) return guSay(`Nothing is flying within ${sayDist(30)} of home right now.`);
+  const { o, d }=L[0], r=o.routeInfo; select(o);
+  guSay(`That's ${String(o.name||'').trim()}${o.desc ? ', a '+guName(o.desc) : o.type && o.type!=='UNKNOWN' ? ', a '+o.type : ''}, at ${sayAlt(Math.round((o.altFt||0)/100)*100)}, ${sayDist(d)} ${guCompass(bearing(H.lat, H.lon, o.lat, o.lon))} of home${r ? `, flying from ${guName(r.origin.municipality||r.origin.name)} to ${guName(r.dest.municipality||r.dest.name)}` : ''}.${acEmerg(o) ? ' It is squawking an emergency.' : ''}`);
+}
+function guScanner(t){
+  if (typeof SD==='undefined' || !SD.calls.length) return guSay('Your scanner has not recorded any calls yet.');
+  const words=String(t||'').toUpperCase().split(/\W+/).filter(w=>w.length>3 && !/^(LAST|LATEST|CALL|CALLS|PLAY|SCANNER|RADIO|THE|FROM|WHAT|GUIDO)$/.test(w));
+  const c=SD.calls.find(c=>!words.length || words.some(w=>c.text.includes(w))) || SD.calls[0], mins=Math.round((Date.now()-c.t)/60e3);
+  GUIDO.after=()=>sdPlay(c, true);
+  guSay(`Here's the last call on ${guName(c.tg)}, from ${mins<1 ? 'just now' : mins+' minute'+(mins===1 ? '' : 's')+' ago'}.${c.tx ? ' It said: '+c.tx : ''}`);
+}
+function guDrones(){ const B=guBrief(); if (typeof RID!=='undefined' && !RID.proc && lxOK()){ GUIDO.after=()=>ridStart(); return guSay('I will start listening for drones now. Give it a minute.'); } guSay(B.drones); }
+function guWeekly(){ try { const W=wkData(); if (!W) return guSay('Set your home first, and I can read you the weekly report.'); guSay('Here is your week. '+wkShort(W).map(guSent).join(' ')); } catch(e){ guSay('The weekly report is not ready yet.'); } }
+function guLocal(q){
+  const t=q.toLowerCase().replace(/[^a-z0-9' ]+/g, ' ').replace(/\s+/g, ' ').trim(), bare=t.replace(/\b(hey|hi|hello|ok|okay|guido|good (morning|afternoon|evening)|please|thanks|thank you)\b/g, '').trim();
+  if (/^(stop|quiet|shush|be quiet|cancel|enough|that's all|pause|never mind)$/.test(bare)) return ()=>{ guHush(); guSet('idle'); };
+  if (/\b(tour|show me around|look around|walk me through)\b/.test(t) && /\b(house|home|neighbou?rhood|area|place|around)\b/.test(t)) return ()=>guTour();
+  if (/\b(fly|go|take me|head) (back )?home\b/.test(t)) return ()=>{ goHome(); guSay('Heading home.'); };
+  if (/\b(plane|aircraft|helicopter|jet|flying)\b/.test(t) && /\b(over|above|overhead|near) (the |my )?(house|home|me|us)\b|\bwhat'?s (that )?(flying )?overhead\b/.test(t)) return ()=>guOverhead();
+  if (/\b(storms?|rain|lightning|thunder|weather)\b/.test(t) && !/\b(in|at|over|near) (?!home|the house|my house|here|us|me)[a-z]/.test(t)) return ()=>guSay(guBrief().weather);
+  if (/\bdrones?\b/.test(t) && !/\b(fly|can i)\b/.test(t)) return ()=>guDrones();
+  if (/\b(scanner|radio)\b|\b(last|latest) (\w+ )?call\b/.test(t)) return ()=>guScanner(t);
+  if (/\bweekly report\b|\bmy week\b/.test(t)) return ()=>guWeekly();
+  if (!bare) return ()=>{ const B=guBrief(); guSay(`${guGreet()}. ${B.warn ? 'Heads up: '+B.warn : 'All quiet at home.'} Ask me for a tour, the weather, what's flying overhead, or your scanner.`); };
+  return null;
+}
+
+// ---------- everything else: Claude, with AEGIS's data tools and Guido's own controls ----------
+function guLayer(name, on){
+  const n=String(name||'').toLowerCase(); const togs=[...document.querySelectorAll('.tog')].filter(t=>t.textContent.toLowerCase().includes(n) || (t.title||'').toLowerCase().includes(n));
+  const t=togs.sort((a, b)=>a.textContent.length-b.textContent.length)[0]; if (!t) return { ok:false, note:'NO LAYER BY THAT NAME' };
+  if (t.classList.contains('on')!==!!on) t.click(); return { ok:true, layer:t.textContent.trim(), on:t.classList.contains('on') };
+}
+const GU_TOOLS = [
+  { name:'start_home_tour', description:'Starts Guido\'s guided tour of the area around the user\'s home (weather, aircraft, local reports, scanner, drones, sky, nearest airport). It narrates itself, so after calling it reply with only a few words such as "Here we go."', inputSchema:AI_NO, execute:()=>{ GUIDO.after=()=>guTour(); return { started:true }; } },
+  { name:'fly_home', description:'Moves the globe camera to the user\'s home.', inputSchema:AI_NO, execute:()=>{ goHome(); return { ok:true }; } },
+  { name:'open_tab', description:'Opens a panel of the app: summary, view (globe), air, sea, space, drone, intel, local, warn, ai (analyst), sky, admin (settings).', inputSchema:{ type:'object', properties:{ tab:{ type:'string' } }, required:['tab'] }, execute:i=>{ const t=String(i && i.tab || '').toLowerCase(); try { menuGo(t==='settings' ? 'admin' : t==='analyst' ? 'ai' : t==='globe' ? 'view' : t==='warnings' ? 'warn' : t); return { ok:true }; } catch(e){ return { ok:false }; } } },
+  { name:'set_map_layer', description:'Turns a map layer on or off by its name as shown in the app, e.g. "weather radar", "lightning", "storm cells", "aircraft", "vessels", "satellites", "GPS quality", "blind spots", "wildfires", "jet stream".', inputSchema:{ type:'object', properties:{ layer:{ type:'string' }, on:{ type:'boolean' } }, required:['layer', 'on'] }, execute:i=>guLayer(i.layer, i.on) },
+  { name:'select_aircraft', description:'Selects (follows and opens the panel of) a live aircraft by callsign, registration, hex code or type.', inputSchema:{ type:'object', properties:{ query:{ type:'string' } }, required:['query'] },
+    execute:i=>{ const q=String(i && i.query || '').toUpperCase().replace(/\s+/g, ''); const o=airs.find(a=>a.live && [a.name, a.reg, a.icao, a.type].some(v=>String(v||'').toUpperCase().replace(/\s+/g, '')===q)) || airs.find(a=>a.live && String(a.name||'').toUpperCase().includes(q)); if (!o) return { found:false }; select(o); return { found:true, callsign:String(o.name).trim(), type:o.type, altitude_ft:Math.round(o.altFt||0), squawk:o.squawk||'' }; } },
+  { name:'play_scanner_call', description:'Plays the most recent call recorded by the user\'s scanner, optionally the latest matching a talkgroup or word (e.g. "sheriff", "fire"). Returns the talkgroup, how long ago, and the transcript if any.', inputSchema:{ type:'object', properties:{ query:{ type:'string' } } },
+    execute:i=>{ if (typeof SD==='undefined' || !SD.calls.length) return { found:false }; const q=String(i && i.query || '').toUpperCase(); const c=SD.calls.find(c=>!q || c.text.includes(q)) || SD.calls[0]; GUIDO.after=()=>sdPlay(c, true); return { found:true, talkgroup:c.tg, minutes_ago:Math.round((Date.now()-c.t)/60e3), transcript:c.tx||'' }; } },
+  { name:'get_home_briefing', description:'A spoken-style briefing of the area around home right now: warnings, weather, aircraft, local reports, scanner, drones, the next satellite pass and the nearest airport.', inputSchema:AI_NO, execute:()=>{ const B=guBrief(); delete B.apt; return B; } },
+  { name:'listen_for_drones', description:'Starts listening for drones broadcasting Remote ID over the Mac\'s Bluetooth.', inputSchema:AI_NO, execute:()=>{ if (typeof RID==='undefined' || !lxOK()) return { ok:false, note:'NEEDS THE INSTALLED DESKTOP APP' }; GUIDO.after=()=>ridStart(); return { ok:true }; } },
+];
+function guSys(){ return `You are Guido, the friendly voice guide inside AEGIS, a personal situational-awareness globe for one household in the United States. Local time: ${new Date().toString()}.
+Everything you write is SPOKEN aloud: answer in one to four short sentences, under 70 words, in plain conversational English. No lists, markdown, symbols, coordinates or codes read letter by letter; say numbers naturally and use "home" rather than an address (you are not given it).
+Use the tools for anything current and never invent events, numbers or sources. When the user asks to see, show, go to or turn on something, call the matching tool (goto_location, open_tab, set_map_layer, select_aircraft, start_home_tour, play_scanner_call, listen_for_drones) and then say briefly what you are showing. If you are unsure, say so.`; }
+async function guAsk(q){
+  q=String(q||'').trim(); if (!q) return; GUIDO.heard=q; guStopDict(); guUI();
+  const loc=guLocal(q); if (loc) return loc();
+  const s=await aiS(); if (!s) return guSay("I need the Claude app for that one. I can still give you a tour of home, the weather, what's flying overhead, drones and your scanner.");
+  if (Date.now()<(AI.back||0)) return guSay("I'm being asked a lot right now. Give me a minute.");
+  GUIDO.busy=true; guSet('thinking'); GUIDO.msgs.push({ role:'user', content:q });
+  let hist=GUIDO.msgs.slice(-10); while (hist.length && hist[0].role!=='user') hist.shift(); hist=hist.map((m, i)=>({ role:m.role, content:i===0 ? guSys()+'\n\n'+m.content : m.content }));
+  let a='';
+  try { const r=await s(hist, { tools:[...GU_TOOLS, ...aiPick(q).slice(0, 12)], cache:false, modelTier:'default' }); a=String(r.text||'').trim(); }
+  catch(e){ if (e && e.code==='rate_limited') AI.back=Date.now()+60e3; a = e && e.code==='not_granted' ? 'Claude requests are turned off for this app, so I can only do the quick things: a tour, the weather, planes overhead, drones and the scanner.' : "Sorry, I couldn't get an answer just now."; }
+  GUIDO.busy=false; GUIDO.msgs.push({ role:'assistant', content:a||'' }); if (GUIDO.msgs.length>20) GUIDO.msgs.splice(0, GUIDO.msgs.length-20);
+  await guSay(a || 'Done.');
+}
+
+// ---------- the panel ----------
+function guVoices(){
+  const sel=$('guVoice'); if (!sel) return; let vs=[]; try { vs=speechSynthesis.getVoices(); } catch(e){}
+  const en=vs.filter(v=>/^en/i.test(v.lang)).sort((a, b)=>(/premium|enhanced|siri/i.test(b.name)-/premium|enhanced|siri/i.test(a.name)) || a.name.localeCompare(b.name));
+  const h=`<optgroup label="Claude voices">${GU_VOICES.map(([v, l])=>`<option value="${v}">${esc(l)}</option>`).join('')}</optgroup>`+(en.length ? `<optgroup label="Voices on this computer">${en.map(v=>`<option value="sys:${esc(v.name)}">${esc(v.name)} (${esc(v.lang)})</option>`).join('')}</optgroup>` : '');
+  if (sel._h!==h){ sel._h=h; sel.innerHTML=h; } sel.value=GUIDO.voice; if (sel.value!==GUIDO.voice) sel.value='claude:buttery';
+}
+function guUI(){
+  const box=$('guido'), open=$('guOpen'); if (!box) return;
+  box.hidden=!GUIDO.on || GUIDO.min; if (open) open.hidden=!GUIDO.on || !GUIDO.min;
+  const st=GUIDO.state, lab={ idle: GWAKE.proc ? 'SAY "HEY GUIDO", OR HOLD G TO TALK' : 'HOLD G (OR THE BUTTON) TO TALK', listening:'LISTENING…', thinking:'THINKING…', speaking:'SPEAKING · SAY OR PRESS STOP TO INTERRUPT' }[st] || '';
+  const sEl=$('guState'); if (sEl && sEl.textContent!==lab) sEl.textContent=lab;
+  const hd=$('guHeard'), sd=$('guSaid'); if (hd) hd.textContent = GUIDO.heard ? '“'+cut(GUIDO.heard, 160)+'”' : ''; if (sd) sd.textContent=cut(GUIDO.said, 420);
+  const tb=$('guTalk'); if (tb){ tb.classList.toggle('on', st==='listening'); tb.textContent = st==='speaking' ? '■ STOP' : st==='listening' ? '● LISTENING' : '● HOLD TO TALK'; }
+  const wk=$('guWake'); if (wk){ wk.classList.toggle('on', !!GWAKE.proc); wk.textContent = GWAKE.proc ? '"HEY GUIDO": ON' : '"HEY GUIDO": OFF'; }
+  const ws=$('guWakeSt'); if (ws) ws.textContent = (GWAKE.state||'')+(GWAKE.err ? ' · '+GWAKE.err : '');
+  const rt=$('guRate'), rl=$('guRateL'); if (rt && document.activeElement!==rt) rt.value=GUIDO.rate; if (rl) rl.textContent=GUIDO.rate.toFixed(2)+'×';
+  if (box.dataset.st!==st) box.dataset.st=st;
+}
+{
+  const tb=$('guTalk'); if (tb){
+    tb.addEventListener('pointerdown', e=>{ e.preventDefault(); if (GUIDO.state==='speaking'){ guHush(); return; } guTalkDown(); });
+    for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) tb.addEventListener(ev, ()=>guTalkUp()); }
+  addEventListener('keydown', e=>{ if ((e.key==='g' || e.key==='G') && !e.repeat && !e.metaKey && !e.ctrlKey && !/INPUT|TEXTAREA|SELECT/.test((e.target && e.target.tagName) || '') && GUIDO.on){ e.preventDefault(); if (GUIDO.state==='speaking'){ guHush(); return; } guTalkDown(); } });
+  addEventListener('keyup', e=>{ if (e.key==='g' || e.key==='G') guTalkUp(); });
+  const tx=$('guTxt'); tx && tx.addEventListener('keydown', e=>{ e.stopPropagation(); if (e.key==='Enter'){ const v=tx.value.trim(); tx.value=''; if (v) guAsk(v); } });
+  $('guSet') && ($('guSet').onclick=()=>{ const p=$('guPanel'); p.hidden=!p.hidden; guVoices(); });
+  $('guMin') && ($('guMin').onclick=()=>{ GUIDO.min=true; lsS('aegis.guMin', '1'); guUI(); });
+  $('guOpen') && ($('guOpen').onclick=()=>{ GUIDO.min=false; lsS('aegis.guMin', '0'); guUI(); guAvatar(); });
+  $('guVoice') && $('guVoice').addEventListener('change', e=>{ GUIDO.voice=e.target.value; lsS('aegis.guVoice', GUIDO.voice); guSay('Hello. This is how I sound now.'); });
+  $('guRate') && $('guRate').addEventListener('input', e=>{ GUIDO.rate=clamp(+e.target.value||1, 0.7, 1.5); lsS('aegis.guRate', String(GUIDO.rate)); guUI(); });
+  $('guWake') && ($('guWake').onclick=()=>{ if (GWAKE.proc){ GWAKE.on=false; lsS('aegis.guWake', '0'); gwStop(); } else { GWAKE.on=true; lsS('aegis.guWake', '1'); if (!lxOK()){ GWAKE.state='NEEDS THE INSTALLED DESKTOP APP'; guUI(); } else gwStart(); } });
+  $('guHide') && ($('guHide').onclick=()=>{ GUIDO.on=false; lsS('aegis.guOn', '0'); gwStop(); guUI(); });
+  addEventListener('pointermove', e=>{ GUIDO.look.x=(e.clientX/innerWidth-0.15)*2; GUIDO.look.y=(e.clientY/innerHeight-0.8)*2; }, { passive:true });
+  try { speechSynthesis.addEventListener('voiceschanged', guVoices); } catch(e){}
+  addEventListener('pagehide', ()=>{ if (GWAKE.proc) try { GWAKE.proc.kill(); } catch(e){} });
+  setTimeout(()=>{ guUI(); if (GUIDO.on && !GUIDO.min) guAvatar(); guDictInit(); if (GWAKE.on && lxOK()) gwStart(); }, 3000);
+}
+
+$('guBack') && ($('guBack').onclick=()=>{ GUIDO.on=!GUIDO.on; GUIDO.min=false; lsS('aegis.guOn', GUIDO.on ? '1' : '0'); lsS('aegis.guMin', '0'); guUI(); if (GUIDO.on) guAvatar(); });
+
 /* ==================== CHANGELOG: a short, in-app "what's new" panel ====================
    Hand-maintained list of recent additions, newest group first. Purely additive: a floating panel, a
    topbar button, and a small unseen-update dot driven by one localStorage key. Add a new { date, items }
    group to the top of CHANGELOG the next time something ships. */
 const CHANGELOG = [
   { date:'2026-12-16', items:[
+    `GUIDO, YOUR VOICE GUIDE (bottom left): a 3D robot you talk to. Hold G (or the button) and speak, or switch on "Hey Guido" to talk hands-free; it is heard on your Mac with whisper.cpp, nothing sent anywhere. Say "take me on a tour of my house" and he flies the camera around home and narrates the weather, aircraft, local reports, your scanner, drones, tonight's sky and the nearest airport. He also answers "what's flying overhead", "any storms coming", "play the last sheriff call", "read my weekly report", and anything else through Claude with AEGIS's live data and controls (fly anywhere, open panels, switch layers, select aircraft). Voices: four Claude voices or any voice on your computer, at 0.7–1.5× speed (⚙ on his panel).`,
     `SECURITY HARDENING: every text field arriving in an aircraft feed (callsign, type, registration, squawk, emergency status) is now cleaned before use, and the alert pop-up, hover label and selected-aircraft label escape it too, so a tampered feed (for example a spoofed aircraft.json on your home network) cannot inject anything into the page. The drone helper runs in Python's isolated mode with no script file, and transcription scratch files live in a folder only you can read.`,
     `MY OWN RECEIVER (AIR tab): plug a spare RTL-SDR and a 1090 MHz antenna into the Mac, install dump1090 (brew install dump1090-fa) and AEGIS starts it and reads its aircraft straight away: every aircraft near home, about a second old, including low helicopters the internet feeds miss. They replace the internet feed wherever yours is fresher and show as "YOUR OWN RECEIVER". Also reads any decoder's aircraft.json (PiAware, readsb, a Raspberry Pi).`,
     `SCANNER TRANSCRIPTS (LOCAL › MY SCANNER): with whisper.cpp on the Mac, each SDRTrunk call is turned into text on your computer. Alert words now match what is said, and street addresses or cross streets heard are pinned on the map near home (blue 📻).`,
