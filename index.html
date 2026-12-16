@@ -152,6 +152,14 @@ body.chase #chaseBar{display:flex} #cbMsg{flex-basis:100%;background:rgba(2,16,1
 .guL{display:flex;gap:6px;align-items:center;margin:4px 0;font-size:10px;color:#6fae88} .guL select{flex:1;min-width:0} #guWakeSt{font-size:10px;color:#ffb347;margin:3px 0} #guWakeSt:empty{display:none}
 #guido[data-st="listening"] #guBody{border-color:#4f9dff;box-shadow:0 0 14px -4px #4f9dff} #guido[data-st="speaking"] #guBody{border-color:#3fd0ff}
 #guOpen{position:fixed;left:12px;bottom:56px;z-index:7}
+#guWall{position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:30;width:min(760px,94vw);max-height:68vh;overflow:auto;background:rgba(2,14,9,.95);border:1px solid #3fd0ff;border-radius:8px;padding:6px 8px;box-shadow:0 8px 30px rgba(0,0,0,.6)}
+#guWall[hidden]{display:none} #guWallHd{display:flex;align-items:center;gap:8px} #guWallHd b{flex:1;color:#3fd0ff;letter-spacing:.08em;font-size:12px}
+#guWallG{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px;margin-top:6px}
+.guCam{border:1px solid rgba(63,208,255,.35);border-radius:6px;overflow:hidden;background:#010805;font-size:10px} .guCam img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;cursor:pointer}
+.guNo{aspect-ratio:16/9;display:grid;place-items:center;color:#6fae88} .guCt{padding:3px 5px;color:#d8f5e2;line-height:1.3} .guCl{padding:0 5px 4px} .guCl a{color:#3fd0ff} .guLive{color:#ff2b4e}
+.guMi{display:flex;gap:6px;align-items:flex-start;font-size:10.5px;padding:2px 0;border-bottom:1px solid rgba(157,255,196,.12)} .guMi span{flex:1} .guMi button{padding:0 5px;min-width:0}
+.guNote{font-size:9.5px;color:#6fae88;margin:3px 0;line-height:1.35;letter-spacing:.03em} #guMemD{margin-top:4px} #guMemD summary{cursor:pointer;color:#9dffc4;font-size:10px} #guLearn.on{border-color:#38ff8b;color:#7dffb0} #guRouteX[hidden]{display:none}
+body.chase #guWall,body.cine #guWall{display:none!important}
 body.chase #guido,body.chase #guOpen,body.cine #guido,body.ops #guido{display:none!important}
 @media (max-width:700px){#guCv{width:96px;height:112px}}
 #alHd[hidden]{display:none} #alHd b{color:#ffb347} #alWrap.min #alerts{display:none}
@@ -556,6 +564,10 @@ setTimeout(()=>{ if (!window.__aegisStarted){ const l=document.getElementById('b
     <div class="warp" id="leKm" style="margin-top:3px" title="How close to home a circling aircraft must be to alert"></div>
     <div id="leAir" class="drO" style="margin-top:4px;max-height:230px;overflow:auto"></div>
     <div class="catN">FOUND BY THE REGISTERED OWNER (POLICE, SHERIFF, STATE PATROL, FBI, DEA, MARSHALS, CBP) AND A FEW CALLSIGNS. AIRCRAFT REGISTERED TO PRIVATE OR FRONT COMPANIES, OR WITH POSITION HIDDEN, ARE MISSED. CIRCLING = 1.5 LOOPS WITHIN 8 KM IN 10 MIN.</div></div>
+  <div class="sec" data-tab="local"><div class="sec-t">LIVE TRAFFIC AND ROUTES <span id="ttStat"></span></div>
+    <div class="luh"><input id="ttKey" type="password" autocomplete="off" placeholder="TOMTOM API KEY ↵" spellcheck="false" style="flex:1;min-width:0"><button id="ttSave">SAVE</button><button id="ttNow" title="Traffic incidents within about 15 miles of home">CHECK NEAR HOME</button></div>
+    <div id="ttOut" class="drO" style="margin-top:4px;max-height:220px;overflow:auto"></div>
+    <div class="catN">ASK GUIDO "FASTEST ROUTE TO …" OR "HOW'S TRAFFIC NEAR HOME". FREE KEY: <a href="https://developer.tomtom.com/" target="_blank" rel="noopener noreferrer">DEVELOPER.TOMTOM.COM</a> › SIGN UP › COPY THE API KEY (ABOUT 2,500 FREE REQUESTS A DAY). IT STAYS ON THIS COMPUTER. WITHOUT IT, ROUTES USE NORMAL-TRAFFIC SPEEDS FROM OPENSTREETMAP AND THERE IS NO LIVE TRAFFIC. THE START OF A ROUTE IS SENT ROUNDED TO ABOUT 100 M.</div></div>
   <div class="sec" data-tab="local"><div class="sec-t">NC ROAD INCIDENTS <span id="rdStat"></span></div>
     <div class="luh"><input id="rdKey" type="password" autocomplete="off" placeholder="DRIVENC DEVELOPER KEY ↵" spellcheck="false" style="flex:1;min-width:0"><button id="rdSave">SAVE</button></div>
     <div id="rdList" class="drO" style="margin-top:4px;max-height:260px;overflow:auto"></div></div>
@@ -727,11 +739,14 @@ setTimeout(()=>{ if (!window.__aegisStarted){ const l=document.getElementById('b
   <canvas id="guCv" title="Guido, your voice guide"></canvas>
   <div id="guBody">
     <div id="guHd"><b>GUIDO</b><span id="guState"></span><button id="guSet" title="Voice, speed and hands-free listening" aria-label="Guido settings">⚙</button><button id="guMin" title="Fold Guido away" aria-label="Fold Guido away">▾</button></div>
-    <div id="guHeard"></div><div id="guSaid">Hello, I'm Guido. Hold G, or the button, and talk to me. Try "take me on a tour of my house", "what's flying overhead" or "any storms coming".</div>
-    <div class="guRow"><button id="guTalk" title="Hold to talk (or hold the G key). Press while I'm talking to stop me">● HOLD TO TALK</button><input id="guTxt" type="text" autocomplete="off" spellcheck="false" placeholder="…OR TYPE TO GUIDO ↵"></div>
+    <div id="guHeard"></div><div id="guSaid">Hello, I'm Guido. Hold G, or the button, and talk to me. Try "take me on a tour of my house", "fastest route to work", "flights delayed by weather", "live cameras in Charlotte" or "what's 18% of 240".</div>
+    <div class="guRow"><button id="guTalk" title="Hold to talk (or hold the G key). Press while I'm talking to stop me">● HOLD TO TALK</button><input id="guTxt" type="text" autocomplete="off" spellcheck="false" placeholder="…OR TYPE TO GUIDO ↵"><button id="guRouteX" hidden title="Take Guido's route and traffic marks off the map">✕ ROUTE</button></div>
     <div id="guPanel" hidden>
       <label class="guL">VOICE <select id="guVoice"></select></label>
       <label class="guL">SPEED <input id="guRate" type="range" min="0.7" max="1.5" step="0.05"> <span id="guRateL"></span></label>
+      <label class="guL">PERSONALITY <select id="guMood"><option value="friendly">FRIENDLY</option><option value="witty">DRY WIT</option><option value="sarcastic">SARCASTIC</option></select></label>
+      <details id="guMemD"><summary id="guMemS">MEMORY</summary><div class="guNote">WHAT GUIDO HAS LEARNED: THINGS YOU TOLD HIM, SAVED PLACES, WHAT YOU ASK MOST AND THE LAST FEW EXCHANGES (3 DAYS). KEPT ON THIS COMPUTER ONLY, AND SENT ALONG WITH QUESTIONS THAT GO TO CLAUDE.</div><div id="guMemL"></div>
+        <div class="guRow"><button id="guLearn" title="Keep the recent conversation and what you ask most between sessions">◉ LEARNING: ON</button><button id="guForgetAll">FORGET EVERYTHING</button></div></details>
       <div class="guRow"><button id="guWake" title="Listen through this Mac's microphone for &quot;Hey Guido&quot;, transcribed on the Mac with whisper.cpp; nothing is sent anywhere">"HEY GUIDO": OFF</button><button id="guHide" title="Hide Guido. Bring him back in Settings › Display, sound and units">HIDE GUIDO</button></div>
       <div id="guWakeSt"></div>
       <details><summary>SETUP FOR "HEY GUIDO" (MAC, ONCE)</summary><ol>
@@ -743,6 +758,7 @@ setTimeout(()=>{ if (!window.__aegisStarted){ const l=document.getElementById('b
   </div>
 </div>
 <button id="guOpen" hidden title="Bring Guido back">◉ GUIDO</button>
+<div id="guWall" hidden><div id="guWallHd"><b id="guWallT"></b><button id="guWallX" aria-label="Close the camera wall" title="Close the camera wall">✕</button></div><div class="guNote">THE LATEST PICTURE FROM EACH CAMERA · ● LIVE = A LIVE VIDEO STREAM · CLICK A PICTURE TO FLY THERE · WINDY.COM</div><div id="guWallG"></div></div>
 <div id="alWrap"><div id="alHd" hidden title="Click to fold the pop-up alerts away or bring them back"></div><div id="alerts"></div></div>
 <div id="keyBox" title="What the shapes and colours on the map mean. Click the header to fold it away"><div id="keyHd"><span>▣ MAP KEY</span><small id="keyTg">▾ HIDE</small></div><div id="legend"><span class="kL">SHAPE = WHAT IT IS</span><span>● SATELLITE</span><span>◆ AIRCRAFT</span><span>■ VESSEL</span><span class="kL">COLOUR = WHO IT IS (AIRCRAFT &amp; SATELLITES)</span><span><i style="background:var(--t0)"></i>COMMERCIAL</span><span><i style="background:var(--t1)"></i>CIVIL GOV · NAV · CREWED</span><span><i style="background:var(--t2)"></i>MILITARY</span><span><i style="background:var(--t3)"></i>RECON SAT · AIR EMERGENCY</span><span><b style="color:#ff2b4e">▲!</b> FLASHING = SQUAWKING 7500 / 7600 / 7700</span><span><b style="color:#fbb315">◆</b> DASHED AMBER RING = UNUSUAL FLIGHT (HOLDING, GO-AROUND, TURN-BACK, DIVERSION, RAPID DESCENT)</span></div>
 <div id="shipLegend"></div></div>
@@ -5850,15 +5866,15 @@ var CAM = { key:'', list:[], st:'OFF', t:0, at:'', busy:false };
 try { CAM.key=localStorage.getItem('aegis.windyKey')||''; } catch(e){}
 const camMarker = w => ({ type:'cam', item:w, col:'#3fd0ff', icon:'◉', title:w.title, sub:`WEBCAM · ${w.city} ${w.country}`.trim() });
 async function pollCams(){
-  if (!state.intel.cams){ CAM.st='OFF'; return; } if (!CAM.key){ CAM.st='NEED A FREE WINDY KEY (INTEL TAB)'; return; } if (CAM.busy || Date.now()-CAM.t < 15e3) return;
+  if (!state.intel.cams){ CAM.st='OFF'; return; } if (CAM.focus){ if (Date.now()-CAM.focus.t<30*60e3) return; CAM.focus=null; } if (!CAM.key){ CAM.st='NEED A FREE WINDY KEY (INTEL TAB)'; return; } if (CAM.busy || Date.now()-CAM.t < 15e3) return;
   const alt=camera.position.length()-1; if (alt>0.6){ CAM.st='ZOOM IN TO SEE WEBCAMS'; return; }
   const cv=viewGround(), la=vecLat(cv), lo=wrapLon(vecLon(cv)-(state.gmst||0)/DEG), r=Math.round(clamp(alt*RE*0.9, 10, 250)), key=`${la.toFixed(1)},${lo.toFixed(1)},${r}`;
   if (key===CAM.at && Date.now()-CAM.t < 8*60e3) return;
   CAM.busy=true;
   try { const d=await getJx(`https://api.windy.com/webcams/api/v3/webcams?nearby=${la.toFixed(3)},${lo.toFixed(3)},${r}&limit=50&lang=en&include=location,images,urls`, 20, { 'x-windy-api-key':CAM.key });
-    CAM.list=(d.webcams||[]).filter(w=>w.location).map(w=>({ id:w.webcamId, raw:String(w.title||''), title:String(w.title||'WEBCAM').toUpperCase(), lat:+w.location.latitude, lon:+w.location.longitude,
+    if (!CAM.focus) CAM.list=(d.webcams||[]).filter(w=>w.location).map(w=>({ id:w.webcamId, raw:String(w.title||''), title:String(w.title||'WEBCAM').toUpperCase(), lat:+w.location.latitude, lon:+w.location.longitude,
       city:String(w.location.city||'').toUpperCase(), country:String(w.location.country||'').toUpperCase(), img:((w.images||{}).current||{}).preview||null, page:(w.urls||{}).detail||null }));
-    CAM.st=`${CAM.list.length} NEAR THE VIEW · WINDY.COM`; trCams(CAM.list).catch(()=>{});
+    if (!CAM.focus){ CAM.st=`${CAM.list.length} NEAR THE VIEW · WINDY.COM`; trCams(CAM.list).catch(()=>{}); }
   } catch(e){ CAM.st = /40[13]/.test(String(e && e.message)) ? 'WINDY REFUSED THE KEY' : 'UNAVAILABLE'; }
   CAM.at=key; CAM.t=Date.now(); CAM.busy=false;
 }
@@ -6873,7 +6889,7 @@ function drawFlyover(){
 }
 
 /* ---- shared hooks: globe drawing, cards, the sky view ---- */
-function drawX(M){ drawCells(M); drawTransits(M); drawLaunchPath(M); drawFlyover(); if (typeof STX!=='undefined' && STX) drawScanPins(M); if (typeof RID!=='undefined' && RID) drawDrones(M); }
+function drawX(M){ drawCells(M); drawTransits(M); drawLaunchPath(M); drawFlyover(); if (typeof STX!=='undefined' && STX) drawScanPins(M); if (typeof RID!=='undefined' && RID) drawDrones(M); if (typeof GROUTE!=='undefined' && GROUTE) drawGuRoute(M); }
 function cardX(m, row, L2){
   const it=m.item;
   if (m.type==='launch'){
@@ -8119,7 +8135,7 @@ document.querySelectorAll('[data-ctryclr]').forEach(b=>b.addEventListener('click
 
 /* ==================== admin: settings and housekeeping shared by every module ==================== */
 const adminOpen = ()=>$('left').dataset.tab==='admin';
-const AD_KEYS = [['SHIP FEED (OPEN WATERS AIS TOKEN)','aegis.aisKey','sea','aisKey'],['NC ROAD INCIDENTS (DRIVENC)','aegis.driveNcKey','local','rdKey'],['WEBCAMS (WINDY)','aegis.windyKey','intel','wcKey'],['MY SCANNER (SDRTRUNK FOLDER)','aegis.sdDir','local','sdDir'],['ABUSEIPDB (NETWORK EXPOSURE)','aegis.abuseKey','intel','netKey']];
+const AD_KEYS = [['SHIP FEED (OPEN WATERS AIS TOKEN)','aegis.aisKey','sea','aisKey'],['NC ROAD INCIDENTS (DRIVENC)','aegis.driveNcKey','local','rdKey'],['WEBCAMS (WINDY)','aegis.windyKey','intel','wcKey'],['LIVE TRAFFIC + ROUTES (TOMTOM)','aegis.ttKey','local','ttKey'],['MY SCANNER (SDRTRUNK FOLDER)','aegis.sdDir','local','sdDir'],['ABUSEIPDB (NETWORK EXPOSURE)','aegis.abuseKey','intel','netKey']];
 function adFeeds(){
   const R=[], ok=(n, good, txt)=>R.push([n, good, txt]), T=x=>String(x||'').toUpperCase();
   try { ok('AIRCRAFT', !airFeed.error, airFeed.error ? T(airFeed.error) : `${airs.filter(o=>o.live).length.toLocaleString()} LIVE`); } catch(e){}
@@ -8135,7 +8151,7 @@ function adFeeds(){
   return R;
 }
 /* ---- link and feed check: asks every outside address AEGIS uses or links to, from this computer ---- */
-const LINK_LIST = ["https://acleddata.com", "https://acleddata.com/dashboard/", "https://api.adsb.lol", "https://api.adsb.lol/v2/mil", "https://api.adsb.lol/v2/sqk/7500", "https://api.rainviewer.com/public/weather-maps.json", "https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations.json?type=waterlevels", "https://api.water.noaa.gov/nwps/v1/gauges", "https://api.weather.gov/alerts/active?status=actual&severity=Extreme,Severe", "https://api.windy.com/keys", "https://avherald.com/", "https://aviationweather.gov/api/data/isigmet?format=json&hazard=va", "https://cdn.jsdelivr.net/npm/satellite.js@7.2.0/+esm", "https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-50m.json", "https://celestrak.org/SOCRATES/sort-minRange.csv", "https://celestrak.org/satcat/records.php?GROUP=active&FORMAT=json", "https://communitycrimemap.com/", "https://corquaid.github.io/international-space-station-APIs/JSON/people-in-space.json", "https://data-ral.opendata.arcgis.com/", "https://data.charlottenc.gov/", "https://discordstatus.com", "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_week.geojson", "https://eonet.gsfc.nasa.gov/api/v3/events?status=open&days=30", "https://faa.maps.arcgis.com/apps/webappviewer/index.html?id=9c2e4406710048e19806ebf6a06754ad", "https://faadronezone-access.faa.gov/", "https://firms.modaps.eosdis.nasa.gov/data/active_fire/noaa-20-viirs-c2/csv/J1_VIIRS_C2_Global_24h.csv", "https://firms.modaps.eosdis.nasa.gov/map/#d:24hrs;@", "https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@500;700&display=swap", "https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi", "https://gis.charlottenc.gov/arcgis/rest/services/CMPD/CMPDIncidents/MapServer/0", "https://github.com/DSheirer/sdrtrunk/releases", "https://github.com/TrunkRecorder/trunk-recorder", "https://ioda.inetintel.cc.gatech.edu/", "https://ipapi.co/json/", "https://isc.sans.edu/rssfeed_full.xml", "https://liveuamap.com", "https://liveuamap.com/", "https://livewar3d.com", "https://ll.thespacedevs.com/2.3.0/launches/upcoming/?limit=25&mode=detailed&format=json", "https://map.ocearch.org/api/v1/maps/3413/pois.geojson/?h=20", "https://meri.digitraffic.fi/api/ais/v1/locations", "https://meri.digitraffic.fi/api/ais/v1/vessels", "https://mesonet.agron.iastate.edu/geojson/nexrad_attr.geojson", "https://nasstatus.faa.gov/", "https://nasstatus.faa.gov/api/airport-status-information", "https://notams.aim.faa.gov/notamSearch/nsapp.html#/", "https://ntfy.sh/", "https://opendata.adsb.fi/api", "https://openmhz.com/systems", "https://opensky-network.org/api/states/all?extended=1", "https://openwaters.io/ais/token/", "https://plus.nasa.gov/", "https://portwatch.imf.org/", "https://radar.cloudflare.com/", "https://rammb-slider.cira.colostate.edu/?sat=himawari", "https://router.project-osrm.org", "https://scannerradio.app/", "https://services.arcgis.com/v400IkDOw1ad7Yad/arcgis/rest/services/Raleigh_Police_Incidents_Last_90_Days/FeatureServer/0", "https://services.swpc.noaa.gov/images/animations/suvi/primary/304/latest.png", "https://services.swpc.noaa.gov/json/goes/primary/xray-flares-latest.json", "https://services.swpc.noaa.gov/json/ovation_aurora_latest.json", "https://services.swpc.noaa.gov/json/planetary_k_index_1m.json", "https://services.swpc.noaa.gov/products/alerts.json", "https://services9.arcgis.com/weJ1QsnbMYJlCHdG/arcgis/rest/services/Daily_Chokepoints_Data/FeatureServer/0/query", "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/sf/schedule", "https://skyforcenow.com", "https://status.atlassian.com", "https://status.openai.com", "https://status.twilio.com", "https://status.zoom.us", "https://tfr.faa.gov/", "https://tfr.faa.gov/geoserver/TFR/ows?service=WFS&version=1.1.0&request=GetFeature&typeName=TFR:V_TFR_LOC&maxFeatures=2000&outputFormat=application/json&srsname=EPSG:4326", "https://tfr.faa.gov/tfrapi/getTfrList", "https://threejs.org/examples/textures/planets/earth_atmos_2048.jpg", "https://threejs.org/examples/textures/planets/earth_clouds_1024.png", "https://threejs.org/examples/textures/planets/earth_lights_2048.png", "https://threejs.org/examples/textures/planets/earth_specular_2048.jpg", "https://threejs.org/examples/textures/planets/moon_1024.jpg", "https://travel.state.gov/content/travel/en/traveladvisories/traveladvisories.html", "https://unpkg.com/three-globe@2.31.0/example/img/earth-blue-marble.jpg", "https://unpkg.com/three-globe@2.31.0/example/img/earth-night.jpg", "https://unpkg.com/three-globe@2.31.0/example/img/earth-water.png", "https://unpkg.com/world-atlas@2.0.2/countries-110m.json", "https://unpkg.com/world-atlas@2.0.2/countries-50m.json", "https://web.pulsepoint.org/", "https://worldview.earthdata.nasa.gov/", "https://www.cloudflarestatus.com", "https://www.crimemapping.com/", "https://www.defconlevel.com", "https://www.drivenc.gov/developers/doc", "https://www.faa.gov/uas/getting_started/b4ufly", "https://www.faa.gov/uas/getting_started/laanc", "https://www.flightradar24.com/", "https://www.gdacs.org/", "https://www.gdacs.org/gdacsapi/api/events/geteventlist/EVENTS4APP", "https://www.githubstatus.com", "https://www.liveatc.net/", "https://www.mapotic.com/api/v1/maps/3413/pois.geojson/?h=20", "https://www.metoc.navy.mil/jtwc/jtwc.html", "https://www.ncdot.gov/divisions/aviation/uas/", "https://www.ndbc.noaa.gov/data/latest_obs/latest_obs.txt", "https://www.nhc.noaa.gov/", "https://www.radioreference.com/db/browse/stid/37", "https://www.readync.gov/", "https://www.redditstatus.com", "https://www.star.nesdis.noaa.gov/GOES/fulldisk.php?sat=G18", "https://www.star.nesdis.noaa.gov/GOES/fulldisk.php?sat=G19", "https://www.tsunami.gov/events/xml/PAAQAtom.xml", "https://www.tsunami.gov/events/xml/PHEBAtom.xml", "https://www.twilio.com/", "https://www.youtube.com/@sen/streams", "https://zadig.akeo.ie/"];
+const LINK_LIST = ["https://acleddata.com", "https://router.project-osrm.org", "https://api.tomtom.com", "https://acleddata.com/dashboard/", "https://api.adsb.lol", "https://api.adsb.lol/v2/mil", "https://api.adsb.lol/v2/sqk/7500", "https://api.rainviewer.com/public/weather-maps.json", "https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations.json?type=waterlevels", "https://api.water.noaa.gov/nwps/v1/gauges", "https://api.weather.gov/alerts/active?status=actual&severity=Extreme,Severe", "https://api.windy.com/keys", "https://avherald.com/", "https://aviationweather.gov/api/data/isigmet?format=json&hazard=va", "https://cdn.jsdelivr.net/npm/satellite.js@7.2.0/+esm", "https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-50m.json", "https://celestrak.org/SOCRATES/sort-minRange.csv", "https://celestrak.org/satcat/records.php?GROUP=active&FORMAT=json", "https://communitycrimemap.com/", "https://corquaid.github.io/international-space-station-APIs/JSON/people-in-space.json", "https://data-ral.opendata.arcgis.com/", "https://data.charlottenc.gov/", "https://discordstatus.com", "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_week.geojson", "https://eonet.gsfc.nasa.gov/api/v3/events?status=open&days=30", "https://faa.maps.arcgis.com/apps/webappviewer/index.html?id=9c2e4406710048e19806ebf6a06754ad", "https://faadronezone-access.faa.gov/", "https://firms.modaps.eosdis.nasa.gov/data/active_fire/noaa-20-viirs-c2/csv/J1_VIIRS_C2_Global_24h.csv", "https://firms.modaps.eosdis.nasa.gov/map/#d:24hrs;@", "https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@500;700&display=swap", "https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi", "https://gis.charlottenc.gov/arcgis/rest/services/CMPD/CMPDIncidents/MapServer/0", "https://github.com/DSheirer/sdrtrunk/releases", "https://github.com/TrunkRecorder/trunk-recorder", "https://ioda.inetintel.cc.gatech.edu/", "https://ipapi.co/json/", "https://isc.sans.edu/rssfeed_full.xml", "https://liveuamap.com", "https://liveuamap.com/", "https://livewar3d.com", "https://ll.thespacedevs.com/2.3.0/launches/upcoming/?limit=25&mode=detailed&format=json", "https://map.ocearch.org/api/v1/maps/3413/pois.geojson/?h=20", "https://meri.digitraffic.fi/api/ais/v1/locations", "https://meri.digitraffic.fi/api/ais/v1/vessels", "https://mesonet.agron.iastate.edu/geojson/nexrad_attr.geojson", "https://nasstatus.faa.gov/", "https://nasstatus.faa.gov/api/airport-status-information", "https://notams.aim.faa.gov/notamSearch/nsapp.html#/", "https://ntfy.sh/", "https://opendata.adsb.fi/api", "https://openmhz.com/systems", "https://opensky-network.org/api/states/all?extended=1", "https://openwaters.io/ais/token/", "https://plus.nasa.gov/", "https://portwatch.imf.org/", "https://radar.cloudflare.com/", "https://rammb-slider.cira.colostate.edu/?sat=himawari", "https://router.project-osrm.org", "https://scannerradio.app/", "https://services.arcgis.com/v400IkDOw1ad7Yad/arcgis/rest/services/Raleigh_Police_Incidents_Last_90_Days/FeatureServer/0", "https://services.swpc.noaa.gov/images/animations/suvi/primary/304/latest.png", "https://services.swpc.noaa.gov/json/goes/primary/xray-flares-latest.json", "https://services.swpc.noaa.gov/json/ovation_aurora_latest.json", "https://services.swpc.noaa.gov/json/planetary_k_index_1m.json", "https://services.swpc.noaa.gov/products/alerts.json", "https://services9.arcgis.com/weJ1QsnbMYJlCHdG/arcgis/rest/services/Daily_Chokepoints_Data/FeatureServer/0/query", "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/sf/schedule", "https://skyforcenow.com", "https://status.atlassian.com", "https://status.openai.com", "https://status.twilio.com", "https://status.zoom.us", "https://tfr.faa.gov/", "https://tfr.faa.gov/geoserver/TFR/ows?service=WFS&version=1.1.0&request=GetFeature&typeName=TFR:V_TFR_LOC&maxFeatures=2000&outputFormat=application/json&srsname=EPSG:4326", "https://tfr.faa.gov/tfrapi/getTfrList", "https://threejs.org/examples/textures/planets/earth_atmos_2048.jpg", "https://threejs.org/examples/textures/planets/earth_clouds_1024.png", "https://threejs.org/examples/textures/planets/earth_lights_2048.png", "https://threejs.org/examples/textures/planets/earth_specular_2048.jpg", "https://threejs.org/examples/textures/planets/moon_1024.jpg", "https://travel.state.gov/content/travel/en/traveladvisories/traveladvisories.html", "https://unpkg.com/three-globe@2.31.0/example/img/earth-blue-marble.jpg", "https://unpkg.com/three-globe@2.31.0/example/img/earth-night.jpg", "https://unpkg.com/three-globe@2.31.0/example/img/earth-water.png", "https://unpkg.com/world-atlas@2.0.2/countries-110m.json", "https://unpkg.com/world-atlas@2.0.2/countries-50m.json", "https://web.pulsepoint.org/", "https://worldview.earthdata.nasa.gov/", "https://www.cloudflarestatus.com", "https://www.crimemapping.com/", "https://www.defconlevel.com", "https://www.drivenc.gov/developers/doc", "https://www.faa.gov/uas/getting_started/b4ufly", "https://www.faa.gov/uas/getting_started/laanc", "https://www.flightradar24.com/", "https://www.gdacs.org/", "https://www.gdacs.org/gdacsapi/api/events/geteventlist/EVENTS4APP", "https://www.githubstatus.com", "https://www.liveatc.net/", "https://www.mapotic.com/api/v1/maps/3413/pois.geojson/?h=20", "https://www.metoc.navy.mil/jtwc/jtwc.html", "https://www.ncdot.gov/divisions/aviation/uas/", "https://www.ndbc.noaa.gov/data/latest_obs/latest_obs.txt", "https://www.nhc.noaa.gov/", "https://www.radioreference.com/db/browse/stid/37", "https://www.readync.gov/", "https://www.redditstatus.com", "https://www.star.nesdis.noaa.gov/GOES/fulldisk.php?sat=G18", "https://www.star.nesdis.noaa.gov/GOES/fulldisk.php?sat=G19", "https://www.tsunami.gov/events/xml/PAAQAtom.xml", "https://www.tsunami.gov/events/xml/PHEBAtom.xml", "https://www.twilio.com/", "https://www.youtube.com/@sen/streams", "https://zadig.akeo.ie/"];
 const LK = { busy:false, done:0, res:[], t:0 };
 function lkClass(c){ return c>=200 && c<400 ? ['OK','#7dffb0'] : (c===401||c===403||c===405||c===429||c===999) ? ['REFUSES AUTOMATED CHECKS · OPEN IT TO CONFIRM','#ffd84a'] : c===404||c===410 ? ['GONE (NOT FOUND)','#ff5a5a'] : c>=500 ? ['SERVER ERROR','#ff8c2e'] : ['NO ANSWER','#ff5a5a']; }
 async function linkCheck(){
@@ -11704,7 +11720,7 @@ async function guAvatar(){
   try { R=new THREE.WebGLRenderer({ canvas:cv, antialias:true, alpha:true, powerPreference:'low-power' }); } catch(e){ return; }
   const W=cv.clientWidth||150, H=cv.clientHeight||170; R.setPixelRatio(Math.min(devicePixelRatio, 2)); R.setSize(W, H, false);
   R.toneMapping=THREE.ACESFilmicToneMapping; R.toneMappingExposure=1.1; R.outputColorSpace=THREE.SRGBColorSpace;
-  const S=new THREE.Scene(), C=new THREE.PerspectiveCamera(28, W/H, 0.1, 50); C.position.set(0, 0.25, 6.4); C.lookAt(0, -0.05, 0);
+  const S=new THREE.Scene(), C=new THREE.PerspectiveCamera(28, W/H, 0.1, 50); C.position.set(0, 0.05, 6.6); C.lookAt(0, -0.2, 0);
   try { const { RoomEnvironment }=await import('three/addons/environments/RoomEnvironment.js'); const pm=new THREE.PMREMGenerator(R); S.environment=pm.fromScene(new RoomEnvironment(), 0.04).texture; pm.dispose(); } catch(e){}
   S.add(new THREE.HemisphereLight(0xdff6ff, 0x0a1a12, 0.6));
   const key=new THREE.DirectionalLight(0xffffff, 2.2); key.position.set(2.5, 3, 4); S.add(key);
@@ -11749,8 +11765,15 @@ async function guAvatar(){
   const thr=new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.38, 0.16, 48), metal); thr.position.y=-1.0; bot.add(thr);
   const nozzle=new THREE.Mesh(new THREE.CircleGeometry(0.27, 40), new THREE.MeshBasicMaterial({ color:0x7ff0ff, toneMapped:false })); nozzle.rotation.x=Math.PI/2; nozzle.position.y=-1.081; bot.add(nozzle);
   const jet=glow(0x3fd0ff, 1.3); jet.position.y=-1.25; bot.add(jet);
+  // jet plume: an open flame cone with a white-hot core, plus sparks that stream out harder while the view is flying
+  const flameTex=(()=>{ const c=document.createElement('canvas'); c.width=8; c.height=128; const g=c.getContext('2d'), r=g.createLinearGradient(0, 128, 0, 0); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(0.18, 'rgba(170,240,255,.85)'); r.addColorStop(0.55, 'rgba(60,150,255,.35)'); r.addColorStop(1, 'rgba(30,80,255,0)'); g.fillStyle=r; g.fillRect(0, 0, 8, 128); return new THREE.CanvasTexture(c); })();
+  const fMat=(col, op)=>new THREE.MeshBasicMaterial({ map:flameTex, color:col, transparent:true, opacity:op, blending:THREE.AdditiveBlending, depthWrite:false, side:THREE.DoubleSide, toneMapped:false });
+  const plume=new THREE.Group(); plume.position.y=-1.085; bot.add(plume);
+  const outer=new THREE.Mesh(new THREE.ConeGeometry(0.24, 1, 32, 1, true), fMat(0x7fd8ff, 0.7)); outer.rotation.x=Math.PI; outer.position.y=-0.5; plume.add(outer);
+  const core=new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.65, 24, 1, true), fMat(0xffffff, 0.9)); core.rotation.x=Math.PI; core.position.y=-0.325; plume.add(core);
+  const parts=[]; for (let k=0; k<40; k++){ const p=glow(0x8fe6ff, 0.2); p.visible=false; S.add(p); parts.push({ s:p, life:0, max:1, v:new THREE.Vector3() }); }
   const shadow=new THREE.Mesh(new THREE.PlaneGeometry(1.6, 0.5), new THREE.MeshBasicMaterial({ map:glowTex, color:0x000000, transparent:true, opacity:0.55, depthWrite:false })); shadow.position.set(0, -1.9, 0); shadow.rotation.x=-Math.PI/2.4; S.add(shadow);
-  GUIDO.R={ R, S, C, bot, head, eyes, eL, eR, gL, gR, mouth, ears, arms, tipG, jet, shadow, blink:0, nextBlink:performance.now()+2500, glance:{ x:0, y:0, t:0 }, amp:0, last:0 };
+  GUIDO.R={ R, S, C, bot, head, eyes, eL, eR, gL, gR, mouth, ears, arms, tipG, jet, shadow, plume, outer, core, parts, thr:0, emit:0, pt:0, cam:null, gv:new THREE.Vector3(), gd:new THREE.Vector3(), blink:0, nextBlink:performance.now()+2500, glance:{ x:0, y:0, t:0 }, amp:0, last:0 };
   requestAnimationFrame(guFrame);
 }
 function guFrame(now){
@@ -11772,6 +11795,17 @@ function guFrame(now){
   const ear = st==='listening' ? 0x4f9dff : GWAKE.proc ? 0x2f6f5a : 0x38ff8b; for (const r of A.ears){ r.material.color.setHex(ear); r.scale.setScalar(st==='listening' ? 1+Math.sin(t*8)*0.12 : 1); }
   A.gL.material.opacity=A.gR.material.opacity=0.55+A.amp*0.45; A.jet.material.opacity=0.55+Math.sin(t*23)*0.08; A.tipG.material.opacity=0.4+0.6*(Math.sin(t*3)>0.6 ? 1 : 0);
   A.arms[0].rotation.x=Math.sin(t*1.3)*0.08+(st==='speaking' ? Math.sin(t*3.1)*0.12 : 0); A.arms[1].rotation.x=Math.sin(t*1.3+1)*0.08;
+  // thrust: how fast the globe view is moving, in view-heights per second (so it reads the same at any zoom)
+  const dt=A.pt ? Math.min(0.1, (now-A.pt)/1000) : 0.033; A.pt=now; const cp=camera.position;
+  const rel=A.cam ? cp.distanceTo(A.cam)/Math.max(dt, 1e-3)/Math.max(0.002, cp.length()-1) : 0; if (A.cam) A.cam.copy(cp); else A.cam=cp.clone();
+  const want=fly ? 1 : clamp(rel*0.6, 0, 1); A.thr+=(want-A.thr)*(want>A.thr ? 0.15 : 0.05); const th=A.thr, fl=0.9+Math.sin(t*37)*0.05+Math.random()*0.09;
+  A.plume.scale.set(0.8+th*0.3, (0.26+th*0.56)*fl, 0.8+th*0.3); A.outer.material.opacity=0.4+th*0.4; A.core.material.opacity=0.55+th*0.4;
+  A.jet.scale.setScalar(1.2+th*0.9); A.jet.material.opacity=Math.min(1, A.jet.material.opacity+th*0.3); A.bot.rotation.x+=(th*0.2-A.bot.rotation.x)*0.1;
+  A.plume.getWorldPosition(A.gv); A.gd.set(0, -1, 0).applyQuaternion(A.bot.quaternion); A.emit+=dt*(5+th*45);
+  while (A.emit>=1){ A.emit--; const p=A.parts.find(x=>x.life<=0); if (!p) break; p.life=p.max=0.3+Math.random()*0.35; p.s.position.copy(A.gv).addScaledVector(A.gd, 0.06);
+    p.v.copy(A.gd).multiplyScalar(1.1+th*1.8+Math.random()*0.5); p.v.x+=(Math.random()-0.5)*0.35; p.v.z+=(Math.random()-0.5)*0.35; p.s.visible=true; }
+  for (const p of A.parts){ if (p.life<=0) continue; p.life-=dt; if (p.life<=0){ p.s.visible=false; continue; } const k=1-p.life/p.max;
+    p.s.position.addScaledVector(p.v, dt); p.s.scale.setScalar(0.1+k*0.32); p.s.material.opacity=(1-k)*(0.3+th*0.55); p.s.material.color.setHex(k<0.3 ? 0xe4fbff : 0x4fa8ff); }
   A.R.render(A.S, A.C);
 }
 
@@ -11894,7 +11928,7 @@ async function guTour(){
   await stop(H.lat-d, H.lon+d*0.4, 0.0018, B.ground);
   await stop(H.lat, H.lon, 0.0012, [B.drones, B.sky].filter(Boolean).join(' '));
   if (B.apt) await stop(B.apt.lat, B.apt.lon, 0.006, B.aptTxt);
-  await stop(H.lat, H.lon, 0.004, "That's the tour. Ask me about anything you saw.");
+  await stop(H.lat, H.lon, 0.004, "That's the tour. Ask me about anything you saw."+guQuip('done'));
   if (GUIDO.tour===tok) GUIDO.tour=null;
 }
 
@@ -11903,7 +11937,7 @@ function guOverhead(){
   const H=LU.home; if (!H) return guSay('Set your home first, and I can tell you what is flying over it.');
   if (!liveAir) return guSay('Live aircraft need the installed desktop app.');
   const L=airs.filter(o=>o.live && !o.ground && o.lat!=null).map(o=>({ o, d:gcKm(H.lat, H.lon, o.lat, o.lon) })).filter(x=>x.d<=30).sort((a, b)=>a.d-b.d);
-  if (!L.length) return guSay(`Nothing is flying within ${sayDist(30)} of home right now.`);
+  if (!L.length) return guSay(`Nothing is flying within ${sayDist(30)} of home right now.`+guQuip('empty'));
   const { o, d }=L[0], r=o.routeInfo; select(o);
   guSay(`That's ${String(o.name||'').trim()}${o.desc ? ', a '+guName(o.desc) : o.type && o.type!=='UNKNOWN' ? ', a '+o.type : ''}, at ${sayAlt(Math.round((o.altFt||0)/100)*100)}, ${sayDist(d)} ${guCompass(bearing(H.lat, H.lon, o.lat, o.lon))} of home${r ? `, flying from ${guName(r.origin.municipality||r.origin.name)} to ${guName(r.dest.municipality||r.dest.name)}` : ''}.${acEmerg(o) ? ' It is squawking an emergency.' : ''}`);
 }
@@ -11922,11 +11956,11 @@ function guLocal(q){
   if (/\b(tour|show me around|look around|walk me through)\b/.test(t) && /\b(house|home|neighbou?rhood|area|place|around)\b/.test(t)) return ()=>guTour();
   if (/\b(fly|go|take me|head) (back )?home\b/.test(t)) return ()=>{ goHome(); guSay('Heading home.'); };
   if (/\b(plane|aircraft|helicopter|jet|flying)\b/.test(t) && /\b(over|above|overhead|near) (the |my )?(house|home|me|us)\b|\bwhat'?s (that )?(flying )?overhead\b/.test(t)) return ()=>guOverhead();
-  if (/\b(storms?|rain|lightning|thunder|weather)\b/.test(t) && !/\b(in|at|over|near) (?!home|the house|my house|here|us|me)[a-z]/.test(t)) return ()=>guSay(guBrief().weather);
+  if (/\b(storms?|rain|lightning|thunder|weather)\b/.test(t) && !/\b(in|at|over|near) (?!home|the house|my house|here|us|me)[a-z]/.test(t)) return ()=>{ const w=guBrief().weather; guSay(w+(/^Skies look quiet/.test(w) ? guQuip('calm') : '')); };
   if (/\bdrones?\b/.test(t) && !/\b(fly|can i)\b/.test(t)) return ()=>guDrones();
   if (/\b(scanner|radio)\b|\b(last|latest) (\w+ )?call\b/.test(t)) return ()=>guScanner(t);
   if (/\bweekly report\b|\bmy week\b/.test(t)) return ()=>guWeekly();
-  if (!bare) return ()=>{ const B=guBrief(); guSay(`${guGreet()}. ${B.warn ? 'Heads up: '+B.warn : 'All quiet at home.'} Ask me for a tour, the weather, what's flying overhead, or your scanner.`); };
+  if (!bare) return ()=>{ const B=guBrief(); guSay(`${guGreet()}. ${B.warn ? 'Heads up: '+B.warn : 'All quiet at home.'} Ask me for a tour, the weather, what's flying overhead, a route, or your scanner.`+guQuip('greet')); };
   return null;
 }
 
@@ -11948,20 +11982,26 @@ const GU_TOOLS = [
   { name:'get_home_briefing', description:'A spoken-style briefing of the area around home right now: warnings, weather, aircraft, local reports, scanner, drones, the next satellite pass and the nearest airport.', inputSchema:AI_NO, execute:()=>{ const B=guBrief(); delete B.apt; return B; } },
   { name:'listen_for_drones', description:'Starts listening for drones broadcasting Remote ID over the Mac\'s Bluetooth.', inputSchema:AI_NO, execute:()=>{ if (typeof RID==='undefined' || !lxOK()) return { ok:false, note:'NEEDS THE INSTALLED DESKTOP APP' }; GUIDO.after=()=>ridStart(); return { ok:true }; } },
 ];
-function guSys(){ return `You are Guido, the friendly voice guide inside AEGIS, a personal situational-awareness globe for one household in the United States. Local time: ${new Date().toString()}.
-Everything you write is SPOKEN aloud: answer in one to four short sentences, under 70 words, in plain conversational English. No lists, markdown, symbols, coordinates or codes read letter by letter; say numbers naturally and use "home" rather than an address (you are not given it).
-Use the tools for anything current and never invent events, numbers or sources. When the user asks to see, show, go to or turn on something, call the matching tool (goto_location, open_tab, set_map_layer, select_aircraft, start_home_tour, play_scanner_call, listen_for_drones) and then say briefly what you are showing. If you are unsure, say so.`; }
+function guSys(){ return `You are Guido, the voice guide inside AEGIS, a personal situational-awareness globe for one household in the United States. Local time: ${new Date().toString()}.
+${GU_MOOD_TXT[GUIDO.mood] || GU_MOOD_TXT.friendly}
+Everything you write is SPOKEN aloud: usually one to four short sentences, under 70 words; up to about 110 words when the user asks for analysis, a scenario, a comparison or a calculation. Plain conversational English: no lists, markdown, symbols, coordinates or codes read letter by letter; say numbers naturally and use "home" rather than an address (you are not given it).
+Use the tools for anything current and never invent events, numbers or sources. Use calculate for every sum, rate, conversion or what-if number. For scenarios ("what if", "how long until", "which is faster"), get the real data with tools first, work it through, give the answer first, then the one assumption that matters most.
+When the user asks to see, show, go to or turn on something, call the matching tool (goto_location, show_webcams, plan_drive, open_tab, set_map_layer, select_aircraft, start_home_tour, play_scanner_call, listen_for_drones) and then say briefly what you are showing. Flight delays come from the FAA by airport, so never claim a count of delayed flights.
+When the user tells you something lasting about themselves or a place they go (work, school, family), save it with remember or remember_place without being asked, and say so in a few words. If you are unsure, say so.${gmPrompt()}`; }
 async function guAsk(q){
-  q=String(q||'').trim(); if (!q) return; GUIDO.heard=q; guStopDict(); guUI();
-  const loc=guLocal(q); if (loc) return loc();
-  const s=await aiS(); if (!s) return guSay("I need the Claude app for that one. I can still give you a tour of home, the weather, what's flying overhead, drones and your scanner.");
+  q=String(q||'').trim(); if (!q) return; GUIDO.heard=q; guStopDict(); guUI(); gmNote(gmTopic(q));
+  const loc=(typeof guLocal2==='function' && guLocal2(q)) || guLocal(q); if (loc) return loc();
+  return guClaude(q);
+}
+async function guClaude(q){
+  const s=await aiS(); if (!s) return guSay("I need the Claude app for that one. I can still do a tour of home, the weather, what's flying overhead, drives and traffic, flight delays, webcams, sums, drones and your scanner.");
   if (Date.now()<(AI.back||0)) return guSay("I'm being asked a lot right now. Give me a minute.");
   GUIDO.busy=true; guSet('thinking'); GUIDO.msgs.push({ role:'user', content:q });
   let hist=GUIDO.msgs.slice(-10); while (hist.length && hist[0].role!=='user') hist.shift(); hist=hist.map((m, i)=>({ role:m.role, content:i===0 ? guSys()+'\n\n'+m.content : m.content }));
   let a='';
-  try { const r=await s(hist, { tools:[...GU_TOOLS, ...aiPick(q).slice(0, 12)], cache:false, modelTier:'default' }); a=String(r.text||'').trim(); }
-  catch(e){ if (e && e.code==='rate_limited') AI.back=Date.now()+60e3; a = e && e.code==='not_granted' ? 'Claude requests are turned off for this app, so I can only do the quick things: a tour, the weather, planes overhead, drones and the scanner.' : "Sorry, I couldn't get an answer just now."; }
-  GUIDO.busy=false; GUIDO.msgs.push({ role:'assistant', content:a||'' }); if (GUIDO.msgs.length>20) GUIDO.msgs.splice(0, GUIDO.msgs.length-20);
+  try { const r=await s(hist, { tools:guTools(q), cache:false, modelTier:'default' }); a=String(r.text||'').trim(); }
+  catch(e){ if (e && e.code==='rate_limited') AI.back=Date.now()+60e3; a = e && e.code==='not_granted' ? 'Claude requests are turned off for this app, so I can only do the quick things: a tour, the weather, planes overhead, drives, delays, webcams, sums, drones and the scanner.' : "Sorry, I couldn't get an answer just now."; }
+  GUIDO.busy=false; GUIDO.msgs.push({ role:'assistant', content:a||'' }); if (GUIDO.msgs.length>20) GUIDO.msgs.splice(0, GUIDO.msgs.length-20); gmConvo();
   await guSay(a || 'Done.');
 }
 
@@ -11991,7 +12031,12 @@ function guUI(){
   addEventListener('keydown', e=>{ if ((e.key==='g' || e.key==='G') && !e.repeat && !e.metaKey && !e.ctrlKey && !/INPUT|TEXTAREA|SELECT/.test((e.target && e.target.tagName) || '') && GUIDO.on){ e.preventDefault(); if (GUIDO.state==='speaking'){ guHush(); return; } guTalkDown(); } });
   addEventListener('keyup', e=>{ if (e.key==='g' || e.key==='G') guTalkUp(); });
   const tx=$('guTxt'); tx && tx.addEventListener('keydown', e=>{ e.stopPropagation(); if (e.key==='Enter'){ const v=tx.value.trim(); tx.value=''; if (v) guAsk(v); } });
-  $('guSet') && ($('guSet').onclick=()=>{ const p=$('guPanel'); p.hidden=!p.hidden; guVoices(); });
+  $('guSet') && ($('guSet').onclick=()=>{ const p=$('guPanel'); p.hidden=!p.hidden; guVoices(); gmUI(); });
+  $('guMood') && $('guMood').addEventListener('change', e=>{ GUIDO.mood=e.target.value; lsS('aegis.guMood', GUIDO.mood); guSay({ friendly:'Friendly it is.', witty:'Dry wit, then. I will try to contain myself.', sarcastic:'Oh good. Sarcasm. My favourite setting, obviously.' }[GUIDO.mood] || 'Done.'); });
+  $('guLearn') && ($('guLearn').onclick=()=>{ GMEM.learn=!GMEM.learn; if (!GMEM.learn){ GMEM.convo=[]; GMEM.asks={}; } gmSave(); gmUI(); });
+  $('guForgetAll') && ($('guForgetAll').onclick=()=>{ if (!confirm('Forget everything Guido has learned?')) return; gmForget('everything'); guSay('Done. Fresh start.'); });
+  $('guMemL') && $('guMemL').addEventListener('click', e=>{ const b=e.target.closest('button'); if (!b) return; if (b.dataset.gmf!=null){ GMEM.facts.splice(+b.dataset.gmf, 1); } else if (b.dataset.gmp){ delete GMEM.places[b.dataset.gmp]; } gmSave(); gmUI(); });
+  $('guRouteX') && ($('guRouteX').onclick=()=>{ GROUTE.r=null; TT.incT=0; guRouteUI(); });
   $('guMin') && ($('guMin').onclick=()=>{ GUIDO.min=true; lsS('aegis.guMin', '1'); guUI(); });
   $('guOpen') && ($('guOpen').onclick=()=>{ GUIDO.min=false; lsS('aegis.guMin', '0'); guUI(); guAvatar(); });
   $('guVoice') && $('guVoice').addEventListener('change', e=>{ GUIDO.voice=e.target.value; lsS('aegis.guVoice', GUIDO.voice); guSay('Hello. This is how I sound now.'); });
@@ -12004,6 +12049,356 @@ function guUI(){
   setTimeout(()=>{ guUI(); if (GUIDO.on && !GUIDO.min) guAvatar(); guDictInit(); if (GWAKE.on && lxOK()) gwStart(); }, 3000);
 }
 
+/* ==================== GUIDO, part 2: personality, memory, sums, drives and traffic, flight delays, webcams ====================
+   Everything he learns is kept on this computer only (localStorage); what he remembers is sent along with questions to Claude. */
+// ---------- personality ----------
+const GU_MOODS = [['friendly', 'FRIENDLY'], ['witty', 'DRY WIT'], ['sarcastic', 'SARCASTIC']];
+GUIDO.mood = lsG('aegis.guMood', 'friendly'); if (!GU_MOODS.some(m=>m[0]===GUIDO.mood)) GUIDO.mood='friendly';
+const GU_MOOD_TXT = {
+  friendly:'Your manner: warm, upbeat and helpful.',
+  witty:'Your manner: dry, understated wit. A light quip now and then, never at the expense of the answer.',
+  sarcastic:'Your manner: playfully sarcastic and deadpan, like a robot butler who has seen it all and is mildly unimpressed. Tease gently, never insult the user or anyone else. The useful answer always comes first and the facts stay exact. Drop the sarcasm completely for warnings, emergencies, people in danger or anything upsetting.' };
+const GU_QUIPS = {
+  witty:{ calm:['Nothing to report, which is my favourite kind of report.'], empty:['The sky is having a quiet day.'], greet:['At your service, as ever.'], done:['Back to hovering.'], noted:['Filed away.'], route:['Try not to speed.'] },
+  sarcastic:{ calm:['Thrilling, I know.', 'Try to contain your excitement.', 'I checked twice, purely for the drama.'], empty:['Even the birds took the day off.', 'Riveting stuff.'],
+    greet:['What can I do for you, besides everything?', 'I was just hovering here, waiting for you. As one does.'], done:['You are welcome, by the way.', 'Another flawless performance, if I say so myself.'],
+    noted:['Unlike some people, I never forget.', 'I will treasure it forever. Or until you tell me to forget it.'], route:['Do try to use your turn signal.', 'Traffic laws are not suggestions, I am told.'] } };
+function guQuip(kind){ const L=((GU_QUIPS[GUIDO.mood]||{})[kind])||[]; if (!L.length || Math.random()<0.25) return ''; return ' '+L[Math.floor(Math.random()*L.length)]; }
+
+// ---------- memory: facts he was told, places by name, what gets asked most, and the recent conversation ----------
+var GMEM = (()=>{ const m=lsJ('aegis.guMem', null) || {}; const o={ learn:m.learn!==false, facts:Array.isArray(m.facts) ? m.facts.filter(f=>f && typeof f.text==='string').slice(-60) : [],
+  places:m.places && typeof m.places==='object' ? m.places : {}, asks:m.asks && typeof m.asks==='object' ? m.asks : {}, convo:Array.isArray(m.convo) ? m.convo.filter(c=>c && Date.now()-(+c.t||0)<72*3600e3 && /^(user|assistant)$/.test(c.role) && typeof c.content==='string').slice(-12) : [] };
+  return o; })();
+GUIDO.msgs = GMEM.convo.map(c=>({ role:c.role, content:c.content }));
+let gmTimer=0;
+function gmSave(){ clearTimeout(gmTimer); gmTimer=setTimeout(()=>{ try { localStorage.setItem('aegis.guMem', JSON.stringify(GMEM)); } catch(e){} }, 300); }
+const gmClean = s=>String(s||'').replace(/[\u0000-\u001f\u007f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 200);
+function gmRemember(text){
+  text=gmClean(text).replace(/^(that|this)\s+/i, ''); if (text.length<3) return { ok:false, note:'NOTHING TO REMEMBER' };
+  const low=text.toLowerCase(); GMEM.facts=GMEM.facts.filter(f=>f.text.toLowerCase()!==low); GMEM.facts.push({ t:Date.now(), text }); if (GMEM.facts.length>60) GMEM.facts.shift();
+  gmSave(); gmUI();
+  const pm=/\bmy ([a-z' ]{2,30}?) (?:is|lives|works|are) (?:at|in|on|near) (.{3,120})$/i.exec(text); if (pm) gmPlace(pm[1], pm[2]).catch(()=>{});
+  return { ok:true, remembered:text, total:GMEM.facts.length };
+}
+function gmForget(what){
+  const q=String(what||'').toLowerCase().replace(/^(that|about)\s+/, '').trim();
+  if (!q || /^(everything|all|it all|all of it|everything you know|my data)$/.test(q)){ const n=GMEM.facts.length+Object.keys(GMEM.places).length; GMEM.facts=[]; GMEM.places={}; GMEM.asks={}; GMEM.convo=[]; GUIDO.msgs=[]; gmSave(); gmUI(); return { forgot:n, all:true }; }
+  const words=q.split(/\W+/).filter(w=>w.length>2 && !/^(the|and|that|this|about|my|me|is|at)$/.test(w)); let n=0;
+  GMEM.facts=GMEM.facts.filter(f=>{ const hit=words.length && words.every(w=>f.text.toLowerCase().includes(w)); if (hit) n++; return !hit; });
+  for (const k of Object.keys(GMEM.places)) if (words.some(w=>k.includes(w))){ delete GMEM.places[k]; n++; }
+  gmSave(); gmUI(); return { forgot:n };
+}
+async function gmPlace(name, query){
+  name=gmClean(name).toLowerCase().replace(/^(my|the)\s+/, '').slice(0, 40); if (!name) return { ok:false, note:'NO NAME' };
+  const p=await aiResolvePlace(gmClean(query)); if (p.error) return { ok:false, note:p.error };
+  GMEM.places[name]={ q:gmClean(query), lat:+p.lat.toFixed(5), lon:+p.lon.toFixed(5), label:gmClean(p.name), t:Date.now() }; gmSave(); gmUI();
+  return { ok:true, saved:name, resolved_to:p.name };
+}
+function gmPlaceFind(text){
+  const t=String(text||'').toLowerCase().replace(/^(my|the)\s+/, '').trim(); if (GMEM.places[t]) return Object.assign({ name:t }, GMEM.places[t]);
+  for (const [k, v] of Object.entries(GMEM.places)) if (new RegExp('\\b'+k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')+'\\b').test(t) && t.length<=k.length+12) return Object.assign({ name:k }, v);
+  return null;
+}
+function gmNote(topic){ if (!GMEM.learn || !topic) return; GMEM.asks[topic]=(GMEM.asks[topic]||0)+1; gmSave(); }
+function gmTopic(q){ const t=q.toLowerCase(); return /storm|weather|rain|lightning/.test(t) ? 'weather' : /route|drive|directions|traffic|commute/.test(t) ? 'driving and traffic' : /delay|airport|ground stop/.test(t) ? 'flight delays'
+  : /cam|camera/.test(t) ? 'webcams' : /plane|aircraft|flight|flying|helicopter|jet/.test(t) ? 'aircraft' : /scanner|radio|sheriff|police|fire/.test(t) ? 'the scanner' : /drone/.test(t) ? 'drones'
+  : /ship|vessel|boat/.test(t) ? 'ships' : /tour/.test(t) ? 'tours' : /satellite|space|iss|moon|star|planet/.test(t) ? 'space' : /news|war|conflict|attack/.test(t) ? 'news and world events' : ''; }
+function gmConvo(){ if (!GMEM.learn) return; const now=Date.now(); GMEM.convo=GUIDO.msgs.slice(-12).map(m=>({ role:m.role, content:String(m.content||'').slice(0, 600), t:now })); gmSave(); }
+function gmPrompt(){
+  const F=GMEM.facts.slice(-40).map(f=>'- '+f.text).join('\n'), P=Object.entries(GMEM.places).map(([k, v])=>`- "${k}": ${v.label}`).join('\n');
+  const A=Object.entries(GMEM.asks).sort((a, b)=>b[1]-a[1]).slice(0, 4).map(([k])=>k).join(', ');
+  return (F ? `\nWhat you remember about this user (they told you; kept only on their computer):\n${F}` : '')+(P ? `\nTheir saved places (use the name as a destination or origin in plan_drive):\n${P}` : '')+(A ? `\nWhat they ask about most: ${A}.` : '');
+}
+function gmUI(){
+  const el=$('guMemL'); if (!el) return; const F=GMEM.facts, P=Object.entries(GMEM.places);
+  const h=(F.length || P.length ? F.slice().reverse().map((f, i)=>`<div class="guMi"><span>${esc(f.text)}</span><button data-gmf="${F.length-1-i}" title="Forget this">✕</button></div>`).join('')
+    +P.map(([k, v])=>`<div class="guMi"><span>📍 ${esc(k.toUpperCase())}: ${esc(cut(v.label, 70))}</span><button data-gmp="${esc(k)}" title="Forget this place">✕</button></div>`).join('') : '<div class="guNote">NOTHING YET. SAY "REMEMBER THAT…", OR TELL HIM WHERE WORK IS.</div>');
+  if (el._h!==h){ el._h=h; el.innerHTML=h; }
+  const s=$('guMemS'); if (s) s.textContent=`MEMORY: ${F.length} FACT${F.length===1 ? '' : 'S'} · ${P.length} PLACE${P.length===1 ? '' : 'S'}`;
+  const lb=$('guLearn'); if (lb){ lb.classList.toggle('on', GMEM.learn); lb.textContent = GMEM.learn ? '◉ LEARNING: ON' : '○ LEARNING: OFF'; }
+  const md=$('guMood'); if (md && md.value!==GUIDO.mood) md.value=GUIDO.mood;
+}
+
+// ---------- sums: a small, safe calculator (no eval) ----------
+function guCalc(src){
+  const s=String(src||'').toLowerCase().replace(/(\d),(?=\d{3}\b)/g, '$1').replace(/×/g, '*').replace(/÷/g, '/').replace(/\bx\b/g, '*').replace(/−/g, '-').slice(0, 300); let i=0;
+  const R=(x, d=0)=>{ const p=10**Math.max(0, Math.min(12, d)); return Math.round(x*p)/p; };
+  const F={ sqrt:Math.sqrt, cbrt:Math.cbrt, abs:Math.abs, round:R, floor:Math.floor, ceil:Math.ceil, sin:Math.sin, cos:Math.cos, tan:Math.tan, asin:Math.asin, acos:Math.acos, atan:Math.atan, atan2:Math.atan2,
+    ln:Math.log, log:Math.log10, log10:Math.log10, log2:Math.log2, exp:Math.exp, min:Math.min, max:Math.max, pow:Math.pow, hypot:Math.hypot, deg:x=>x*180/Math.PI, rad:x=>x*Math.PI/180,
+    sind:x=>Math.sin(x*Math.PI/180), cosd:x=>Math.cos(x*Math.PI/180), tand:x=>Math.tan(x*Math.PI/180) }, C={ pi:Math.PI, e:Math.E };
+  const ws=()=>{ while (s[i]===' ') i++; }, bad=m=>{ throw new Error(m); };
+  const atom=()=>{ ws(); const rest=s.slice(i), m=/^(\d+\.?\d*|\.\d+)(e[+-]?\d+)?/.exec(rest);
+    if (m){ i+=m[0].length; return +m[0]; }
+    const w=/^[a-z_][a-z0-9_]*/.exec(rest);
+    if (w){ i+=w[0].length; const n=w[0]; ws();
+      if (s[i]==='('){ i++; const a=[]; ws(); if (s[i]!==')'){ a.push(add()); ws(); while (s[i]===','){ i++; a.push(add()); ws(); } } if (s[i]!==')') bad('missing )'); i++; if (!Object.hasOwn(F, n)) bad('unknown function '+n); return F[n](...a); }
+      if (Object.hasOwn(C, n)) return C[n]; bad('unknown name '+n); }
+    if (s[i]==='('){ i++; const v=add(); ws(); if (s[i]!==')') bad('missing )'); i++; return v; }
+    bad('unexpected '+(s[i] || 'end')); };
+  const post=()=>{ let v=atom(); ws(); while (s[i]==='%' || s[i]==='!'){ if (s[i]==='%') v/=100; else { if (v<0 || v>170 || v%1) bad('bad factorial'); let f=1; for (let k=2; k<=v; k++) f*=k; v=f; } i++; ws(); } return v; };
+  const pw=()=>{ const b=post(); ws(); if (s[i]==='^' || s.startsWith('**', i)){ i+= s[i]==='^' ? 1 : 2; return b**un(); } return b; };
+  const un=()=>{ ws(); if (s[i]==='-'){ i++; return -un(); } if (s[i]==='+'){ i++; return un(); } return pw(); };
+  const mul=()=>{ let v=un(); for (;;){ ws(); if (s[i]==='*' && s[i+1]!=='*'){ i++; v*=un(); } else if (s[i]==='/'){ i++; v/=un(); } else return v; } };
+  const add=()=>{ let v=mul(); for (;;){ ws(); if (s[i]==='+'){ i++; v+=mul(); } else if (s[i]==='-'){ i++; v-=mul(); } else return v; } };
+  try { if (!s.trim()) bad('empty'); const v=add(); ws(); if (i<s.length) bad('unexpected '+s[i]); if (typeof v!=='number' || !isFinite(v)) bad('the result is not a finite number');
+    return { expression:String(src).slice(0, 300), result:+v.toPrecision(12) }; } catch(e){ return { expression:String(src).slice(0, 300), error:String(e.message||e) }; }
+}
+const guNum = v=>{ const a=Math.abs(v); return a>=1e6 ? (v/1e6).toFixed(a>=1e8 ? 0 : 2).replace(/\.?0+$/, '')+' million' : a>=100 ? Math.round(v).toLocaleString('en-US') : String(+v.toPrecision(4)); };
+
+// ---------- places: saved names first, then home, then a place lookup ----------
+async function guWhere(q){
+  const t=String(q||'').trim().replace(/[?.!]+$/, ''); if (!t) return { error:'No place given.' };
+  if (/^(my )?(home|house|here|me|the house)$/i.test(t)){ const H=LU.home; return H ? { lat:H.lat, lon:H.lon, name:'home', home:true } : { error:'Home is not set yet (Settings › Home location).' }; }
+  const m=gmPlaceFind(t); if (m) return { lat:m.lat, lon:m.lon, name:m.name, label:m.label, saved:true };
+  const p=await aiResolvePlace(t); return p.error ? p : { lat:p.lat, lon:p.lon, name:p.name, bbox:p.bbox };
+}
+const guShort = n=>{ const s=String(n||''), p=s.split(',').map(x=>x.trim()).filter(Boolean); return s==='home' ? 'home' : /^\d/.test(p[0]||'') && p[1] ? p[0]+', '+p[1] : p[0] || s; };
+const sayDur = sec=>{ const m=Math.max(1, Math.round(sec/60)), h=Math.floor(m/60), r=m%60; return h ? `${h} hour${h>1 ? 's' : ''}${r ? ' '+r+' minute'+(r>1 ? 's' : '') : ''}` : `${m} minute${m>1 ? 's' : ''}`; };
+
+// ---------- drives: fastest route, with live traffic when a TomTom key is saved; typical speeds (OpenStreetMap) otherwise ----------
+var TT = { key:lsG('aegis.ttKey', ''), st:'', inc:[], incT:0, incAt:null, busy:false };
+var GROUTE = { r:null };
+const TT_CAT = { 0:'incident', 1:'crash', 2:'fog', 3:'dangerous conditions', 4:'heavy rain', 5:'ice', 6:'traffic jam', 7:'lane closed', 8:'road closed', 9:'road works', 10:'high wind', 11:'flooding', 14:'broken-down vehicle' };
+const TT_MAG = ['', 'minor', 'moderate', 'major', 'standstill'];
+function guRoads(list){ const seen=[]; for (const r of list){ const v=String(r||'').trim(); if (v && !seen.includes(v)) seen.push(v); if (seen.length>=3) break; } return seen; }
+function guThin(pts, n=500){ if (pts.length<=n) return pts; const st=pts.length/n, out=[]; for (let k=0; k<n; k++) out.push(pts[Math.floor(k*st)]); out.push(pts[pts.length-1]); return out; }
+async function ttRoute(A, B){
+  const u=`https://api.tomtom.com/routing/1/calculateRoute/${A.lat.toFixed(3)},${A.lon.toFixed(3)}:${B.lat.toFixed(5)},${B.lon.toFixed(5)}/json?key=${encodeURIComponent(TT.key)}`
+    +'&traffic=true&travelMode=car&routeType=fastest&maxAlternatives=2&computeTravelTimeFor=all&sectionType=traffic&instructionsType=text&language=en-US';
+  const d=await getJx(u, 25); if (!d || !Array.isArray(d.routes) || !d.routes.length) throw new Error('NO ROUTE');
+  return d.routes.map(r=>{ const pts=(r.legs||[]).flatMap(l=>(l.points||[]).map(p=>[+p.latitude, +p.longitude])), S=r.summary||{};
+    const jams=(r.sections||[]).filter(x=>x.sectionType==='TRAFFIC').map(x=>({ i0:+x.startPointIndex, i1:+x.endPointIndex, mag:+x.magnitudeOfDelay||0, delay:+x.delayInSeconds||0, what:String(x.simpleCategory||'').toLowerCase().replace(/_/g, ' '), kmh:+x.effectiveSpeedInKmh||null }));
+    const ins=((r.guidance||{}).instructions||[]); return { pts, sec:+S.travelTimeInSeconds, km:(+S.lengthInMeters)/1000, delay:+S.trafficDelayInSeconds||0, free:+S.noTrafficTravelTimeInSeconds||null,
+      roads:guRoads(ins.flatMap(x=>(x.roadNumbers||[]).length ? x.roadNumbers : [])), jams, live:true }; });
+}
+async function osrmRoute(A, B){
+  const u=`https://router.project-osrm.org/route/v1/driving/${A.lon.toFixed(3)},${A.lat.toFixed(3)};${B.lon.toFixed(5)},${B.lat.toFixed(5)}?overview=full&geometries=geojson&alternatives=2&steps=true`;
+  const d=await getJx(u, 25); if (!d || d.code!=='Ok' || !Array.isArray(d.routes) || !d.routes.length) throw new Error(d && d.code || 'NO ROUTE');
+  return d.routes.map(r=>{ const by={}; for (const l of r.legs||[]) for (const st of l.steps||[]){ const k=String(st.ref || st.name || '').split(';')[0].trim(); if (k) by[k]=(by[k]||0)+(+st.distance||0); }
+    return { pts:((r.geometry||{}).coordinates||[]).map(c=>[+c[1], +c[0]]), sec:+r.duration, km:(+r.distance)/1000, delay:0, roads:Object.entries(by).sort((a, b)=>b[1]-a[1]).slice(0, 3).map(x=>x[0]), jams:[], live:false }; });
+}
+async function guRoute(dest, origin){
+  const H=LU.home, A=origin ? await guWhere(origin) : H ? { lat:H.lat, lon:H.lon, name:'home', home:true } : { error:'Home is not set yet, so tell me where you are starting from.' };
+  if (A.error) return A; const B=await guWhere(dest); if (B.error) return B;
+  const km=gcKm(A.lat, A.lon, B.lat, B.lon); if (km<0.2) return { error:'You are already there.' }; if (km>1500) return { error:'That is too far for a drive I can plan (over about 900 miles).' };
+  let routes=[], src='', why='';
+  if (TT.key){ try { routes=await ttRoute(A, B); src='TomTom, with live traffic'; TT.st='ROUTES OK'; } catch(e){ why=String(e && e.message || e); TT.st=/40[13]/.test(why) ? 'TOMTOM REFUSED THE KEY' : 'TOMTOM DID NOT ANSWER'; ttUI(); } }
+  if (!routes.length){ try { routes=await osrmRoute(A, B); src='OpenStreetMap (OSRM) at typical speeds, without live traffic'; } catch(e){ return { error:'The route service did not answer. Try again in a minute.' }; } }
+  routes=routes.filter(r=>r.pts.length>1 && isFinite(r.sec)).sort((a, b)=>a.sec-b.sec); if (!routes.length) return { error:'No drivable route was found.' };
+  for (const r of routes){ r.full=r.pts; r.pts=guThin(r.pts); }
+  GROUTE.r={ A, B, routes, src, t:Date.now() }; guRouteFit(routes[0].full); guRouteUI();
+  const f=routes[0], m=s=>Math.round(s/60), mi=k=>+(k*0.621371).toFixed(1);
+  return { from:A.home ? 'home' : guShort(A.name), to:guShort(B.label||B.name), source:src, live_traffic:f.live,
+    fastest:{ minutes:m(f.sec), miles:mi(f.km), via:f.roads, traffic_delay_minutes:f.live ? m(f.delay) : null, minutes_without_traffic:f.live && f.free ? m(f.free) : null,
+      slowdowns:f.jams.filter(j=>j.mag>=1).slice(0, 4).map(j=>({ what:j.what || 'slow traffic', severity:TT_MAG[j.mag] || '', delay_minutes:m(j.delay), speed_mph:j.kmh ? Math.round(j.kmh*0.621371) : null })) },
+    alternatives:routes.slice(1).map(r=>({ minutes:m(r.sec), miles:mi(r.km), via:r.roads, slower_by_minutes:m(r.sec-f.sec) })),
+    shown_on_map:true, note:f.live ? 'Times include current traffic.' : 'Times are for normal traffic only. Live traffic needs a free TomTom key (Local tab › Live traffic and routes).'+(why ? ' The TomTom key failed: '+why : '') };
+}
+function guRouteSay(r){
+  if (r.error) return r.error; const f=r.fastest, by=f.via.length ? ', by '+f.via.slice(0, 2).join(' and ') : '';
+  let s=`The fastest way to ${r.to} is about ${sayDur(f.minutes*60)}, ${isMetric() ? (f.miles/0.621371).toFixed(0)+' kilometres' : Math.round(f.miles)+' miles'}${by}.`;
+  if (r.live_traffic){ s+= f.traffic_delay_minutes>=2 ? ` Traffic is adding about ${sayDur(f.traffic_delay_minutes*60)}.` : ' Traffic looks clear.';
+    const j=f.slowdowns.sort((a, b)=>b.delay_minutes-a.delay_minutes)[0]; if (j && j.delay_minutes>=2) s+=` The worst spot is ${j.severity ? 'a '+j.severity+' ' : ''}${j.what}, costing ${sayDur(j.delay_minutes*60)}.`; }
+  const a=r.alternatives[0]; if (a) s+=` Another way${a.via.length ? ', by '+a.via[0] : ''}, takes ${a.slower_by_minutes<1 ? 'about the same' : sayDur(a.slower_by_minutes*60)+' longer'}.`;
+  if (!r.live_traffic) s+=' That is with normal traffic: I do not have live traffic without a TomTom key.';
+  return s+' It is on the map.';
+}
+function guRouteFit(pts){ let la0=90, la1=-90, lo0=180, lo1=-180; for (const [la, lo] of pts){ la0=Math.min(la0, la); la1=Math.max(la1, la); lo0=Math.min(lo0, lo); lo1=Math.max(lo1, lo); }
+  const span=Math.max(la1-la0, (lo1-lo0)*Math.cos((la0+la1)/2*DEG)); flyTo((la0+la1)/2, (lo0+lo1)/2, clamp(span*DEG*2.6, 0.005, 0.8)); }
+function drawGuRoute(M){
+  const G=GROUTE.r; if (!G) return; if (Date.now()-G.t>3*3600e3){ GROUTE.r=null; guRouteUI(); return; }
+  const line=(pts, col, w, dash)=>{ octx.save(); octx.strokeStyle=col; octx.lineWidth=w; octx.lineJoin=octx.lineCap='round'; if (dash) octx.setLineDash(dash); octx.beginPath(); let pen=false;
+    for (const [la, lo] of pts){ const q=scr(la, lo, 1.0006); if (!q){ pen=false; continue; } if (pen) octx.lineTo(q[0], q[1]); else { octx.moveTo(q[0], q[1]); pen=true; } } octx.stroke(); octx.restore(); };
+  for (const r of G.routes.slice(1)) line(r.pts, 'rgba(143,179,217,.8)', 2.5, [7, 5]);
+  const f=G.routes[0]; line(f.pts, 'rgba(0,0,0,.65)', 7); line(f.pts, '#38ff8b', 4);
+  for (const j of f.jams){ if (j.mag<1) continue; const seg=f.full.slice(Math.max(0, j.i0), Math.max(j.i0+2, j.i1+1)); line(guThin(seg, 120), j.mag>=3 ? '#ff2b4e' : j.mag===2 ? '#ff8c2e' : '#ffd84a', 4.5); }
+  const pin=(p, txt, col)=>{ const q=scr(p.lat, p.lon, 1.0009); if (!q) return; octx.save(); octx.fillStyle=col; octx.strokeStyle='#000'; octx.lineWidth=2; octx.beginPath(); octx.arc(q[0], q[1], 6, 0, 7); octx.fill(); octx.stroke();
+    octx.font='bold 12px "Share Tech Mono",monospace'; octx.textBaseline='middle'; octx.lineWidth=3; octx.strokeText(txt, q[0]+10, q[1]); octx.fillStyle='#eafff1'; octx.fillText(txt, q[0]+10, q[1]); octx.restore(); return q; };
+  pin(G.A, G.A.home ? '⌂ START' : '● '+cut(guShort(G.A.name), 24).toUpperCase(), '#9dffc4');
+  const q=pin(G.B, `⚑ ${cut(guShort(G.B.label||G.B.name), 28).toUpperCase()} · ${sayDur(f.sec).toUpperCase()}${f.live && f.delay>=120 ? ' (+'+Math.round(f.delay/60)+' MIN TRAFFIC)' : ''}`, '#38ff8b');
+  if (q) M.push({ type:'gu', item:G, col:'#38ff8b', icon:'⚑', title:'GUIDO\'S ROUTE: '+cut(guShort(G.B.label||G.B.name), 40).toUpperCase(), sub:`${sayDur(f.sec).toUpperCase()} · ${uDist(f.km)} · ${G.src.toUpperCase()}`, x:q[0], y:q[1] });
+  if (Date.now()-TT.incT<45*60e3) for (const x of TT.inc){ const p=scr(x.lat, x.lon, 1.0008); if (!p) continue; octx.fillStyle=x.mag>=3 ? '#ff2b4e' : x.mag===2 ? '#ff8c2e' : '#ffd84a'; octx.font='13px sans-serif'; octx.fillText('⚠', p[0]-5, p[1]+4);
+    M.push({ type:'gu', item:x, col:'#ff8c2e', icon:'⚠', title:(x.what+(x.road ? ' · '+x.road : '')).toUpperCase(), sub:cut(x.desc, 120).toUpperCase(), x:p[0], y:p[1] }); }
+}
+function guRouteUI(){ const b=$('guRouteX'); if (b) b.hidden=!GROUTE.r; }
+
+// traffic incidents around a place (TomTom), or NC's DriveNC list when that is all there is
+async function guTraffic(place, miles){
+  const P=place ? await guWhere(place) : LU.home ? { lat:LU.home.lat, lon:LU.home.lon, name:'home', home:true } : { error:'Home is not set yet.' }; if (P.error) return P;
+  const r=clamp(+miles || 15, 2, 30)/69, w=r/Math.max(0.2, Math.cos(P.lat*DEG));
+  if (!TT.key){ const nc=(typeof RD!=='undefined' && RD.key ? RD.list : []).filter(x=>rdLive(x) && Math.abs(x.lat-P.lat)<r && Math.abs(x.lon-P.lon)<w);
+    if (nc.length) return { place:P.home ? 'home' : guShort(P.name), source:'DriveNC (North Carolina DOT)', incidents:nc.slice(0, 12).map(x=>({ road:x.road, what:(x.sub||x.type).toLowerCase(), closed:x.full, miles_away:+(gcKm(P.lat, P.lon, x.lat, x.lon)*0.621371).toFixed(1), detail:cut(x.desc, 120) })) };
+    return { error:'Live traffic needs a free TomTom key: Local tab › Live traffic and routes. I can still plan drives at normal speeds.' }; }
+  const fields='{incidents{type,geometry{type,coordinates},properties{iconCategory,magnitudeOfDelay,events{description},from,to,length,delay,roadNumbers}}}';
+  let d; try { d=await getJx(`https://api.tomtom.com/traffic/services/5/incidentDetails?key=${encodeURIComponent(TT.key)}&bbox=${(P.lon-w).toFixed(3)},${(P.lat-r).toFixed(3)},${(P.lon+w).toFixed(3)},${(P.lat+r).toFixed(3)}&fields=${encodeURIComponent(fields)}&language=en-US&timeValidityFilter=present`, 25); }
+  catch(e){ const m=String(e && e.message || e); TT.st=/40[13]/.test(m) ? 'TOMTOM REFUSED THE KEY' : 'TOMTOM DID NOT ANSWER'; ttUI(); return { error:'TomTom traffic did not answer ('+m+').' }; }
+  const L=((d && d.incidents)||[]).map(f=>{ const g=f.geometry||{}, c=g.type==='Point' ? g.coordinates : (g.coordinates||[])[Math.floor(((g.coordinates||[]).length-1)/2)] || [], p=f.properties||{};
+    return { lat:+c[1], lon:+c[0], what:TT_CAT[+p.iconCategory] || 'incident', mag:+p.magnitudeOfDelay||0, delay:Math.round((+p.delay||0)/60), road:(p.roadNumbers||[]).join(' / '), from:String(p.from||''), to:String(p.to||''),
+      desc:((p.events||[])[0]||{}).description || '', km:(+p.length||0)/1000 }; }).filter(x=>isFinite(x.lat) && isFinite(x.lon)).map(x=>Object.assign(x, { d:gcKm(P.lat, P.lon, x.lat, x.lon) })).sort((a, b)=>(b.mag-a.mag) || (a.d-b.d));
+  TT.inc=L.slice(0, 80); TT.incT=Date.now(); TT.incAt=P; TT.st=`${L.length} INCIDENTS NEAR ${P.home ? 'HOME' : cut(guShort(P.name), 30).toUpperCase()}`; ttUI();
+  const by={}; for (const x of L) by[x.what]=(by[x.what]||0)+1;
+  return { place:P.home ? 'home' : guShort(P.name), radius_miles:Math.round(r*69), source:'TomTom live traffic', total:L.length, by_kind:by, worst:L.slice(0, 8).map(x=>({ what:x.what, severity:TT_MAG[x.mag] || 'unknown', road:x.road, from:x.from, to:x.to,
+    delay_minutes:x.delay, miles_away:+(x.d*0.621371).toFixed(1), direction:guCompass(bearing(P.lat, P.lon, x.lat, x.lon)), detail:cut(x.desc, 100) })), shown_on_map:true };
+}
+function guTrafficSay(r){
+  if (r.error) return r.error; if (r.incidents) return `North Carolina lists ${r.incidents.length} incident${r.incidents.length===1 ? '' : 's'} near ${r.place}. The closest: ${r.incidents.sort((a, b)=>a.miles_away-b.miles_away)[0].what} on ${r.incidents[0].road}.`;
+  if (!r.total) return `Traffic looks clear: no incidents within about ${r.radius_miles} miles of ${r.place}.`+guQuip('calm');
+  const w=r.worst[0]; return `I see ${r.total} traffic incident${r.total>1 ? 's' : ''} within about ${r.radius_miles} miles of ${r.place}. The worst is ${w.severity!=='unknown' ? 'a '+w.severity+' ' : 'a '}${w.what}${w.road ? ' on '+w.road : ''}, ${w.miles_away} miles to the ${w.direction}${w.delay_minutes>=1 ? ', adding about '+sayDur(w.delay_minutes*60) : ''}. They're on the map.`;
+}
+function ttUI(){ const k=$('ttKey'), s=$('ttStat'); if (k) k.placeholder = TT.key ? 'KEY SAVED ····'+TT.key.slice(-4)+' (EMPTY + SAVE TO REMOVE)' : 'TOMTOM API KEY ↵'; if (s) s.textContent = TT.key ? (TT.st || 'KEY SAVED') : 'NO KEY: ROUTES AT NORMAL SPEEDS';
+  const o=$('ttOut'); if (o){ const h=Date.now()-TT.incT<45*60e3 && TT.inc.length ? TT.inc.slice(0, 15).map(x=>`<div>⚠ <b style="color:${x.mag>=3 ? '#ff2b4e' : x.mag===2 ? '#ff8c2e' : '#ffd84a'}">${esc(x.what.toUpperCase())}</b> ${esc(x.road)} · ${esc(uDist(x.d))} ${esc(compass(bearing(TT.incAt.lat, TT.incAt.lon, x.lat, x.lon)))}${x.delay ? ' · +'+x.delay+' MIN' : ''}${x.desc ? ' · '+esc(cut(x.desc, 80).toUpperCase()) : ''}</div>`).join('') : '';
+    if (o._h!==h){ o._h=h; o.innerHTML=h; } } }
+function ttSave(){ const v=$('ttKey').value.trim(); if (v && !/^[A-Za-z0-9_-]{16,80}$/.test(v)){ $('ttStat').textContent='THAT DOES NOT LOOK LIKE A KEY'; return; }
+  TT.key=v; TT.st=''; $('ttKey').value=''; lsS('aegis.ttKey', v); if (!v) try { localStorage.removeItem('aegis.ttKey'); } catch(e){} ttUI(); }
+$('ttSave') && ($('ttSave').onclick=ttSave); $('ttKey') && $('ttKey').addEventListener('keydown', e=>{ e.stopPropagation(); if (e.key==='Enter') ttSave(); });
+$('ttNow') && ($('ttNow').onclick=async()=>{ $('ttStat').textContent='CHECKING…'; const r=await guTraffic(); if (r.error){ TT.st=r.error.toUpperCase(); } ttUI(); });
+ttUI();
+
+// ---------- flight delays: the FAA's airport delay programs, by reason ----------
+const GU_WHY = [['weather', /\bWX\b|WX:|WEATHER|THUNDER|TSTM|STORM|WIND|SNOW|ICE|ICING|FOG|LOW CEIL|CEILING|VISIB|RAIN|DEICE|HURRICANE|TORNADO|HAIL/i], ['volume', /\bVOL\b|VOL:|VOLUME|DEMAND|COMPACT/i],
+  ['runway or construction', /RWY|RUNWAY|CONSTRUCTION|TWY|TAXIWAY|CONFIG/i], ['equipment or outage', /EQUIP|\bEQ\b|EQ:|OUTAGE|RADAR|\bILS\b|COMM|POWER|SYSTEM|TELCO/i], ['staffing', /STAFF/i],
+  ['security or emergency', /SECUR|BOMB|EVAC|\bVIP\b|EMERG|FIRE|ALERT|AIRSHOW|SPACE LAUNCH|LAUNCH/i]];
+const guWhy = s=>{ for (const [k, re] of GU_WHY) if (re.test(s)) return k; return 'other'; };
+var GU_APT = null;
+function guAptLL(code){ const c=String(code||'').toUpperCase(); const a=IW_APT.find(p=>p[0]===c); if (a) return { lat:a[1], lon:a[2] };
+  if (!GU_APT && typeof APS!=='undefined' && APS.grid){ GU_APT=new Map(); for (const cell of APS.grid.values()) for (const p of cell) if (/^K[A-Z0-9]{3}$/.test(p[0])) GU_APT.set(p[0].slice(1), { lat:p[1], lon:p[2], name:p[3] }); }
+  return GU_APT ? GU_APT.get(c) || null : null; }
+async function guDelays(i){
+  i=i||{}; if (!IW.faa || Date.now()-IW.faa.t>10*60e3){ try { await iwFaa(); } catch(e){ if (!IW.faa) return { error:'The FAA airport status feed did not answer.' }; } }
+  const H=LU.home, want=String(i.reason||'').toLowerCase(), apt=String(i.airport||'').toUpperCase().replace(/^K(?=[A-Z]{3}$)/, ''), nearMi=+i.within_miles_of_home||0;
+  let L=IW.faa.list.map(x=>{ const ll=guAptLL(x.apt); return { airport:x.apt, kind:x.k.toLowerCase(), reason_text:x.why.replace(/^!/, ''), reason:guWhy(x.why), detail:x.more, miles_from_home:H && ll ? Math.round(gcKm(H.lat, H.lon, ll.lat, ll.lon)*0.621371) : null }; });
+  const all=L.length;
+  if (want) L=L.filter(x=>x.reason.includes(want) || want.includes(x.reason.split(' ')[0]) || x.reason_text.toLowerCase().includes(want));
+  if (apt) L=L.filter(x=>x.airport===apt); if (nearMi) L=L.filter(x=>x.miles_from_home!=null && x.miles_from_home<=nearMi);
+  const by=(k)=>{ const o={}; for (const x of L) o[x[k]]=(o[x[k]]||0)+1; return o; };
+  return { source:`FAA National Airspace System status, ${Math.max(0, Math.round((Date.now()-IW.faa.t)/60e3))} min old`, airports_with_programs_nationwide:all, matching:L.length, by_reason:by('reason'), by_kind:by('kind'),
+    programs:L.sort((a, b)=>(a.miles_from_home??1e9)-(b.miles_from_home??1e9)).slice(0, 20),
+    note:'The FAA reports delay PROGRAMS per airport (ground stops, ground delay programs with an average delay, departure or arrival delays with a range, closures), not a count of individual delayed flights. Counting delayed flights needs a paid flight-data service, so never present these as flight counts.' };
+}
+function guDelaySay(r, q){
+  if (r.error) return r.error; const want=Object.keys(r.by_reason).length===1 && r.matching<r.airports_with_programs_nationwide ? Object.keys(r.by_reason)[0] : '';
+  if (!r.matching) return r.airports_with_programs_nationwide ? `No FAA delay programs match that right now. ${r.airports_with_programs_nationwide} other airport${r.airports_with_programs_nationwide>1 ? 's have' : ' has'} some.` : 'The FAA shows no airport delays anywhere in the country right now.'+guQuip('calm');
+  const reasons=Object.entries(r.by_reason).sort((a, b)=>b[1]-a[1]).map(([k, n])=>`${n} for ${k}`).join(', ');
+  const top=r.programs.slice(0, 3).map(x=>`${x.airport}, ${x.kind}${x.detail ? ' '+x.detail.replace(/^AVG\s*/i, 'averaging ').replace(/^(UNTIL|REOPENS)\b/, w=>w.toLowerCase()) : ''}`).join('; ');
+  return `The FAA has delays at ${r.matching} airport${r.matching>1 ? 's' : ''}${want ? ' because of '+want : ''}${!want && reasons ? ': '+reasons : ''}. ${top ? (r.programs[0].miles_from_home!=null ? 'Closest to you: ' : 'They include ')+top+'.' : ''} The FAA reports airports, not individual flights, so I can't count delayed flights.`;
+}
+
+// ---------- webcams in a city, with a camera wall (Windy) ----------
+async function guCams(place, liveOnly){
+  if (!CAM.key) return { error:'Webcams need a free Windy key, in the Intel tab under Webcams.' };
+  const P=await guWhere(place); if (P.error) return P;
+  let d; try { d=await getJx(`https://api.windy.com/webcams/api/v3/webcams?nearby=${P.lat.toFixed(3)},${P.lon.toFixed(3)},20&limit=50&lang=en&include=location,images,urls,player`, 20, { 'x-windy-api-key':CAM.key }); }
+  catch(e){ return { error:/40[13]/.test(String(e && e.message)) ? 'Windy refused the webcam key.' : 'Windy webcams did not answer.' }; }
+  const ok=u=>typeof u==='string' && /^https:\/\//.test(u) ? u : null;
+  const all=(d.webcams||[]).filter(w=>w.location).map(w=>{ const pl=w.player||{}; return { id:w.webcamId, raw:String(w.title||''), title:String(w.title||'WEBCAM').toUpperCase(), lat:+w.location.latitude, lon:+w.location.longitude,
+    city:String(w.location.city||'').toUpperCase(), country:String(w.location.country||'').toUpperCase(), img:ok(((w.images||{}).current||{}).preview), page:ok((w.urls||{}).detail), live:ok(pl.live), player:ok(pl.live) || ok(pl.day) }; }).filter(w=>isFinite(w.lat));
+  const live=all.filter(w=>w.live), show=liveOnly && live.length ? live : all;
+  CAM.list=show; CAM.focus={ name:guShort(P.name), live:!!liveOnly, t:Date.now(), all:all.length, nLive:live.length }; CAM.st=`${show.length} IN ${cut(guShort(P.name), 30).toUpperCase()} (GUIDO)`;
+  if (!state.intel.cams) guLayer('webcams', true); flyTo(P.lat, P.lon, 0.012); guWall(show);
+  trCams(show).then(()=>guWall(show)).catch(()=>{});
+  return { place:guShort(P.name), webcams_found:all.length, with_live_video:live.length, showing:show.length, live_only:!!liveOnly, cameras:show.slice(0, 8).map(w=>({ name:w.title.toLowerCase(), live_video:!!w.live })),
+    note:liveOnly && !live.length && all.length ? 'None of them streams live video: they are still pictures that refresh every few minutes, so all are shown.' : 'Shown on the map and in a camera wall at the top of the screen.' };
+}
+function guCamSay(r){ if (r.error) return r.error; if (!r.webcams_found) return `I couldn't find any public webcams within about 12 miles of ${r.place}.`;
+  return r.live_only ? (r.with_live_video ? `There ${r.with_live_video===1 ? 'is one camera' : 'are '+r.with_live_video+' cameras'} with live video in ${r.place}. They're on the camera wall: press live to watch.` : `None of the ${r.webcams_found} webcams in ${r.place} streams live video. They're still pictures that refresh every few minutes, so I've put them all on the wall.`)
+    : `I found ${r.webcams_found} webcam${r.webcams_found>1 ? 's' : ''} in ${r.place}${r.with_live_video ? ', '+r.with_live_video+' with live video' : ''}. They're on the camera wall.`; }
+function guWall(list){
+  const box=$('guWall'), g=$('guWallG'); if (!box || !g) return; const F=CAM.focus||{};
+  $('guWallT').textContent=`◉ ${F.live && F.nLive ? 'LIVE ' : ''}CAMERAS · ${String(F.name||'').toUpperCase()} · ${list.length}${F.all>list.length ? ' OF '+F.all : ''}`;
+  g.innerHTML=list.length ? list.slice(0, 24).map((w, k)=>`<div class="guCam">${w.img ? `<img src="${esc(w.img)}" alt="" loading="lazy" data-gc="${k}">` : '<div class="guNo">NO PICTURE</div>'}
+    <div class="guCt">${w.live ? '<b class="guLive">● LIVE</b> ' : ''}${esc(cut(w.title, 60))}</div><div class="guCl">${w.player ? `<a href="${esc(w.player)}" target="_blank" rel="noopener noreferrer">${w.live ? '▶ WATCH LIVE' : '▶ TODAY\'S TIMELAPSE'}</a>` : ''}${w.page ? ` <a href="${esc(w.page)}" target="_blank" rel="noopener noreferrer">WINDY ↗</a>` : ''}</div></div>`).join('') : '<div class="guNote">NO WEBCAMS HERE.</div>';
+  g.querySelectorAll('img[data-gc]').forEach(im=>im.onclick=()=>{ const w=list[+im.dataset.gc]; if (w) flyTo(w.lat, w.lon, 0.003); });
+  box.hidden=false;
+}
+$('guWallX') && ($('guWallX').onclick=()=>{ $('guWall').hidden=true; CAM.focus=null; CAM.at=''; CAM.t=0; });
+
+// ---------- aircraft near a place, with closest approach worked out ----------
+async function guAirNear(i){
+  i=i||{}; const P=i.place ? await guWhere(i.place) : LU.home ? { lat:LU.home.lat, lon:LU.home.lon, name:'home', home:true } : { error:'Home is not set yet.' }; if (P.error) return P;
+  if (!liveAir) return { error:'Live aircraft need the installed desktop app.' };
+  const R=clamp(+i.radius_miles || 25, 1, 200)/0.621371, f=String(i.filter||'').toLowerCase(), cl=Math.cos(P.lat*DEG);
+  const L=[]; for (const o of airs){ if (!o.live || o.lat==null || o.replay) continue; const d=gcKm(P.lat, P.lon, o.lat, o.lon); if (d>R) continue;
+    const heli=/heli|rotor|EC1|EC3|AS3|R44|R22|B06|B407|S76|A109|H60|UH/i.test((o.desc||'')+' '+(o.type||'')); if (f==='helicopters' && !heli) continue; if (f==='military' && !o.mil) continue; if (f==='airborne' && o.ground) continue;
+    const px=(o.lon-P.lon)*111.32*cl, py=(o.lat-P.lat)*110.57, spd=(o.gs||0)*1.852/60, hd=(o.track ?? o.hdg ?? 0)*DEG, vx=Math.sin(hd)*spd, vy=Math.cos(hd)*spd, vv=vx*vx+vy*vy;
+    const tca=vv>1e-6 ? -(px*vx+py*vy)/vv : 0, cpa=tca>0 ? Math.hypot(px+vx*tca, py+vy*tca) : d, r=o.routeInfo;
+    L.push({ callsign:String(o.name||'').trim(), type:o.desc || o.type || '', helicopter:heli, military:!!o.mil, on_ground:!!o.ground, altitude_ft:Math.round((o.altFt||0)/100)*100, speed_kt:Math.round(o.gs||0), heading:Math.round(o.track ?? o.hdg ?? 0),
+      vertical_fpm:Math.round(o.vr||0), miles_away:+(d*0.621371).toFixed(1), direction_from_place:guCompass(bearing(P.lat, P.lon, o.lat, o.lon)),
+      closest_approach_miles:+(cpa*0.621371).toFixed(1), minutes_to_closest:tca>0 ? +tca.toFixed(1) : 0, from:r ? r.origin.municipality || r.origin.name : null, to:r ? r.dest.municipality || r.dest.name : null, emergency:acEmerg(o) ? o.squawk || 'yes' : null }); }
+  L.sort((a, b)=>a.miles_away-b.miles_away);
+  const band=x=>x.on_ground ? 'on the ground' : x.altitude_ft<5000 ? 'below 5,000 ft' : x.altitude_ft<18000 ? '5,000 to 18,000 ft' : 'above 18,000 ft', bands={}; for (const x of L) bands[band(x)]=(bands[band(x)]||0)+1;
+  return { place:P.home ? 'home' : guShort(P.name), radius_miles:Math.round(R*0.621371), total:L.length, by_altitude:bands, military:L.filter(x=>x.military).length, helicopters:L.filter(x=>x.helicopter).length,
+    climbing:L.filter(x=>x.vertical_fpm>300).length, descending:L.filter(x=>x.vertical_fpm<-300).length, aircraft:L.slice(0, 30),
+    note:'closest_approach assumes each aircraft holds its present speed and heading (straight line); minutes_to_closest 0 means it is already moving away.' };
+}
+
+// ---------- Guido's extra tools for Claude ----------
+const GU_TOOLS2 = [
+  { name:'calculate', description:'Exact arithmetic. Use it for EVERY calculation, conversion, rate or what-if sum rather than working numbers out yourself. Operators + - * / ^ ( ), x% (= x/100), n!; functions sqrt cbrt abs round(x,d) floor ceil min max pow hypot ln log10 log2 exp sin cos tan (radians) sind cosd tand (degrees) asin acos atan atan2 deg rad; constants pi e.',
+    inputSchema:{ type:'object', properties:{ expression:{ type:'string' } }, required:['expression'] }, execute:i=>guCalc(i && i.expression) },
+  { name:'plan_drive', description:'Fastest driving route between two places, drawn on the map, with up to two alternatives. With the user\'s TomTom key it uses live traffic and returns the traffic delay and slowdowns; otherwise normal-traffic times from OpenStreetMap. destination and origin can be a saved place name ("work"), "home", an address or a place. origin defaults to home.',
+    inputSchema:{ type:'object', properties:{ destination:{ type:'string' }, origin:{ type:'string' } }, required:['destination'] }, execute:i=>guRoute(i.destination, i.origin) },
+  { name:'traffic_near', description:'Live traffic incidents (crashes, jams, closures, road works) around home or a named place, needs the user\'s TomTom key. Optional radius_miles (default 15, max 30). Drawn on the map.',
+    inputSchema:{ type:'object', properties:{ place:{ type:'string' }, radius_miles:{ type:'number' } } }, execute:i=>guTraffic(i && i.place, i && i.radius_miles) },
+  { name:'get_flight_delays', description:'US airport delays from the FAA right now: ground stops, ground delay programs, departure/arrival delays and closures, each with its reason grouped as weather, volume, runway or construction, equipment or outage, staffing, security or emergency, other. Optional filters: reason, airport (3-letter code), within_miles_of_home. These are airport programs, not counts of delayed flights.',
+    inputSchema:{ type:'object', properties:{ reason:{ type:'string' }, airport:{ type:'string' }, within_miles_of_home:{ type:'number' } } }, execute:i=>guDelays(i) },
+  { name:'show_webcams', description:'Finds public webcams in a city or place (Windy), shows only them on the map and opens a camera wall with pictures and live-video links. live_only true keeps just cameras with live video streams.',
+    inputSchema:{ type:'object', properties:{ place:{ type:'string' }, live_only:{ type:'boolean' } }, required:['place'] }, execute:i=>guCams(i.place, !!i.live_only) },
+  { name:'aircraft_near', description:'Live aircraft around home or a named place, for analysis and what-ifs: callsign, type, altitude, speed, heading, climb rate, distance and direction, route, emergency, and each one\'s closest approach (miles and minutes) if it holds course. Counts by altitude band too. Optional radius_miles (default 25), filter: helicopters, military or airborne.',
+    inputSchema:{ type:'object', properties:{ place:{ type:'string' }, radius_miles:{ type:'number' }, filter:{ type:'string' } } }, execute:i=>guAirNear(i) },
+  { name:'distance_between', description:'Straight-line (great-circle) distance and compass direction between two places (saved names, "home", addresses or places).',
+    inputSchema:{ type:'object', properties:{ from:{ type:'string' }, to:{ type:'string' } }, required:['from', 'to'] },
+    execute:async i=>{ const A=await guWhere(i.from); if (A.error) return A; const B=await guWhere(i.to); if (B.error) return B; const k=gcKm(A.lat, A.lon, B.lat, B.lon);
+      return { from:guShort(A.name), to:guShort(B.label||B.name), km:+k.toFixed(1), miles:+(k*0.621371).toFixed(1), direction:guCompass(bearing(A.lat, A.lon, B.lat, B.lon)), note:'straight line, not by road' }; } },
+  { name:'remember', description:'Saves a lasting fact the user told you about themselves or how they like things (e.g. "works night shifts", "likes short answers", "the dog is called Max"), on their computer. Do not save passwords, card numbers or other secrets.',
+    inputSchema:{ type:'object', properties:{ fact:{ type:'string' } }, required:['fact'] }, execute:i=>/\b(password|passcode|pin|ssn|social security|credit card|card number|cvv)\b/i.test(String(i && i.fact)) ? { ok:false, note:'NOT SAVED: LOOKS LIKE A SECRET' } : gmRemember(i && i.fact) },
+  { name:'remember_place', description:'Saves a named place for the user (e.g. name "work", address "1200 Main St, Columbia SC") so later they can say "drive to work".',
+    inputSchema:{ type:'object', properties:{ name:{ type:'string' }, address:{ type:'string' } }, required:['name', 'address'] }, execute:i=>gmPlace(i.name, i.address) },
+  { name:'forget', description:'Forgets saved facts or places matching the words given, or everything when what is "everything".',
+    inputSchema:{ type:'object', properties:{ what:{ type:'string' } }, required:['what'] }, execute:i=>gmForget(i && i.what) },
+  { name:'clear_route', description:'Removes Guido\'s route and traffic marks from the map.', inputSchema:AI_NO, execute:()=>{ GROUTE.r=null; TT.incT=0; guRouteUI(); return { ok:true }; } },
+];
+// at most 16 tools per request: Guido's essentials, then what the question is about, then AEGIS's analyst tools
+function guTools(q){
+  const t=String(q||'').toLowerCase(), all=[...GU_TOOLS, ...GU_TOOLS2], by=n=>all.find(x=>x.name===n) || AI_TOOLS.find(x=>x.name===n);
+  const rel=[['plan_drive', /drive|route|directions|get to|fastest|quickest|commute|how long|eta|road|take me to|way to/], ['traffic_near', /traffic|road|accident|crash|wreck|congest|jam|commute|highway|interstate|\bi-?\d/],
+    ['get_flight_delays', /delay|ground stop|late|cancel|airport|faa|on time/], ['show_webcams', /cam|camera|live view|stream|watch/], ['aircraft_near', /plane|aircraft|flight|jet|helicopter|traffic|overhead|flying|sky|air|closest|approach/],
+    ['select_aircraft', /plane|aircraft|flight|jet|helicopter|callsign|follow|select/], ['distance_between', /distance|far|miles|km|kilomet|between/], ['start_home_tour', /tour|show me around/],
+    ['play_scanner_call', /scanner|radio|call|police|sheriff|fire|dispatch/], ['get_home_briefing', /home|house|brief|around|near me|local|weather|storm|safe/], ['listen_for_drones', /drone/],
+    ['remember_place', /remember|save|my |is at|lives|work|office|school/], ['forget', /forget|delete|erase|remove/], ['clear_route', /clear|remove|hide|route/], ['fly_home', /home/]];
+  const out=['calculate', 'remember', 'goto_location', 'open_tab', 'set_map_layer'].map(by).filter(Boolean);
+  for (const [n, re] of rel) if (re.test(t)){ const x=by(n); if (x && !out.includes(x)) out.push(x); }
+  for (const x of aiPick(q)){ if (out.length>=16) break; if (!out.some(y=>y.name===x.name)) out.push(x); }
+  return out.slice(0, 16);
+}
+
+// ---------- quick answers for the new skills (no Claude needed) ----------
+function guLocal2(q){
+  const raw=String(q||'').trim().replace(/^(hey|hi|ok|okay|hello)?[ ,]*guido[ ,.!]*/i, '').trim(), t=raw.toLowerCase().replace(/[?!.]+$/, '');
+  let m;
+  if ((m=/^(?:please )?(?:remember|note|don't forget)(?: that)? (.{3,200})$/i.exec(raw))) return async()=>{ const r=gmRemember(m[1].replace(/[.!]+$/, '')); guSay(r.ok ? 'Got it. I will remember that.'+guQuip('noted') : 'I did not catch what to remember.'); };
+  if (/^what do you (remember|know)( about me)?$|^what have you (learned|learnt)( about me)?$/.test(t)) return ()=>{ const F=GMEM.facts.slice(-6).map(f=>f.text), P=Object.keys(GMEM.places);
+    guSay(F.length || P.length ? `${F.length ? 'You told me: '+F.join('. ')+'.' : ''}${P.length ? ' Saved places: '+P.join(', ')+'.' : ''}` : 'Nothing yet. Tell me things worth remembering, like where you work, and I will.'); };
+  if ((m=/^forget (.+)$/.exec(t))) return ()=>{ const r=gmForget(m[1]); guSay(r.all ? 'Done. I have forgotten everything you told me.' : r.forgot ? `Forgotten.` : 'I did not have anything like that saved.'); };
+  if (/^(clear|remove|hide|delete) (the |that )?(route|directions|traffic)$/.test(t)) return ()=>{ GROUTE.r=null; TT.incT=0; guRouteUI(); guSay('Cleared.'); };
+  if ((m=/^(?:what(?:'s| is)|calculate|compute|work out|how much is)\s+([-+\d.(][\d\s.,+\-*/^()%x×÷!]*\d[\d\s.,+\-*/^()%x×÷!)]*)$/.exec(t))){ const r=guCalc(m[1]); if (!r.error) return ()=>guSay(`That's ${guNum(r.result)}.`); }
+  if ((m=/(?:(?:fastest|quickest|best|shortest) (?:route|way)|\broute|\bdirections|\bdrive)(?: to get)? to (.+?)(?: from (.+))?$/.exec(t)) || (m=/how long (?:will it |does it |would it )?(?:take )?(?:me )?to (?:drive|get) to (.+?)(?: from (.+))?$/.exec(t)) || (m=/^(?:drive me|navigate) to (.+?)(?: from (.+))?$/.exec(t))){
+    const dest=m[1].replace(/\b(right now|now|today|with traffic|please|in traffic)\b/g, '').trim(), org=m[2] ? m[2].replace(/\b(right now|now|today|please)\b/g, '').trim() : '';
+    if (dest) return async()=>{ GUIDO.busy=true; guSet('thinking'); const r=await guRoute(dest, org || undefined); GUIDO.busy=false; if (r.error && /^No place matching/.test(r.error) && await aiS()) return guClaude(q); await guSay(guRouteSay(r)+(r.error ? '' : guQuip('route'))); }; }
+  if (/\btraffic\b/.test(t) && !/\bair traffic\b/.test(t) && /\b(near|around|by|on|my|home|house|here|local|me|commute|how'?s|what'?s|any|is there|check)\b/.test(t)){
+    const pm=/\btraffic (?:near|around|in|at) (?!me\b|home\b|here\b|my house\b|the house\b)(.+)$/.exec(t);
+    return async()=>{ GUIDO.busy=true; guSet('thinking'); const r=await guTraffic(pm ? pm[1] : undefined); GUIDO.busy=false; await guSay(guTrafficSay(r)); }; }
+  if (/\b(delay|delays|delayed|ground stops?|ground delay)\b/.test(t) && /\b(flights?|airports?|planes?|faa|air|ground)\b/.test(t)){
+    const why=(GU_WHY.find(([k])=>t.includes(k.split(' ')[0])) || [])[0] || (/\b(storm|thunder|snow|fog|wind|rain|ice)\b/.test(t) ? 'weather' : ''), am=/\b(?:at|in|for) ([a-z]{3})\b(?! of)/.exec(t);
+    const apt=am && guAptLL(am[1]) ? am[1] : '', nearMe=/\b(near|around|close to) (me|home|here|us)\b|\bnearby\b|\blocal\b/.test(t);
+    return async()=>{ GUIDO.busy=true; guSet('thinking'); const r=await guDelays({ reason:why, airport:apt, within_miles_of_home:nearMe ? 250 : 0 }); GUIDO.busy=false; await guSay(guDelaySay(r, t)); }; }
+  if ((m=/\b(?:web ?cams?|cameras?|cams?|live views?)\b.*?\b(?:in|at|of|around|near|for) (.+)$/.exec(t))){
+    const place=m[1].replace(/\b(please|right now|now)\b/g, '').trim(), live=/\blive\b/.test(t);
+    if (place && !/^(me|home|here|my house)$/.test(place)) return async()=>{ GUIDO.busy=true; guSet('thinking'); const r=await guCams(place, live); GUIDO.busy=false; await guSay(guCamSay(r)); }; }
+  return null;
+}
+
+gmUI(); guRouteUI();
+
 $('guBack') && ($('guBack').onclick=()=>{ GUIDO.on=!GUIDO.on; GUIDO.min=false; lsS('aegis.guOn', GUIDO.on ? '1' : '0'); lsS('aegis.guMin', '0'); guUI(); if (GUIDO.on) guAvatar(); });
 
 /* ==================== CHANGELOG: a short, in-app "what's new" panel ====================
@@ -12012,6 +12407,7 @@ $('guBack') && ($('guBack').onclick=()=>{ GUIDO.on=!GUIDO.on; GUIDO.min=false; l
    group to the top of CHANGELOG the next time something ships. */
 const CHANGELOG = [
   { date:'2026-12-16', items:[
+    'Guido can now plan the fastest drive (live traffic with a free TomTom key), report traffic near you, FAA flight delays by reason, show only the live webcams in a city, do exact sums and what-ifs, remember what you tell him, and be friendly, dry or sarcastic. He leaves a jet plume when the view flies.',
     `GUIDO, YOUR VOICE GUIDE (bottom left): a 3D robot you talk to. Hold G (or the button) and speak, or switch on "Hey Guido" to talk hands-free; it is heard on your Mac with whisper.cpp, nothing sent anywhere. Say "take me on a tour of my house" and he flies the camera around home and narrates the weather, aircraft, local reports, your scanner, drones, tonight's sky and the nearest airport. He also answers "what's flying overhead", "any storms coming", "play the last sheriff call", "read my weekly report", and anything else through Claude with AEGIS's live data and controls (fly anywhere, open panels, switch layers, select aircraft). Voices: four Claude voices or any voice on your computer, at 0.7–1.5× speed (⚙ on his panel).`,
     `SECURITY HARDENING: every text field arriving in an aircraft feed (callsign, type, registration, squawk, emergency status) is now cleaned before use, and the alert pop-up, hover label and selected-aircraft label escape it too, so a tampered feed (for example a spoofed aircraft.json on your home network) cannot inject anything into the page. The drone helper runs in Python's isolated mode with no script file, and transcription scratch files live in a folder only you can read.`,
     `MY OWN RECEIVER (AIR tab): plug a spare RTL-SDR and a 1090 MHz antenna into the Mac, install dump1090 (brew install dump1090-fa) and AEGIS starts it and reads its aircraft straight away: every aircraft near home, about a second old, including low helicopters the internet feeds miss. They replace the internet feed wherever yours is fresher and show as "YOUR OWN RECEIVER". Also reads any decoder's aircraft.json (PiAware, readsb, a Raspberry Pi).`,
