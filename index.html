@@ -510,6 +510,7 @@ setTimeout(()=>{ if (!window.__aegisStarted){ const l=document.getElementById('b
       <div class="tog" data-d="crt">CRT [C]</div><div class="tog on" data-d="radar">SWEEP [R]</div>
       <div class="tog on" data-d="rotate">AUTO-ORBIT</div><div class="tog on" data-d="audio">AUDIO</div>
       <button id="guBack" type="button" title="Show or hide Guido, the talking voice guide">GUIDO VOICE GUIDE</button>
+      <button id="wxSmB" type="button" title="Close-up US radar: SHARP shows the radar's own 1 km squares crisply; SMOOTH softens them">RADAR CLOSE-UP: SHARP</button>
       <div class="tog on" data-d="paths">TRACK PATHS</div><div class="tog on" data-d="flags">FLAGS (ZOOMED)</div><div class="tog on" data-d="declutter" title="Hides labels that would sit on top of another one; the label kept shows +N for the ones hidden. Zoom in to split them apart">DECLUTTER LABELS</div>
       <div class="tog" data-d="perf" title="Caps render resolution, slows satellite updates further, and hides commercial satellites to reduce load on slower computers">PERFORMANCE MODE</div>
     </div><div class="warp" id="unitsW" style="margin-top:6px"></div></div>
@@ -828,14 +829,27 @@ function deskSpawn(args){
     if (desk.run < 8) go(); else desk.q.push(go);
   });
 }
+// a site that keeps failing (no connection, refused, rate-limited, server errors) is left alone for a while: 1 min after 4 failures in a row, doubling to 30 min
+const DESK_BRK = new Map();
+function deskWhy(code, status, err){
+  if (code===0) return status===403 ? 'HTTP 403 · REFUSED' : status===429 ? 'HTTP 429 · TOO MANY REQUESTS' : status===404 ? 'HTTP 404 · NOT FOUND' : status>=500 ? 'HTTP '+status+' · SITE ERROR' : status ? 'HTTP '+status : 'NO STATUS';
+  const m=/curl: \((\d+)\)\s*([^\n]*)/.exec(String(err||'')), n=m ? +m[1] : 0;
+  const k={ 5:'PROXY NAME NOT FOUND', 6:'NAME NOT FOUND (DNS)', 7:'COULD NOT CONNECT', 28:'TIMED OUT', 35:'SECURE CONNECTION FAILED', 52:'EMPTY REPLY', 56:'CONNECTION DROPPED', 60:'CERTIFICATE NOT TRUSTED', 92:'CONNECTION DROPPED' }[n];
+  return code===-2 ? 'TIMED OUT' : code===-1 ? 'CURL DID NOT START' : k ? `CURL ${n} · ${k}` : m ? `CURL ${n} · ${String(m[2]).toUpperCase().slice(0, 60)}` : 'CURL EXIT '+code;
+}
 async function deskText(url, timeout=30, headers={}){
+  const host=String(url).split('/')[2]||'?', brk=DESK_BRK.get(host);
+  if (brk && brk.until>Date.now()){ try { const x=(self.DQNET ||= {})[host]; if (x) x.skip=(x.skip||0)+1; } catch(_){} return { ok:false, status:0, body:'', err:'PAUSED: THIS SITE KEPT FAILING' }; }
   const args = ['-s','-S','-L','--compressed','--max-time',String(timeout),'-A',DESK_UA,'-w','\n__AEGIS_STATUS__%{http_code}'];
   for (const k in headers) args.push('-H', k+': '+headers[k]);
   args.push(url);
   const t0 = performance.now(), r = await deskSpawn(args), m = r.out.lastIndexOf('\n__AEGIS_STATUS__');
   const status = m>=0 ? +r.out.slice(m+17) || 0 : 0;   // the marker is 17 characters
-  dqNet(url, performance.now()-t0, r.code===0 && status>=200 && status<300);
-  return { ok: r.code===0 && status>=200 && status<300, status, body: m>=0 ? r.out.slice(0,m) : r.out, err: r.err };
+  const good=r.code===0 && status>=200 && status<300, why=good ? '' : deskWhy(r.code, status, r.err);
+  dqNet(url, performance.now()-t0, good, why);
+  if (good) DESK_BRK.delete(host);
+  else if (r.code!==0 || status===403 || status===429 || status>=500){ const b=DESK_BRK.get(host) || { fails:0, until:0 }; b.fails++; if (b.fails>=4) b.until=Date.now()+Math.min(30*60e3, 60e3*2**(b.fails-4)); DESK_BRK.set(host, b); }
+  return { ok:good, status, body: m>=0 ? r.out.slice(0,m) : r.out, err: r.err };
 }
 async function deskJSON(url, timeout=30, headers){ const r = await deskText(url, timeout, headers);
   if (!r.ok) throw new Error(r.status ? 'HTTP '+r.status : (r.err||'NO RESPONSE').trim().slice(0,90)); return JSON.parse(r.body); }
@@ -5039,7 +5053,7 @@ async function wxLoad(){
 function wxLabel(){
   const el=$('wxLbl'); if (!el) return; const on=!!state.layers.wxradar; el.hidden=!on; if (!on) return;
   const n=WX.frames.filter(f=>f.tex).length;
-  const sharp = WXR && WXR.on ? (WXR.us ? (WXR.usTex ? ` · CLOSE-UP: NWS NEXRAD (IOWA MESONET) ${agoShort(WXR.usT)}, LATEST PICTURE, NOT ANIMATED · DETAIL ABOUT 1 KM: CLOSER IN, THE RADAR CANNOT SHOW MORE, SO ITS SQUARES ARE SMOOTHED` : ' · LOADING US CLOSE-UP RADAR…') : WXR.tex.has(WX.cur) ? ` · DETAIL ${WXR.tex.size}/${WX.frames.length}` : ' · LOADING DETAIL…') : '';
+  const sharp = WXR && WXR.on ? (WXR.us ? (WXR.usTex ? ` · CLOSE-UP: NWS NEXRAD (IOWA MESONET) ${agoShort(WXR.usT)}, LATEST PICTURE, NOT ANIMATED · DETAIL ABOUT 1 KM: CLOSER IN, THE RADAR CANNOT SHOW MORE${WXSM.on ? ', SO ITS SQUARES ARE SMOOTHED' : ''}` : ' · LOADING US CLOSE-UP RADAR…') : WXR.tex.has(WX.cur) ? ` · DETAIL ${WXR.tex.size}/${WX.frames.length}` : ' · LOADING DETAIL…') : '';
   const t = n ? `☂ WEATHER RADAR ${WX.cur ? utcTxt(WX.cur*1000)+' · '+agoShort(WX.cur*1000) : ''} · RAINVIEWER${n<WX.frames.length ? ` · LOADING ${n}/${WX.frames.length}` : ''}${sharp}` : '☂ LOADING WEATHER RADAR…';
   if (el.textContent!==t) el.textContent=t;
 }
@@ -5083,9 +5097,10 @@ async function wxPatchTex(path, z, x0, y0, n, urlOf, blur){
 const WX_US = { box:[23.5, 50.5, -126, -65.5], zMax:10, every:300e3,
   url:(z, x, y)=>`https://mesonet.agron.iastate.edu/cache/tile.py/1.0.0/nexrad-n0q-900913/${z}/${x}/${y}.png?_=${Math.floor(Date.now()/300e3)}` };
 const wxInUS = (lat, lon)=>lat>=WX_US.box[0] && lat<=WX_US.box[1] && lon>=WX_US.box[2] && lon<=WX_US.box[3];
+var WXSM = { on:(()=>{ try { return localStorage.getItem('aegis.wxSmooth')==='1'; } catch(e){ return false; } })() };
 async function wxUsLoad(gen){
   WXR.busy=true;
-  try { const t=await wxPatchTex('', WXR.z, WXR.x0, WXR.y0, WXR.n, WX_US.url, WXR.z>=10 ? 4 : WXR.z>=9 ? 2.5 : WXR.z>=8 ? 1.2 : 0);
+  try { const t=await wxPatchTex('', WXR.z, WXR.x0, WXR.y0, WXR.n, WX_US.url, !WXSM.on ? 0 : WXR.z>=10 ? 4 : WXR.z>=9 ? 2.5 : WXR.z>=8 ? 1.2 : 0);
     if (gen!==WXR.gen){ t.dispose(); }
     else if (!t.got){ t.dispose(); WXR.usFail=Date.now(); WXR.z=-1; console.warn('US radar tiles did not load: back to RainViewer for 10 min'); }   // z=-1 forces a rebuild from RainViewer
     else { if (WXR.usTex) WXR.usTex.dispose(); WXR.usTex=t; WXR.usT=Date.now(); WXR.usFail=0; wxSync(); wxLabel(); }
@@ -8166,7 +8181,10 @@ async function linkCheck(){
 }
 function lkHTML(){
   const net=Object.entries(self.DQNET||{}).sort((a,b)=>(b[1].fail/b[1].n)-(a[1].fail/a[1].n));
-  const feeds = net.length ? `<table class="iwT"><tr><th>SITE</th><th>ASKED</th><th>FAILED</th></tr>${net.slice(0,60).map(([h,x])=>`<tr><td>${esc(h)}</td><td>${x.n}</td><td style="color:${!x.fail ? '#7dffb0' : x.fail===x.n ? '#ff5a5a' : '#ffd84a'}">${x.fail}${x.fail===x.n ? ' · ALL' : ''}</td></tr>`).join('')}</table>` : '<div style="color:#4f8a68">NOTHING FETCHED YET THIS SESSION.</div>';
+  const brkTxt = h=>{ const b=typeof DESK_BRK!=='undefined' && DESK_BRK.get(h); return b && b.until>Date.now() ? ` · PAUSED ${Math.ceil((b.until-Date.now())/60e3)} MIN` : ''; };
+  const whyTxt = x=>x.whys ? Object.entries(x.whys).sort((a,b)=>b[1]-a[1]).slice(0,2).map(([k,n])=>`${esc(k)}${Object.keys(x.whys).length>1 ? ' ×'+n : ''}`).join('<br>') : '';
+  const feeds = net.length ? `<table class="iwT"><tr><th>SITE</th><th>ASKED</th><th>FAILED</th><th>WHY</th></tr>${net.slice(0,60).map(([h,x])=>`<tr><td>${esc(h)}</td><td>${x.n}</td><td style="color:${!x.fail ? '#7dffb0' : x.fail===x.n ? '#ff5a5a' : '#ffd84a'}">${x.fail}${x.fail===x.n ? ' · ALL' : ''}</td><td style="color:#c9d8cf;font-size:.85em">${whyTxt(x)}${brkTxt(h)}${x.skip ? `<br>${x.skip} SKIPPED WHILE PAUSED` : ''}</td></tr>`).join('')}</table>`
+    + `<div class="catN">WHY = THE COMMONEST FAILURE FOR THAT SITE. 403 = THE SITE REFUSED (OFTEN IT BLOCKS VPN OR DATA-CENTRE ADDRESSES); 429 = ASKED TOO OFTEN; DNS / COULD NOT CONNECT / TIMED OUT = THE NETWORK, A VPN, A FIREWALL OR AN AD BLOCKER STOPPED IT. A SITE THAT FAILS 4 TIMES IN A ROW IS PAUSED (1 MIN, DOUBLING TO 30) SO AEGIS STOPS HAMMERING IT.</div>` : '<div style="color:#4f8a68">NOTHING FETCHED YET THIS SESSION.</div>';
   const bad=LK.res.filter(r=>lkClass(r.c)[0]!=='OK'), ok=LK.res.length-bad.length;
   const lk = LK.busy ? `<div style="color:#ffd84a">CHECKING… ${LK.done} DONE</div>`
     : LK.res.length ? `<div><b style="color:#7dffb0">${ok} OK</b> · <b style="color:${bad.length ? '#ffb347' : '#7dffb0'}">${bad.length} TO LOOK AT</b> · CHECKED ${utcTxt(LK.t)}</div>`
@@ -9183,7 +9201,7 @@ function dqMStat(cls, age, W){   // measured on-screen error for one feed (last 
   return out;
 }
 function dqOwn(o){ const E=o.dqE||[]; if (E.length<2) return null; return { n:E.length, p50:dqMed(E.map(x=>x[0])), max:Math.max(...E.map(x=>x[0])) }; }
-function dqNet(url, ms, ok){ try { const h=String(url).split('/')[2]||'?', N=(self.DQNET ||= {}), x=(N[h] ||= { n:0, fail:0, ms:[] }); x.n++; if (!ok) x.fail++; else { x.ms.push(ms); if (x.ms.length>60) x.ms.shift(); } x.t=Date.now(); } catch(_){} }
+function dqNet(url, ms, ok, why){ try { const h=String(url).split('/')[2]||'?', N=(self.DQNET ||= {}), x=(N[h] ||= { n:0, fail:0, ms:[] }); x.n++; if (!ok){ x.fail++; if (why){ x.why=why; (x.whys ||= {})[why]=(x.whys[why]||0)+1; } } else { x.ms.push(ms); if (x.ms.length>60) x.ms.shift(); } x.t=Date.now(); } catch(_){} }
 function dqNetFor(h){ const x=(self.DQNET||{})[h]; return x && x.ms.length ? { p50:dqMed(x.ms), p95:dqPct(x.ms, 0.95), n:x.n, fail:x.fail } : null; }
 function dqClockSample(t0, t1, srv){ try { if (!(srv>1e12)) return; const C=(self.DQCLK ||= []); C.push({ off:(t0+t1)/2-srv, rtt:t1-t0, t:t1 }); if (C.length>40) C.shift(); } catch(_){} }
 function dqClock(){   // NTP-style: the reply with the shortest round trip gives the tightest bound
@@ -12399,6 +12417,8 @@ function guLocal2(q){
 
 gmUI(); guRouteUI();
 
+{ const b=$('wxSmB'), ui=()=>{ if (b) b.textContent = WXSM.on ? 'RADAR CLOSE-UP: SMOOTH' : 'RADAR CLOSE-UP: SHARP'; }; ui();
+  b && (b.onclick=()=>{ WXSM.on=!WXSM.on; try { localStorage.setItem('aegis.wxSmooth', WXSM.on ? '1' : '0'); } catch(e){} ui(); if (typeof WXR!=='undefined' && WXR) WXR.z=-1; }); }
 $('guBack') && ($('guBack').onclick=()=>{ GUIDO.on=!GUIDO.on; GUIDO.min=false; lsS('aegis.guOn', GUIDO.on ? '1' : '0'); lsS('aegis.guMin', '0'); guUI(); if (GUIDO.on) guAvatar(); });
 
 /* ==================== CHANGELOG: a short, in-app "what's new" panel ====================
@@ -12407,6 +12427,7 @@ $('guBack') && ($('guBack').onclick=()=>{ GUIDO.on=!GUIDO.on; GUIDO.min=false; l
    group to the top of CHANGELOG the next time something ships. */
 const CHANGELOG = [
   { date:'2026-12-16', items:[
+    'Settings › Admin › Feeds asked this session now says WHY a site failed (refused, too many requests, DNS, timed out…), and a site that keeps failing is paused instead of retried hundreds of times. Close-up US radar is sharp again by default; smoothing is a switch in Display, sound and units.',
     'Guido can now plan the fastest drive (live traffic with a free TomTom key), report traffic near you, FAA flight delays by reason, show only the live webcams in a city, do exact sums and what-ifs, remember what you tell him, and be friendly, dry or sarcastic. He leaves a jet plume when the view flies.',
     `GUIDO, YOUR VOICE GUIDE (bottom left): a 3D robot you talk to. Hold G (or the button) and speak, or switch on "Hey Guido" to talk hands-free; it is heard on your Mac with whisper.cpp, nothing sent anywhere. Say "take me on a tour of my house" and he flies the camera around home and narrates the weather, aircraft, local reports, your scanner, drones, tonight's sky and the nearest airport. He also answers "what's flying overhead", "any storms coming", "play the last sheriff call", "read my weekly report", and anything else through Claude with AEGIS's live data and controls (fly anywhere, open panels, switch layers, select aircraft). Voices: four Claude voices or any voice on your computer, at 0.7–1.5× speed (⚙ on his panel).`,
     `SECURITY HARDENING: every text field arriving in an aircraft feed (callsign, type, registration, squawk, emergency status) is now cleaned before use, and the alert pop-up, hover label and selected-aircraft label escape it too, so a tampered feed (for example a spoofed aircraft.json on your home network) cannot inject anything into the page. The drone helper runs in Python's isolated mode with no script file, and transcription scratch files live in a folder only you can read.`,
