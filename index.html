@@ -837,14 +837,23 @@ function deskWhy(code, status, err){
   const k={ 5:'PROXY NAME NOT FOUND', 6:'NAME NOT FOUND (DNS)', 7:'COULD NOT CONNECT', 28:'TIMED OUT', 35:'SECURE CONNECTION FAILED', 52:'EMPTY REPLY', 56:'CONNECTION DROPPED', 60:'CERTIFICATE NOT TRUSTED', 92:'CONNECTION DROPPED' }[n];
   return code===-2 ? 'TIMED OUT' : code===-1 ? 'CURL DID NOT START' : k ? `CURL ${n} · ${k}` : m ? `CURL ${n} · ${String(m[2]).toUpperCase().slice(0, 60)}` : 'CURL EXIT '+code;
 }
+// per-site workarounds learned this session: curl 23/61 (a reply it could not unpack) -> ask without compression; curl 35 (secure connection failed, often a VPN or
+// filter that mishandles TLS 1.3) -> ask with TLS 1.2 and HTTP/1.1. Each is tried once, and kept only if it worked.
+const DESK_ALT = new Map();
 async function deskText(url, timeout=30, headers={}){
   const host=String(url).split('/')[2]||'?', brk=DESK_BRK.get(host);
   if (brk && brk.until>Date.now()){ try { const x=(self.DQNET ||= {})[host]; if (x) x.skip=(x.skip||0)+1; } catch(_){} return { ok:false, status:0, body:'', err:'PAUSED: THIS SITE KEPT FAILING' }; }
-  const args = ['-s','-S','-L','--compressed','--max-time',String(timeout),'-A',DESK_UA,'-w','\n__AEGIS_STATUS__%{http_code}'];
-  for (const k in headers) args.push('-H', k+': '+headers[k]);
-  args.push(url);
-  const t0 = performance.now(), r = await deskSpawn(args), m = r.out.lastIndexOf('\n__AEGIS_STATUS__');
-  const status = m>=0 ? +r.out.slice(m+17) || 0 : 0;   // the marker is 17 characters
+  const once = async alt=>{
+    const args = ['-s','-S','-L', ...(alt.plain ? [] : ['--compressed']), ...(alt.tls12 ? ['--tls-max','1.2','--http1.1'] : []), '--max-time',String(timeout),'-A',DESK_UA,'-w','\n__AEGIS_STATUS__%{http_code}'];
+    for (const k in headers) args.push('-H', k+': '+headers[k]);
+    args.push(url);
+    const r = await deskSpawn(args), m = r.out.lastIndexOf('\n__AEGIS_STATUS__');
+    return { r, m, status: m>=0 ? +r.out.slice(m+17) || 0 : 0 };   // the marker is 17 characters
+  };
+  const t0 = performance.now(), alt = Object.assign({}, DESK_ALT.get(host));
+  let { r, m, status } = await once(alt);
+  const fix = (r.code===23 || r.code===61) && !alt.plain ? 'plain' : r.code===35 && !alt.tls12 ? 'tls12' : '';
+  if (fix){ const a2=Object.assign({}, alt, { [fix]:true }), x=await once(a2); if (x.r.code===0){ ({ r, m, status }=x); DESK_ALT.set(host, a2); } }
   const good=r.code===0 && status>=200 && status<300, why=good ? '' : deskWhy(r.code, status, r.err);
   dqNet(url, performance.now()-t0, good, why);
   if (good) DESK_BRK.delete(host);
@@ -8183,7 +8192,8 @@ function lkHTML(){
   const net=Object.entries(self.DQNET||{}).sort((a,b)=>(b[1].fail/b[1].n)-(a[1].fail/a[1].n));
   const brkTxt = h=>{ const b=typeof DESK_BRK!=='undefined' && DESK_BRK.get(h); return b && b.until>Date.now() ? ` · PAUSED ${Math.ceil((b.until-Date.now())/60e3)} MIN` : ''; };
   const whyTxt = x=>x.whys ? Object.entries(x.whys).sort((a,b)=>b[1]-a[1]).slice(0,2).map(([k,n])=>`${esc(k)}${Object.keys(x.whys).length>1 ? ' ×'+n : ''}`).join('<br>') : '';
-  const feeds = net.length ? `<table class="iwT"><tr><th>SITE</th><th>ASKED</th><th>FAILED</th><th>WHY</th></tr>${net.slice(0,60).map(([h,x])=>`<tr><td>${esc(h)}</td><td>${x.n}</td><td style="color:${!x.fail ? '#7dffb0' : x.fail===x.n ? '#ff5a5a' : '#ffd84a'}">${x.fail}${x.fail===x.n ? ' · ALL' : ''}</td><td style="color:#c9d8cf;font-size:.85em">${whyTxt(x)}${brkTxt(h)}${x.skip ? `<br>${x.skip} SKIPPED WHILE PAUSED` : ''}</td></tr>`).join('')}</table>`
+  const altTxt = h=>{ const a=typeof DESK_ALT!=='undefined' && DESK_ALT.get(h); return a ? ` · WORKING WITH ${[a.plain ? 'NO COMPRESSION' : '', a.tls12 ? 'TLS 1.2' : ''].filter(Boolean).join(' + ')}` : ''; };
+  const feeds = net.length ? `<table class="iwT"><tr><th>SITE</th><th>ASKED</th><th>FAILED</th></tr>${net.slice(0,60).map(([h,x])=>`<tr><td style="word-break:break-all">${esc(h)}</td><td>${x.n}</td><td style="color:${!x.fail ? '#7dffb0' : x.fail===x.n ? '#ff5a5a' : '#ffd84a'}">${x.fail}${x.fail===x.n ? ' · ALL' : ''}</td></tr>${x.fail || x.skip || altTxt(h) ? `<tr><td colspan="3" style="color:#c9d8cf;font-size:.85em;padding:0 0 6px 10px;border-top:0">↳ ${whyTxt(x).replace(/<br>/g, ' · ') || 'OK'}${brkTxt(h)}${x.skip ? ` · ${x.skip} SKIPPED WHILE PAUSED` : ''}${altTxt(h)}</td></tr>` : ''}`).join('')}</table>`
     + `<div class="catN">WHY = THE COMMONEST FAILURE FOR THAT SITE. 403 = THE SITE REFUSED (OFTEN IT BLOCKS VPN OR DATA-CENTRE ADDRESSES); 429 = ASKED TOO OFTEN; DNS / COULD NOT CONNECT / TIMED OUT = THE NETWORK, A VPN, A FIREWALL OR AN AD BLOCKER STOPPED IT. A SITE THAT FAILS 4 TIMES IN A ROW IS PAUSED (1 MIN, DOUBLING TO 30) SO AEGIS STOPS HAMMERING IT.</div>` : '<div style="color:#4f8a68">NOTHING FETCHED YET THIS SESSION.</div>';
   const bad=LK.res.filter(r=>lkClass(r.c)[0]!=='OK'), ok=LK.res.length-bad.length;
   const lk = LK.busy ? `<div style="color:#ffd84a">CHECKING… ${LK.done} DONE</div>`
