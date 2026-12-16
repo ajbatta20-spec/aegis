@@ -237,6 +237,7 @@ body.ops #left,body.ops #tele,body.ops #legend,body.ops #shipLegend,body.ops #in
 #elevLbl{position:fixed;left:286px;bottom:10px;z-index:4;font-size:10px;color:#c8e6ff;letter-spacing:.08em;pointer-events:none;background:rgba(0,10,20,.6);padding:2px 6px} #elevLbl[hidden]{display:none} #unitsW{align-items:center}
 #ovRad button{padding:2px 6px;font-size:10px} #ovRad button.on{background:rgba(125,255,207,.18);border-color:#7dffcf;color:#eafff1}
 #lfRad button{padding:2px 6px;font-size:10px} #lfRad button.on{background:rgba(255,79,109,.18);border-color:#ff4f6d;color:#fff}
+#tScn{margin:0 12px 6px;border:1px solid #4f8cff;border-left:4px solid #4f8cff;background:rgba(0,14,40,.6);font-size:11px;color:#dfe9ff;padding:6px 8px;line-height:1.5} #tScn[hidden]{display:none} #tScn a{color:#9fc2ff}
 #tUf{margin:0 12px 6px;border:1px solid #fbb315;border-left:4px solid #fbb315;background:rgba(50,34,0,.55);font-size:11px;color:#fff3d6;padding:6px 8px;line-height:1.5} #tUf[hidden]{display:none}
 #tEm{margin:0 12px 6px;border:1px solid #ff2b4e;border-left:4px solid #ff2b4e;background:rgba(60,0,10,.55);font-size:11px;color:#ffe3e8;padding:6px 8px;line-height:1.5;box-shadow:0 0 14px -4px #ff2b4e} #tEm[hidden]{display:none} #tEm small{color:#ff9aaa;letter-spacing:.1em} #tEm a{color:var(--cy)} #tEm .emH{color:#ff2b4e;font-weight:bold;letter-spacing:.12em;font-size:12px} #tEm.ended{border-color:#a8b8a0;background:rgba(0,0,0,.4);box-shadow:none} #tEm.ended .emH{color:#fbb315}
 #tInfo{margin:0 12px 6px;border:1px solid var(--line);background:rgba(0,0,0,.35);font-size:10px;color:#cfe;padding:4px 6px;line-height:1.5} #tInfo[hidden]{display:none}
@@ -552,7 +553,16 @@ setTimeout(()=>{ if (!window.__aegisStarted){ const l=document.getElementById('b
     <div class="warp"><button id="sdOn" title="Watch the SDRTrunk recordings folder for new calls">● LISTEN</button><button id="sdAuto" title="Play every new call in order (alert-word calls always play)">AUTO-PLAY</button><button id="sdStop" title="Stop the call playing and clear the queue">■ STOP AUDIO</button></div>
     <div class="luh" style="margin-top:3px"><input id="sdWatch" type="text" autocomplete="off" spellcheck="false" style="flex:1;min-width:0"><button id="sdWatchB">SET</button></div>
     <div class="luh"><input id="sdDir" type="text" autocomplete="off" spellcheck="false" style="flex:1;min-width:0" title="Where SDRTrunk saves recordings"><button id="sdDirB">SET</button></div>
+    <div class="warp" style="margin-top:4px"><button id="stxOn" title="Turn each recorded call into text on this computer (whisper.cpp), match alert words in what is said, and pin addresses heard on the map">📝 TRANSCRIBE CALLS</button></div>
+    <div class="luh"><input id="stxModel" type="text" autocomplete="off" spellcheck="false" style="flex:1;min-width:0" title="The whisper.cpp model file"><button id="stxModelB">SET</button></div>
+    <div id="stxOut" class="drO"></div>
     <div id="sdList" class="drO" style="margin-top:4px;max-height:320px;overflow:auto"></div>
+    <div class="drO" style="margin-top:4px"><details><summary>MAC SETUP: SDRTRUNK + TRANSCRIPTS</summary><ol>
+      <li><b>NO DRIVER NEEDED ON A MAC</b> (THE WINDOWS ZADIG STEP BELOW IS WINDOWS ONLY). INSTALL SDRTRUNK'S APPLE-SILICON BUILD, PICK YOUR AIRSPY OR RTL-SDR IN ITS TUNERS TAB, AND TICK "RECORD" ON THE TALKGROUP ALIASES YOU WANT SAVED.</li>
+      <li><b>TRANSCRIPTS.</b> IN TERMINAL: <code>brew install whisper-cpp ffmpeg</code></li>
+      <li>THEN THE SPEECH MODEL (ABOUT 150 MB): <code>mkdir -p ~/whisper-models &amp;&amp; curl -L -o ~/whisper-models/ggml-base.en.bin https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base.en.bin</code></li>
+      <li>PRESS 📝 TRANSCRIBE CALLS. EACH NEW CALL GETS ITS TEXT A FEW SECONDS AFTER IT ENDS; ALERT WORDS NOW MATCH WHAT IS SAID, AND STREET ADDRESSES OR CROSS STREETS HEARD ARE PINNED ON THE MAP NEAR HOME.</li>
+      <li>EVERYTHING RUNS ON YOUR MAC. ONLY THE ADDRESSES HEARD ARE LOOKED UP ON OPENSTREETMAP, TO PLACE THE PIN. RADIO TRANSCRIPTS ARE ROUGH: NAMES AND NUMBERS ARE OFTEN MISHEARD.</li></ol></details></div>
     <div id="sdHelp" class="drO" style="margin-top:4px"><details><summary>SETUP: NOOELEC DONGLE + SDRTRUNK (ABOUT 30 MIN, ONCE)</summary><ol><li><b>DRIVER.</b> PLUG IN THE DONGLE. RUN <a href="https://zadig.akeo.ie/" target="_blank" rel="noopener noreferrer">ZADIG ↗</a>, OPTIONS › LIST ALL DEVICES, PICK <b>BULK-IN, INTERFACE (INTERFACE 0)</b>, CHOOSE <b>WINUSB</b>, PRESS REPLACE DRIVER. (DON'T PICK YOUR KEYBOARD OR MOUSE.)</li><li><b>SDRTRUNK.</b> DOWNLOAD THE WINDOWS X86_64 ZIP FROM <a href="https://github.com/DSheirer/sdrtrunk/releases" target="_blank" rel="noopener noreferrer">SDRTRUNK RELEASES ↗</a> (JAVA IS INCLUDED), UNZIP, RUN <b>BIN › SDR-TRUNK.BAT</b>. THE DONGLE SHOWS UNDER TUNERS.</li><li><b>YOUR SYSTEM.</b> ON <a href="https://www.radioreference.com/db/browse/stid/37" target="_blank" rel="noopener noreferrer">RADIOREFERENCE ↗</a> OPEN YOUR COUNTY, FIND THE TRUNKED SYSTEM YOUR AGENCIES USE (OFTEN VIPER) AND THE NEAREST SITE'S CONTROL-CHANNEL FREQUENCIES. IN SDRTRUNK: PLAYLIST EDITOR › CHANNELS › NEW › P25 PHASE 1 (OR 2), ENTER THEM, ENABLE, SAVE.</li><li><b>NAMES AND RECORDING.</b> PLAYLIST EDITOR › ALIASES: ADD THE TALKGROUPS YOU CARE ABOUT WITH THEIR NAMES (SHERIFF DISPATCH, FIRE OPS…) AND TICK <b>RECORD</b>. SDRTRUNK THEN SAVES EACH CALL AS AN MP3 IN <b>SDRTRUNK › RECORDINGS</b> IN YOUR USER FOLDER, TAGGED WITH THE NAME.</li><li><b>HERE.</b> PRESS <b>LISTEN</b>. NEW CALLS APPEAR AND PLAY WITHIN A FEW SECONDS. ADD ALERT WORDS (E.G. <i>SHERIFF, PURSUIT, 4501</i>) TO GET A POP-UP AND HEAR MATCHING CALLS FIRST, EVEN WITH AUTO-PLAY OFF.</li></ol><div style="margin-top:3px">TIPS: COLLAPSE THE WHIP TO ABOUT 9 CM (3.5 IN) FOR 800 MHZ AND PUT IT NEAR A WINDOW. IF CALLS ARE CHOPPY OR MISSING, THE SYSTEM'S CHANNELS MAY SPAN MORE THAN ONE DONGLE CAN HEAR (~2.4 MHZ); A SECOND DONGLE FIXES THAT. TALKGROUPS MARKED <b>E</b> ON RADIOREFERENCE ARE ENCRYPTED AND STAY SILENT. AEGIS ONLY READS THE RECORDINGS FOLDER: NOTHING IS SENT ANYWHERE.</div></details></div></div>
   <div class="sec" data-tab="local"><div class="sec-t">SCANNER AUDIO</div><div id="scLinks" class="drO"></div></div>
   <div class="sec" data-tab="intel"><div class="sec-t">OTHER OPEN-SOURCE TRACKERS</div><div class="drO">
@@ -625,6 +635,16 @@ setTimeout(()=>{ if (!window.__aegisStarted){ const l=document.getElementById('b
     <div id="ffBtns" hidden><div class="r"><button id="ffChase">🎥 CHASE CAM</button><button id="ffNear" title="Closer">＋</button><button id="ffFar" title="Further back">－</button><button id="ffRec">● RECORD 30 S CLIP</button></div>
       <div class="r"><button id="ffCopy">⧉ COPY STATUS TEXT</button><button id="ffStop">✕ STOP</button></div></div></div>
   <div class="sec" data-tab="air"><div class="sec-t">AIR EMERGENCIES <span id="emStat"></span></div><div id="emOut" class="drO"><div style="color:#4f8a68">WATCHING FOR EMERGENCY CODES…</div></div></div>
+  <div class="sec" data-tab="air"><div class="sec-t">MY OWN RECEIVER (ADS-B) <span id="ladsStat"></span></div>
+    <div class="warp"><button id="ladsOn" title="Add aircraft from your own 1090 MHz receiver to the live picture">● USE MY RECEIVER</button><button id="ladsRun" title="Start or stop dump1090 on this computer">▶ START DUMP1090</button><button id="ladsAuto" title="Start dump1090 whenever AEGIS opens">AUTO-START</button></div>
+    <div class="luh" style="margin-top:3px"><input id="ladsSrc" type="text" autocomplete="off" spellcheck="false" style="flex:1;min-width:0" title="Where your decoder writes aircraft.json: a file path or a URL"><button id="ladsSrcB">SET</button></div>
+    <div id="ladsOut" class="drO"></div>
+    <div class="drO"><details><summary>SETUP ON A MAC (ABOUT 10 MIN, ONCE)</summary><ol>
+      <li>PLUG A SPARE RTL-SDR (E.G. YOUR NESDR MINI 2) INTO THE MAC, WITH A 1090 MHZ ANTENNA BY A WINDOW OR OUTSIDE. HIGHER IS BETTER.</li>
+      <li>IN TERMINAL: <code>brew install dump1090-fa</code></li>
+      <li>IF SDRTRUNK IS RUNNING, DISABLE THIS DONGLE IN SDRTRUNK'S TUNERS TAB SO IT LEAVES IT FREE (SDRTRUNK USES THE AIRSPY).</li>
+      <li>PRESS ▶ START DUMP1090, THEN ● USE MY RECEIVER. AIRCRAFT APPEAR WITHIN A MINUTE, MARKED "YOUR OWN RECEIVER".</li>
+      <li>ALREADY RUN A DECODER (READSB, PIAWARE, A RASPBERRY PI)? PUT ITS aircraft.json PATH OR URL IN THE BOX, E.G. http://192.168.1.50/tar1090/data/aircraft.json</li></ol></details></div></div>
   <div class="sec" data-tab="air"><div class="sec-t">UNUSUAL FLIGHTS <span id="ufStat"></span></div><div id="ufOut" class="drO"><div style="color:#4f8a68">WATCHING FLIGHT TRACKS: A FLIGHT NEEDS A FEW MINUTES OF TRACK BEFORE ANYTHING CAN BE SAID…</div></div></div>
   <div class="sec" data-tab="air"><div class="sec-t">FAA NOTAMS <span id="ntStat"></span></div>
     <div id="ntAp" class="drO"></div>
@@ -633,6 +653,14 @@ setTimeout(()=>{ if (!window.__aegisStarted){ const l=document.getElementById('b
   <div class="sec" data-tab="drone"><div class="sec-t">CAN I FLY HERE? <span id="drStat"></span></div>
     <div class="warp" id="drWhere"><button data-w="home" class="on">⌂ HOME</button><button data-w="view" title="Zoom to a spot first">⌖ CENTRE OF VIEW</button><button title="Check again now">↻ CHECK</button></div>
     <div id="drOut" class="drO" style="margin-top:5px"><div style="color:#4f8a68">CHECKING…</div></div></div>
+  <div class="sec" data-tab="drone"><div class="sec-t">DRONES NEARBY (REMOTE ID) <span id="ridStat"></span></div>
+    <div class="warp"><button id="ridOn" title="Listen with this Mac's Bluetooth for drones broadcasting Remote ID">● LISTEN FOR DRONES</button></div>
+    <div id="ridOut" class="drO"></div>
+    <div class="drO"><details><summary>SETUP ON A MAC (ABOUT 5 MIN, ONCE)</summary><ol>
+      <li>IN TERMINAL: <code>brew install python</code></li>
+      <li>THEN: <code>python3 -m venv ~/aegis-py &amp;&amp; ~/aegis-py/bin/pip install bleak</code></li>
+      <li>PRESS ● LISTEN FOR DRONES. IF MACOS ASKS, ALLOW BLUETOOTH FOR CLAUDE (SYSTEM SETTINGS › PRIVACY &amp; SECURITY › BLUETOOTH).</li></ol>
+      WHAT IT HEARS: DRONES THAT BROADCAST FAA REMOTE ID OVER BLUETOOTH, WITHIN A FEW HUNDRED METRES (MORE OUTDOORS): POSITION, HEIGHT, SPEED, SERIAL NUMBER AND, IF SENT, WHERE THE PILOT IS. NOT SEEN: DRONES THAT SEND REMOTE ID ONLY OVER WI-FI (SOME DJI MODELS DO), OLDER OR HOMEMADE DRONES WITHOUT IT, AND SMALL ONES UNDER 250 G THAT ARE NOT REQUIRED TO. SEEING A DRONE AND ITS PILOT IS LEGAL; CONFRONTING A PILOT IS NOT A GOOD IDEA: REPORT REAL PROBLEMS TO POLICE OR THE FAA.</details></div></div>
   <div class="sec" data-tab="drone"><div class="sec-t">WEATHER FOR FLYING</div><div id="drWx" class="drO"></div></div>
   <div class="sec" data-tab="drone"><div class="sec-t">LOW AIRCRAFT NEARBY <span id="drAcS"></span></div><div id="drAc" class="drO" style="max-height:220px;overflow:auto"></div></div>
   <div class="sec" data-tab="drone"><div class="sec-t">TFRS NEARBY <span>WITH THE REASON</span></div><div id="drTfr" class="drO" style="max-height:200px;overflow:auto"></div></div>
@@ -672,6 +700,7 @@ setTimeout(()=>{ if (!window.__aegisStarted){ const l=document.getElementById('b
   </div>
   <div id="tEm" hidden></div>
   <div id="tUf" hidden></div>
+  <div id="tScn" hidden></div>
   <div class="thermal-wrap"><canvas id="thermal" width="640" height="440"></canvas>
     <div class="thermal-ctrl"><button id="tCam">EO COLOR</button><button id="tZoomOut">−</button><span id="tZoom">2.0×</span><button id="tZoomIn">+</button></div>
   </div>
@@ -856,6 +885,7 @@ async function deskAircraft(focus){
     try { const list = await cached('hex:'+hex, 5000, async()=>{ const d = await adsb('/v2/hex/'+hex); const ns=(d.now||Date.now())/1000; return (d.ac||[]).map(a=>acRow(a, ns, 'area')).filter(Boolean); });
       for (const r of list) rows.set(r.hex, r); } catch(e){}
   }
+  try { if (typeof LADS!=='undefined' && LADS) ladsMerge(rows); } catch(e){}   // your own receiver, when on
   for (const r of rows.values()) addTrail(r);
   try { deskJamAdd(rows.values()); } catch(e){}
   for (const [h, t] of m.trails) if (now - t.seen > 600e3) m.trails.delete(h);
@@ -2120,7 +2150,7 @@ function select(o){
   $('tLock').classList.add('on');
   thermal.ox = o.lon*40 + (o.idx*137)%1000; thermal.oy = -o.lat*40;
   if (o.kind==='sat' && o.live && satjs && !o.satrec){ try { o.satrec = satjs.json2satrec(o.omm); } catch(e){ console.warn('json2satrec', e); } }
-  buildTele(o); tele.classList.remove('hidden'); document.body.classList.add('trk'); emTeleT=0; try { emTele(o); } catch(e){} try { ufTeleT=0; ufTele(o); } catch(e){}
+  buildTele(o); tele.classList.remove('hidden'); document.body.classList.add('trk'); emTeleT=0; try { emTele(o); } catch(e){} try { ufTeleT=0; ufTele(o); } catch(e){} try { scnT=0; if (typeof SD!=='undefined') scnTele(o); } catch(e){}
   reticle.style.display='none'; void reticle.offsetWidth; reticle.style.animation='none'; void reticle.offsetWidth; reticle.style.animation='';
   // sensor cone
   if (cone){ scene.remove(cone); cone.geometry.dispose(); cone=null; }
@@ -2163,7 +2193,7 @@ function setCell(k, v, color){ const el=teleCells[k]; if(!el) return; if (el.tex
 let teleT=0;
 function updateTele(now){
   const o=state.selected; if(!o || now-teleT<90) return; teleT=now;
-  intelTele(o); try { emTele(o); } catch(e){} try { ufTele(o); } catch(e){}
+  intelTele(o); try { emTele(o); } catch(e){} try { ufTele(o); } catch(e){} try { if (typeof SD!=='undefined') scnTele(o); } catch(e){}
   setCell('lat', fmtLat(o.lat)); setCell('lon', fmtLon(o.lon)); setCell('geo', regionOf(o.lat, o.lon) || '…'); setCell('hdg', o.hdg.toFixed(1).padStart(5,'0')+'°');
   setCell('aff', catLabel(o)); setCell('klass', catLabel(o), CAT_DEF.find(c=>c.k===catOf(o)).c); if (o.kind!=='sat') setCell('flag', flagTxt(o));
   if (o.kind==='sat'){
@@ -2179,7 +2209,7 @@ function updateTele(now){
     setCell('sqk', o.squawk||'—', EMERG.includes(o.squawk)?'#ff2b4e':null); setCell('typ', o.type); setCell('reg', o.reg);
     setCell('cat', `${o.cat||'—'} · ${o.mil?(milRole(o)||'MILITARY'):((typeof leOf==='function' && leOf(o)) ? '⚑ '+leOf(o).who.split(' (')[0] : 'CIVIL')}`);
     setCell('age', ageTxt(o.fix.ts));
-    setCell('src', o.src==='world' ? 'OPENSKY NETWORK · WORLDWIDE SNAPSHOT EVERY 15 MIN, ESTIMATED IN BETWEEN' : `ADSB.LOL · ${o.src==='mil'?'WORLDWIDE MILITARY FEED':'AREA QUERY (250 NM)'}`);
+    setCell('src', o.src==='local' ? 'YOUR OWN RECEIVER (DUMP1090) · LIVE' : o.src==='world' ? 'OPENSKY NETWORK · WORLDWIDE SNAPSHOT EVERY 15 MIN, ESTIMATED IN BETWEEN' : `ADSB.LOL · ${o.src==='mil'?'WORLDWIDE MILITARY FEED':'AREA QUERY (250 NM)'}`);
   } else if (o.live){
     setCell('alt', 'SEA LEVEL'); setCell('vel', `${uSpdKt(o.kn)} SOG`); setCell('typ', o.vtype);
     setCell('nav', o.nav, /AGROUND|NOT UNDER|SART|DISTRESS/.test(o.nav)?'#ff6b80':null);
@@ -6801,7 +6831,7 @@ function drawFlyover(){
 }
 
 /* ---- shared hooks: globe drawing, cards, the sky view ---- */
-function drawX(M){ drawCells(M); drawTransits(M); drawLaunchPath(M); drawFlyover(); }
+function drawX(M){ drawCells(M); drawTransits(M); drawLaunchPath(M); drawFlyover(); if (typeof STX!=='undefined' && STX) drawScanPins(M); if (typeof RID!=='undefined' && RID) drawDrones(M); }
 function cardX(m, row, L2){
   const it=m.item;
   if (m.type==='launch'){
@@ -6890,7 +6920,7 @@ setInterval(()=>{
     const orb=leOrbit(o.hex); if (orb) LE.orbits.set(o.hex, Object.assign(orb, { o, le })); else LE.orbits.delete(o.hex);
     if (orb && LE.orb && H){ const d=gcKm(H.lat, H.lon, orb.lat, orb.lon), last=LE.fired.get(o.hex)||0;
       if (d<=LE.km && now-last>30*60e3){ LE.fired.set(o.hex, now); const dir=compass(bearing(H.lat, H.lon, orb.lat, orb.lon)), heli=o.cat==='A7' || HELI_RX.test(String(o.type||'').toUpperCase());
-        queueAlert(()=>{ intelToast(le.col, '⚑', `${le.who.split(' (')[0]} ${heli?'HELICOPTER':'AIRCRAFT'} CIRCLING ${uDist(d,1)} ${dir} OF HOME`, `${o.name||o.hex} · ${o.type||''} · ${uAltFt(o.altFt||0)} · ${orb.turns.toFixed(1)} loops in ${Math.round(orb.mins)} min, about ${uDist(orb.r*2,1)} across · usually a search, a pursuit, an incident or surveillance`, orb.lat, orb.lon, ()=>mrGo(o.hex));
+        queueAlert(()=>{ intelToast(le.col, '⚑', `${le.who.split(' (')[0]} ${heli?'HELICOPTER':'AIRCRAFT'} CIRCLING ${uDist(d,1)} ${dir} OF HOME`, `${o.name||o.hex} · ${o.type||''} · ${uAltFt(o.altFt||0)} · ${orb.turns.toFixed(1)} loops in ${Math.round(orb.mins)} min, about ${uDist(orb.r*2,1)} across · usually a search, a pursuit, an incident or surveillance${typeof sdLinkTxt==='function' ? sdLinkTxt(now-15*60e3) : ''}`, orb.lat, orb.lon, ()=>mrGo(o.hex));
           alertsEl.lastChild.classList.add('keep'); if (state.audio) say(`${le.who.split(' (')[0].toLowerCase()} ${heli?'helicopter':'aircraft'} circling ${sayDist(d)} ${dir.split('').map(c=>({N:'north',S:'south',E:'east',W:'west'})[c]).join('-')} of home`); }); } } }
   for (const h of LE.hist.keys()){ const o=airs.find(a=>a.hex===h && a.live); if (!o || now-LE.hist.get(h).slice(-1)[0].t>5*60e3){ LE.hist.delete(h); LE.orbits.delete(h); } }
   leLookup(); if ($('left').dataset.tab==='local') leUI();
@@ -7106,6 +7136,8 @@ async function sdNew(m){
   const c={ id:++SD.n, p:m.p, n:m.n, s:m.s, t:m.t, tg:'', from:'', sys:'', info:'', text:'', bytes:null, hit:false, played:false };
   try { const b=await DESKAPI.fs.readFile(c.p); c.bytes = b instanceof Uint8Array ? b : new Uint8Array(b); } catch(e){}
   sdMeta(c, c.bytes); const w=sdWords(); c.hit = !!w.length && w.some(x=>c.text.includes(x));
+  if (!m.old && typeof STX!=='undefined' && STX) setTimeout(()=>{ try { stxQueue(c); } catch(e){} }, 0);
+  if (typeof STX!=='undefined' && STX && STX.cache[c.p]!=null) try { stxApply(c, STX.cache[c.p], true); } catch(e){}
   if (m.old){ c.played=true; c.hit=false; SD.calls.push(c); SD.calls.sort((a,b)=>b.t-a.t); if (SD.calls.length>300) SD.calls.length=300; sdUI(); return; }   // earlier calls: listed, never played or alerted
   SD.calls.unshift(c); if (SD.calls.length>300) SD.calls.length=300; for (const o of SD.calls.slice(60)) o.bytes=null;   // keep recent audio in memory, re-read older calls
   if (c.hit){ intelToast('#4f8cff', '📻', `SCANNER: ${cut(c.tg, 50)}`, `${c.from ? c.from+' · ' : ''}${c.sys ? c.sys+' · ' : ''}${luTime(c.t)} · matched your alert words`, null, null, ()=>sdPlay(c, true)); }
@@ -7175,9 +7207,10 @@ function sdUI(){
   let h='';
   if (SD.on && SD.state==='NO FOLDER YET') h+=`<div style="color:#ffb347">THE FOLDER ${esc(SD.path||SD.dir)} DOESN'T EXIST YET. IT APPEARS ONCE SDRTRUNK RECORDS ITS FIRST CALL (SEE SETUP BELOW), OR SET A DIFFERENT FOLDER.</div>`;
   if (SD.cur) h+=`<div style="color:#9dffc4">▶ NOW PLAYING: <b>${esc(SD.cur.tg)}</b>${SD.q.length ? ' · '+SD.q.length+' QUEUED' : ''}</div>`;
-  h += SD.calls.length ? SD.calls.slice(0,60).map(c=>`<div class="it" data-sd="${c.id}" style="color:${c.hit?'#7ab8ff':c.played?'#8fa79a':'inherit'}">${SD.cur===c?'🔊':'▶'} ${luTime(c.t)} · <b>${esc(cut(c.tg, 40))}</b>${c.from ? ' · '+esc(cut(c.from, 24)) : ''}${c.sys ? ' · <span style="color:#6fae88">'+esc(cut(c.sys, 30))+'</span>' : ''}${c.err ? ' · <span style="color:#ffb347">'+c.err+'</span>' : ''}${c.info ? '<br><span style="color:#6fae88">'+esc(cut(c.info, 90))+'</span>' : ''}</div>`).join('')
+  h += SD.calls.length ? SD.calls.slice(0,60).map(c=>`<div class="it" data-sd="${c.id}" style="color:${c.hit?'#7ab8ff':c.played?'#8fa79a':'inherit'}">${SD.cur===c?'🔊':'▶'} ${luTime(c.t)} · <b>${esc(cut(c.tg, 40))}</b>${c.from ? ' · '+esc(cut(c.from, 24)) : ''}${c.sys ? ' · <span style="color:#6fae88">'+esc(cut(c.sys, 30))+'</span>' : ''}${c.err ? ' · <span style="color:#ffb347">'+c.err+'</span>' : ''}${c.info ? '<br><span style="color:#6fae88">'+esc(cut(c.info, 90))+'</span>' : ''}${c.tx ? '<br><span style="color:#9fd9ff">“'+esc(cut(c.tx, 240))+'”</span>' : c.txErr ? '<br><span style="color:#ffb347">'+esc(c.txErr)+'</span>' : ''}${c.pin ? ' <span style="color:#4f8cff">📍 '+esc(c.pin.a)+' ON THE MAP</span>' : ''}</div>`).join('')
     : (SD.on ? '<div style="color:#4f8a68">NO CALLS YET. NEW RECORDINGS APPEAR HERE WITHIN ABOUT 3 SECONDS.</div>' : '<div style="color:#4f8a68">PRESS LISTEN ONCE SDRTRUNK IS RECORDING CALLS (SETUP BELOW).</div>');
   if (h!==SD.html){ SD.html=h; el.innerHTML=h; }
+  try { stxUI(); } catch(e){}
 }
 $('sdOn').onclick = ()=>{ SD.on=!SD.on; localStorage.setItem('aegis.sdOn', SD.on?'1':'0'); if (!SD.on){ sdHalt(); sdStopAudio(true); } sdStart(); };
 $('sdAuto').onclick = ()=>{ SD.auto=!SD.auto; localStorage.setItem('aegis.sdAuto', SD.auto?'1':'0'); if (!SD.auto) SD.q=SD.q.filter(c=>c.hit); sdUI(); };
@@ -9168,7 +9201,7 @@ function dqAir(o){
     R.pos = o.psrc===2 ? 250 : o.psrc===1 ? 900 : 92.6; R.typ=true;
     R.posB = o.psrc===2 ? 'TYPICAL FOR MLAT: ≈50–500 M; NO PER-FIX ERROR PUBLISHED' : o.psrc===1 ? 'TYPICAL FOR RADAR-DERIVED POSITIONS (≈0.5 NM)' : 'TYPICAL: OPENSKY DOES NOT PASS ON NACp; MOST AIRLINERS REPORT NACp 8 OR BETTER (≤92.6 M, 95%)';
   } else {
-    R.src='ADSB.LOL'+(o.src==='mil' ? ' · WORLDWIDE MILITARY FEED' : ' · AREA QUERY')+' (FALLBACK ADSB.FI)'; R.ptype=DQ_PT[pt] || (pt ? pt.toUpperCase() : 'ADS-B (TYPE NOT GIVEN)');
+    R.src=o.src==='local' ? 'YOUR OWN RECEIVER (DUMP1090 ON THIS COMPUTER)' : 'ADSB.LOL'+(o.src==='mil' ? ' · WORLDWIDE MILITARY FEED' : ' · AREA QUERY')+' (FALLBACK ADSB.FI)'; R.ptype=DQ_PT[pt] || (pt ? pt.toUpperCase() : 'ADS-B (TYPE NOT GIVEN)');
     if (/^mlat/.test(pt) || o.mlat){ R.pos=250; R.typ=true; R.posB='TYPICAL FOR MLAT: ≈50–500 M DEPENDING ON HOW MANY RECEIVERS HEARD IT AND WHERE THEY ARE; NO PER-FIX ERROR PUBLISHED'; }
     else if (/^tisb/.test(pt)){ R.pos=o.nacp>0 ? DQ_NACP[o.nacp] : 926; R.typ=!(o.nacp>0); R.posB=o.nacp>0 ? `NACp ${o.nacp} AS RE-BROADCAST (95% BOUND)` : 'TYPICAL FOR RADAR-DERIVED TIS-B (≈0.5 NM)'; }
     else if (pt==='mode_s'){ R.pos=null; R.posB='MODE S ONLY: THE AIRCRAFT SENT NO POSITION, SO THIS ONE IS CARRIED OVER FROM AN EARLIER FIX'; }
@@ -11342,11 +11375,287 @@ setTimeout(()=>{   // a nudge once a week (Mondays), when there is enough histor
 $('ltabs') && $('ltabs').addEventListener('click', ()=>setTimeout(()=>{ const t=$('left').dataset.tab; try { if (t==='air') ufUI(); if (t==='ai') wkUI(); if (t==='local') trvBrief(); } catch(e){} }, 60));
 setTimeout(()=>{ try { wkUI(); ufUI(); } catch(e){} }, 8000);
 
+/* ==================== MY OWN AIRCRAFT RECEIVER · SCANNER TRANSCRIPTS + MAP · DRONES NEARBY (REMOTE ID) · SCANNER ↔ AIRCRAFT ====================
+   All four run only in the installed desktop app, with programs on this computer: a 1090 MHz decoder (dump1090), whisper.cpp + ffmpeg,
+   and a small Python helper that listens for drones' Bluetooth Remote ID. Nothing here sends audio, transcripts or positions anywhere,
+   except street addresses heard on the scanner, which are looked up (OpenStreetMap) to put a pin on the map. */
+const lxHome = async()=>{ try { return String(await DESKAPI.os.homedir()).replace(/\/$/, ''); } catch(e){ return ''; } };
+async function lxPath(p){ p=String(p||'').trim(); if (p.startsWith('~')){ const h=await lxHome(); if (h) p=h+p.slice(1); } return p; }
+async function lxFind(list){ for (const p of list){ try { if (await DESKAPI.fs.exists(await lxPath(p))) return await lxPath(p); } catch(e){} } return null; }
+function lxRun(cmd, args, ms){   // run a program to the end: { code, out, err }
+  return new Promise(res=>{ let out='', err='', done=false, p; const fin=code=>{ if (done) return; done=true; clearTimeout(tm); res({ code, out, err }); };
+    try { p=DESKAPI.childProcess.spawn(cmd, args); } catch(e){ return res({ code:-1, out:'', err:String(e && e.message || e) }); }
+    const tm=setTimeout(()=>{ try { p.kill(); } catch(e){} fin(-2); }, ms||120e3);
+    p.stdout.on('data', c=>{ out+=c; }); p.stderr.on('data', c=>{ err+=c; if (err.length>4000) err=err.slice(-4000); });
+    p.on('error', e=>{ err+=String(e && e.message || e); fin(-1); }); p.on('close', c=>fin(c)); p.on('exit', c=>setTimeout(()=>fin(c), 300)); });
+}
+const lxOK = ()=>DESK && typeof DESKAPI!=='undefined' && DESKAPI && DESKAPI.childProcess && DESKAPI.fs;
+
+// ---------- 1. my own aircraft receiver: dump1090 on a spare RTL-SDR, read straight from its aircraft.json ----------
+var LADS = { on:lsG('aegis.ladsOn', '0')==='1', src:lsG('aegis.ladsSrc', '~/adsb-json/aircraft.json'), auto:lsG('aegis.ladsAuto', '0')==='1',
+  rows:[], t:0, n:0, tot:0, msgs:0, rate:0, range:0, state:'OFF', err:'', proc:null, perr:'', busy:false };
+const LADS_BIN = ['/opt/homebrew/bin/dump1090', '/usr/local/bin/dump1090', '/opt/homebrew/bin/dump1090-fa', '/usr/local/bin/dump1090-fa', '/opt/homebrew/bin/readsb', '/usr/local/bin/readsb'];
+async function ladsPoll(){
+  if (!LADS.on || LADS.busy || !lxOK()) return; LADS.busy=true;
+  try {
+    let d; const src=String(LADS.src||'').trim();
+    if (/^https?:\/\//i.test(src)) d=await deskJSON(src, 5);
+    else { const p=await lxPath(src); if (!(await DESKAPI.fs.exists(p))) throw new Error('NO FILE AT '+src.toUpperCase()+' YET: START DUMP1090 BELOW, OR SET WHERE YOUR DECODER WRITES aircraft.json');
+      const b=await DESKAPI.fs.readFile(p); d=JSON.parse(new TextDecoder().decode(b instanceof Uint8Array ? b : new Uint8Array(b))); }
+    const nowS=+d.now || Date.now()/1000, list=Array.isArray(d.aircraft) ? d.aircraft : Array.isArray(d.ac) ? d.ac : [];
+    if (Date.now()/1000-nowS>30) throw new Error('aircraft.json HAS NOT CHANGED FOR '+Math.round(Date.now()/1000-nowS)+' S: IS THE DECODER STILL RUNNING?');
+    LADS.rows=list.map(a=>acRow(a, nowS, 'local')).filter(Boolean); LADS.tot=list.length; LADS.n=LADS.rows.length; LADS.t=Date.now();
+    const m=+d.messages||0; if (LADS.msgs && m>=LADS.msgs) LADS.rate=Math.round((m-LADS.msgs)/1); LADS.msgs=m;
+    const H=LU.home; LADS.range = H && LADS.rows.length ? Math.max(...LADS.rows.map(r=>gcKm(H.lat, H.lon, r.lat, r.lon))) : 0;
+    LADS.err=''; LADS.state='LIVE';
+  } catch(e){ LADS.err=String(e && e.message || e).slice(0, 220); LADS.state='NO DATA'; }
+  LADS.busy=false; if ($('left').dataset.tab==='air') ladsUI();
+}
+setInterval(ladsPoll, 1000);
+function ladsMerge(rows){   // into the desktop app's aircraft list: your receiver wins when it is newer, the database fields are kept
+  if (!LADS.on || Date.now()-LADS.t>15e3) return;
+  for (const r of LADS.rows){ const p=rows.get(r.hex); if (p){ for (const k of ['t', 'r', 'desc', 'own', 'flags']) if (!r[k] && p[k]) r[k]=p[k]; } if (!p || p.ts<=r.ts+0.5) rows.set(r.hex, r); }
+}
+async function ladsStart(){
+  if (!lxOK()) return; if (LADS.proc) return;
+  const bin=await lxFind(LADS_BIN); if (!bin){ LADS.perr='DUMP1090 IS NOT INSTALLED. IN TERMINAL: brew install dump1090-fa'; return ladsUI(); }
+  const dir=(await lxPath('~/adsb-json')); try { await DESKAPI.fs.mkdir(dir, { recursive:true }); } catch(e){}
+  const H=LU.home, readsb=/readsb$/.test(bin);
+  const args=readsb ? ['--device-type', 'rtlsdr', '--write-json', dir, '--write-json-every', '1', '--quiet', ...(H ? ['--lat', H.lat.toFixed(3), '--lon', H.lon.toFixed(3)] : [])]
+    : ['--device-type', 'rtlsdr', '--net', '--write-json', dir, '--write-json-every', '1', '--quiet', ...(H ? ['--lat', H.lat.toFixed(3), '--lon', H.lon.toFixed(3)] : [])];
+  let p; try { p=DESKAPI.childProcess.spawn(bin, args); } catch(e){ LADS.perr='COULD NOT START '+bin.toUpperCase()+': '+String(e && e.message || e).toUpperCase(); return ladsUI(); }
+  LADS.proc=p; LADS.perr=''; LADS.src='~/adsb-json/aircraft.json'; lsS('aegis.ladsSrc', LADS.src); if (!LADS.on){ LADS.on=true; lsS('aegis.ladsOn', '1'); }
+  let err=''; p.stderr.on('data', c=>{ err=(err+c).slice(-600); }); p.stdout.on('data', ()=>{});
+  const end=()=>{ if (LADS.proc!==p) return; LADS.proc=null; LADS.perr='DUMP1090 STOPPED'+(err.trim() ? ': '+err.trim().split('\n').slice(-2).join(' ').toUpperCase().slice(0, 200) : '')+(/usb_claim|busy|in use/i.test(err) ? ' · ANOTHER PROGRAM (USUALLY SDRTRUNK) IS USING THE DONGLE: DISABLE IT IN SDRTRUNK\'S TUNERS TAB' : ''); ladsUI(); };
+  p.on('error', end); p.on('close', end); p.on('exit', ()=>setTimeout(end, 300)); ladsUI();
+}
+function ladsStop(){ const p=LADS.proc; LADS.proc=null; if (p) try { p.kill(); } catch(e){} LADS.perr='DUMP1090 STOPPED'; ladsUI(); }
+function ladsUI(){
+  const el=$('ladsOut'); if (!el) return; $('ladsOn').classList.toggle('on', LADS.on); $('ladsOn').textContent = LADS.on ? '● USING MY RECEIVER' : '● USE MY RECEIVER';
+  $('ladsRun').textContent = LADS.proc ? '■ STOP DUMP1090' : '▶ START DUMP1090'; $('ladsAuto').classList.toggle('on', LADS.auto); $('ladsSrc').placeholder='READS: '+LADS.src;
+  $('ladsStat').textContent = !LADS.on ? 'OFF' : LADS.state==='LIVE' ? `LIVE · ${LADS.n} WITH POSITION` : LADS.state;
+  const L=[];
+  if (!DESK) L.push('<div style="color:#ffb347">NEEDS THE INSTALLED DESKTOP APP.</div>');
+  else if (LADS.on && LADS.state==='LIVE') L.push(`<div style="color:#7dffb0">✓ ${LADS.n} AIRCRAFT WITH POSITION (${LADS.tot} HEARD) · ${LADS.rate} MESSAGES/S${LADS.range ? ` · FARTHEST ${uDist(LADS.range)} FROM HOME` : ''}. THEY REPLACE THE INTERNET FEED WHEREVER YOURS IS FRESHER, AND SHOW AS "YOUR OWN RECEIVER".</div>`);
+  if (LADS.on && LADS.err) L.push(`<div style="color:#ffb347">⚠ ${esc(LADS.err)}</div>`);
+  if (LADS.perr) L.push(`<div style="color:#ffb347">${esc(LADS.perr)}</div>`);
+  const h=L.join(''); if (el._h!==h){ el._h=h; el.innerHTML=h; }
+}
+$('ladsOn') && ($('ladsOn').onclick=()=>{ LADS.on=!LADS.on; lsS('aegis.ladsOn', LADS.on ? '1' : '0'); if (!LADS.on){ LADS.rows=[]; LADS.state='OFF'; } ladsUI(); ladsPoll(); });
+$('ladsRun') && ($('ladsRun').onclick=()=>{ if (LADS.proc) ladsStop(); else ladsStart(); });
+$('ladsAuto') && ($('ladsAuto').onclick=()=>{ LADS.auto=!LADS.auto; lsS('aegis.ladsAuto', LADS.auto ? '1' : '0'); ladsUI(); });
+function ladsSetSrc(){ const v=$('ladsSrc').value.trim(); if (!v) return; if (/[\r\n"`$;|&<>]/.test(v)) return; LADS.src=v; lsS('aegis.ladsSrc', v); $('ladsSrc').value=''; LADS.t=0; ladsUI(); ladsPoll(); }
+$('ladsSrcB') && ($('ladsSrcB').onclick=ladsSetSrc); $('ladsSrc') && $('ladsSrc').addEventListener('keydown', e=>{ if (e.key==='Enter') ladsSetSrc(); });
+addEventListener('pagehide', ()=>{ if (LADS.proc) try { LADS.proc.kill(); } catch(e){} });
+setTimeout(()=>{ ladsUI(); if (LADS.auto && lxOK()) ladsStart(); }, 7000);
+
+// ---------- 2. scanner transcripts (whisper.cpp, on this computer) + addresses heard, pinned on the map ----------
+var STX = { on:lsG('aegis.stxOn', '0')==='1', model:lsG('aegis.stxModel', '~/whisper-models/ggml-base.en.bin'), q:[], busy:false, w:null, f:null,
+  state:'OFF', err:'', cache:lsJ('aegis.stxCache', {}), pins:lsJ('aegis.stxPins', []), geoQ:[], geoBusy:false, done:0 };
+const STX_W = ['/opt/homebrew/bin/whisper-cli', '/usr/local/bin/whisper-cli', '/opt/homebrew/bin/whisper-cpp', '/usr/local/bin/whisper-cpp'], STX_F = ['/opt/homebrew/bin/ffmpeg', '/usr/local/bin/ffmpeg'];
+const STX_JUNK = /^(you|thank you\.?|thanks for watching\.?|bye\.?|\.+|okay\.?)$/i;   // what Whisper says about noise
+function stxQueue(c){ if (!STX.on || !c || c.tx!==undefined) return; const k=STX.cache[c.p]; if (k!=null){ stxApply(c, k, true); return; } if (!STX.q.includes(c)){ STX.q.push(c); if (STX.q.length>40) STX.q.shift(); } stxRun(); }
+async function stxTools(){ if (!lxOK()) return false; if (!STX.w) STX.w=await lxFind(STX_W); if (!STX.f) STX.f=await lxFind(STX_F); return !!(STX.w && STX.f); }
+async function stxRun(){
+  if (STX.busy || !STX.on || !STX.q.length) return; STX.busy=true;
+  try {
+    if (!(await stxTools())){ STX.state='NEEDS SETUP'; STX.err=!STX.w && !STX.f ? 'WHISPER AND FFMPEG ARE NOT INSTALLED' : !STX.w ? 'WHISPER (whisper-cpp) IS NOT INSTALLED' : 'FFMPEG IS NOT INSTALLED'; STX.q=[]; return; }
+    const model=await lxPath(STX.model); if (!(await DESKAPI.fs.exists(model))){ STX.state='NEEDS SETUP'; STX.err='NO SPEECH MODEL AT '+STX.model.toUpperCase(); STX.q=[]; return; }
+    const c=STX.q.shift(); STX.state='TRANSCRIBING'; sdUI();
+    const wav=(desk.tmp||'/tmp')+'/aegis-stx.wav', src=await lxPath(c.p);
+    const r1=await lxRun(STX.f, ['-y', '-loglevel', 'error', '-i', src, '-ar', '16000', '-ac', '1', '-c:a', 'pcm_s16le', wav], 60e3);
+    if (r1.code!==0){ c.tx=''; c.txErr='COULD NOT READ THE AUDIO'; throw new Error('FFMPEG: '+(r1.err||'').trim().slice(-140)); }
+    const r2=await lxRun(STX.w, ['-m', model, '-f', wav, '-nt', '-np', '-l', 'en'], 180e3);
+    if (r2.code!==0){ c.tx=''; c.txErr='TRANSCRIPTION FAILED'; throw new Error('WHISPER: '+(r2.err||'').trim().slice(-140)); }
+    let text=String(r2.out||'').replace(/\[[^\]]*\]|\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim(); if (STX_JUNK.test(text)) text='';
+    stxApply(c, text, false); STX.done++; STX.state='READY'; STX.err='';
+  } catch(e){ STX.err=String(e && e.message || e).toUpperCase().slice(0, 200); STX.state='ERROR'; }
+  finally { STX.busy=false; sdUI(); if (STX.q.length) setTimeout(stxRun, 50); }
+}
+function stxApply(c, text, cached){
+  c.tx=text||''; if (!cached){ STX.cache[c.p]=c.tx; const ks=Object.keys(STX.cache); if (ks.length>400) for (const k of ks.slice(0, ks.length-400)) delete STX.cache[k]; lsS('aegis.stxCache', STX.cache); }
+  if (!c.tx) return; c.text=(c.text+' '+c.tx.toUpperCase()).trim();
+  const w=sdWords(), was=c.hit; c.hit = !!w.length && w.some(x=>c.text.includes(x));
+  if (c.hit && !was && !cached){ const m=w.find(x=>c.tx.toUpperCase().includes(x));
+    intelToast('#4f8cff', '📻', `SCANNER: “${cut(m||'', 30)}” · ${cut(c.tg, 40)}`, `${luTime(c.t)} · “${cut(c.tx, 150)}”`, null, null, ()=>sdPlay(c, true)); if (SD.auto || c.hit){ if (!SD.q.includes(c) && !c.played) SD.q.unshift(c); if (!SD.cur) sdNextQ(); } }
+  if (!cached) for (const a of stxAddrs(c.tx)) STX.geoQ.push({ a, c }); stxGeo();
+}
+const STX_SUF = 'STREET|ROAD|DRIVE|LANE|AVENUE|WAY|COURT|CIRCLE|BOULEVARD|HIGHWAY|PARKWAY|PLACE|TRAIL|TERRACE|LOOP|PIKE|ST|RD|DR|LN|AVE|CT|CIR|BLVD|HWY|PKWY|PL|TRL';
+const STX_STOP = new Set('EN ROUTE TO AT ON THE A AN OF IN FROM NEAR BY AND CORNER UNITS UNIT RESPOND RESPONDING HEADING GOING ARRIVED ARRIVING STAGING STAGE REPORTS REPORTED CALLER SMOKE FIRE VEHICLE ACCIDENT MVC WRECK SHOTS PATIENT MEDIC ENGINE LADDER TRUCK RESCUE COPY THAT'.split(' '));
+function stxAddrs(tx){
+  const T=' '+String(tx||'').toUpperCase().replace(/[^A-Z0-9'&\- ]+/g, ' ').replace(/\s+/g, ' ')+' ', out=[], W="[A-Z][A-Z'\\-]+", S=`(?:${STX_SUF})`;
+  const trim=p=>{ const w=p.trim().split(' '); while (w.length>2 && STX_STOP.has(w[0])) w.shift(); return w.join(' '); };
+  const num=new RegExp(`\\b(\\d{2,5}) ((?:${W} ){1,3}?)(${STX_SUF})\\b`, 'g');
+  const cross=new RegExp(`((?:${W} ){1,3}${S}) (?:AND|AT|&) ((?:${W} ){0,3}${S})(?= )`, 'g');
+  const hwy=new RegExp(`\\b(?:(HIGHWAY|HWY|US|NC|ROUTE|INTERSTATE|I) )?(\\d{1,3}(?:-\\d{2,3})?) (?:AND|AT|&) ((?:${W} ){0,3}${S})(?= )`, 'g');
+  let m; while ((m=num.exec(T))) if (!/\b(AND|AT)\b|&/.test(m[2])) out.push(`${m[1]} ${m[2].trim()} ${m[3]}`);
+  while ((m=hwy.exec(T))) if (m[1] || m[2].includes('-')){ const b=trim(m[3]); if (b.split(' ').length>=2) out.push(`${m[1]==='HWY' ? 'HIGHWAY' : m[1]||'US'} ${m[2]} & ${b}`); }
+  while ((m=cross.exec(T))){ const a=trim(m[1]), b=trim(m[2]); if (a.split(' ').length>=2 && b.split(' ').length>=2) out.push(`${a} & ${b}`); }
+  return [...new Set(out)].filter(a=>!/^(\d+ )?(THE|A|AN|ON|IN|TO|OF) /.test(a)).slice(0, 3);
+}
+async function stxGeo(){
+  if (STX.geoBusy || !STX.geoQ.length || !LU.home) return; STX.geoBusy=true; const { a, c }=STX.geoQ.shift(), H=LU.home;
+  try { const vb=`${(H.lon-0.6).toFixed(3)},${(H.lat+0.5).toFixed(3)},${(H.lon+0.6).toFixed(3)},${(H.lat-0.5).toFixed(3)}`;
+    const r=await getJx(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&bounded=1&viewbox=${vb}&q=${encodeURIComponent(a.replace(' & ', ' and '))}`, 15, { 'Accept-Language':'en' });
+    const g=Array.isArray(r) && r[0]; if (g && isFinite(+g.lat)){ const pin={ lat:+g.lat, lon:+g.lon, a, tg:c.tg, t:c.t, tx:cut(c.tx, 200), p:c.p }; c.pin=pin;
+      STX.pins.unshift(pin); STX.pins=STX.pins.filter(x=>Date.now()-x.t<6*3600e3).slice(0, 60); lsS('aegis.stxPins', STX.pins); sdUI(); } } catch(e){}
+  setTimeout(()=>{ STX.geoBusy=false; stxGeo(); }, 1200);   // OpenStreetMap asks for at most one lookup a second
+}
+function drawScanPins(M){
+  if (!STX.pins.length) return; const now=Date.now();
+  for (const p of STX.pins){ if (now-p.t>6*3600e3) continue; const q=scr(p.lat, p.lon, 1.0009); if (!q) continue; const age=(now-p.t)/60e3, fresh=age<30;
+    octx.save(); octx.globalAlpha=fresh ? 1 : 0.6; octx.fillStyle='#4f8cff'; octx.strokeStyle='#cfe0ff'; octx.lineWidth=1.5; octx.beginPath(); octx.arc(q[0], q[1], fresh ? 6 : 4, 0, 7); octx.fill(); octx.stroke();
+    if (fresh){ const f=(now/1200)%1; octx.globalAlpha=1-f; octx.beginPath(); octx.arc(q[0], q[1], 6+f*16, 0, 7); octx.stroke(); octx.globalAlpha=1; }
+    octx.fillStyle='#9fc2ff'; octx.font='11px "Share Tech Mono",monospace'; octx.textAlign='left'; octx.textBaseline='middle'; octx.fillText(`📻 ${p.a} · ${Math.round(age)} MIN AGO`, q[0]+9, q[1]); octx.restore();
+    M.push({ type:'scanpin', item:p, col:'#4f8cff', icon:'📻', title:'HEARD ON YOUR SCANNER · '+esc(p.a), sub:`${esc(cut(p.tg, 50))} · ${esc(luTime(p.t))} · “${esc(p.tx)}” · PLACE READ FROM THE TRANSCRIPT AND LOOKED UP NEAR HOME: IT CAN BE WRONG`, x:q[0], y:q[1] }); }
+}
+function stxUI(){
+  const el=$('stxOut'); if (!el || typeof STX==='undefined' || !STX) return; $('stxOn').classList.toggle('on', STX.on); $('stxOn').textContent = STX.on ? '📝 TRANSCRIBING CALLS' : '📝 TRANSCRIBE CALLS'; $('stxModel').placeholder='MODEL: '+STX.model;
+  const h = !STX.on ? '' : STX.err ? `<div style="color:#ffb347">⚠ ${esc(STX.err)} · SEE SETUP BELOW.</div>`
+    : `<div style="color:#6fae88">${STX.busy ? 'TRANSCRIBING…' : 'READY'} · ${STX.done} CALLS TRANSCRIBED THIS SESSION${STX.q.length ? ' · '+STX.q.length+' WAITING' : ''} · ADDRESSES HEARD ARE PINNED ON THE MAP (BLUE 📻).</div>`;
+  if (el._h!==h){ el._h=h; el.innerHTML=h; }
+}
+$('stxOn') && ($('stxOn').onclick=()=>{ STX.on=!STX.on; lsS('aegis.stxOn', STX.on ? '1' : '0'); STX.err=''; STX.w=null; STX.f=null; if (STX.on) for (const c of SD.calls.slice(0, 5)) if (c.tx===undefined) stxQueue(c); sdUI(); });
+function stxSetModel(){ const v=$('stxModel').value.trim(); if (!v || /[\r\n"`$;|&<>]/.test(v)) return; STX.model=v; lsS('aegis.stxModel', v); $('stxModel').value=''; STX.err=''; sdUI(); }
+$('stxModelB') && ($('stxModelB').onclick=stxSetModel); $('stxModel') && $('stxModel').addEventListener('keydown', e=>{ if (e.key==='Enter') stxSetModel(); });
+
+// ---------- 3. drones nearby: Remote ID broadcast over Bluetooth (ASTM F3411), heard by this Mac ----------
+var RID = { on:lsG('aegis.ridOn', '0')==='1', km:+lsG('aegis.ridKm', '1') || 1, state:'OFF', err:'', proc:null, drones:new Map(), fired:new Map(), n:0, log:lsJ('aegis.ridLog', []) };
+const RID_PY = ['~/aegis-py/bin/python3', '/opt/homebrew/bin/python3', '/usr/local/bin/python3', '/usr/bin/python3'];
+const RID_SCRIPT = `import asyncio, json, sys
+try:
+    from bleak import BleakScanner
+except Exception:
+    print("__AEGIS_RID_NOBLEAK__", flush=True); sys.exit(0)
+U = "0000fffa-0000-1000-8000-00805f9b34fb"
+def cb(dev, adv):
+    sd = (adv.service_data or {}).get(U)
+    if sd: print(json.dumps({"d": dev.address, "r": adv.rssi, "x": bytes(sd).hex()}), flush=True)
+async def main():
+    async with BleakScanner(detection_callback=cb):
+        print("__AEGIS_RID_OPEN__", flush=True)
+        while True: await asyncio.sleep(3600)
+try:
+    asyncio.run(main())
+except Exception as e:
+    print("__AEGIS_RID_ERR__ " + str(e).replace("\\n", " "), flush=True)
+`;
+const RID_UA = ['UNDECLARED', 'AEROPLANE', 'MULTIROTOR / HELICOPTER', 'GYROPLANE', 'HYBRID VTOL', 'ORNITHOPTER', 'GLIDER', 'KITE', 'FREE BALLOON', 'CAPTIVE BALLOON', 'AIRSHIP', 'PARACHUTE', 'ROCKET', 'TETHERED', 'GROUND OBSTACLE', 'OTHER'];
+function ridMsgs(hex){   // service data → the 25-byte messages inside (single, or a message pack)
+  const b=new Uint8Array((String(hex).match(/../g)||[]).map(h=>parseInt(h, 16))); let m=b[0]===0x0D ? b.subarray(2) : b; const out=[];
+  if (m.length<25) return out;
+  if ((m[0]>>4)===0xF){ const n=m[2]||0; for (let i=0;i<n && 3+i*25+25<=m.length;i++) out.push(m.subarray(3+i*25, 3+i*25+25)); } else out.push(m.subarray(0, 25));
+  return out;
+}
+function ridDecode(m, D){
+  const dv=new DataView(m.buffer, m.byteOffset, 25), t=m[0]>>4, txt=(a, b)=>String.fromCharCode(...m.subarray(a, b)).replace(/\0+$/, '').replace(/[^\x20-\x7e]/g, '').trim();
+  const alt=v=>v===0 ? null : Math.round((v*0.5-1000)*10)/10;
+  if (t===0){ const id=txt(2, 22); if (id){ D.id=id; D.idType=m[1]>>4; } D.ua=RID_UA[m[1]&15]||'OTHER'; }
+  else if (t===1){ const f=m[1]&15, lat=dv.getInt32(5, true)*1e-7, lon=dv.getInt32(9, true)*1e-7;
+    if (lat && lon && Math.abs(lat)<=90 && Math.abs(lon)<=180){ D.lat=lat; D.lon=lon; D.tPos=Date.now(); }
+    D.dir = m[2]===255 ? null : (m[2]+((f>>1)&1 ? 180 : 0))%360; D.spd = m[3]===255 ? null : (f&1 ? m[3]*0.75+63.75 : m[3]*0.25);
+    D.vs = Math.abs(dv.getInt8(4)*0.5)>62 ? null : dv.getInt8(4)*0.5; D.altP=alt(dv.getUint16(13, true)); D.altG=alt(dv.getUint16(15, true)); D.h=alt(dv.getUint16(17, true)); D.hAGL=!!((f>>2)&1); D.status=m[1]>>4; }
+  else if (t===3){ const s=txt(2, 25); if (s) D.self=s; }
+  else if (t===4){ const la=dv.getInt32(2, true)*1e-7, lo=dv.getInt32(6, true)*1e-7; if (la && lo && Math.abs(la)<=90 && Math.abs(lo)<=180){ D.opLat=la; D.opLon=lo; } }
+  else if (t===5){ const s=txt(2, 22); if (s) D.op=s; }
+}
+function ridLine(line){
+  if (line==='__AEGIS_RID_OPEN__'){ RID.state='LISTENING'; RID.err=''; return ridUI(); }
+  if (line==='__AEGIS_RID_NOBLEAK__'){ RID.state='NEEDS SETUP'; RID.err='THE PYTHON BLUETOOTH LIBRARY (bleak) IS NOT INSTALLED'; return ridUI(); }
+  if (line.startsWith('__AEGIS_RID_ERR__')){ RID.state='ERROR'; RID.err=line.slice(18).toUpperCase().slice(0, 200)+(/(denied|unauthori[sz]ed|not authori[sz]ed|powered off|off)/i.test(line) ? ' · CHECK BLUETOOTH IS ON AND ALLOWED FOR CLAUDE (SYSTEM SETTINGS › PRIVACY & SECURITY › BLUETOOTH)' : ''); return ridUI(); }
+  let j; try { j=JSON.parse(line); } catch(e){ return; } if (!j || !j.x) return;
+  let D=RID.drones.get(j.d); if (!D){ D={ key:j.d, first:Date.now() }; RID.drones.set(j.d, D); RID.n++; }
+  for (const m of ridMsgs(j.x)) try { ridDecode(m, D); } catch(e){}
+  D.rssi=j.r; D.t=Date.now(); ridCheck(D);
+}
+function ridCheck(D){
+  const H=LU.home; if (D.lat==null || !H) return; const d=gcKm(H.lat, H.lon, D.lat, D.lon), now=Date.now(); D.dHome=d;
+  if (d<=RID.km && now-(RID.fired.get(D.key)||0)>30*60e3){ RID.fired.set(D.key, now);
+    const pd=D.opLat!=null ? gcKm(H.lat, H.lon, D.opLat, D.opLon) : null;
+    RID.log.unshift({ t:now, id:D.id||'', ua:D.ua||'', lat:D.lat, lon:D.lon, h:D.h, d, op:D.opLat!=null ? [D.opLat, D.opLon] : null }); RID.log=RID.log.filter(x=>now-x.t<15*864e5).slice(0, 200); lsS('aegis.ridLog', RID.log);
+    intelToast('#ff5ad8', '✣', `DRONE ${uDist(d, 1)} ${compass(bearing(H.lat, H.lon, D.lat, D.lon))} OF HOME`, `${D.ua||'DRONE'}${D.id ? ' · '+D.id : ''}${D.h!=null ? ` · ${Math.round(D.h)} M ${D.hAGL ? 'ABOVE GROUND' : 'ABOVE TAKE-OFF'}` : ''}${pd!=null ? ` · PILOT ${uDist(pd, 1)} FROM HOME` : ''} · FROM ITS REMOTE ID BROADCAST`, D.lat, D.lon, ()=>flyTo(D.lat, D.lon, 0.004), 'home'); }
+}
+async function ridStart(){
+  if (!lxOK() || RID.proc) return; if (desk.os==='win32'){ RID.state='MAC ONLY FOR NOW'; return ridUI(); }
+  const py=await lxFind(RID_PY); if (!py){ RID.state='NEEDS SETUP'; RID.err='PYTHON 3 IS NOT INSTALLED'; return ridUI(); }
+  const f=(desk.tmp||'/tmp')+'/aegis_rid.py'; try { await DESKAPI.fs.writeFile(f, RID_SCRIPT, 'utf8'); } catch(e){ RID.state='ERROR'; RID.err='COULD NOT WRITE THE HELPER: '+String(e).toUpperCase().slice(0, 100); return ridUI(); }
+  let p; try { p=DESKAPI.childProcess.spawn(py, ['-u', f]); } catch(e){ RID.state='ERROR'; RID.err='COULD NOT START PYTHON'; return ridUI(); }
+  RID.proc=p; RID.state='STARTING'; RID.err=''; let buf='', err='';
+  p.stdout.on('data', c=>{ buf+=c; let i; while ((i=buf.indexOf('\n'))>=0){ const l=buf.slice(0, i).trim(); buf=buf.slice(i+1); if (l) ridLine(l); } });
+  p.stderr.on('data', c=>{ err=(err+c).slice(-500); });
+  const end=()=>{ if (RID.proc!==p) return; RID.proc=null; if (RID.state!=='NEEDS SETUP'){ RID.state='STOPPED'; if (!RID.err && err.trim()) RID.err=err.trim().split('\n').slice(-1)[0].toUpperCase().slice(0, 200); } ridUI(); };
+  p.on('error', end); p.on('close', end); p.on('exit', ()=>setTimeout(end, 300)); ridUI();
+}
+function ridStop(){ const p=RID.proc; RID.proc=null; if (p) try { p.kill(); } catch(e){} RID.state='OFF'; ridUI(); }
+setInterval(()=>{ const now=Date.now(); for (const [k, D] of RID.drones) if (now-D.t>10*60e3) RID.drones.delete(k); if ($('left').dataset.tab==='drone') ridUI(); }, 5000);
+function drawDrones(M){
+  if (!RID.drones.size) return; const now=Date.now();
+  for (const D of RID.drones.values()){ if (D.lat==null || now-D.t>3*60e3) continue; const q=scr(D.lat, D.lon, 1.0009); if (!q) continue; const old=now-D.t>30e3;
+    octx.save(); octx.globalAlpha=old ? 0.55 : 1;
+    if (D.opLat!=null){ const o=scr(D.opLat, D.opLon, 1.0009); if (o){ octx.strokeStyle='#ff5ad8'; octx.setLineDash([3, 3]); octx.lineWidth=1.2; octx.beginPath(); octx.moveTo(q[0], q[1]); octx.lineTo(o[0], o[1]); octx.stroke(); octx.setLineDash([]);
+      octx.fillStyle='#ffb3ef'; octx.beginPath(); octx.arc(o[0], o[1], 4, 0, 7); octx.fill(); octx.font='10px "Share Tech Mono",monospace'; octx.textAlign='left'; octx.textBaseline='middle'; octx.fillText('PILOT', o[0]+7, o[1]); } }
+    octx.fillStyle='#ff5ad8'; octx.font='bold 18px "Share Tech Mono",monospace'; octx.textAlign='center'; octx.textBaseline='middle'; octx.fillText('✣', q[0], q[1]);
+    octx.font='11px "Share Tech Mono",monospace'; octx.textAlign='left'; octx.fillText(`DRONE${D.id ? ' · '+cut(D.id, 20) : ''}${D.h!=null ? ' · '+Math.round(D.h)+' M' : ''}${D.spd!=null ? ' · '+Math.round(D.spd)+' M/S' : ''}`, q[0]+12, q[1]); octx.restore();
+    M.push({ type:'drone', item:D, col:'#ff5ad8', icon:'✣', title:'DRONE · REMOTE ID'+(D.id ? ' · '+esc(D.id) : ''), sub:esc(ridTxt(D)), x:q[0], y:q[1] }); }
+}
+function ridTxt(D){ const H=LU.home;
+  return [D.ua, D.h!=null ? `${Math.round(D.h)} M ${D.hAGL ? 'ABOVE GROUND' : 'ABOVE TAKE-OFF'}` : D.altG!=null ? `${Math.round(D.altG)} M ALTITUDE` : '', D.spd!=null ? `${Math.round(D.spd)} M/S${D.dir!=null ? ' HEADING '+Math.round(D.dir)+'°' : ''}` : '',
+    H && D.lat!=null ? `${uDist(gcKm(H.lat, H.lon, D.lat, D.lon), 1)} FROM HOME` : '', D.opLat!=null && D.lat!=null ? `PILOT ${uDist(gcKm(D.lat, D.lon, D.opLat, D.opLon), 2)} AWAY FROM IT` : 'PILOT POSITION NOT SENT',
+    D.self ? `“${D.self}”` : '', D.op ? 'OPERATOR '+D.op : '', `SIGNAL ${D.rssi} DBM · LAST HEARD ${Math.round((Date.now()-D.t)/1000)} S AGO`].filter(Boolean).join(' · '); }
+function ridUI(){
+  const el=$('ridOut'); if (!el) return; $('ridOn').classList.toggle('on', !!RID.proc); $('ridOn').textContent = RID.proc ? '● LISTENING' : '● LISTEN FOR DRONES';
+  $('ridStat').textContent = RID.proc ? `${RID.state} · ${[...RID.drones.values()].filter(D=>Date.now()-D.t<3*60e3).length} NOW` : RID.state;
+  const now=Date.now(), L=[...RID.drones.values()].filter(D=>now-D.t<10*60e3).sort((a, b)=>b.t-a.t);
+  let h = RID.err ? `<div style="color:#ffb347">⚠ ${esc(RID.err)} · SEE SETUP BELOW.</div>` : '';
+  h += L.length ? L.map(D=>`<div class="it" data-rid="${esc(D.key)}" style="border-left:3px solid #ff5ad8;padding-left:6px;margin:4px 0;cursor:pointer"><b style="color:#ff5ad8">✣ ${esc(D.id||'DRONE (NO ID YET)')}</b><br><span style="color:#cfd">${esc(ridTxt(D))}</span></div>`).join('')
+    : RID.proc ? '<div style="color:#4f8a68">NO DRONES HEARD YET. MOST NEW DRONES BROADCAST REMOTE ID; THE RANGE OVER BLUETOOTH IS A FEW HUNDRED METRES (MORE OUTDOORS).</div>' : '';
+  const lg=RID.log.filter(x=>now-x.t<7*864e5); if (lg.length) h+=`<div class="iwH" style="margin-top:6px">NEAR HOME, LAST 7 DAYS</div>`+lg.slice(0, 12).map(x=>`<div style="color:#a8b8a0">${esc(new Date(x.t).toLocaleString(undefined, { weekday:'short', hour:'2-digit', minute:'2-digit' }))} · <b style="color:#eafff1">${esc(x.id||'DRONE')}</b> · ${esc(x.ua||'')} · ${uDist(x.d, 1)} FROM HOME${x.h!=null ? ' · '+Math.round(x.h)+' M UP' : ''}</div>`).join('');
+  if (el._h!==h){ el._h=h; el.innerHTML=h; }
+}
+$('ridOn') && ($('ridOn').onclick=()=>{ RID.on=!RID.proc; lsS('aegis.ridOn', RID.on ? '1' : '0'); if (RID.proc) ridStop(); else ridStart(); });
+$('ridOut') && $('ridOut').addEventListener('click', e=>{ const d=e.target.closest('[data-rid]'); if (!d) return; const D=RID.drones.get(d.dataset.rid); if (D && D.lat!=null) flyTo(D.lat, D.lon, 0.004); });
+addEventListener('pagehide', ()=>{ if (RID.proc) try { RID.proc.kill(); } catch(e){} });
+setTimeout(()=>{ ridUI(); if (RID.on && lxOK()) ridStart(); }, 8000);
+if (typeof NX_FLY!=='undefined' && NX_FLY){ NX_FLY.scanpin=0.012; NX_FLY.drone=0.004; }
+
+// ---------- 4. scanner ↔ aircraft: what your scanner heard while a police / medical / circling aircraft was nearby ----------
+function sdWindow(t0){ return ((typeof SD!=='undefined' && SD.calls)||[]).filter(c=>c.t>=t0); }
+function sdBusy(t0){   // talkgroups busier than usual since t0, against the hour before
+  const now=Date.now(), dur=Math.max(60e3, now-t0), cur=new Map(), base=new Map();
+  for (const c of SD.calls){ if (c.t>=t0) cur.set(c.tg, (cur.get(c.tg)||0)+1); else if (c.t>=t0-3600e3) base.set(c.tg, (base.get(c.tg)||0)+1); }
+  return [...cur.entries()].map(([tg, n])=>{ const u=(base.get(tg)||0)*dur/3600e3; return { tg, n, u, x:n/Math.max(u, 0.5) }; }).sort((a, b)=>b.x-a.x || b.n-a.n);
+}
+function sdLinkTxt(t0){ if (typeof SD==='undefined' || !SD.calls.length) return ''; const L=sdWindow(t0); if (!L.length) return ' · YOUR SCANNER: NO CALLS IN THAT TIME';
+  const b=sdBusy(t0)[0]; return ` · YOUR SCANNER: ${L.length} CALL${L.length===1 ? '' : 'S'} IN THAT TIME${b ? `, BUSIEST ${b.tg} (${b.n}${b.u>=0.5 ? `, USUALLY ~${Math.round(b.u)}` : ''})` : ''}`; }
+let scnT=0;
+function scnTele(o){
+  const box=$('tScn'); if (!box) return; const now=Date.now(); if (now-scnT<1500 && box._o===o) return; scnT=now; box._o=o;
+  const H=LU.home, hide=()=>{ if (!box.hidden){ box.hidden=true; box.innerHTML=''; box._h=''; } };
+  if (!o || o.kind!=='air' || typeof SD==='undefined' || !SD.calls.length || !H || o.lat==null || gcKm(H.lat, H.lon, o.lat, o.lon)>80) return hide();
+  const le=typeof leOf==='function' && leOf(o), med=typeof lfMedical==='function' && lfMedical(o), circ=(typeof LE!=='undefined' && LE.orbits && LE.orbits.has(o.hex)) || (o.ufs && o.ufs.hold && now-o.ufs.hold.last<15*60e3);
+  if (!le && !med && !circ && !acEmerg(o)) return hide();
+  const h0=(typeof LE!=='undefined' && LE.hist && LE.hist.get(o.hex) && LE.hist.get(o.hex)[0]) ? LE.hist.get(o.hex)[0].t : (o.ufh && o.ufh[0] ? o.ufh[0].t : now-15*60e3);
+  const t0=Math.max(h0, now-30*60e3), L=sdWindow(t0), B=sdBusy(t0).slice(0, 3), mins=Math.max(1, Math.round((now-t0)/60e3));
+  let h=`<b style="color:#4f8cff;letter-spacing:.1em">📻 YOUR SCANNER WHILE IT HAS BEEN NEARBY (${mins} MIN)</b><br>`;
+  if (!L.length) h+='NO CALLS RECORDED IN THAT TIME.';
+  else { h+=`${L.length} CALL${L.length===1 ? '' : 'S'}`+(B.length ? ` · BUSIEST: ${B.map(b=>`<b>${esc(cut(b.tg, 30))}</b> ${b.n}${b.u>=0.5 ? ` (USUALLY ~${Math.round(b.u)})` : b.n>=2 ? ' (USUALLY QUIET)' : ''}`).join(' · ')}` : '');
+    if (B[0] && B[0].x>=2 && B[0].n>=2) h+=`<br><span style="color:#9fc2ff">LIKELY THE TALKGROUP FOR THIS: <b>${esc(B[0].tg)}</b> (BUSIER THAN USUAL SINCE IT ARRIVED).</span>`;
+    h+=L.slice(0, 4).map(c=>`<div style="margin-top:2px"><a href="#" data-sdp="${c.id}">▶</a> ${esc(luTime(c.t))} · <b>${esc(cut(c.tg, 34))}</b>${c.tx ? ` · “${esc(cut(c.tx, 110))}”` : ''}</div>`).join(''); }
+  if (box._h!==h){ box._h=h; box.innerHTML=h; } box.hidden=false;
+}
+document.addEventListener('click', e=>{ const a=e.target.closest && e.target.closest('[data-sdp]'); if (!a) return; e.preventDefault(); const c=SD.calls.find(x=>x.id===+a.dataset.sdp); if (c) sdPlay(c, true); });
+
 /* ==================== CHANGELOG: a short, in-app "what's new" panel ====================
    Hand-maintained list of recent additions, newest group first. Purely additive: a floating panel, a
    topbar button, and a small unseen-update dot driven by one localStorage key. Add a new { date, items }
    group to the top of CHANGELOG the next time something ships. */
 const CHANGELOG = [
+  { date:'2026-12-16', items:[
+    `MY OWN RECEIVER (AIR tab): plug a spare RTL-SDR and a 1090 MHz antenna into the Mac, install dump1090 (brew install dump1090-fa) and AEGIS starts it and reads its aircraft straight away: every aircraft near home, about a second old, including low helicopters the internet feeds miss. They replace the internet feed wherever yours is fresher and show as "YOUR OWN RECEIVER". Also reads any decoder's aircraft.json (PiAware, readsb, a Raspberry Pi).`,
+    `SCANNER TRANSCRIPTS (LOCAL › MY SCANNER): with whisper.cpp on the Mac, each SDRTrunk call is turned into text on your computer. Alert words now match what is said, and street addresses or cross streets heard are pinned on the map near home (blue 📻).`,
+    `DRONES NEARBY (DRONE tab): the Mac's Bluetooth listens for FAA Remote ID broadcasts: each drone's position, height, speed and serial, and where its pilot is, drawn on the map, with an alert when one is within 1 km of home and a 7-day log.`,
+    `SCANNER ↔ AIRCRAFT: select a police, medical, circling or emergency aircraft near home and a blue box shows what your scanner recorded while it was nearby, the busiest talkgroups against usual, and the likely talkgroup for it, with ▶ to play. The "circling near home" alert says the same.`,
+  ]},
   { date:'2026-12-15', items:[
     `POP-UP ALERTS MOVED to the lower right (just above the map key), smaller, and foldable: click the ◆ ALERTS bar to fold them away (it counts new ones while folded, and remembers your choice).`,
     `CLOSE-UP US RADAR SMOOTHED: the NWS radar measures in roughly 1 km squares, so at town level it showed hard blocks. Those squares are now softened, and the radar fades a little as you zoom in so the map shows through. Zooming in cannot add detail the radar does not have.`,
