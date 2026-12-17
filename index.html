@@ -750,7 +750,7 @@ setTimeout(()=>{ if (!window.__aegisStarted){ const l=document.getElementById('b
     <div id="guPanel" hidden>
       <label class="guL">VOICE <select id="guVoice"></select></label>
       <label class="guL">SPEED <input id="guRate" type="range" min="0.7" max="1.5" step="0.05"> <span id="guRateL"></span></label>
-      <label class="guL" title="AUTO: quick answers for everyday questions, the full model for what-ifs, comparisons and plans">ANSWERS <select id="guSpeed"><option value="auto">AUTO (QUICK UNLESS IT NEEDS THINKING)</option><option value="fast">ALWAYS FAST</option><option value="deep">ALWAYS THOROUGH</option></select></label>
+      <label class="guL" title="AUTO: quick answers for everyday questions, the full model for what-ifs, comparisons and plans">ANSWERS <select id="guSpeed"><option value="fast">FAST (DEFAULT)</option><option value="auto">AUTO (FAST, THOROUGH FOR WHAT-IFS)</option><option value="deep">ALWAYS THOROUGH</option></select></label>
       <label class="guL">PERSONALITY <select id="guMood"><option value="friendly">FRIENDLY</option><option value="witty">DRY WIT</option><option value="sarcastic">SARCASTIC</option></select></label>
       <details id="guWatchD"><summary id="guWatchS">WATCHES</summary><div id="guWatchL"></div></details>
       <details id="guMemD"><summary id="guMemS">MEMORY</summary><div class="guNote">WHAT GUIDO HAS LEARNED: THINGS YOU TOLD HIM, SAVED PLACES, WHAT YOU ASK MOST AND THE LAST FEW EXCHANGES (3 DAYS). KEPT ON THIS COMPUTER ONLY, AND SENT ALONG WITH QUESTIONS THAT GO TO CLAUDE.</div><div id="guMemL"></div>
@@ -761,7 +761,7 @@ setTimeout(()=>{ if (!window.__aegisStarted){ const l=document.getElementById('b
         <li>IN TERMINAL: <code>brew install whisper-cpp ffmpeg</code> (SKIP IF YOU DID IT FOR SCANNER TRANSCRIPTS)</li>
         <li>A SMALL, FAST SPEECH MODEL: <code>mkdir -p ~/whisper-models &amp;&amp; curl -L -o ~/whisper-models/ggml-tiny.en.bin https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-tiny.en.bin</code></li>
         <li>PRESS "HEY GUIDO". THE FIRST TIME, MACOS ASKS TO LET CLAUDE USE THE MICROPHONE: ALLOW IT.</li>
-        <li>SAY "HEY GUIDO" (OR "GOOD AFTERNOON GUIDO"), THEN WHAT YOU WANT. THE EARS TURN BLUE WHILE HE LISTENS. AUDIO STAYS ON YOUR MAC IN 2-SECOND PIECES THAT ARE OVERWRITTEN AS IT GOES.</li></ol></details>
+        <li>SAY "GUIDO" (NO "HEY" NEEDED), THEN WHAT YOU WANT, IN ONE BREATH OR AFTER THE CHIME. HE ANSWERS ABOUT A SECOND AFTER YOU STOP TALKING. THE EARS TURN BLUE WHILE HE LISTENS. AUDIO STAYS ON YOUR MAC IN 1-SECOND PIECES THAT ARE OVERWRITTEN AS IT GOES.</li></ol></details>
     </div>
   </div>
 </div>
@@ -11878,6 +11878,12 @@ function guFrame(now){
   A.R.render(A.S, A.C);
 }
 
+// ---------- chimes: "I heard you" and "on it" ----------
+let GU_AC=null;
+function guChime(kind){ try { GU_AC=GU_AC || new (window.AudioContext || window.webkitAudioContext)(); const a=GU_AC, t=a.currentTime, o=a.createOscillator(), g=a.createGain();
+  const f = kind==='hear' ? [660, 990] : [880, 660]; o.type='sine'; o.frequency.setValueAtTime(f[0], t); o.frequency.exponentialRampToValueAtTime(f[1], t+0.12);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.12, t+0.02); g.gain.exponentialRampToValueAtTime(0.0001, t+0.22); o.connect(g).connect(a.destination); o.start(t); o.stop(t+0.25); } catch(e){} }
+
 // ---------- voice out ----------
 async function guSay(text){
   text=guPlain(text); if (!text) return; GUIDO.said=text; guSet('speaking'); guStopDict(); GUIDO.lastAct=Date.now();
@@ -11914,16 +11920,17 @@ async function guTalkUp(){ if (!GUIDO.ptt) return; GUIDO.ptt=false; const d=GUID
 function guStopDict(){ if (GUIDO.ptt){ GUIDO.ptt=false; try { GUIDO.dict && GUIDO.dict.stop(); } catch(e){} } }
 
 // ---------- voice in: "Hey Guido", heard on this Mac (2-second slices, transcribed locally, overwritten as they go) ----------
-const GU_WAKE_STRONG = /\b(?:hey|hi|ok|okay|hello|yo|good (?:morning|afternoon|evening))?[ ,]*(?:guido|gweedo|gueedo|guedo|guydo|quido|gwido)\b[,.!?]*/i;
+const GU_WAKE_STRONG = /\b(?:hey|hi|ok|okay|hello|yo|good (?:morning|afternoon|evening))?[ ,]*(?:guido|gweedo|gueedo|guedo|guydo|quido|gwido|gwedo|gweedo|gueto|guito|guidó|weedo|g-?wido)\b[,.!?]*/i;
+const GU_WAKE_BARE = /^[\s,.]*(?:gido|geedo|kido|gito|guida|gitto|gweto|quito|kweedo|weedo)\b[,.!?]*/i;   // said on its own at the start: likely him, even without "hey"
 const GU_WAKE_WEAK = /\b(?:hey|hi|ok|okay|hello|good (?:morning|afternoon|evening))[ ,]+(?:kido|gido|gito|geedo|guida|keto|video|vito)\b[,.!?]*/i;
 async function gwStart(){
   if (!lxOK() || GWAKE.proc) return; if (desk.os && desk.os!=='darwin'){ GWAKE.state='MAC ONLY FOR NOW'; return guUI(); }
   GWAKE.ff=await lxFind(STX_F); GWAKE.w=await lxFind(STX_W); GWAKE.model=await lxFind(['~/whisper-models/ggml-tiny.en.bin', STX.model]);
   if (!GWAKE.ff || !GWAKE.w || !GWAKE.model){ GWAKE.state='NEEDS SETUP'; GWAKE.err=!GWAKE.ff || !GWAKE.w ? 'INSTALL WHISPER AND FFMPEG FIRST: brew install whisper-cpp ffmpeg' : 'DOWNLOAD A SPEECH MODEL FIRST (SEE SETUP)'; return guUI(); }
   const dir=await lxPath('~/.aegis-work/wake'); try { await DESKAPI.fs.mkdir(dir, { recursive:true, mode:0o700 }); } catch(e){}
-  let p; try { p=DESKAPI.childProcess.spawn(GWAKE.ff, ['-hide_banner', '-loglevel', 'error', '-f', 'avfoundation', '-i', ':0', '-ac', '1', '-ar', '16000', '-f', 'segment', '-segment_time', '2', '-segment_wrap', '12', '-reset_timestamps', '1', '-segment_list', 'pipe:1', '-segment_list_type', 'flat', dir+'/s%02d.wav']); }
+  let p; try { p=DESKAPI.childProcess.spawn(GWAKE.ff, ['-hide_banner', '-loglevel', 'error', '-f', 'avfoundation', '-i', ':0', '-ac', '1', '-ar', '16000', '-f', 'segment', '-segment_time', '1', '-segment_wrap', '24', '-reset_timestamps', '1', '-segment_list', 'pipe:1', '-segment_list_type', 'flat', dir+'/s%02d.wav']); }
   catch(e){ GWAKE.state='ERROR'; GWAKE.err='COULD NOT START FFMPEG'; return guUI(); }
-  GWAKE.proc=p; GWAKE.state='LISTENING FOR "HEY GUIDO"'; GWAKE.err=''; GWAKE.prev=null; let buf='', err='';
+  GWAKE.proc=p; GWAKE.state='LISTENING FOR "GUIDO"'; GWAKE.err=''; GWAKE.prev=null; let buf='', err='';
   p.stdout.on('data', c=>{ buf+=c; let i; while ((i=buf.indexOf('\n'))>=0){ const l=buf.slice(0, i).trim(); buf=buf.slice(i+1); if (l) gwSeg(l.startsWith('/') ? l : dir+'/'+l.split('/').pop()); } });
   p.stderr.on('data', c=>{ err=(err+c).slice(-400); });
   const end=()=>{ if (GWAKE.proc!==p) return; GWAKE.proc=null; GWAKE.state='STOPPED'; if (err.trim()) GWAKE.err=err.trim().split('\n').slice(-1)[0].toUpperCase().slice(0, 160)+(/input\/output|permission|not authori|denied|avfoundation/i.test(err) ? ' · ALLOW THE MICROPHONE FOR CLAUDE: SYSTEM SETTINGS › PRIVACY & SECURITY › MICROPHONE' : ''); guUI(); };
@@ -11931,20 +11938,24 @@ async function gwStart(){
 }
 function gwStop(){ const p=GWAKE.proc; GWAKE.proc=null; GWAKE.cap=null; if (p) try { p.kill(); } catch(e){} GWAKE.state='OFF'; guUI(); }
 async function gwTx(files){
-  const r=await lxRun(GWAKE.w, ['-m', GWAKE.model, '-nt', '-np', '-l', 'en', ...files.flatMap(f=>['-f', f])], 20e3);
+  const fast = GWAKE.fast!==false ? ['-bs', '1', '-bo', '1', '-nf'] : [];
+  let r=await lxRun(GWAKE.w, ['-m', GWAKE.model, '-nt', '-np', '-l', 'en', ...fast, ...files.flatMap(f=>['-f', f])], 20e3);
+  if (fast.length && r.code && /unknown|invalid|unrecognized|usage/i.test(r.err||'')){ GWAKE.fast=false; r=await lxRun(GWAKE.w, ['-m', GWAKE.model, '-nt', '-np', '-l', 'en', ...files.flatMap(f=>['-f', f])], 20e3); }
   let t=String(r.out||'').replace(/\[[^\]]*\]|\([^)]*\)|\*[^*]*\*/g, ' ').replace(/\s+/g, ' ').trim(); return STX_JUNK.test(t) ? '' : t;
 }
 async function gwSeg(file){
-  if (GUIDO.state==='speaking' || GUIDO.ptt || GUIDO.busy){ GWAKE.prev=null; return; }   // never hear himself, or talk over a hold-to-talk
-  if (GWAKE.busy){ GWAKE.prev=file; return; } GWAKE.busy=true;
+  if (GUIDO.state==='speaking' || GUIDO.ptt || GUIDO.busy){ GWAKE.prev=null; GWAKE.cap=null; return; }   // never hear himself, or talk over a hold-to-talk
+  if (GWAKE.busy){ if (GWAKE.cap) GWAKE.cap.files.push(file); else GWAKE.prev=file; return; } GWAKE.busy=true;
   try {
-    if (GWAKE.cap){ const t=await gwTx([file]); const C=GWAKE.cap; C.n++; if (t){ C.text=(C.text+' '+t).trim(); C.quiet=0; } else C.quiet++;
-      GUIDO.heard=C.text; guUI();
-      if ((C.quiet>=1 && C.text) || C.n>=6 || (C.quiet>=2)){ GWAKE.cap=null; const q=C.text.trim(); if (q) guAsk(q); else { GUIDO.said='I did not catch that.'; guSet('idle'); } }
+    if (GWAKE.cap){ const C=GWAKE.cap; C.files.push(file); C.n++; const t=await gwTx([file]);
+      if (t){ C.any=true; C.quiet=0; C.live=(C.live+' '+t).trim(); GUIDO.heard=C.live; guUI(); } else C.quiet++;
+      if ((C.quiet>=1 && (C.any || C.rest.split(' ').length>=2)) || C.quiet>=3 || C.n>=12){ GWAKE.cap=null;
+        let q=C.rest; if (C.any){ const full=await gwTx(C.files); q=(C.rest+' '+(full || C.live.slice(C.rest.length))).trim(); }
+        if (q){ GUIDO.heard=q; guAsk(q); } else { GUIDO.said='I did not catch that.'; guSet('idle'); } }
       return; }
     const files=GWAKE.prev ? [GWAKE.prev, file] : [file]; GWAKE.prev=file; const t=await gwTx(files);
-    const m=GU_WAKE_STRONG.exec(t) || GU_WAKE_WEAK.exec(t); if (!m) return;
-    const rest=t.slice(m.index+m[0].length).trim(); GWAKE.cap={ text:rest, n:0, quiet:0 }; GWAKE.prev=null; GUIDO.heard=rest; guSet('listening');
+    const m=GU_WAKE_STRONG.exec(t) || GU_WAKE_WEAK.exec(t) || GU_WAKE_BARE.exec(t); if (!m) return;
+    const rest=t.slice(m.index+m[0].length).trim(); GWAKE.cap={ rest, files:[], n:0, quiet:0, any:false, live:rest }; GWAKE.prev=null; GUIDO.heard=rest; guChime('hear'); guSet('listening'); GUIDO.lastAct=Date.now();
   } catch(e){ console.warn('guido wake', e); } finally { GWAKE.busy=false; }
 }
 
@@ -12074,9 +12085,9 @@ async function guClaude(q){
   GUIDO.busy=true; guSet('thinking'); GUIDO.msgs.push({ role:'user', content:q });
   const sp=GUIDO.speed||'auto', deep = sp==='deep' || (sp==='auto' && /\b(what if|if (i|we|a|the|it)\b|scenario|compare|versus|vs\.?|why|analy[sz]|explain|calculat|how (much|many|long|far|likely)|should (i|we)|plan|best|fastest|quickest|which|predict|estimate|chance|odds|percent|average|trend)\b/i.test(q));
   GUIDO.lastTier = deep ? 'thorough' : 'fast';
-  let hist=GUIDO.msgs.slice(deep ? -10 : -6); while (hist.length && hist[0].role!=='user') hist.shift(); hist=hist.map((m, i)=>({ role:m.role, content:i===0 ? guSys()+'\n\n'+m.content : m.content }));
+  let hist=GUIDO.msgs.slice(deep ? -10 : -4); guChime('think'); while (hist.length && hist[0].role!=='user') hist.shift(); hist=hist.map((m, i)=>({ role:m.role, content:i===0 ? guSys()+'\n\n'+m.content : m.content }));
   let a='';
-  try { const r=await s(hist, { tools:guTools(q).slice(0, deep ? 16 : 10), cache:false, modelTier:deep ? 'default' : 'quick' }); a=String(r.text||'').trim(); }
+  try { const r=await s(hist, { tools:guTools(q).slice(0, deep ? 16 : 8), cache:false, modelTier:deep ? 'default' : 'quick' }); a=String(r.text||'').trim(); }
   catch(e){ if (e && e.code==='rate_limited') AI.back=Date.now()+60e3; a = e && e.code==='not_granted' ? 'Claude requests are turned off for this app, so I can only do the quick things: a tour, the weather, planes overhead, drives, delays, webcams, sums, drones and the scanner.' : "Sorry, I couldn't get an answer just now."; }
   GUIDO.busy=false; GUIDO.msgs.push({ role:'assistant', content:a||'' }); if (GUIDO.msgs.length>20) GUIDO.msgs.splice(0, GUIDO.msgs.length-20); gmConvo();
   await guSay(a || 'Done.');
@@ -12092,11 +12103,11 @@ function guVoices(){
 function guUI(){
   const box=$('guido'), open=$('guOpen'); if (!box) return;
   box.hidden=!GUIDO.on || GUIDO.min; if (open) open.hidden=!GUIDO.on || !GUIDO.min;
-  const st=GUIDO.state, lab={ idle: GWAKE.proc ? 'SAY "HEY GUIDO", OR HOLD G TO TALK' : 'HOLD G (OR THE BUTTON) TO TALK', listening:'LISTENING…', thinking:'THINKING…', speaking:'SPEAKING · SAY OR PRESS STOP TO INTERRUPT' }[st] || '';
+  const st=GUIDO.state, lab={ idle: GWAKE.proc ? 'JUST SAY "GUIDO…", OR HOLD G' : 'HOLD G (OR THE BUTTON) TO TALK', listening:'LISTENING…', thinking:'THINKING…', speaking:'SPEAKING · SAY OR PRESS STOP TO INTERRUPT' }[st] || '';
   const sEl=$('guState'); if (sEl && sEl.textContent!==lab) sEl.textContent=lab;
   const hd=$('guHeard'), sd=$('guSaid'); if (hd) hd.textContent = GUIDO.heard ? '“'+cut(GUIDO.heard, 160)+'”' : ''; if (sd) sd.textContent=cut(GUIDO.said, 420);
   const tb=$('guTalk'); if (tb){ tb.classList.toggle('on', st==='listening'); tb.textContent = st==='speaking' ? '■ STOP' : st==='listening' ? '● LISTENING' : '● HOLD TO TALK'; }
-  const wk=$('guWake'); if (wk){ wk.classList.toggle('on', !!GWAKE.proc); wk.textContent = GWAKE.proc ? '"HEY GUIDO": ON' : '"HEY GUIDO": OFF'; }
+  const wk=$('guWake'); if (wk){ wk.classList.toggle('on', !!GWAKE.proc); wk.textContent = GWAKE.proc ? '"GUIDO" HANDS-FREE: ON' : '"GUIDO" HANDS-FREE: OFF'; }
   const ws=$('guWakeSt'); if (ws) ws.textContent = (GWAKE.state||'')+(GWAKE.err ? ' · '+GWAKE.err : '');
   const rt=$('guRate'), rl=$('guRateL'); if (rt && document.activeElement!==rt) rt.value=GUIDO.rate; if (rl) rl.textContent=GUIDO.rate.toFixed(2)+'×';
   if (box.dataset.st!==st) box.dataset.st=st;
@@ -12131,7 +12142,8 @@ function guUI(){
    Everything he learns is kept on this computer only (localStorage); what he remembers is sent along with questions to Claude. */
 // ---------- personality ----------
 const GU_MOODS = [['friendly', 'FRIENDLY'], ['witty', 'DRY WIT'], ['sarcastic', 'SARCASTIC']];
-GUIDO.speed = lsG('aegis.guSpeed', 'auto'); if (!/^(auto|fast|deep)$/.test(GUIDO.speed)) GUIDO.speed='auto';
+if (lsG('aegis.guSpeedV', '')!=='2'){ if (lsG('aegis.guSpeed', 'auto')==='auto') lsS('aegis.guSpeed', 'fast'); lsS('aegis.guSpeedV', '2'); }
+GUIDO.speed = lsG('aegis.guSpeed', 'fast'); if (!/^(auto|fast|deep)$/.test(GUIDO.speed)) GUIDO.speed='fast';
 GUIDO.mood = lsG('aegis.guMood', 'friendly'); if (!GU_MOODS.some(m=>m[0]===GUIDO.mood)) GUIDO.mood='friendly';
 const GU_MOOD_TXT = {
   friendly:'Your manner: warm, upbeat and helpful.',
@@ -12200,7 +12212,7 @@ function gmUI(){
   if (el._h!==h){ el._h=h; el.innerHTML=h; }
   const s=$('guMemS'); if (s) s.textContent=`MEMORY: ${F.length} FACT${F.length===1 ? '' : 'S'} · ${P.length} PLACE${P.length===1 ? '' : 'S'}`;
   const lb=$('guLearn'); if (lb){ lb.classList.toggle('on', GMEM.learn); lb.textContent = GMEM.learn ? '◉ LEARNING: ON' : '○ LEARNING: OFF'; }
-  const md=$('guMood'); if (md && md.value!==GUIDO.mood) md.value=GUIDO.mood;
+  const md=$('guMood'); if (md && md.value!==GUIDO.mood) md.value=GUIDO.mood; const sp=$('guSpeed'); if (sp && GUIDO.speed && sp.value!==GUIDO.speed) sp.value=GUIDO.speed;
 }
 
 // ---------- sums: a small, safe calculator (no eval) ----------
@@ -12946,6 +12958,7 @@ $('guBack') && ($('guBack').onclick=()=>{ GUIDO.on=!GUIDO.on; GUIDO.min=false; l
    group to the top of CHANGELOG the next time something ships. */
 const CHANGELOG = [
   { date:'2026-12-16', items:[
+    'Guido is quicker: just say "Guido…" (no "hey"), he listens in 1-second pieces and answers about a second after you stop, transcribes with faster settings, chimes when he hears you, and uses fast answers by default.',
     'Guido can now watch for things ("tell me when the ISS is overhead / a shark is within 50 miles / a storm is 30 minutes out / a police helicopter is near home / an earthquake over 6"), track a flight you are picking someone up from and tell you when to leave, sum up what your scanner heard last night, plan a trip with the weather along the way, and tell you what is in the sky tonight. The ISS / Tiangong Sun and Moon crossing lines on the map now say what they are, and the map key explains them.',
     'Guido finds and shows anything, anywhere: "find sharks", "buoy with the highest waves", "where is Hubble", "fastest plane", "biggest earthquake" select it and ring the top results. "Hubble pictures" opens NASA\'s newest images; "crime near …" searches Raleigh and Charlotte police data. He waves, nods, spins, shrugs and pulls faces, reacts when poked, speaks up for serious alerts (HEADS-UP), and his sarcastic mode now talks smack.',
     'Guido answers faster: everyday questions use the quick model, what-ifs and plans the full one (ANSWERS in his settings). He also knows where you are: say "update my location" (travel mode follows you every 10 minutes), "where am I" or "I\'m home". On a Mac, USE MY LOCATION can now ask the Mac\'s own Location Services (needs: brew install corelocationcli), so a VPN no longer moves you.',
