@@ -149,7 +149,7 @@ body.chase #chaseBar{display:flex} #cbMsg{flex-basis:100%;background:rgba(2,16,1
 #guHd{display:flex;align-items:center;gap:6px} #guHd b{font:700 14px var(--head);letter-spacing:.14em;color:#9dffc4} #guState{flex:1;font-size:9.5px;color:#6fae88;letter-spacing:.06em} #guHd button{padding:1px 7px;min-width:26px}
 #guHeard{color:#9fc2ff;font-style:italic;margin-top:3px} #guHeard:empty{display:none} #guSaid{margin:3px 0 5px;color:#eafff1}
 .guRow{display:flex;gap:5px;align-items:center;flex-wrap:wrap} .guRow input{flex:1;min-width:120px} #guTalk.on,#guWake.on{background:rgba(79,157,255,.22);border-color:#4f9dff;color:#fff}
-.guL{display:flex;gap:6px;align-items:center;margin:4px 0;font-size:10px;color:#6fae88} .guL select{flex:1;min-width:0} #guWakeSt{font-size:10px;color:#ffb347;margin:3px 0} #guWakeSt:empty{display:none}
+.guL{display:flex;gap:6px;align-items:center;margin:4px 0;font-size:10px;color:#6fae88} .guL select{flex:1;min-width:0} #guWakeSt{font-size:10px;color:#9fc2ff;margin:3px 0} #guWakeSt:empty{display:none}
 #guido[data-st="listening"] #guBody{border-color:#4f9dff;box-shadow:0 0 14px -4px #4f9dff} #guido[data-st="speaking"] #guBody{border-color:#3fd0ff}
 #guOpen{position:fixed;left:12px;bottom:56px;z-index:7}
 #guWall{position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:30;width:min(760px,94vw);max-height:68vh;overflow:auto;background:rgba(2,14,9,.95);border:1px solid #3fd0ff;border-radius:8px;padding:6px 8px;box-shadow:0 8px 30px rgba(0,0,0,.6)}
@@ -11892,7 +11892,7 @@ function guChime(kind){ try { GU_AC=GU_AC || new (window.AudioContext || window.
 
 // ---------- voice out ----------
 async function guSay(text){
-  text=guPlain(text); if (!text) return; GUIDO.said=text; guSet('speaking'); guStopDict(); GUIDO.lastAct=Date.now();
+  text=guPlain(text); if (!text) return; GUIDO.said=text; if (GUIDO.tm && GUIDO.tm.askT && GUIDO.tm.spoke==null) GUIDO.tm.spoke=performance.now()-GUIDO.tm.askT; guSet('speaking'); guStopDict(); GUIDO.lastAct=Date.now();
   try { if (/^(good (morning|afternoon|evening)|hello|hi\b|hey\b)/i.test(text)) { guGest('wave'); guExpr('happy', 2200); } else if (/\b(sorry|couldn't|could not|can't|no idea|did not answer|isn't covered)\b/i.test(text)) guGest('shrug');
     else if (GUIDO.mood==='sarcastic' && Math.random()<0.5) guExpr('skeptical', 2600); else if (Math.random()<0.4) guGest('nod'); } catch(e){}
   const v=GUIDO.voice; let done=false;
@@ -11936,32 +11936,51 @@ async function gwStart(){
   const dir=await lxPath('~/.aegis-work/wake'); try { await DESKAPI.fs.mkdir(dir, { recursive:true, mode:0o700 }); } catch(e){}
   let p; try { p=DESKAPI.childProcess.spawn(GWAKE.ff, ['-hide_banner', '-loglevel', 'error', '-f', 'avfoundation', '-i', ':0', '-ac', '1', '-ar', '16000', '-f', 'segment', '-segment_time', '1', '-segment_wrap', '24', '-reset_timestamps', '1', '-segment_list', 'pipe:1', '-segment_list_type', 'flat', dir+'/s%02d.wav']); }
   catch(e){ GWAKE.state='ERROR'; GWAKE.err='COULD NOT START FFMPEG'; return guUI(); }
-  GWAKE.proc=p; GWAKE.state='LISTENING FOR "GUIDO"'; GWAKE.err=''; GWAKE.prev=null; let buf='', err='';
+  GWAKE.proc=p; GWAKE.state='LISTENING FOR "GUIDO"'; gwServer(); GWAKE.err=''; GWAKE.prev=null; let buf='', err='';
   p.stdout.on('data', c=>{ buf+=c; let i; while ((i=buf.indexOf('\n'))>=0){ const l=buf.slice(0, i).trim(); buf=buf.slice(i+1); if (l) gwSeg(l.startsWith('/') ? l : dir+'/'+l.split('/').pop()); } });
   p.stderr.on('data', c=>{ err=(err+c).slice(-400); });
   const end=()=>{ if (GWAKE.proc!==p) return; GWAKE.proc=null; GWAKE.state='STOPPED'; if (err.trim()) GWAKE.err=err.trim().split('\n').slice(-1)[0].toUpperCase().slice(0, 160)+(/input\/output|permission|not authori|denied|avfoundation/i.test(err) ? ' · ALLOW THE MICROPHONE FOR CLAUDE: SYSTEM SETTINGS › PRIVACY & SECURITY › MICROPHONE' : ''); guUI(); };
   p.on('error', end); p.on('close', end); p.on('exit', ()=>setTimeout(end, 300)); guUI();
 }
-function gwStop(){ const p=GWAKE.proc; GWAKE.proc=null; GWAKE.cap=null; if (p) try { p.kill(); } catch(e){} GWAKE.state='OFF'; guUI(); }
+function gwStop(){ const p=GWAKE.proc; GWAKE.proc=null; GWAKE.cap=null; if (p) try { p.kill(); } catch(e){} const s=GWAKE.srv; GWAKE.srv=null; GWAKE.srvOk=false; GWAKE.srvTry=false; if (s) try { s.kill(); } catch(e){} GWAKE.state='OFF'; guUI(); }
+const GW_PORT = 8178;
+async function gwPing(){ try { const r=await deskSpawn(['-s', '-o', '/dev/null', '-w', '%{http_code}', '--max-time', '1', `http://127.0.0.1:${GW_PORT}/`]); return /^[23]\d\d$/.test(String(r.out||'').trim().slice(-3)); } catch(e){ return false; } }
+async function gwServer(){
+  if (GWAKE.srvOk || GWAKE.srvTry || !GWAKE.model) return; GWAKE.srvTry=true;
+  try { if (await gwPing()){ GWAKE.srvOk=true; return; }
+    const bin=await lxFind(['/opt/homebrew/bin/whisper-server', '/usr/local/bin/whisper-server']); if (!bin){ GWAKE.srvWhy='NO whisper-server'; return; }
+    const p=DESKAPI.childProcess.spawn(bin, ['-m', GWAKE.model, '--host', '127.0.0.1', '--port', String(GW_PORT)]); GWAKE.srv=p;
+    const gone=()=>{ if (GWAKE.srv===p){ GWAKE.srv=null; GWAKE.srvOk=false; GWAKE.srvTry=false; } }; try { p.on('exit', gone); p.on('close', gone); p.on('error', gone); } catch(e){}
+    for (let k=0; k<48 && GWAKE.srv===p; k++){ await new Promise(r=>setTimeout(r, 250)); if (await gwPing()){ GWAKE.srvOk=true; break; } }
+    if (!GWAKE.srvOk) GWAKE.srvWhy='SERVER DID NOT START';
+  } catch(e){ GWAKE.srvWhy='SERVER DID NOT START'; } finally { if (!GWAKE.srvOk) GWAKE.srvTry=false; guUI(); }
+}
+async function gwPost(f){ const r=await deskSpawn(['-s', '-S', '--max-time', '8', '-F', 'file=@'+f, '-F', 'response_format=text', '-F', 'temperature=0', `http://127.0.0.1:${GW_PORT}/inference`]);
+  if (r.code!==0) throw new Error('whisper-server: '+String(r.err||'').slice(0, 80)); return String(r.out||''); }
 async function gwTx(files){
+  if (GWAKE.srvOk){ try { let f=files[0];
+      if (files.length>1){ f=files[0].replace(/[^/]+$/, 'cat.wav'); await lxRun(GWAKE.ff, ['-y', '-loglevel', 'error', ...files.flatMap(x=>['-i', x]), '-filter_complex', `concat=n=${files.length}:v=0:a=1`, f], 6e3); }
+      const t=(await gwPost(f)).replace(/\[[^\]]*\]|\([^)]*\)|\*[^*]*\*/g, ' ').replace(/\s+/g, ' ').trim(); return STX_JUNK.test(t) ? '' : t; }
+    catch(e){ GWAKE.srvOk=false; GWAKE.srvTry=false; GWAKE.srvWhy='SERVER STOPPED, USING THE SLOW WAY'; setTimeout(gwServer, 5000); } }
   const fast = GWAKE.fast!==false ? ['-bs', '1', '-bo', '1', '-nf'] : [];
   let r=await lxRun(GWAKE.w, ['-m', GWAKE.model, '-nt', '-np', '-l', 'en', ...fast, ...files.flatMap(f=>['-f', f])], 20e3);
   if (fast.length && r.code && /unknown|invalid|unrecognized|usage/i.test(r.err||'')){ GWAKE.fast=false; r=await lxRun(GWAKE.w, ['-m', GWAKE.model, '-nt', '-np', '-l', 'en', ...files.flatMap(f=>['-f', f])], 20e3); }
   let t=String(r.out||'').replace(/\[[^\]]*\]|\([^)]*\)|\*[^*]*\*/g, ' ').replace(/\s+/g, ' ').trim(); return STX_JUNK.test(t) ? '' : t;
 }
-async function gwSeg(file){
+async function gwSeg(file){ const t0=performance.now();
   if (GUIDO.state==='speaking' || GUIDO.ptt || GUIDO.busy){ GWAKE.prev=null; GWAKE.cap=null; return; }   // never hear himself, or talk over a hold-to-talk
   if (GWAKE.busy){ if (GWAKE.cap) GWAKE.cap.files.push(file); else GWAKE.prev=file; return; } GWAKE.busy=true;
   try {
     if (GWAKE.cap){ const C=GWAKE.cap; C.files.push(file); C.n++; const t=await gwTx([file]);
       if (t){ C.any=true; C.quiet=0; C.live=(C.live+' '+t).trim(); GUIDO.heard=C.live; guUI(); } else C.quiet++;
       if ((C.quiet>=1 && (C.any || C.rest.split(' ').length>=2)) || C.quiet>=3 || C.n>=12){ GWAKE.cap=null;
-        let q=C.rest; if (C.any){ const full=await gwTx(C.files); q=(C.rest+' '+(full || C.live.slice(C.rest.length))).trim(); }
+        let q=C.rest; if (C.any){ const full=GWAKE.srvOk ? await gwTx(C.files) : ''; q=(C.rest+' '+(full || C.live.slice(C.rest.length))).trim(); }
+        GUIDO.tm=Object.assign(GUIDO.tm||{}, { asked:performance.now()-t0, askT:performance.now(), spoke:null });
         if (q){ GUIDO.heard=q; guAsk(q); } else { GUIDO.said='I did not catch that.'; guSet('idle'); } }
       return; }
     const files=GWAKE.prev ? [GWAKE.prev, file] : [file]; GWAKE.prev=file; const t=await gwTx(files);
     const m=GU_WAKE_STRONG.exec(t) || GU_WAKE_WEAK.exec(t) || GU_WAKE_BARE.exec(t); if (!m) return;
-    const rest=t.slice(m.index+m[0].length).trim(); GWAKE.cap={ rest, files:[], n:0, quiet:0, any:false, live:rest }; GWAKE.prev=null; GUIDO.heard=rest; guChime('hear'); guSet('listening'); GUIDO.lastAct=Date.now();
+    const rest=t.slice(m.index+m[0].length).trim(); GWAKE.cap={ rest, files:[], n:0, quiet:0, any:false, live:rest }; GWAKE.prev=null; GUIDO.heard=rest; guChime('hear'); GUIDO.tm={ heard:performance.now()-t0 }; guSet('listening'); GUIDO.lastAct=Date.now();
   } catch(e){ console.warn('guido wake', e); } finally { GWAKE.busy=false; }
 }
 
@@ -12114,7 +12133,9 @@ function guUI(){
   const hd=$('guHeard'), sd=$('guSaid'); if (hd) hd.textContent = GUIDO.heard ? '“'+cut(GUIDO.heard, 160)+'”' : ''; if (sd) sd.textContent=cut(GUIDO.said, 420);
   const tb=$('guTalk'); if (tb){ tb.classList.toggle('on', st==='listening'); tb.textContent = st==='speaking' ? '■ STOP' : st==='listening' ? '● LISTENING' : '● HOLD TO TALK'; }
   const wk=$('guWake'); if (wk){ wk.classList.toggle('on', !!GWAKE.proc); wk.textContent = GWAKE.proc ? '"GUIDO" HANDS-FREE: ON' : '"GUIDO" HANDS-FREE: OFF'; }
-  const ws=$('guWakeSt'); if (ws) ws.textContent = (GWAKE.state||'')+(GWAKE.err ? ' · '+GWAKE.err : '');
+  const ws=$('guWakeSt'), T=GUIDO.tm||{}, sec=x=>(x/1000).toFixed(1)+' S';
+  if (ws) ws.textContent = (GWAKE.state||'')+(GWAKE.err ? ' · '+GWAKE.err : '')+(GWAKE.proc ? (GWAKE.srvOk ? ' · FAST TRANSCRIBER ON' : GWAKE.srvTry ? ' · STARTING THE FAST TRANSCRIBER…' : ' · SLOW TRANSCRIBER ('+(GWAKE.srvWhy||'STARTING')+')') : '')
+    +(T.heard!=null ? ` · LAST TIME: NAME HEARD IN ${sec(T.heard)}${T.asked!=null ? ', REQUEST READY '+sec(T.asked)+' AFTER YOU STOPPED' : ''}${T.spoke!=null ? ', ANSWER STARTED '+sec(T.spoke)+' LATER' : ''}` : '');
   const rt=$('guRate'), rl=$('guRateL'); if (rt && document.activeElement!==rt) rt.value=GUIDO.rate; if (rl) rl.textContent=GUIDO.rate.toFixed(2)+'×';
   if (box.dataset.st!==st) box.dataset.st=st;
 }
@@ -12140,7 +12161,7 @@ function guUI(){
   $('guHide') && ($('guHide').onclick=()=>{ GUIDO.on=false; lsS('aegis.guOn', '0'); gwStop(); guUI(); });
   addEventListener('pointermove', e=>{ GUIDO.look.x=(e.clientX/innerWidth-0.15)*2; GUIDO.look.y=(e.clientY/innerHeight-0.8)*2; }, { passive:true });
   try { speechSynthesis.addEventListener('voiceschanged', guVoices); } catch(e){}
-  addEventListener('pagehide', ()=>{ if (GWAKE.proc) try { GWAKE.proc.kill(); } catch(e){} });
+  addEventListener('pagehide', ()=>{ if (GWAKE.proc) try { GWAKE.proc.kill(); } catch(e){} if (GWAKE.srv) try { GWAKE.srv.kill(); } catch(e){} });
   setTimeout(()=>{ guUI(); if (GUIDO.on && !GUIDO.min) guAvatar(); guDictInit(); if (GWAKE.on && lxOK()) gwStart(); }, 3000);
 }
 
@@ -13198,6 +13219,7 @@ $('guBack') && ($('guBack').onclick=()=>{ GUIDO.on=!GUIDO.on; GUIDO.min=false; l
    group to the top of CHANGELOG the next time something ships. */
 const CHANGELOG = [
   { date:'2026-12-16', items:[
+    'Guido hears you faster: hands-free listening now keeps the speech model loaded (whisper-server, part of whisper-cpp) instead of restarting it every second, and his panel shows how long each step took.',
     'Ask Guido about what is on screen: "what am I looking at?", "how many ships are in the view?", "what\'s the highest plane in view?". Point at anything and ask "what\'s that?". "Follow that helicopter" keeps the camera on it with commentary (turns, climbs, circling). "What\'s leaving RDU?" shows a live departures and arrivals board. "Take me to the strongest storm" flies there with close-up radar. Ukraine air-raid alerts by region (Intel tab, needs a free alerts.in.ua token), announced by Guido.',
     'Guido is quicker: just say "Guido…" (no "hey"), he listens in 1-second pieces and answers about a second after you stop, transcribes with faster settings, chimes when he hears you, and uses fast answers by default.',
     'Guido can now watch for things ("tell me when the ISS is overhead / a shark is within 50 miles / a storm is 30 minutes out / a police helicopter is near home / an earthquake over 6"), track a flight you are picking someone up from and tell you when to leave, sum up what your scanner heard last night, plan a trip with the weather along the way, and tell you what is in the sky tonight. The ISS / Tiangong Sun and Moon crossing lines on the map now say what they are, and the map key explains them.',
