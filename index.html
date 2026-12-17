@@ -564,7 +564,7 @@ setTimeout(()=>{ if (!window.__aegisStarted){ const l=document.getElementById('b
   <div class="sec" data-tab="intel"><div class="sec-t">🚨 UKRAINE AIR-RAID ALERTS <span id="uaStat"></span></div>
     <div class="luh"><input id="uaKey" type="password" autocomplete="off" placeholder="ALERTS.IN.UA TOKEN ↵" spellcheck="false" style="flex:1;min-width:0"><button id="uaSave">SAVE</button></div>
     <div class="warp" style="margin-top:3px"><button id="uaSay" title="Guido speaks up when new regions go under alert (at most every 3 minutes)">◉ GUIDO ANNOUNCES NEW ALERTS</button></div>
-    <div class="catN">OFFICIAL ALERTS BY REGION, CHECKED EVERY 30 S: RED = AIR RAID (MISSILES, DRONES OR AIRCRAFT EXPECTED). AN ALERT IS A WARNING, NOT PROOF OF A LAUNCH OR A HIT. FREE TOKEN: APPLY AT <a href="https://devs.alerts.in.ua/" target="_blank" rel="noopener noreferrer">DEVS.ALERTS.IN.UA</a> (APPROVED BY HAND). IT STAYS ON THIS COMPUTER.</div></div>
+    <div class="catN">OFFICIAL ALERTS BY REGION, CHECKED EVERY 30 S: RED = AIR RAID (MISSILES, DRONES OR AIRCRAFT EXPECTED). AN ALERT IS A WARNING, NOT PROOF OF A LAUNCH OR A HIT. RED = AIR RAID NOW, AMBER = YELLOW LEVEL. EACH REGION SHOWS THE THREATS BEHIND IT (BALLISTIC OR CRUISE MISSILES, DRONES, GUIDED BOMBS, MIG-31K TAKE-OFF…) AND THE LATEST REPORT, TRANSLATED. FREE TOKEN: FILL IN THE <a href="https://alerts.in.ua/api-request" target="_blank" rel="noopener noreferrer">ALERTS.IN.UA API REQUEST FORM</a> (APPROVED BY HAND). IT STAYS ON THIS COMPUTER.</div></div>
   <div class="sec" data-tab="intel"><div class="sec-t">WEBCAMS <span id="wcStat"></span></div>
     <div class="luh"><input id="wcKey" type="password" autocomplete="off" placeholder="WINDY WEBCAMS API KEY ↵" spellcheck="false" style="flex:1;min-width:0"><button id="wcSave">SAVE</button></div>
     <div class="catN" id="wcNote">FREE KEY: SIGN IN AT <a href="https://api.windy.com/keys" target="_blank" rel="noopener noreferrer">API.WINDY.COM/KEYS</a>, CREATE A WEBCAMS KEY AND PASTE IT HERE. IT STAYS ON THIS COMPUTER. THEN TURN ON WEBCAMS ABOVE AND ZOOM IN.</div></div>
@@ -13053,40 +13053,61 @@ const UA_OBL = { 'Вінницька область':['Vinnytsia', 49.23, 28.47]
 const UA_TYPE = { air_raid:'air-raid alert', artillery_shelling:'artillery shelling', urban_fights:'street fighting', chemical:'chemical threat', nuclear:'nuclear threat' };
 var UAA = { key:lsG('aegis.uaKey', ''), list:[], obl:new Map(), t:0, st:'', busy:false, prev:null, lastSay:0, say:lsG('aegis.uaSay', '1')==='1' };
 try { if (state.intel && state.intel.uaa===undefined) state.intel.uaa=1; } catch(e){}
+const UA_THR = { ballistic_missiles:['ballistic missiles', 6], mig31k_departure:['a MiG-31K take-off (it carries Kinzhal missiles)', 5], cruise_missiles:['cruise missiles', 4], unspecified_missiles:['missiles', 4],
+  strategic_aircraft_activity:['strategic bombers active', 3], guided_aerial_bombs:['guided bombs', 3], drones:['drones', 2], tactic_aircraft_activity:['tactical aircraft active', 2], air_defense:['air defence firing', 1], unknown:['an unspecified threat', 1] };
+const uaThr = t=>(UA_THR[t] || [String(t||'threat').replace(/_/g, ' '), 1]);
+async function uaTr(s){ s=String(s||'').trim().slice(0, 300); if (!s) return ''; if (TRN.c[s]) return TRN.c[s].t || s; try { const r=await trGoogle(s); if (r.t){ TRN.c[s]=r; trSave(); return r.t; } } catch(e){} return s; }
 async function uaPoll(force){
   if (!UAA.key || UAA.busy || !state.intel.uaa || (!force && Date.now()-UAA.t<30e3)) return; UAA.busy=true; UAA.t=Date.now();
   try { const d=await getJx('https://api.alerts.in.ua/v1/alerts/active.json', 20, { Authorization:'Bearer '+UAA.key });
-    const L=(d && d.alerts || []).filter(a=>!a.finished_at), O=new Map();
-    for (const a of L){ const ob=a.location_type==='oblast' || /область$|^м\. /.test(String(a.location_title||'')) && !a.location_oblast ? a.location_title : (a.location_oblast || a.location_title); const meta=UA_OBL[ob]; if (!meta) continue;
-      const x=O.get(ob) || { ob, name:meta[0], lat:meta[1], lon:meta[2], types:new Set(), since:Infinity, whole:false, parts:0 }; x.types.add(a.alert_type||'air_raid'); x.since=Math.min(x.since, Date.parse(a.started_at)||Date.now());
-      if (a.location_type==='oblast' || a.location_type==='city' && /^м\. /.test(a.location_title)) x.whole=true; else x.parts++; O.set(ob, x); }
+    const L=(d && d.alerts || []).filter(a=>!a.finished_at), O=new Map(), news=[];
+    for (const a of L){ const ob=a.location_type==='oblast' || (/область$|^м\. /.test(String(a.location_title||'')) && !a.location_oblast) ? a.location_title : (a.location_oblast || a.location_title); const meta=UA_OBL[ob]; if (!meta) continue;
+      const x=O.get(ob) || { ob, name:meta[0], lat:meta[1], lon:meta[2], types:new Set(), since:Infinity, whole:false, parts:0, red:false, threats:[], notes:[] };
+      x.types.add(a.alert_type||'air_raid'); x.since=Math.min(x.since, Date.parse(a.started_at)||Date.now()); if (a.alert_level!=='yellow') x.red=true;
+      if (a.location_type==='oblast' || (a.location_type==='city' && /^м\. /.test(a.location_title))) x.whole=true; else x.parts++;
+      for (const t of a.threats||[]){ const k=`${a.id}|${t.threat_type}|${t.started_at}`; x.threats.push({ type:t.threat_type, level:t.level, msg:String(t.source_message||''), k, en:'' }); if (UAA.seen && !UAA.seen.has(k)) news.push([x, x.threats[x.threats.length-1]]); }
+      if (a.notes) x.notes.push(String(a.notes)); O.set(ob, x); }
+    const seen=new Set(); for (const x of O.values()) for (const t of x.threats) seen.add(t.k);
+    for (const x of O.values()) for (const t of x.threats) if (t.msg) t.en=TRN.c[t.msg] ? TRN.c[t.msg].t : '';
     const air=[...O.values()].filter(x=>x.types.has('air_raid')), now=new Set(air.map(x=>x.ob)), fresh=UAA.prev ? air.filter(x=>!UAA.prev.has(x.ob)) : [];
-    UAA.list=L; UAA.obl=O; UAA.prev=now; UAA.st=`${air.length} OF ${Object.keys(UA_OBL).length} REGIONS UNDER AIR-RAID ALERT · ALERTS.IN.UA`;
-    if (fresh.length){ const nm=fresh.map(x=>x.name), big=air.length>=12;
-      try { intelToast('#ff2b4e', '🚨', `UKRAINE: AIR-RAID ALERT${fresh.length>1 ? 'S' : ''} IN ${nm.slice(0, 4).join(', ').toUpperCase()}${nm.length>4 ? ' +'+(nm.length-4) : ''}`, `${air.length} REGIONS UNDER ALERT NOW${big ? ' · THAT MANY AT ONCE OFTEN MEANS A LARGE MISSILE OR DRONE ATTACK' : ''} · ALERTS.IN.UA`, 49, 31.5); } catch(e){}
-      if (UAA.say && GUIDO.on && GUIDO.state==='idle' && Date.now()-UAA.lastSay>3*60e3){ UAA.lastSay=Date.now(); GUIDO.lastChat=Date.now(); guExpr('alarm', 2500); guGest('shake');
-        guSay(`Air-raid alert${fresh.length>1 ? 's' : ''} just went up in Ukraine: ${nm.slice(0, 3).join(', ')}${nm.length>3 ? ' and '+(nm.length-3)+' more' : ''}. ${air.length} regions are under alert now.${big ? ' That many at once often means a large missile or drone attack is under way.' : ''}`); } }
+    UAA.list=L; UAA.obl=O; UAA.prev=now; const firstRun=!UAA.seen; UAA.seen=seen; UAA.st=`${air.length} OF ${Object.keys(UA_OBL).length} REGIONS UNDER AIR-RAID ALERT${air.filter(x=>x.red).length<air.length ? ' ('+air.filter(x=>x.red).length+' RED)' : ''} · ALERTS.IN.UA`;
+    for (const x of O.values()) for (const t of x.threats) if (t.msg && !t.en) uaTr(t.msg).then(e=>{ t.en=e; });   // translated in the background for the map labels
+    if (!firstRun && (fresh.length || news.length)){
+      const top=news.slice().sort((a, b)=>uaThr(b[1].type)[1]-uaThr(a[1].type)[1])[0], nm=fresh.map(x=>x.name), big=air.length>=12;
+      let line = top ? `${guSent(uaThr(top[1].type)[0])} for ${top[0].name}` : `air-raid alert${fresh.length>1 ? 's' : ''} in ${nm.slice(0, 3).join(', ')}${nm.length>3 ? ' and '+(nm.length-3)+' more' : ''}`;
+      if (top && top[1].msg){ const en=await uaTr(top[1].msg); if (en) line+=`: ${en.replace(/[.!?]+$/, '')}`; }
+      try { intelToast(top && uaThr(top[1].type)[1]>=4 ? '#ff2b4e' : '#ff8c2e', '🚨', `UKRAINE: ${line.toUpperCase().slice(0, 110)}`, `${air.length} REGIONS UNDER AIR-RAID ALERT${big ? ' · THAT MANY AT ONCE OFTEN MEANS A LARGE ATTACK' : ''} · ALERTS.IN.UA`, top ? top[0].lat : 49, top ? top[0].lon : 31.5); } catch(e){}
+      const urgent=top && uaThr(top[1].type)[1]>=4;
+      if (UAA.say && GUIDO.on && GUIDO.state==='idle' && (urgent || Date.now()-UAA.lastSay>3*60e3)){ UAA.lastSay=Date.now(); GUIDO.lastChat=Date.now(); guExpr('alarm', 2500); guGest('shake');
+        guSay(`Ukraine: ${line}. ${air.length} region${air.length===1 ? ' is' : 's are'} under air-raid alert now.${big ? ' That many at once often means a large attack is under way.' : ''}`); } }
   } catch(e){ const m=String(e && e.message || e); UAA.st=/40[13]/.test(m) ? 'ALERTS.IN.UA REFUSED THE TOKEN' : /429/.test(m) ? 'ASKED TOO OFTEN, SLOWING DOWN' : 'ALERTS.IN.UA DID NOT ANSWER'; if (/429/.test(m)) UAA.t=Date.now()+90e3; }
   UAA.busy=false; uaUI();
 }
 setInterval(()=>uaPoll(), 10e3);
 function drawUAA(M){ if (!state.intel.uaa || !UAA.obl.size) return; const ph=(performance.now()/1100)%1, alt=camera.position.length()-1;
-  for (const x of UAA.obl.values()){ const q=scr(x.lat, x.lon, 1.001); if (!q) continue; const air=x.types.has('air_raid'), col=air ? '#ff2b4e' : '#ff8c2e';
-    octx.save(); octx.strokeStyle=col; octx.fillStyle=col+'33'; octx.lineWidth=2; const R=alt<0.3 ? 22 : 12; octx.beginPath(); octx.arc(q[0], q[1], R, 0, 7); octx.fill(); octx.stroke();
-    octx.globalAlpha=1-ph; octx.beginPath(); octx.arc(q[0], q[1], R+ph*20, 0, 7); octx.stroke(); octx.globalAlpha=1;
-    if (alt<0.6){ octx.fillStyle='#ffd0d6'; octx.font='bold 11px "Share Tech Mono",monospace'; octx.textBaseline='middle'; octx.fillText(`🚨 ${x.name.toUpperCase()} · ${Math.max(1, Math.round((Date.now()-x.since)/60e3))} MIN`, q[0]+R+4, q[1]); }
+  for (const x of UAA.obl.values()){ const q=scr(x.lat, x.lon, 1.001); if (!q) continue; const air=x.types.has('air_raid'), hot=x.threats.some(t=>uaThr(t.type)[1]>=4), col=air && x.red ? '#ff2b4e' : air ? '#ffb347' : '#ff8c2e';
+    octx.save(); octx.strokeStyle=col; octx.fillStyle=col+'33'; octx.lineWidth=hot ? 3 : 2; const R=alt<0.3 ? 22 : 12; octx.beginPath(); octx.arc(q[0], q[1], R, 0, 7); octx.fill(); octx.stroke();
+    octx.globalAlpha=1-ph; octx.beginPath(); octx.arc(q[0], q[1], R+ph*(hot ? 30 : 20), 0, 7); octx.stroke(); octx.globalAlpha=1;
+    const thr=[...new Set(x.threats.map(t=>uaThr(t.type)[0]))].slice(0, 2).join(', ');
+    if (alt<0.6){ octx.fillStyle='#ffd0d6'; octx.font='bold 11px "Share Tech Mono",monospace'; octx.textBaseline='middle'; octx.fillText(`🚨 ${x.name.toUpperCase()} · ${Math.max(1, Math.round((Date.now()-x.since)/60e3))} MIN${thr ? ' · '+thr.toUpperCase() : ''}`, q[0]+R+4, q[1]);
+      const msg=x.threats.find(t=>t.en); if (msg && alt<0.35){ octx.font='10px "Share Tech Mono",monospace'; octx.fillStyle='#ffb8c2'; octx.fillText(cut(msg.en, 70).toUpperCase(), q[0]+R+4, q[1]+13); } }
     octx.restore();
-    M.push({ type:'uaa', item:x, col, icon:'🚨', title:`${x.name.toUpperCase()}: ${[...x.types].map(t=>(UA_TYPE[t]||t).toUpperCase()).join(', ')}`, sub:`${x.whole ? 'WHOLE REGION' : x.parts+' DISTRICT'+(x.parts>1 ? 'S' : '')} · SINCE ${guClock(x.since)} · ALERTS.IN.UA · AN ALERT MEANS A THREAT IS EXPECTED, NOT THAT ANYTHING HIT`, x:q[0], y:q[1] }); } }
+    M.push({ type:'uaa', item:x, col, icon:'🚨', title:`${x.name.toUpperCase()}: ${[...x.types].map(t=>(UA_TYPE[t]||t).toUpperCase()).join(', ')}${x.red ? '' : ' (YELLOW)'}`,
+      sub:`${thr ? 'THREATS: '+thr.toUpperCase()+' · ' : ''}${x.threats.filter(t=>t.en || t.msg).slice(0, 2).map(t=>(t.en || t.msg).toUpperCase()).join(' | ')}${x.threats.some(t=>t.en || t.msg) ? ' · ' : ''}${x.whole ? 'WHOLE REGION' : x.parts+' DISTRICT'+(x.parts>1 ? 'S' : '')} · SINCE ${guClock(x.since)} · ALERTS.IN.UA`, x:q[0], y:q[1] }); } }
 function uaUI(){ const k=$('uaKey'), s=$('uaStat'), b=$('uaSay'); if (k) k.placeholder = UAA.key ? 'TOKEN SAVED ····'+UAA.key.slice(-4)+' (EMPTY + SAVE TO REMOVE)' : 'ALERTS.IN.UA TOKEN ↵'; if (s) s.textContent = UAA.key ? (UAA.st || '…') : 'NO TOKEN';
   if (b){ b.classList.toggle('on', UAA.say); b.textContent = UAA.say ? '◉ GUIDO ANNOUNCES NEW ALERTS' : '○ GUIDO STAYS QUIET'; } }
 function uaSave(){ const v=$('uaKey').value.trim(); if (v && !/^[A-Za-z0-9_.:-]{16,200}$/.test(v)){ $('uaStat').textContent='THAT DOES NOT LOOK LIKE A TOKEN'; return; } UAA.key=v; $('uaKey').value=''; UAA.prev=null; UAA.obl=new Map(); UAA.st='';
   if (v) lsS('aegis.uaKey', v); else try { localStorage.removeItem('aegis.uaKey'); } catch(e){} uaUI(); uaPoll(true); }
 $('uaSave') && ($('uaSave').onclick=uaSave); $('uaKey') && $('uaKey').addEventListener('keydown', e=>{ e.stopPropagation(); if (e.key==='Enter') uaSave(); });
 $('uaSay') && ($('uaSay').onclick=()=>{ UAA.say=!UAA.say; lsS('aegis.uaSay', UAA.say ? '1' : '0'); uaUI(); }); uaUI();
-function guUA(){ if (!UAA.key) return { error:'Ukraine air-raid alerts need a free token from alerts.in.ua. Paste it in the Intel tab, under Ukraine air-raid alerts.' };
-  const L=[...UAA.obl.values()]; flyTo(48.6, 31.4, 0.32); return { regions_under_air_raid_alert:L.filter(x=>x.types.has('air_raid')).length, of:Object.keys(UA_OBL).length, regions:L.map(x=>({ region:x.name, threats:[...x.types].map(t=>UA_TYPE[t]||t), since:guClock(x.since), whole_region:x.whole })), checked:UAA.t ? guAgo(UAA.t) : 'not yet', note:'An alert means a threat is expected (missiles, drones, aircraft); it does not confirm a launch or a hit.' }; }
+function guUA(){ if (!UAA.key) return { error:'Ukraine air-raid alerts need a free token: fill in the API request form at alerts dot in dot U A, then paste the token in the Intel tab, under Ukraine air-raid alerts.' };
+  const L=[...UAA.obl.values()]; flyTo(48.6, 31.4, 0.32); return { regions_under_air_raid_alert:L.filter(x=>x.types.has('air_raid')).length, red:L.filter(x=>x.red && x.types.has('air_raid')).length, of:Object.keys(UA_OBL).length,
+    regions:L.map(x=>({ region:x.name, alerts:[...x.types].map(t=>UA_TYPE[t]||t), level:x.red ? 'red' : 'yellow', threats:[...new Set(x.threats.map(t=>uaThr(t.type)[0]))], reports:x.threats.map(t=>t.en || t.msg).filter(Boolean).slice(0, 3), since:guClock(x.since), whole_region:x.whole })), checked:UAA.t ? guAgo(UAA.t) : 'not yet', note:'An alert means a threat is expected (missiles, drones, aircraft); it does not confirm a launch or a hit.' }; }
 function guUASay(r){ if (r.error) return r.error; if (!r.regions_under_air_raid_alert) return "No air-raid alerts in Ukraine right now."+guQuip('calm');
-  return `${r.regions_under_air_raid_alert} of Ukraine's ${r.of} regions are under air-raid alert right now${r.regions.length ? ', including '+r.regions.filter(x=>x.threats.includes('air-raid alert')).slice(0, 4).map(x=>x.region).join(', ') : ''}. They're glowing red on the map.${r.regions_under_air_raid_alert>=12 ? ' That many at once often means a big missile or drone attack is under way.' : ''}`; }
+  const thr={}; for (const x of r.regions) for (const t of x.threats) thr[t]=(thr[t]||[]).concat(x.region);
+  const worst=Object.entries(thr).sort((a, b)=>(Object.values(UA_THR).find(v=>v[0]===b[0])||[0, 0])[1]-(Object.values(UA_THR).find(v=>v[0]===a[0])||[0, 0])[1]).slice(0, 2).map(([t, rs])=>`${t} for ${rs.slice(0, 2).join(' and ')}${rs.length>2 ? ' and '+(rs.length-2)+' more' : ''}`);
+  const rep=r.regions.flatMap(x=>x.reports.map(m=>new RegExp('^'+x.region.slice(0, 5), 'i').test(m) ? m : x.region+': '+m))[0];
+  return `${r.regions_under_air_raid_alert} of Ukraine's ${r.of} regions are under air-raid alert right now${r.regions.length ? ', including '+r.regions.filter(x=>x.alerts.includes('air-raid alert')).slice(0, 4).map(x=>x.region).join(', ') : ''}.${worst.length ? ' Reported threats: '+worst.join('; ')+'.' : ''}${rep ? ' Latest report: '+rep.replace(/[.!?]+$/, '')+'.' : ''} They're glowing on the map.${r.regions_under_air_raid_alert>=12 ? ' That many at once often means a big missile or drone attack is under way.' : ''}`; }
 
 // ---------- 6 · departure board from live aircraft ----------
 const GBRT=new Map();
@@ -13139,7 +13160,7 @@ GU_TOOLS2.push(
   { name:'what_is_that', description:'Describes the thing the user is pointing at with the mouse (or has selected, or is in the middle of the view): an aircraft, ship, satellite or any map marker. Use for "what\'s that", "what is this".', inputSchema:AI_NO, execute:()=>({ description:guThat() }) },
   { name:'follow', description:'Follows something with the camera and narrates it (turns, climbs, descents, circling, new regions): "that" (what the user points at), a callsign, ship name, satellite (ISS, Hubble), or a kind like "the helicopter" or "the military plane" in view.', inputSchema:{ type:'object', properties:{ target:{ type:'string' } }, required:['target'] },
     execute:i=>({ result:guFollow(guFollowTarget('follow '+String(i.target||'').toLowerCase())) }) },
-  { name:'ukraine_alerts', description:'Ukraine\'s official air-raid alerts by region right now (alerts.in.ua), shown on the map. Needs the user\'s token. An alert means a threat is expected; it does not confirm a launch.', inputSchema:AI_NO, execute:()=>guUA() },
+  { name:'ukraine_alerts', description:'Ukraine\'s official air-raid alerts by region right now (alerts.in.ua), shown on the map, with each region\'s red or yellow level, the threats behind it (ballistic or cruise missiles, drones, guided bombs, MiG-31K take-off, bombers) and the latest monitoring report translated to English. Needs the user\'s token. Reports are from monitoring channels and can be wrong; an alert does not confirm a hit.', inputSchema:AI_NO, execute:()=>guUA() },
   { name:'airport_board', description:'A live departures and arrivals board for an airport (3-letter code; default the nearest to home) built from aircraft around it right now, plus FAA delays. Not the airline schedule.', inputSchema:{ type:'object', properties:{ airport:{ type:'string' } } }, execute:i=>guBoard(i) },
   { name:'storm_chaser', description:'Flies to the strongest storm on US radar (or near a place) and turns on close-up radar: tornado signature, rotation, hail, reflectivity, motion and any warning.', inputSchema:{ type:'object', properties:{ near:{ type:'string' }, radius_miles:{ type:'number' } } }, execute:i=>guStorm(i) });
 
