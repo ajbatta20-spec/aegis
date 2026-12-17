@@ -2900,10 +2900,10 @@ function animate(){
   if (state.selected && now-selOrbT>3000){ selOrbT=now; buildSelOrbit(); if (state.selected.kind==='air') showATC(state.selected); }   // the nearest airport changes as the plane flies
   $('utc').textContent = new Date(state.simMs).toISOString().replace('T',' ').slice(0,19)+'Z';
   renderer.render(scene, camera);
-  drawOverlay(now, dt);
-  recFrame();
-  if (now - tileT > 250){ tileT = now; updateTiles(); }
-  if (state.selected){ updateTele(now); renderThermal(now); }
+  try { drawOverlay(now, dt); } catch(e){ typeof aeErr==='function' && aeErr('overlay', e); try { if (DCL.on){ delete octx.fillText; DCL.on=false; } octx.restore(); octx.setLineDash([]); octx.globalAlpha=1; } catch(_){} }   // never leave the label declutterer swapped in   // the map tiles and the telemetry keep going whatever the overlay does
+  try { recFrame(); } catch(e){ typeof aeErr==='function' && aeErr('recorder', e); }
+  if (now - tileT > 250){ tileT = now; try { updateTiles(); } catch(e){ typeof aeErr==='function' && aeErr('map tiles', e); } }
+  if (state.selected){ try { updateTele(now); renderThermal(now); } catch(e){ typeof aeErr==='function' && aeErr('telemetry', e); } }
 }
 
 /* ==================== live aircraft (adsb.lol via local helper) ==================== */
@@ -3666,10 +3666,10 @@ function intelPick(x, y){ let best=null, bd=110; for (const m of intel.markers){
 function drawIntel(now){
   const M=intel.markers; M.length=0;
   octx.save(); octx.textBaseline='middle'; octx.textAlign='left'; octx.font='11px "Share Tech Mono",monospace';
-  drawLightning(); drawQuakeRipples(); declutterOn();
-  for (const z of zones) drawZone(z);
-  if (!state.replayOn){ if (state.intel.tc) drawCyclones(M); drawUS(M); }
-  drawPin();
+  sd('lightning', ()=>drawLightning()); sd('quake ripples', ()=>drawQuakeRipples()); declutterOn();
+  sd('zones', ()=>{ for (const z of zones) drawZone(z); });
+  if (!state.replayOn){ if (state.intel.tc) sd('hurricanes', ()=>drawCyclones(M)); sd('US layers', ()=>drawUS(M)); }
+  sd('pin', ()=>drawPin());
   if (state.intel.events) for (const e of intel.events){
     if (state.replayOn && e.t>state.simMs) continue;
     const p=scr(e.lat, e.lon); if (!p) continue; const m=evMarker(e), big=e.level==='red'||e.level==='orange'||(e.mag||0)>=5;
@@ -3694,12 +3694,12 @@ function drawIntel(now){
   }
   if (state.intel.jam) for (const h of intel.jamHot){ const p=scr(h.lat, h.lon, 1.0015); if (!p) continue; octx.fillStyle='#ff6b80'; octx.fillText('⌁ GPS', p[0]+8, p[1]); M.push(Object.assign(jamMarker(h), { x:p[0], y:p[1] })); }
   if (!state.replayOn){   // these describe the live picture, not the recorded one
-    if (state.intel.choke) drawChokes(M);
-    if (state.intel.loiter) drawLoiter(M);
-    if (state.intel.spoof) drawSpoof(M);
+    if (state.intel.choke) sd('chokepoints', ()=>drawChokes(M));
+    if (state.intel.loiter) sd('loitering', ()=>drawLoiter(M));
+    if (state.intel.spoof) sd('GPS spoofing', ()=>drawSpoof(M));
   }
-  drawExtra(M, now);
-  drawPassTarget(); drawHome();
+  sd('extra layers', ()=>drawExtra(M, now));
+  sd('pass target', ()=>drawPassTarget()); sd('home', ()=>drawHome());
   // conjunction: line between the two objects as they are now
   const cj=intel.selConj;
   if (cj && state.intel.conj){ const a=satBy(cj.a), b=satBy(cj.b), pa=a&&projW(a.world), pb=b&&projW(b.world);
@@ -3719,7 +3719,7 @@ function drawIntel(now){
       octx.beginPath(); octx.moveTo(o.sx,o.sy); octx.lineTo(p[0],p[1]); octx.stroke(); }
     octx.globalAlpha=1; octx.fillStyle='#9dffc4'; octx.fillText(`${los.n} SATS ABOVE HORIZON · LINES: GNSS ${los.gnss} · MIL/GOV ${los.mil}`, o.sx+26, o.sy+22);
   }
-  drawStalks(); drawFlags(); drawLiveSats(); declutterOff(); drawPaths(); drawAirportTrack(); drawChaseHUD();
+  sd('stalks', ()=>drawStalks()); sd('flags', ()=>drawFlags()); sd('live sats', ()=>drawLiveSats()); declutterOff(); sd('flight paths', ()=>drawPaths()); sd('airport track', ()=>drawAirportTrack()); sd('chase HUD', ()=>drawChaseHUD());
   octx.restore();
 }
 
@@ -3879,7 +3879,9 @@ $('search').addEventListener('keydown', e=>{
 });
 const _hv=new THREE.Vector3(), _hp=new THREE.Vector3();
 function drawHome(){
-  const h=LU.home; if (!h) return; const p=scr(h.lat, h.lon, 1.0009), ph=(performance.now()/1000)%2/2;
+  if (TRV.on && TRV.on.real && LU.home){ const t=scr(LU.home.lat, LU.home.lon, 1.0009); if (t){ octx.save(); octx.fillStyle='#7ad7ff'; octx.strokeStyle='rgba(0,0,0,.85)'; octx.lineWidth=3; octx.font='bold 11px ui-monospace,Consolas,monospace'; octx.textBaseline='middle'; octx.beginPath(); octx.arc(t[0], t[1], 5, 0, 7); octx.fill(); octx.strokeText('YOU (TRIP)', t[0]+10, t[1]); octx.fillText('YOU (TRIP)', t[0]+10, t[1]); octx.restore(); } }
+  // the house: while travelling, LU.home is the trip location, so the house is the home saved before the trip
+  const h=(TRV.on && TRV.on.real) || LU.home; if (!h) return; const p=scr(h.lat, h.lon, 1.0009), ph=(performance.now()/1000)%2/2;
   octx.save(); octx.font='bold 11px ui-monospace,Consolas,monospace'; octx.textBaseline='middle';
   const lab=(x, y, txt, col)=>{ octx.lineWidth=3; octx.strokeStyle='rgba(0,0,0,.85)'; octx.strokeText(txt, x, y); octx.fillStyle=col; octx.fillText(txt, x, y); };
   const house=(x, y, s, fill)=>{ octx.beginPath(); octx.moveTo(x, y-s); octx.lineTo(x+s, y); octx.lineTo(x+s*.7, y); octx.lineTo(x+s*.7, y+s*.8); octx.lineTo(x-s*.7, y+s*.8); octx.lineTo(x-s*.7, y); octx.lineTo(x-s, y); octx.closePath(); if (fill){ octx.fillStyle=fill; octx.fill(); } octx.stroke(); };
@@ -6002,7 +6004,7 @@ $('wcSave').onclick = wcSave; $('wcKey').addEventListener('keydown', e=>{ e.stop
 
 /* ---- drawing, cards, status box ---- */
 function drawExtra(M, now){
-  drawDrone(M); drawNews(M); drawShoot(M); drawFlow(M, now); drawQuery(M); drawX(M); drawLaw(M); drawAssess(M); drawOcearch(M); drawBuoyTide(M); drawNfl(M); drawMoonSites(M); drawMoonFeatures(M);
+  sd('drone zones', ()=>drawDrone(M)); sd('news', ()=>drawNews(M)); sd('shootings', ()=>drawShoot(M)); sd('jet stream and currents', ()=>drawFlow(M, now)); sd('query', ()=>drawQuery(M)); drawX(M); sd('police', ()=>drawLaw(M)); sd('assessments', ()=>drawAssess(M)); sd('sharks', ()=>drawOcearch(M)); sd('buoys and tides', ()=>drawBuoyTide(M)); sd('49ers', ()=>drawNfl(M)); sd('moon sites', ()=>drawMoonSites(M)); sd('moon features', ()=>drawMoonFeatures(M));
   if (state.intel.ash) for (const a of ASH.list){ fillRing(a.ring, 'rgba(201,162,122,.22)', 'rgba(201,162,122,.85)', [4,3]);
     const q=scr(a.lat, a.lon, 1.0009); if (!q) continue; octx.fillStyle='#e0c4a4'; octx.fillText('▲ ASH · '+a.name, q[0]+6, q[1]); M.push(Object.assign(ashMarker(a), { x:q[0], y:q[1] })); }
   if (state.intel.flood){ const close=camera.position.length()-1 < 0.15;
@@ -6969,7 +6971,11 @@ function drawFlyover(){
 }
 
 /* ---- shared hooks: globe drawing, cards, the sky view ---- */
-function drawX(M){ drawCells(M); drawTransits(M); drawLaunchPath(M); drawFlyover(); if (typeof STX!=='undefined' && STX) drawScanPins(M); if (typeof RID!=='undefined' && RID) drawDrones(M); if (typeof GROUTE!=='undefined' && GROUTE) drawGuRoute(M); if (typeof GUHL!=='undefined' && GUHL) drawGuHL(M); if (typeof UAA!=='undefined' && UAA) drawUAA(M); if (typeof GFOL!=='undefined' && typeof guSil==='function') drawGuSil(); if (typeof GST!=='undefined' && GST) drawWind(M); if (typeof drawGuPlaces==='function') drawGuPlaces(M); if (typeof DUKE!=='undefined' && DUKE) drawDuke(M); }
+/* ---- one layer failing must never take the others with it: each draw runs fenced, and its error is kept for the self-check ---- */
+var AE_ERR = new Map();   // name -> { n, msg, t }
+function aeErr(name, e){ const r=AE_ERR.get(name) || { n:0, msg:'', t:0 }; r.n++; r.msg=String(e && (e.message || e) || 'error').slice(0, 160); const first=!r.t || Date.now()-r.t>60e3; r.t=Date.now(); AE_ERR.set(name, r); if (first) console.warn('AEGIS: '+name+' failed', e); }
+function sd(name, fn){ try { fn(); } catch(e){ aeErr(name, e); try { octx.setLineDash([]); octx.globalAlpha=1; octx.shadowBlur=0; } catch(_){} } }
+function drawX(M){ sd('storm cells', ()=>drawCells(M)); sd('transits', ()=>drawTransits(M)); sd('launch path', ()=>drawLaunchPath(M)); sd('flyover', ()=>drawFlyover()); if (typeof STX!=='undefined' && STX) sd('scanner pins', ()=>drawScanPins(M)); if (typeof RID!=='undefined' && RID) sd('drones', ()=>drawDrones(M)); if (typeof GROUTE!=='undefined' && GROUTE) sd('guide route', ()=>drawGuRoute(M)); if (typeof GUHL!=='undefined' && GUHL) sd('guide highlights', ()=>drawGuHL(M)); if (typeof UAA!=='undefined' && UAA) sd('Ukraine alerts', ()=>drawUAA(M)); if (typeof GFOL!=='undefined' && typeof guSil==='function') sd('silhouette', ()=>drawGuSil()); if (typeof GST!=='undefined' && GST) sd('wind arrows', ()=>drawWind(M)); if (typeof drawGuPlaces==='function') sd('saved places', ()=>drawGuPlaces(M)); if (typeof DUKE!=='undefined' && DUKE) sd('Duke outages', ()=>drawDuke(M)); }
 function cardX(m, row, L2){
   const it=m.item;
   if (m.type==='launch'){
@@ -11923,7 +11929,7 @@ async function guSay(text){
   try { if (/^(good (morning|afternoon|evening)|hello|hi\b|hey\b)/i.test(text)) { guGest('wave'); guExpr('happy', 2200); } else if (/\b(sorry|couldn't|could not|can't|no idea|did not answer|isn't covered)\b/i.test(text)) guGest('shrug');
     else if (GUIDO.mood==='sarcastic' && Math.random()<0.5) guExpr('skeptical', 2600); else if (Math.random()<0.4) guGest('nod'); } catch(e){}
   const v=GUIDO.voice; let done=false;
-  if (v.startsWith('claude:')){ try { const t=await aiT(); if (t){ await t.speak(text.slice(0, 2000), { voice:v.slice(7), rate:GUIDO.rate }); done=true; } } catch(e){ if (e && e.code==='viewer_stopped') done=true; } }
+  if (v.startsWith('claude:')){ try { const t=await aiT(); if (t){ await Promise.race([t.speak(text.slice(0, 2000), { voice:v.slice(7), rate:GUIDO.rate }), new Promise(r=>setTimeout(r, 6000+text.length*90))]); done=true; } } catch(e){ if (e && e.code==='viewer_stopped') done=true; } }
   if (!done) await new Promise(res=>{ try { if (!('speechSynthesis' in window)) return res(); const u=new SpeechSynthesisUtterance(text.slice(0, 3000)), vs=speechSynthesis.getVoices(), name=v.startsWith('sys:') ? v.slice(4) : '';
     const vo=vs.find(x=>x.name===name) || vs.find(x=>/^en[-_]US/i.test(x.lang) && /premium|enhanced|siri/i.test(x.name)) || vs.find(x=>/^en[-_]US/i.test(x.lang)) || vs.find(x=>/^en/i.test(x.lang)); if (vo) u.voice=vo;
     u.rate=clamp(GUIDO.rate, 0.5, 2); u.onend=u.onerror=()=>res(); speechSynthesis.cancel(); speechSynthesis.speak(u); setTimeout(res, 4000+text.length*90); } catch(e){ res(); } });
@@ -11955,6 +11961,9 @@ function guStopDict(){ if (GUIDO.ptt){ GUIDO.ptt=false; try { GUIDO.dict && GUID
 // ---------- voice in: "Hey Guido", heard on this Mac (2-second slices, transcribed locally, overwritten as they go) ----------
 const GU_WAKE_STRONG = /\b(?:hey|hi|ok|okay|hello|yo|good (?:morning|afternoon|evening))?[ ,]*(?:guido|gweedo|gueedo|guedo|guydo|quido|gwido|gwedo|gweedo|gueto|guito|guidó|weedo|g-?wido)\b[,.!?]*/i;
 const GU_WAKE_BARE = /^[\s,.]*(?:gido|geedo|kido|gito|guida|gitto|gweto|quito|kweedo|weedo)\b[,.!?]*/i;   // said on its own at the start: likely him, even without "hey"
+const GU_NOVA_STRONG = /\b(?:(?:hey|hi|ok|okay|hello|yo|good (?:morning|afternoon|evening))[ ,]+)?(?:nova|novah|novas|knova|noeva|nover|novo|nava|nowa|no[ -]va)\b[,.!?]*/i;   // how a small speech model writes "Nova"
+const GU_NOVA_WEAK = /\b(?:hey|hi|ok|okay|hello|yo)[ ,]+(?:noah|nora|nola|novel|nevada|mova|lova|nolan)\b[,.!?]*/i;
+const GU_NOVA_BARE = /^[\s,.]*(?:noah|novah|nover|nava)\b[,.!?]*/i;
 const GU_WAKE_WEAK = /\b(?:hey|hi|ok|okay|hello|good (?:morning|afternoon|evening))[ ,]+(?:kido|gido|gito|geedo|guida|keto|video|vito)\b[,.!?]*/i;
 async function gwStart(){
   if (!lxOK() || GWAKE.proc) return; if (desk.os && desk.os!=='darwin'){ GWAKE.state='MAC ONLY FOR NOW'; return guUI(); }
@@ -12125,10 +12134,11 @@ When the user asks to find, show, highlight or locate anything (a satellite like
 When the user tells you something lasting about themselves or a place they go (work, school, family), save it with remember or remember_place without being asked, and say so in a few words. If you are unsure, say so.
 Never say you saved, set, found, showed or turned on something unless the tool result says it worked (ok true or a result); if a tool fails, say plainly what failed.
 ${sel ? 'The user has this selected right now: '+sel+' When they say "it", "this", "that plane" or "the selected one" they mean it; use selected_info for more.\n' : ''}${cd ? 'An information card is open on screen: '+cd.title+'. When they ask about "this", "the screen" or "this card", call read_open_card.\n' : ''}When they mention a callsign in any spelling (UAL-925, UA 925, United 925), use search_anything. Home is permanent: change it only with set_home when they ask to set their home; "find/set my location" is travel mode and never moves home. Power outages: power_outages. Webcams along a road (I-85, US-1): road_webcams. Places they name ("my hotel", "work") are saved places: use save_place to save, list_places to list.${gmPrompt()}`; }
-async function guAsk(q){
+async function guAsk(q){ try { return await guAsk0(q); } catch(e){ aeErr('guide', e); GUIDO.busy=false; if (GUIDO.state!=='idle') guSet('idle'); try { await guSay('Sorry, that one tripped me up. Try asking again.'); } catch(_){} } }
+async function guAsk0(q){
   q=String(q||'').trim(); if (!q) return; GUIDO.heard=q; q=guStripName(q); guStopDict(); guUI(); gmNote(gmTopic(q));
   GUIDO.lastAct=Date.now();
-  const loc2=(typeof guLocal10==='function' && guLocal10(q)) || (typeof guLocal9==='function' && guLocal9(q)) || (typeof guLocal8==='function' && guLocal8(q)) || (typeof guLocal7==='function' && guLocal7(q)) || (typeof guLocal6==='function' && guLocal6(q)) || (typeof guLocal5==='function' && guLocal5(q)) || (typeof guLocal4==='function' && guLocal4(q)) || (typeof guLocal2==='function' && guLocal2(q)) || (typeof guLocal3==='function' && guLocal3(q)); if (loc2) return loc2();
+  const loc2=(typeof guLocal11==='function' && guLocal11(q)) || (typeof guLocal10==='function' && guLocal10(q)) || (typeof guLocal9==='function' && guLocal9(q)) || (typeof guLocal8==='function' && guLocal8(q)) || (typeof guLocal7==='function' && guLocal7(q)) || (typeof guLocal6==='function' && guLocal6(q)) || (typeof guLocal5==='function' && guLocal5(q)) || (typeof guLocal4==='function' && guLocal4(q)) || (typeof guLocal2==='function' && guLocal2(q)) || (typeof guLocal3==='function' && guLocal3(q)); if (loc2) return loc2();
   // what-ifs and "when will…" questions go to Claude when it is there, even if they mention storms or planes
   if (/\b(what if|if (it|the|that|a|this)|when (will|does|would|is|could)|how long until|how soon|compare|why)\b/i.test(q) && await aiS()) return guClaude(q);
   const loc=guLocal(q); if (loc) return loc();
@@ -13690,10 +13700,11 @@ const guEsc = s=>String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 function guLev(a, b){ a=a.toLowerCase(); b=b.toLowerCase(); const d=[...Array(b.length+1).keys()]; for (let i=1; i<=a.length; i++){ let p=d[0]; d[0]=i; for (let j=1; j<=b.length; j++){ const t=d[j]; d[j]=Math.min(d[j]+1, d[j-1]+1, p+(a[i-1]===b[j-1] ? 0 : 1)); p=t; } } return d[b.length]; }
 function guWakeMatch(t){   // returns { index, len } of the name (with any greeting) in a transcript, or null
   const n=guN(); if (/^guido$/i.test(n)){ const m=GU_WAKE_STRONG.exec(t) || GU_WAKE_WEAK.exec(t) || GU_WAKE_BARE.exec(t); return m ? { index:m.index, len:m[0].length } : null; }
+  if (/^nova$/i.test(n)){ const m=GU_NOVA_STRONG.exec(t) || GU_NOVA_WEAK.exec(t) || GU_NOVA_BARE.exec(t); if (m) return { index:m.index, len:m[0].length }; }
   const re=new RegExp(`\\b(?:(?:hey|hi|ok|okay|hello|yo|good (?:morning|afternoon|evening))[ ,]+)?${guEsc(n)}\\b[,.!?]*`, 'i'), m=re.exec(t); if (m) return { index:m.index, len:m[0].length };
   if (n.length>=4){ const w=/[A-Za-z']+/g; let x; while ((x=w.exec(t))){ if (Math.abs(x[0].length-n.length)<=1 && guLev(x[0], n)<=1){ const pre=/(?:hey|hi|ok|okay|hello)[ ,]+$/i.exec(t.slice(0, x.index)); const st=pre ? x.index-pre[0].length : x.index; return { index:st, len:x.index+x[0].length-st+((/^[,.!?]+/.exec(t.slice(x.index+x[0].length))||[''])[0].length) }; } } }
   return null; }
-function guStripName(q){ const n=guN(); return String(q||'').replace(new RegExp(`^\\s*(?:(?:hey|hi|hello|ok|okay|yo)[ ,]+)?(?:${guEsc(n)}|guido)\\b[ ,.!?]*`, 'i'), '').trim() || String(q||'').trim(); }
+function guStripName(q){ const n=guN(); return String(q||'').replace(new RegExp(`^\\s*(?:(?:hey|hi|hello|ok|okay|yo)[ ,]+)?(?:${guEsc(n)}|guido${/^nova$/i.test(n) ? '|novah|knova|nover|nava' : ''})\\b[ ,.!?]*`, 'i'), '').trim() || String(q||'').trim(); }
 const GU_FEMALE_VOICES = [/^Ava \((Premium|Enhanced)\)/i, /^Zoe \((Premium|Enhanced)\)/i, /^Samantha \((Enhanced|Premium)\)/i, /^Allison \((Enhanced|Premium)\)/i, /^Ava\b/i, /^Samantha\b/i, /^Allison\b/i, /^Susan\b/i, /^Karen\b/i, /^Moira\b/i, /^Tessa\b/i, /Google US English/i, /female/i];
 function guPickFemale(){ let vs=[]; try { vs=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang)); } catch(e){} for (const re of GU_FEMALE_VOICES){ const v=vs.find(x=>re.test(x.name)); if (v) return 'sys:'+v.name; } return 'claude:airy'; }
 function guNameUI(){ const N=guN().toUpperCase(), b=document.querySelector('#guHd b'); if (b && b.textContent!==N) b.textContent=N; const o=$('guOpen'); if (o) o.textContent='◉ '+N;
@@ -14070,6 +14081,43 @@ GU_TOOLS2.push(
   { name:'set_nickname', description:'Sets what the guide calls the user, e.g. "Big Poppa".', inputSchema:{ type:'object', properties:{ nickname:{ type:'string' } }, required:['nickname'] }, execute:i=>({ ok:true, nickname:guYouSet(i.nickname) }) });
 guYouUI();
 
+// ---------- the guide can never stay stuck: a request that errors or hangs is cleared ----------
+setInterval(()=>{ try { const idle=Date.now()-(GUIDO.lastAct||0);
+  if (GUIDO.busy && idle>90e3){ GUIDO.busy=false; if (GUIDO.state==='thinking') guSet('idle'); aeErr('guide stuck busy', 'cleared after 90 s'); }
+  if (GUIDO.state==='speaking' && idle>120e3){ guSet('idle'); aeErr('guide stuck speaking', 'cleared after 2 min'); }
+  if (GUIDO.state==='thinking' && !GUIDO.busy && idle>90e3) guSet('idle');
+  if (GWAKE.busy && GWAKE.bt && Date.now()-GWAKE.bt>45e3){ GWAKE.busy=false; aeErr('wake listener stuck', 'cleared after 45 s'); }
+  if (GWAKE.busy && !GWAKE.bt) GWAKE.bt=Date.now(); if (!GWAKE.busy) GWAKE.bt=0; } catch(e){} }, 5000);
+
+// ---------- self-check: what is failing, said in plain words ----------
+async function guSelfCheck(){
+  const now=Date.now(), bad=[...AE_ERR.entries()].filter(([k, r])=>now-r.t<10*60e3);
+  let claude=false; try { claude=!!(await aiS()); } catch(e){}
+  const H=(TRV.on && TRV.on.real) || LU.home;
+  const near=H ? (SC.list||[]).filter(c=>gcKm(H.lat, H.lon, c.lat, c.lon)<400).length : 0;
+  return { failing:bad.map(([k, r])=>({ part:k, times:r.n, error:r.msg, minutes_ago:Math.round((now-r.t)/60e3) })),
+    wake:{ switched_on:!!GWAKE.on, listening:!!GWAKE.proc, state:GWAKE.state || 'OFF', problem:GWAKE.err || '', fast_server:!!GWAKE.srvOk, name:guN() },
+    guide:{ busy:!!GUIDO.busy, state:GUIDO.state, claude_available:claude },
+    storm_cells:{ switched_on:!!state.intel.cells, status:SC.st, tracked_in_us:(SC.list||[]).length, within_250_miles_of_home:near },
+    home:H ? { name:H.name, travelling:!!TRV.on } : null, duke:DUKE && DUKE.on ? DUKE.st : 'off', map_tiles:tiles.size };
+}
+function guSelfCheckSay(r){ const a=[];
+  a.push(r.failing.length ? `${r.failing.length} part${r.failing.length>1 ? 's are' : ' is'} failing: ${r.failing.slice(0, 3).map(f=>f.part).join(', ')}. The details are in the alert on screen.` : 'Every map layer is drawing without errors.');
+  a.push(!r.wake.switched_on ? `Listening for my name is switched off. Turn on hands-free in my settings.` : !r.wake.listening ? `Listening for my name is switched on but not running${r.wake.problem ? ': '+guSpk(r.wake.problem) : ''}.` : `I'm listening for ${r.wake.name}${r.wake.fast_server ? ' with the fast speech server' : ', the slower way'}.`);
+  a.push(r.guide.claude_available ? 'Claude is connected.' : 'Claude is not available, so I can only do my built-in answers.');
+  a.push(!r.storm_cells.switched_on ? 'Storm cell tracking is switched off.' : /UNAVAILABLE/.test(r.storm_cells.status) ? 'The storm cell feed is not answering right now.' : r.storm_cells.tracked_in_us ? `Radars are tracking ${r.storm_cells.tracked_in_us} storm cells, ${r.storm_cells.within_250_miles_of_home} of them within 250 miles of home.` : 'No radar is tracking any storm cells right now, so there are no storm track arrows to draw.');
+  if (r.home) a.push(r.home.travelling ? `Travel mode is on; home stays at ${guName(String(r.home.name).split(',')[0])}.` : `Home is ${guName(String(r.home.name).split(',')[0])}.`); else a.push('No home is set.');
+  return a.join(' '); }
+function guLocal11(q){
+  const t=String(q||'').toLowerCase().replace(/[?!.]+$/, '').replace(/^(?:please |can you |could you )+/, '').trim();
+  if (/^(?:run (?:a |an )?)?(?:self[- ]?check|self[- ]?test|diagnostics?|system check|health check)(?: please)?$|^(?:what'?s|is anything|is something) (?:broken|wrong|failing|not working)(?: with (?:you|the app|aegis))?$|^check yourself$/.test(t))
+    return async()=>{ GUIDO.busy=true; guSet('thinking'); const r=await guSelfCheck(); GUIDO.busy=false;
+      try { intelToast(r.failing.length ? '#ffb347' : '#7dffb0', '🩺', `SELF CHECK · ${r.failing.length ? r.failing.length+' PART(S) FAILING' : 'ALL LAYERS OK'}`, [...r.failing.map(f=>`${f.part.toUpperCase()}: ${f.error} (×${f.times})`), `WAKE: ${r.wake.state}${r.wake.problem ? ' · '+r.wake.problem : ''}`, `STORM CELLS: ${r.storm_cells.status}`, `CLAUDE: ${r.guide.claude_available ? 'CONNECTED' : 'NOT AVAILABLE'}`].join(' · ')); } catch(e){}
+      await guSay(guSelfCheckSay(r)); };
+  return null;
+}
+GU_TOOLS2.push({ name:'self_check', description:'Checks the app itself: map layers that are failing, whether hands-free listening for the guide\'s name is running, Claude, storm cell tracking, home and travel mode.', inputSchema:AI_NO, execute:()=>guSelfCheck() });
+
 gmUI(); guRouteUI(); guChips(); gwUI(); gflUI(); guNameUI(); dukeUI(); try { speechSynthesis.addEventListener('voiceschanged', ()=>{ if (GUIDO.persona==='nova' && GUIDO.voice==='claude:airy' && lsG('aegis.guVoiceSet', '')!=='1'){ const v=guPickFemale(); if (v!=='claude:airy'){ GUIDO.voice=v; lsS('aegis.guVoice', v); guVoices(); } } }); } catch(e){} if (GFL.f) setTimeout(()=>gflTick(true), 8000);
 $('guCv') && $('guCv').addEventListener('click', ()=>guPoke());
 { const c=$('guChat'), ui=()=>{ if (c){ c.classList.toggle('on', GUIDO.chatty); c.textContent = GUIDO.chatty ? '◉ HEADS-UP: ON' : '○ HEADS-UP: OFF'; } }; ui(); c && (c.onclick=()=>{ GUIDO.chatty=!GUIDO.chatty; lsS('aegis.guChatty', GUIDO.chatty ? '1' : '0'); ui(); }); }
@@ -14084,6 +14132,8 @@ $('guBack') && ($('guBack').onclick=()=>{ GUIDO.on=!GUIDO.on; GUIDO.min=false; l
    group to the top of CHANGELOG the next time something ships. */
 const CHANGELOG = [
   { date:'2026-12-17', items:[
+    'Reliability: every map layer now draws fenced off from the others, so one failing layer can no longer hide the home marker, storm tracks, flight paths and everything drawn after it, or stop the map tiles updating. Nova clears herself if a request errors or hangs, so she never stays deaf to her name. Say "Nova, run a self check" to hear anything that is failing.',
+    'While travelling, the map shows the house at your real home (where ⌂ flies) and a blue YOU (TRIP) dot where you are.',
     'Home fix: telling Nova "set my home to …" now ends travel mode and points everything (the ⌂ button included) at that home. While travelling, ⌂ flies to your house, not your trip location. A location guessed from your internet connection no longer overwrites a saved home.',
     'Nova has a FLIRTY personality (now her default) and calls you by a nickname: Big Poppa unless you say "call me …" or type one in CALLS YOU.',
     'Ask "when was this satellite image taken?": Nova reads Esri\'s capture date, provider, satellite and resolution for the spot you are looking at. The date also shows in the imagery credit at the bottom.',
