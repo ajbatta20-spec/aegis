@@ -509,11 +509,12 @@ setTimeout(()=>{ if (!window.__aegisStarted){ const l=document.getElementById('b
     <div class="tg" id="layers">
       <div class="tog on" data-l="grid">GRATICULE</div><div class="tog" data-l="clouds" title="Live clouds from weather satellites, updated every 3 hours. They fade out as you zoom in close">CLOUDS</div>
       <div class="tog on" data-l="imagery">HI-RES IMAGERY</div><div class="tog on" data-l="labels">PLACE NAMES</div>
+      <div class="tog" data-l="streets" title="Swaps the satellite photos for a street map with roads, street names, highways and points of interest (Esri). Shows once you zoom in below about 3,800 km">STREET MAP</div><div class="tog" data-l="roads" title="Draws roads, highways and street names over the satellite photos (a hybrid view). Shows once you zoom in">ROADS ON IMAGERY</div>
       <div class="tog on" data-l="wxradar" title="Live rain and storms from weather radars worldwide (RainViewer), last 2 hours animated">WEATHER RADAR</div>
       <div class="tog" data-l="depth" title="Colours the sea by how deep it is (shallow = light, deep = dark). Point at the sea to read the depth">OCEAN DEPTH</div><div class="tog on" data-l="relief" title="Shades mountains and valleys on land. Point at the ground to read its height">LAND RELIEF</div>
       <div class="tog" data-l="blackout" title="Glows countries with an active internet or power outage, from the same IODA data behind Indicators &amp; Warnings. Brighter, faster pulse = a stronger, nationwide drop">BLACKOUT GLOW</div>
     </div>
-    <div class="catN">ZOOM WITH THE WHEEL OR [+] DOWN TO ABOUT 1 KM ABOVE THE GROUND (HI-RES IMAGERY ON). SEARCH AN ADDRESS TO FLY STRAIGHT TO IT. [T] TILTS TO A 3D VIEW.</div></div>
+    <div class="catN">ZOOM WITH THE WHEEL OR [+] DOWN TO ABOUT 1 KM ABOVE THE GROUND (HI-RES IMAGERY ON). SEARCH AN ADDRESS TO FLY STRAIGHT TO IT. [T] TILTS TO A 3D VIEW. STREET MAP SWAPS THE PHOTOS FOR A ROAD MAP; ROADS ON IMAGERY DRAWS ROADS OVER THEM.</div></div>
   <div class="sec" data-tab="view"><div class="sec-t">CATEGORIES <span>CLICK A CELL, ROW OR COLUMN</span></div><div id="catM"></div><div class="catN">MIL MILITARY · GOV POLICE / GOVERNMENT · CIV CIVILIAN / PRIVATE · PAX PASSENGER (CREWED FOR SATELLITES) · COM COMMERCIAL / CARGO</div></div>
   <div class="sec" data-tab="admin"><div class="sec-t">DISPLAY, SOUND AND UNITS</div>
     <div class="tg" id="display">
@@ -765,11 +766,12 @@ setTimeout(()=>{ if (!window.__aegisStarted){ const l=document.getElementById('b
     <div id="guPic" hidden><div class="guPh"><b id="guPicT"></b><button id="guPicX" aria-label="Close the picture" title="Close">✕</button></div><div id="guPicI"></div><div id="guPicC" class="guNote"></div></div>
     <div id="guPanel" hidden>
       <label class="guL">PERSONA <select id="guPersona"><option value="guido">GUIDO (HE)</option><option value="nova">NOVA (SHE)</option></select></label>
+      <label class="guL">CALLS YOU <input id="guYouIn" type="text" autocomplete="off" spellcheck="false" maxlength="30" placeholder="NICKNAME ↵" title="What the guide calls you. You can also say: call me …" style="flex:1;min-width:0"></label>
       <label class="guL">NAME <input id="guNameIn" type="text" autocomplete="off" spellcheck="false" maxlength="20" placeholder="NAME ↵" style="flex:1;min-width:0"></label>
       <label class="guL">VOICE <select id="guVoice"></select></label>
       <label class="guL">SPEED <input id="guRate" type="range" min="0.7" max="1.5" step="0.05"> <span id="guRateL"></span></label>
       <label class="guL" title="AUTO: quick answers for everyday questions, the full model for what-ifs, comparisons and plans">ANSWERS <select id="guSpeed"><option value="fast">FAST (DEFAULT)</option><option value="auto">AUTO (FAST, THOROUGH FOR WHAT-IFS)</option><option value="deep">ALWAYS THOROUGH</option></select></label>
-      <label class="guL">PERSONALITY <select id="guMood"><option value="friendly">FRIENDLY</option><option value="witty">DRY WIT</option><option value="sarcastic">SARCASTIC</option></select></label>
+      <label class="guL">PERSONALITY <select id="guMood"><option value="friendly">FRIENDLY</option><option value="witty">DRY WIT</option><option value="sarcastic">SARCASTIC</option><option value="flirty">FLIRTY</option></select></label>
       <details id="guWatchD"><summary id="guWatchS">WATCHES</summary><div id="guWatchL"></div></details>
       <details id="guMemD"><summary id="guMemS">MEMORY</summary><div class="guNote">WHAT GUIDO HAS LEARNED: THINGS YOU TOLD HIM, SAVED PLACES, WHAT YOU ASK MOST AND THE LAST FEW EXCHANGES (3 DAYS). KEPT ON THIS COMPUTER ONLY, AND SENT ALONG WITH QUESTIONS THAT GO TO CLAUDE.</div><div id="guMemL"></div>
         <div class="guRow"><button id="guLearn" title="Keep the recent conversation and what you ask most between sessions">◉ LEARNING: ON</button><button id="guForgetAll">FORGET EVERYTHING</button></div></details>
@@ -1037,7 +1039,7 @@ function deskShips(since){
       const v = meta.get(mmsi)||{}, vt = aisType(v.shipType), nav = NAV_TXT[p.navStat] || 'NOT DEFINED';
       const hdg = p.heading!=null && p.heading<360 ? +p.heading : null, sog = p.sog!=null && p.sog<102.3 ? +p.sog : 0, cog = p.cog!=null && p.cog<360 ? +p.cog : (hdg ?? 0);
       const len = (v.referencePointA||0)+(v.referencePointB||0), beam = (v.referencePointC||0)+(v.referencePointD||0);
-      ships.push({ mmsi, lat:+c[1], lon:+c[0], ts, sog, cog, hdg, name:String(v.name||'').trim(), vt, call:String(v.callSign||'').trim(), dest:String(v.destination||'').trim(),
+      ships.push({ mmsi, lat:+c[1], lon:+c[0], ts, sog, cog, hdg, name:String(v.name||'').trim(), vt, stc:+v.shipType||0, call:String(v.callSign||'').trim(), dest:String(v.destination||'').trim(),
         eta:aisEta(v.eta), len:len||null, beam:beam||null, dr:v.draught ? v.draught/10 : null, imo:v.imo||null, nav, cls:'A/B', src:'digitraffic', pa:p.posAcc==null ? null : !!p.posAcc, raim:p.raim==null ? null : !!p.raim,
         tier: p.navStat===14 ? 3 : vt==='MILITARY' ? 2 : (vt==='LAW ENFORCEMENT' || vt==='SEARCH & RESCUE') ? 1 : 0 });
     }
@@ -1496,7 +1498,7 @@ function deskSpoof(){
 }
 function aisApply(row){
   const s = ais.meta.get(row.mmsi) || {};
-  row.name = s.name || row.name || ''; row.vt = aisType(s.type); row.call = s.call || ''; row.dest = s.dest || ''; row.eta = s.eta || '';
+  row.name = s.name || row.name || ''; row.vt = aisType(s.type); row.stc = +s.type||0; row.call = s.call || ''; row.dest = s.dest || ''; row.eta = s.eta || '';
   row.len = s.len || null; row.beam = s.beam || null; row.dr = s.dr || null; row.imo = s.imo || null;
   row.tier = row.navN===14 ? 3 : row.vt==='MILITARY' ? 2 : (row.vt==='LAW ENFORCEMENT' || row.vt==='SEARCH & RESCUE') ? 1 : 0;
 }
@@ -2147,7 +2149,7 @@ function spawnRing(o, color){
 /* ==================== state ==================== */
 const state = {
   simMs: Date.now(), warp: 1, lastWarp: 1, paused:false, selected:null, hover:null, follow:false, followDist:2.6,
-  layers:{ sat:1, air:1, sea:1, orbits:0, corridors:0, lanes:0, grid:1, clouds:0, imagery:1, labels:1, feedonly:0, atconly:1, wxradar:1, depth:0, relief:1, blackout:0 },
+  layers:{ sat:1, air:1, sea:1, orbits:0, corridors:0, lanes:0, grid:1, clouds:0, imagery:1, labels:1, streets:0, roads:0, feedonly:0, atconly:1, wxradar:1, depth:0, relief:1, blackout:0 },
   threat:[1,1,1,1], crt:false, radar:true, rotate:true, audio:true,
   alerts:0, sweep:0, palette:0, zoom:2, lastSim:0, cam:0, tilt:false, replayOn:false,
   intel:{ uf:1, cover:0, events:1, launches:1, conj:1, anom:0, aurora:1, jam:1, los:1, shadow:0, terrain:0, today:1, choke:0, loiter:0, spoof:1, tc:0, wx:1, tfr:1, lightning:1, fires:0, sw:1, ash:0, flood:0, tsu:0, aq:0, cams:1, news:1, cells:1, road:0, crime:1, jet:0, ocur:1, shoot:1 },
@@ -2173,7 +2175,8 @@ const isVis = o => (FOL && FOL.o===o) || acEmerg(o) || (o.kind==='air' && o.ufs 
 
 /* ==================== UI wiring ==================== */
 const $ = id => document.getElementById(id);
-document.querySelectorAll('#left .tog[data-l]').forEach(el=>el.onclick=()=>{ const k=el.dataset.l; state.layers[k]^=1; el.classList.toggle('on',!!state.layers[k]); applyVisibility(); });
+document.querySelectorAll('#left .tog[data-l]').forEach(el=>el.onclick=()=>{ const k=el.dataset.l; state.layers[k]^=1; el.classList.toggle('on',!!state.layers[k]); applyVisibility(); if ((k==='streets' || k==='roads') && state.layers[k]) mapZoomIn(); });
+function mapZoomIn(){ try { if (camera.position.length()-1 < 0.6) return; const g = groundAt(W/2, H/2); if (g) flyTo(g[0], g[1], 0.05); } catch(e){} }   // the street map only draws close in, so a switch flipped from high up zooms in to where you are looking
 document.querySelectorAll('#left .tog[data-l]').forEach(el=>el.classList.toggle('on', !!state.layers[el.dataset.l]));   // the remembered switches
 function setDisplay(k, v){
   state[k]=v; document.querySelector(`#display [data-d="${k}"]`).classList.toggle('on', v);
@@ -2735,6 +2738,9 @@ function updateZoom(dt){
 // Esri World Imagery + place names, streamed in as web-mercator tiles around the view centre
 const IMG_URL = (z,x,y)=>`https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`;
 const LBL_URL = (z,x,y)=>`https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/${z}/${y}/${x}`;
+const STR_URL = (z,x,y)=>`https://services.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/${z}/${y}/${x}`;   // full street map
+const TRN_URL = (z,x,y)=>`https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/${z}/${y}/${x}`;   // roads + road names, transparent, for over the photos
+let tileSig = '';
 const tileGroup = new THREE.Group(); earthGroup.add(tileGroup);
 const tileLoader = new THREE.TextureLoader(); tileLoader.setCrossOrigin('anonymous');
 const tiles = new Map();   // "z/x/y" -> { mesh, z, ready, used }
@@ -2746,14 +2752,14 @@ const tileVS = `attribute vec2 aG; uniform sampler2D elev; uniform float uExag; 
     if (uExag>0.0){ vec3 e=texture2D(elev, (uEO.xy+uv*uEO.z)*(255.0/256.0)+0.5/256.0).rgb*255.0;      // Terrarium: metres = R*256 + G + B/256 - 32768
       float h=e.r*256.0+e.g+e.b/256.0-32768.0; p+=normal*max(h,0.0)/6371000.0*uExag; }
     gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.0); }`;
-const tileFS = `uniform sampler2D map, labels, nightMap, elev, dayMap; uniform vec3 sunDir, uEO; uniform float uLabels, uImg, uReady, uDepth, uRelief, uElevOK, uMpp, uRX;
+const tileFS = `uniform sampler2D map, labels, roads, nightMap, elev, dayMap; uniform vec3 sunDir, uEO; uniform float uLabels, uImg, uReady, uDepth, uRelief, uElevOK, uMpp, uRX, uRoads, uStreet;
   varying vec2 vUv; varying vec2 vG; varying vec3 vN;
   float hRaw(vec2 p){ vec3 e=texture2D(elev,p).rgb*255.0; return e.r*256.0+e.g+e.b/256.0-32768.0; }
   float hAt(vec2 u){ vec2 q=clamp(u,0.0,1.0)*256.0-0.5; vec2 i=floor(q), f=q-i; vec2 b=(i+0.5)/256.0; float o=1.0/256.0;   // decoded by hand, then blended: blending the encoded colours would be wrong
     return mix(mix(hRaw(b),hRaw(b+vec2(o,0.0)),f.x), mix(hRaw(b+vec2(0.0,o)),hRaw(b+vec2(o,o)),f.x), f.y); }
   void main(){
     vec3 day= uImg>0.5 ? texture2D(map,vUv).rgb : texture2D(dayMap,vG).rgb; float d=dot(normalize(vN),sunDir);
-    if (uElevOK>0.5){ vec2 eu=uEO.xy+vUv*uEO.z; float h=hAt(eu);
+    if (uElevOK>0.5 && uStreet<0.5){ vec2 eu=uEO.xy+vUv*uEO.z; float h=hAt(eu);
       if (uDepth>0.5 && h<-2.0){ float dn=clamp(log(1.0-h/50.0)/log(181.0),0.0,1.0);
         vec3 dc=dn<0.35 ? mix(vec3(0.55,0.85,0.95),vec3(0.05,0.35,0.7),dn/0.35) : mix(vec3(0.05,0.35,0.7),vec3(0.01,0.05,0.2),(dn-0.35)/0.65);
         day=mix(day, dc, 0.6); }
@@ -2765,6 +2771,8 @@ const tileFS = `uniform sampler2D map, labels, nightMap, elev, dayMap; uniform v
     vec3 night=texture2D(nightMap,vG).rgb; float lights=pow(dot(night,vec3(0.3,0.5,0.2)),1.4);
     vec3 col=mix(day*0.018 + vec3(1.0,0.72,0.38)*lights*2.4, day*(0.06+1.15*max(d,0.0)), dayAmt);
     col+=vec3(1.0,0.42,0.12)*exp(-pow(d/0.03,2.0))*0.042;
+    if (uStreet>0.5) col=day*mix(0.62,1.0,dayAmt);   // a street map stays readable at night, just dimmed
+    vec4 r=texture2D(roads,vUv); col=mix(col, r.rgb*(0.7+0.3*dayAmt), r.a*uRoads);
     vec4 l=texture2D(labels,vUv); col=mix(col, l.rgb*(0.55+0.45*dayAmt), l.a*uLabels);
     gl_FragColor=vec4(col, uReady);
     #include <colorspace_fragment>
@@ -2796,26 +2804,30 @@ function addTile(z, x, y, key){
   const ex0 = xw>>dz, ey0 = y>>dz, eo = new THREE.Vector3((xw-(ex0<<dz))/ek, (ek-(y-(ey0<<dz))-1)/ek, 1/ek);
   const mpp = 156543.03*Math.cos(Math.atan(Math.sinh(Math.PI*(1-2*(y+.5)/2**z))))/2**tz;
   const mat = new THREE.ShaderMaterial({ vertexShader:tileVS, fragmentShader:tileFS, transparent:true, depthWrite:ter,   // flat tiles: the finer level is drawn over the coarser one by draw order
-    uniforms:{ map:{value:BLANK}, labels:{value:BLANK}, elev:{value:BLANK}, uExag:{value:0}, uDepth:{value:state.layers.depth?1:0}, uRelief:{value:state.layers.relief?1:0}, uElevOK:{value:0}, uEO:{value:eo}, uMpp:{value:mpp}, uRX:{value:clamp(mpp/40, 1, 12)}, nightMap:earthUniforms.nightMap, dayMap:{value:earthUniforms.dayMap.value}, sunDir:{value:sunDir}, uLabels:{value:state.layers.labels}, uImg:{value:state.layers.imagery?1:0}, uReady:{value:0} },
+    uniforms:{ map:{value:BLANK}, labels:{value:BLANK}, elev:{value:BLANK}, uExag:{value:0}, uDepth:{value:state.layers.depth?1:0}, uRelief:{value:state.layers.relief?1:0}, uElevOK:{value:0}, uEO:{value:eo}, uMpp:{value:mpp}, uRX:{value:clamp(mpp/40, 1, 12)}, nightMap:earthUniforms.nightMap, dayMap:{value:earthUniforms.dayMap.value}, sunDir:{value:sunDir}, uLabels:{value:state.layers.labels && !state.layers.streets ? 1 : 0}, uImg:{value:state.layers.imagery || state.layers.streets ? 1 : 0}, roads:{value:BLANK}, uRoads:{value:0}, uStreet:{value:state.layers.streets?1:0}, uReady:{value:0} },
     polygonOffset:true, polygonOffsetFactor:-1, polygonOffsetUnits:-2-z });
   const mesh = new THREE.Mesh(tileGeom(z,x,y), mat); mesh.renderOrder = 1 + z/100; mesh.visible = false;
   const t = { mesh, z, ready:false, used:performance.now() }; tiles.set(key, t); tileGroup.add(mesh);
   const xx = ((x % 2**z) + 2**z) % 2**z;
-  Promise.all([loadTex(IMG_URL(z,xx,y)), loadTex(LBL_URL(z,xx,y)), (ter || rel) ? loadElev(TER_URL(tz,ex0,ey0)) : null]).then(([img, lbl, el])=>{
-    if (tiles.get(key)!==t){ img&&img.dispose(); lbl&&lbl.dispose(); el&&el.dispose(); return; }
-    if (!img){ t.failed = true; return; }
+  const st = !!state.layers.streets, rd = !!state.layers.roads && !st;
+  Promise.all([loadTex((st ? STR_URL : IMG_URL)(z,xx,y)), st ? null : loadTex(LBL_URL(z,xx,y)), (ter || (rel && !st)) ? loadElev(TER_URL(tz,ex0,ey0)) : null, rd ? loadTex(TRN_URL(z,xx,y)) : null]).then(([img, lbl, el, rdT])=>{
+    if (tiles.get(key)!==t){ img&&img.dispose(); lbl&&lbl.dispose(); el&&el.dispose(); rdT&&rdT.dispose(); return; }
+    if (!img){ t.failed = true; rdT&&rdT.dispose(); return; }
     mat.uniforms.map.value = img; if (lbl) mat.uniforms.labels.value = lbl;
+    if (rdT){ mat.uniforms.roads.value = rdT; mat.uniforms.uRoads.value = 1; }
     if (el){ mat.uniforms.elev.value = el; mat.uniforms.uElevOK.value = 1; if (ter) mat.uniforms.uExag.value = TERRAIN_X; }
     t.ready = true; mesh.visible = true; t.born = performance.now();
   });
 }
 function dropTile(key){
   const t = tiles.get(key); if (!t) return; tiles.delete(key); tileGroup.remove(t.mesh); t.mesh.geometry.dispose();
-  const u = t.mesh.material.uniforms; for (const k of ['map','labels','elev']) if (u[k].value!==BLANK) u[k].value.dispose(); t.mesh.material.dispose();
+  const u = t.mesh.material.uniforms; for (const k of ['map','labels','elev','roads']) if (u[k].value!==BLANK) u[k].value.dispose(); t.mesh.material.dispose();
 }
 function updateTiles(){
-  const alt = camera.position.length()-1, on = (state.layers.imagery || state.layers.labels) && alt < 0.6;
+  const alt = camera.position.length()-1, on = (state.layers.imagery || state.layers.labels || state.layers.streets || state.layers.roads) && alt < 0.6;
   setCredit(on);
+  const sig = (state.layers.streets ? 's' : 'i') + (state.layers.roads && !state.layers.streets ? 'r' : '');   // street map / roads switched: the tiles are fetched again from the other source
+  if (sig !== tileSig){ if (tileSig) for (const k of [...tiles.keys()]) dropTile(k); tileSig = sig; }
   if (!on){ tileGroup.visible=false; if (alt > 0.9) for (const k of [...tiles.keys()]) dropTile(k); return; }
   tileGroup.visible = true;
   const z = clamp(Math.round(Math.log2(30/alt)), 4, 19), n = 2**z;
@@ -2833,8 +2845,8 @@ function updateTiles(){
   const settled = ready >= want.size*0.85;
   for (const [k,t] of tiles){
     if (t.ready) t.mesh.material.uniforms.uReady.value = Math.min(1, (nowT - t.born)/400);
-    t.mesh.material.uniforms.uLabels.value = state.layers.labels;
-    t.mesh.material.uniforms.uImg.value = state.layers.imagery ? 1 : 0;
+    t.mesh.material.uniforms.uLabels.value = state.layers.labels && !state.layers.streets ? 1 : 0;
+    t.mesh.material.uniforms.uImg.value = state.layers.imagery || state.layers.streets ? 1 : 0;
     t.mesh.material.uniforms.dayMap.value = earthUniforms.dayMap.value;
     if (!want.has(k) && (t.z===z || settled || nowT - t.used > 4000)) dropTile(k);
   }
@@ -2982,7 +2994,7 @@ function ingestSea(d){
     if (o.fix && s.ts*1000>o.fix.ts){ const dt=(s.ts*1000-o.fix.ts)/1000; if (dt<3600) o.upd = o.upd ? o.upd*0.7+dt*0.3 : dt; dqMeasure(o, 'sea', s.lat, s.lon, s.ts*1000); }
     Object.assign(o, { pa:s.pa, raim:s.raim, lag:s.lag, rx:d.now || Date.now()/1000 });
     Object.assign(o, { fix:{ lat:s.lat, lon:s.lon, ts:s.ts*1000 }, kn:s.sog, kms:s.sog*1.852/3600, cog:s.cog, hdg:s.cog, thd:s.hdg,
-      name:s.name||('MMSI '+s.mmsi), vtype:s.vt, call:s.call, dest:s.dest, eta:s.eta, len:s.len, beam:s.beam, dr:s.dr, imo:s.imo, nav:s.nav, cls:s.cls, src:s.src,
+      name:s.name||('MMSI '+s.mmsi), vtype:s.vt, stc:s.stc, call:s.call, dest:s.dest, eta:s.eta, len:s.len, beam:s.beam, dr:s.dr, imo:s.imo, nav:s.nav, cls:s.cls, src:s.src,
       threat:s.tier, affil:s.vt });
     if (s.trail) o.trail = s.trail;
     if (o.lat===undefined){ o.lat=s.lat; o.lon=s.lon; }
@@ -3125,7 +3137,7 @@ function loadToday(){
 }
 function setCredit(close){
   const p=[];
-  if (close){ if (state.layers.imagery) p.push('IMAGERY: ESRI, MAXAR, EARTHSTAR GEOGRAPHICS (ARCHIVE)'); if (state.layers.labels) p.push('LABELS: ESRI'); if (state.intel.terrain || state.layers.depth || state.layers.relief) p.push(`ELEVATION: MAPZEN TERRAIN TILES${state.intel.terrain ? ' ×'+TERRAIN_X : ''}`); }
+  if (close){ if (state.layers.streets) p.push('STREET MAP: ESRI, HERE, GARMIN, USGS, © OPENSTREETMAP CONTRIBUTORS'); else { if (state.layers.imagery) p.push('IMAGERY: ESRI, MAXAR, EARTHSTAR GEOGRAPHICS (ARCHIVE)' + (typeof IMD!=='undefined' && IMD && IMD.cur ? ' · THIS PHOTO TAKEN '+IMD.cur : '')); if (state.layers.roads) p.push('ROADS: ESRI, HERE, GARMIN'); if (state.layers.labels) p.push('LABELS: ESRI'); } if (state.intel.terrain || ((state.layers.depth || state.layers.relief) && !state.layers.streets)) p.push(`ELEVATION: MAPZEN TERRAIN TILES${state.intel.terrain ? ' ×'+TERRAIN_X : ''}`); }
   else if (earthUniforms.uToday.value) p.push(`GLOBE: NASA GIBS · VIIRS SNPP TRUE COLOUR ${todayDate} · GAPS FILLED WITH BLUE MARBLE`);
   const t=p.join(' · '), el=$('imgCredit'); el.style.display = t ? 'block' : 'none'; if (el.textContent!==t) el.textContent=t;
 }
@@ -4823,8 +4835,8 @@ async function geoIP(){
     if (!r || r.error || !isFinite(+r.latitude) || !isFinite(+r.longitude)) throw new Error(r && r.reason || 'no answer');
     const name='APPROX · '+[r.city, r.country_name].filter(Boolean).join(', ');
     const tzc=geoTz(+r.latitude, +r.longitude); if (tzc) return geoSuspect(+r.latitude, +r.longitude, name, 'YOUR INTERNET CONNECTION', tzc);
-    setHome(+r.latitude, +r.longitude, name); GEO.busy=false; if (typeof adUI==='function') adUI();
-    geoMsg(`≈ HOME SET NEAR <b>${esc(String([r.city, r.region, r.country_name].filter(Boolean).join(', ')).toUpperCase())}</b>, GUESSED FROM YOUR CONNECTION: OFTEN 5–50 KM OUT. ON A VPN THIS IS THE VPN SERVER'S CITY, NOT YOURS: SEARCH YOUR TOWN AND PRESS “⌂ SET AS HOME” INSTEAD.`, '#fbb315');
+    guHere(+r.latitude, +r.longitude, name); GEO.busy=false; if (typeof adUI==='function') adUI();   // a guess from the connection never replaces a saved home
+    geoMsg(`${TRV.on ? '≈ TRAVEL MODE (HOME STAYS PUT). YOU ARE' : '≈ HOME SET'} NEAR <b>${esc(String([r.city, r.region, r.country_name].filter(Boolean).join(', ')).toUpperCase())}</b>, GUESSED FROM YOUR CONNECTION: OFTEN 5–50 KM OUT. ON A VPN THIS IS THE VPN SERVER'S CITY, NOT YOURS: SEARCH YOUR TOWN AND PRESS “⌂ SET AS HOME” INSTEAD.`, '#fbb315');
   } catch(e){ GEO.busy=false; geoMsg(`✗ THE CONNECTION LOOKUP FAILED (${esc(String(e && e.message || e).toUpperCase().slice(0,60))}). SEARCH YOUR TOWN AT THE TOP OF THE PANEL AND PRESS “⌂ SET AS HOME” ON ITS CARD.`, '#ffb347'); }
 }
 async function geoLocate(){
@@ -5611,7 +5623,8 @@ renderer.domElement.addEventListener('pointerdown', ()=>{ if (ORB.on) stopOrbit(
 function goHome(){
   if (ORB.on) stopOrbit(); if (TOUR.on) stopTour(); if (FOL && FOL.chase) stopChase();
   if (!LU.home){ intelToast('#3fd0ff','⌂','NO HOME SET YET','Search your address, then press “⌂ SET AS HOME” on its card. After that this button flies straight there.'); return; }
-  flyTo(LU.home.lat, LU.home.lon, 0.0016);
+  const h = TRV.on && TRV.on.real ? TRV.on.real : LU.home;   // travelling: the house, not the hotel (◎ and "where am I" find you)
+  flyTo(h.lat, h.lon, 0.0016);
 }
 function goUSA(){ if (ORB.on) stopOrbit(); if (TOUR.on) stopTour(); if (FOL && FOL.chase) stopChase(); flyTo(39.5, -98.35, 0.75); }
 // conflict regions: fly there, make sure the conflict-news layer is on, and say what is pinned there
@@ -11922,7 +11935,7 @@ function guPlain(s){ return String(s||'').replace(/[*_#`>|]+/g, ' ').replace(/^\
 const guCompass = az=>{ const d=compass(az), w={ N:'north', S:'south', E:'east', W:'west' }; return d.length===1 ? w[d] : d.length===2 ? w[d[0]]+w[d[1]] : w[d[0]]+'-'+w[d[1]]+w[d[2]]; };
 const guSent = s=>{ s=String(s||'').toLowerCase().replace(/\s+/g, ' ').trim(); return s.charAt(0).toUpperCase()+s.slice(1); };
 const guName = s=>String(s||'').trim().replace(/\s+/g, ' ').split(/([ /-])/).map(w=>/\d/.test(w) || w.length<=2 && /^[A-Z]+$/.test(w) ? w : w.charAt(0).toUpperCase()+w.slice(1).toLowerCase()).join('');
-const guGreet = ()=>{ const h=new Date().getHours(); return h<12 ? 'Good morning' : h<18 ? 'Good afternoon' : 'Good evening'; };
+const guGreet = ()=>{ const h=new Date().getHours(), g=h<12 ? 'Good morning' : h<18 ? 'Good afternoon' : 'Good evening'; return GUIDO.you ? g+', '+GUIDO.you : g; };
 
 // ---------- voice in: hold to talk ----------
 async function guDictInit(){ try { GUIDO.dict = window.claude && window.claude.use ? await window.claude.use('dictation') : null; } catch(e){ GUIDO.dict=null; }
@@ -12072,7 +12085,7 @@ function guScanner(t){
 function guDrones(){ const B=guBrief(); if (typeof RID!=='undefined' && !RID.proc && lxOK()){ GUIDO.after=()=>ridStart(); return guSay('I will start listening for drones now. Give it a minute.'); } guSay(B.drones); }
 function guWeekly(){ try { const W=wkData(); if (!W) return guSay('Set your home first, and I can read you the weekly report.'); guSay('Here is your week. '+wkShort(W).map(guSent).join(' ')); } catch(e){ guSay('The weekly report is not ready yet.'); } }
 function guLocal(q){
-  const t=q.toLowerCase().replace(/[^a-z0-9' ]+/g, ' ').replace(/\s+/g, ' ').trim(), bare=t.replace(/\b(hey|hi|hello|ok|okay|guido|good (morning|afternoon|evening)|please|thanks|thank you)\b/g, '').trim();
+  const t=q.toLowerCase().replace(/[^a-z0-9' ]+/g, ' ').replace(/\s+/g, ' ').trim(), bare=t.replace(/\b(hey|hi|hello|ok|okay|guido|nova|good (morning|afternoon|evening)|please|thanks|thank you)\b/g, '').replace(new RegExp('\\b'+String(guN()).toLowerCase().replace(/[^a-z' ]/g, '')+'\\b', 'g'), '').trim();
   if (/^(stop|quiet|shush|be quiet|cancel|enough|that's all|pause|never mind)$/.test(bare)) return ()=>{ guHush(); guSet('idle'); };
   if (/\b(tour|show me around|look around|walk me through)\b/.test(t) && /\b(house|home|neighbou?rhood|area|place|around)\b/.test(t)) return ()=>guTour();
   if (/\b(fly|go|take me|head) (back )?home\b/.test(t)) return ()=>{ goHome(); guSay('Heading home.'); };
@@ -12095,7 +12108,7 @@ const GU_TOOLS = [
   { name:'start_home_tour', description:'Starts Guido\'s guided tour of the area around the user\'s home (weather, aircraft, local reports, scanner, drones, sky, nearest airport). It narrates itself, so after calling it reply with only a few words such as "Here we go."', inputSchema:AI_NO, execute:()=>{ GUIDO.after=()=>guTour(); return { started:true }; } },
   { name:'fly_home', description:'Moves the globe camera to the user\'s home.', inputSchema:AI_NO, execute:()=>{ goHome(); return { ok:true }; } },
   { name:'open_tab', description:'Opens a panel of the app: summary, view (globe), air, sea, space, drone, intel, local, warn, ai (analyst), sky, admin (settings).', inputSchema:{ type:'object', properties:{ tab:{ type:'string' } }, required:['tab'] }, execute:i=>{ const t=String(i && i.tab || '').toLowerCase(); try { menuGo(t==='settings' ? 'admin' : t==='analyst' ? 'ai' : t==='globe' ? 'view' : t==='warnings' ? 'warn' : t); return { ok:true }; } catch(e){ return { ok:false }; } } },
-  { name:'set_map_layer', description:'Turns a map layer on or off by its name as shown in the app, e.g. "weather radar", "lightning", "storm cells", "aircraft", "vessels", "satellites", "GPS quality", "blind spots", "wildfires", "jet stream".', inputSchema:{ type:'object', properties:{ layer:{ type:'string' }, on:{ type:'boolean' } }, required:['layer', 'on'] }, execute:i=>guLayer(i.layer, i.on) },
+  { name:'set_map_layer', description:'Turns a map layer on or off by its name as shown in the app, e.g. "street map" (road map instead of satellite photos), "roads on imagery" (roads over the photos), "hi-res imagery", "weather radar", "lightning", "storm cells", "aircraft", "vessels", "satellites", "GPS quality", "blind spots", "wildfires", "jet stream".', inputSchema:{ type:'object', properties:{ layer:{ type:'string' }, on:{ type:'boolean' } }, required:['layer', 'on'] }, execute:i=>guLayer(i.layer, i.on) },
   { name:'select_aircraft', description:'Selects (follows and opens the panel of) a live aircraft by callsign, registration, hex code or type.', inputSchema:{ type:'object', properties:{ query:{ type:'string' } }, required:['query'] },
     execute:i=>{ const q=String(i && i.query || '').toUpperCase().replace(/\s+/g, ''); const o=airs.find(a=>a.live && [a.name, a.reg, a.icao, a.type].some(v=>String(v||'').toUpperCase().replace(/\s+/g, '')===q)) || airs.find(a=>a.live && String(a.name||'').toUpperCase().includes(q)); if (!o) return { found:false }; select(o); return { found:true, callsign:String(o.name).trim(), type:o.type, altitude_ft:Math.round(o.altFt||0), squawk:o.squawk||'' }; } },
   { name:'play_scanner_call', description:'Plays the most recent call recorded by the user\'s scanner, optionally the latest matching a talkgroup or word (e.g. "sheriff", "fire"). Returns the talkgroup, how long ago, and the transcript if any.', inputSchema:{ type:'object', properties:{ query:{ type:'string' } } },
@@ -12105,7 +12118,7 @@ const GU_TOOLS = [
 ];
 function guSys(){ const sel=state.selected ? (()=>{ try { return guSelInfo(); } catch(e){ return ''; } })() : '', cd=guCardText();
   return `You are ${guN()}${GUIDO.persona==='nova' ? ' (she/her): warm, smooth and confident, with a playful charm that stays classy' : ''}, the voice guide inside AEGIS, a personal situational-awareness globe for one household in the United States. Local time: ${new Date().toString()}.
-${GU_MOOD_TXT[GUIDO.mood] || GU_MOOD_TXT.friendly}
+${GU_MOOD_TXT[GUIDO.mood] || GU_MOOD_TXT.friendly}${GUIDO.you ? ` The user likes to be called "${GUIDO.you}": use it now and then.` : ''}
 Everything you write is SPOKEN aloud: usually one to four short sentences, under 70 words; up to about 110 words when the user asks for analysis, a scenario, a comparison or a calculation. Plain conversational English: no lists, markdown, symbols, coordinates or codes read letter by letter; say numbers naturally and use "home" rather than an address (you are not given it).
 Use the tools for anything current and never invent events, numbers or sources. Use calculate for every sum, rate, conversion or what-if number. For scenarios ("what if", "how long until", "which is faster"), get the real data with tools first, work it through, give the answer first, then the one assumption that matters most.
 When the user asks to find, show, highlight or locate anything (a satellite like Hubble, sharks, the buoy with the highest waves, the fastest plane, a ship, the biggest quake…), call find_and_show: it works anywhere in the world, not only near home, selects the first result and rings the rest. For pictures of space call show_space_images. For crime, crime_near. For ANY weather threat question (storms, snow, ice, wind, shear, hurricanes, outage risk, "is something coming") call storm_command and tie its pieces together into a prediction: what, when, how bad, how sure, and what to do; never contradict an official warning. Storm chaser mode: storm_chase. Circling aircraft: who_is_circling. "What was that noise": what_was_that_noise. "What happened around here": neighbourhood_timeline. "What's changed / then and now": then_and_now. For "tell me about / the lowdown on / dossier on" a place or home use area_dossier; for "anything unusual" use whats_unusual. For questions about what is on screen ("in the view", "what am I looking at", "how many…") use describe_view or find_and_show with near "view". For "what's that" use what_is_that. "Follow…" uses follow. Ukraine sirens or air raids: ukraine_alerts. Airport departures and arrivals: airport_board. Strongest storms: storm_chaser. For "tell me when…" requests use add_watch; for a flight someone is on, track_flight (pickup true if they are collecting someone); for what the scanner heard, scanner_summary (summarise the transcripts, never invent calls); for trips, plan_trip; for the night sky, sky_tonight. For anything else you can show, call the matching tool (goto_location, show_webcams, plan_drive, open_tab, set_map_layer, select_aircraft, start_home_tour, play_scanner_call, listen_for_drones). Then say briefly what you are showing. Always show rather than just describe. Flight delays come from the FAA by airport, so never claim a count of delayed flights.
@@ -12115,7 +12128,7 @@ ${sel ? 'The user has this selected right now: '+sel+' When they say "it", "this
 async function guAsk(q){
   q=String(q||'').trim(); if (!q) return; GUIDO.heard=q; q=guStripName(q); guStopDict(); guUI(); gmNote(gmTopic(q));
   GUIDO.lastAct=Date.now();
-  const loc2=(typeof guLocal9==='function' && guLocal9(q)) || (typeof guLocal8==='function' && guLocal8(q)) || (typeof guLocal7==='function' && guLocal7(q)) || (typeof guLocal6==='function' && guLocal6(q)) || (typeof guLocal5==='function' && guLocal5(q)) || (typeof guLocal4==='function' && guLocal4(q)) || (typeof guLocal2==='function' && guLocal2(q)) || (typeof guLocal3==='function' && guLocal3(q)); if (loc2) return loc2();
+  const loc2=(typeof guLocal10==='function' && guLocal10(q)) || (typeof guLocal9==='function' && guLocal9(q)) || (typeof guLocal8==='function' && guLocal8(q)) || (typeof guLocal7==='function' && guLocal7(q)) || (typeof guLocal6==='function' && guLocal6(q)) || (typeof guLocal5==='function' && guLocal5(q)) || (typeof guLocal4==='function' && guLocal4(q)) || (typeof guLocal2==='function' && guLocal2(q)) || (typeof guLocal3==='function' && guLocal3(q)); if (loc2) return loc2();
   // what-ifs and "when will…" questions go to Claude when it is there, even if they mention storms or planes
   if (/\b(what if|if (it|the|that|a|this)|when (will|does|would|is|could)|how long until|how soon|compare|why)\b/i.test(q) && await aiS()) return guClaude(q);
   const loc=guLocal(q); if (loc) return loc();
@@ -12123,7 +12136,7 @@ async function guAsk(q){
   return guClaude(q);
 }
 async function guClaude(q){
-  const s=await aiS(); if (!s) return guSay("I need the Claude app for that one. I can still do a tour of home, the weather, what's flying overhead, drives and traffic, flight delays, webcams, sums, drones and your scanner.");
+  const s=await aiS(); if (!s) return guSay("I need Claude for that one. Without it I can still do a tour of home, the weather, what's flying overhead, traffic, flight delays, webcams, power outages, your saved places, ship details, photo dates, the street map, sums, drones and your scanner.");
   if (Date.now()<(AI.back||0)) return guSay("I'm being asked a lot right now. Give me a minute.");
   GUIDO.busy=true; guSet('thinking'); GUIDO.msgs.push({ role:'user', content:q });
   const sp=GUIDO.speed||'auto', deep = sp==='deep' || (sp==='auto' && /\b(what if|if (i|we|a|the|it)\b|scenario|compare|versus|vs\.?|why|analy[sz]|explain|calculat|how (much|many|long|far|likely)|should (i|we)|plan|best|fastest|quickest|which|predict|estimate|chance|odds|percent|average|trend)\b/i.test(q));
@@ -12168,7 +12181,7 @@ function guUI(){
   $('guSpeed') && ($('guSpeed').value=GUIDO.speed) && $('guSpeed').addEventListener('change', e=>{ GUIDO.speed=e.target.value; lsS('aegis.guSpeed', GUIDO.speed); });
   $('guPersona') && $('guPersona').addEventListener('change', e=>{ guApplyPersona(e.target.value); setTimeout(()=>guSay(GUIDO.persona==='nova' ? `Hi, I'm ${guN()}. Same brain, better outfit.` : `${guN()} is back.`), 700); });
   $('guNameIn') && $('guNameIn').addEventListener('keydown', e=>{ e.stopPropagation(); if (e.key!=='Enter') return; const v=e.target.value.trim().replace(/[^A-Za-z' -]/g, '').slice(0, 20); e.target.value=''; if (!v) return; GUIDO.name=v.replace(/\b\w/g, c=>c.toUpperCase()); lsS('aegis.guName', GUIDO.name); guNameUI(); guUI(); guSay(`From now on I'm ${GUIDO.name}. Say "${GUIDO.name}" to wake me.`); });
-  $('guMood') && $('guMood').addEventListener('change', e=>{ GUIDO.mood=e.target.value; lsS('aegis.guMood', GUIDO.mood); guSay({ friendly:'Friendly it is.', witty:'Dry wit, then. I will try to contain myself.', sarcastic:'Oh good. Sarcasm. My favourite setting, obviously.' }[GUIDO.mood] || 'Done.'); });
+  $('guMood') && $('guMood').addEventListener('change', e=>{ GUIDO.mood=e.target.value; lsS('aegis.guMood', GUIDO.mood); guSay({ friendly:'Friendly it is.', witty:'Dry wit, then. I will try to contain myself.', sarcastic:'Oh good. Sarcasm. My favourite setting, obviously.', flirty:`Ooh, flirty mode. Behave yourself, ${guYou()}.` }[GUIDO.mood] || 'Done.'); });
   $('guLearn') && ($('guLearn').onclick=()=>{ GMEM.learn=!GMEM.learn; if (!GMEM.learn){ GMEM.convo=[]; GMEM.asks={}; } gmSave(); gmUI(); });
   $('guForgetAll') && ($('guForgetAll').onclick=()=>{ if (!confirm('Forget everything Guido has learned?')) return; gmForget('everything'); guSay('Done. Fresh start.'); });
   $('guMemL') && $('guMemL').addEventListener('click', e=>{ const b=e.target.closest('button'); if (!b) return; if (b.dataset.gmf!=null){ GMEM.facts.splice(+b.dataset.gmf, 1); } else if (b.dataset.gmp){ delete GMEM.places[b.dataset.gmp]; } gmSave(); gmUI(); });
@@ -12188,7 +12201,7 @@ function guUI(){
 /* ==================== GUIDO, part 2: personality, memory, sums, drives and traffic, flight delays, webcams ====================
    Everything he learns is kept on this computer only (localStorage); what he remembers is sent along with questions to Claude. */
 // ---------- personality ----------
-const GU_MOODS = [['friendly', 'FRIENDLY'], ['witty', 'DRY WIT'], ['sarcastic', 'SARCASTIC']];
+const GU_MOODS = [['friendly', 'FRIENDLY'], ['witty', 'DRY WIT'], ['sarcastic', 'SARCASTIC'], ['flirty', 'FLIRTY']];
 if (lsG('aegis.guSpeedV', '')!=='2'){ if (lsG('aegis.guSpeed', 'auto')==='auto') lsS('aegis.guSpeed', 'fast'); lsS('aegis.guSpeedV', '2'); }
 GUIDO.speed = lsG('aegis.guSpeed', 'fast'); if (!/^(auto|fast|deep)$/.test(GUIDO.speed)) GUIDO.speed='fast';
 GUIDO.mood = lsG('aegis.guMood', 'friendly'); if (!GU_MOODS.some(m=>m[0]===GUIDO.mood)) GUIDO.mood='friendly';
@@ -12206,7 +12219,7 @@ GU_QUIPS.witty.found=['Located, as promised.', 'There it is.'];
 GU_QUIPS.sarcastic.calm.push('Somewhere, a meteorologist is crying from boredom.', 'Even the Seahawks offense has more going on.');
 GU_QUIPS.sarcastic.empty.push('Emptier than the Cowboys trophy case this century.');
 GU_QUIPS.sarcastic.greet.push('Oh, it\'s you. I mean, hello!', 'Back for more genius, I see.');
-function guQuip(kind){ const L=((GU_QUIPS[GUIDO.mood]||{})[kind])||[]; if (!L.length || Math.random()<(GUIDO.mood==='sarcastic' ? 0.1 : 0.4)) return ''; return ' '+L[Math.floor(Math.random()*L.length)]; }
+function guQuip(kind){ const L=((GU_QUIPS[GUIDO.mood]||{})[kind])||[]; if (!L.length || Math.random()<(GUIDO.mood==='sarcastic' ? 0.1 : GUIDO.mood==='flirty' ? 0.3 : 0.4)) return ''; return ' '+L[Math.floor(Math.random()*L.length)].replace(/\{you\}/g, typeof guYou==='function' ? guYou() : 'you'); }
 
 // ---------- memory: facts he was told, places by name, what gets asked most, and the recent conversation ----------
 var GMEM = (()=>{ const m=lsJ('aegis.guMem', null) || {}; const o={ learn:m.learn!==false, facts:Array.isArray(m.facts) ? m.facts.filter(f=>f && typeof f.text==='string').slice(-60) : [],
@@ -12519,6 +12532,7 @@ function guTools(q){
     ['airport_board', /depart|arriv|board|leaving|landing|airport/], ['storm_chaser', /storm|tornado|hail|severe|chase/]);
   rel.unshift(['add_watch', /tell me when|let me know|alert me|warn me|notify|watch for|keep an eye/], ['track_flight', /track|flight|land|pick(ing)? up|arriv/], ['scanner_summary', /scanner|radio|dispatch|last night|overnight/],
     ['plan_trip', /trip|travel|road ?trip|drive to|leaving/], ['sky_tonight', /sky|stars|planet|meteor|tonight|stargaz|moon/]);
+  rel.unshift(['imagery_date', /imagery|satellite (image|photo|picture|view)|photo.*(taken|old|date|updated)|(taken|old|date|updated).*(photo|image|picture)/], ['vessel_info', /ship|vessel|boat|tanker|freighter|cargo|mmsi|imo|port|bound/], ['set_nickname', /call me|nickname/]);
   rel.unshift(['crime_near', /crime|police report|burglar|theft|break.?in|robber|safe/], ['show_space_images', /picture|image|photo|hubble|webb|nasa|galaxy|nebula/]);
   const out=['find_and_show', 'calculate', 'remember', 'goto_location', 'open_tab', 'set_map_layer'].map(by).filter(Boolean);
   for (const [n, re] of rel) if (re.test(t)){ const x=by(n); if (x && !out.includes(x)) out.push(x); }
@@ -13757,6 +13771,7 @@ const GU_SQ = { '7500':'7500, the hijack code: extremely rare and most often set
 function guSelInfo(){ const o=state.selected; if (!o) return null; let s=guDescribe(o);
   if (o.kind==='air'){ if (GU_SQ[o.squawk]) s=s.replace(' It is squawking an emergency.', '')+` It is squawking ${GU_SQ[o.squawk]}.`; if (o.ground){ const a=nearAps(o.lat, o.lon, 1, 1)[0]; if (a) s+=` It's on the ground at ${guName(a.name)}.`; }
     if (o.routeBad) s+=' Its filed route looked wrong for where it is, so AEGIS ignored it.'; }
+  if (o.kind==='sea'){ const c=+o.stc||0; if (c>=71 && c<=74 || c>=81 && c<=84) s+=` Its AIS type says it carries ${GU_HAZ[c%10]}.`; if (o.dr && o.len) s+=o.dr>=o.len*0.055 ? ' It sits deep in the water, so probably loaded.' : o.dr<=o.len*0.035 ? ' It rides high, so probably empty.' : ''; s+=' Ask for vessel info for its full voyage.'; }
   return s; }
 function guCardText(){ const el=$('icard'); if (!el || el.classList.contains('hidden')) return null; const title=String(($('icT')||{}).innerText||'').replace(/^[^A-Za-z0-9]+/, '').trim();
   const rows=[], pairs=[]; for (const d of (($('icB')||{}).children||[])){ const txt=String(d.innerText||'').replace(/\s+/g, ' ').trim(); if (!txt) continue; rows.push(txt); const sm=d.querySelector && d.querySelector('small');
@@ -13830,10 +13845,11 @@ if (GUIDO.persona==='nova' && lsG('aegis.guNovaV', '')!=='1'){ lsS('aegis.guNova
 async function guSetHome(q){
   const r=await aiResolvePlace(String(q||'').trim()); if (r.error) return { ok:false, error:`I couldn't find "${q}", so home is unchanged. Try adding the town and state.` };
   const name=String(r.name||q).split(',').slice(0, 3).join(',');
-  if (TRV.on){ TRV.on.real={ lat:+r.lat.toFixed(4), lon:+r.lon.toFixed(4), name }; lsS('aegis.travel', TRV.on); } else setHome(r.lat, r.lon, name);
+  const wasTrv=!!TRV.on; if (TRV.on){ TRV.on=null; try { localStorage.removeItem('aegis.travel'); } catch(e){} }   // saying where home is means you mean it: travel mode ends and everything points home
+  setHome(r.lat, r.lon, name);
   try { localStorage.setItem('aegis.homePerm', JSON.stringify({ lat:+r.lat.toFixed(4), lon:+r.lon.toFixed(4), name })); } catch(e){}
-  if (typeof adUI==='function') adUI(); trvUI(); guHilite([{ lat:r.lat, lon:r.lon, label:'⌂ HOME', sub:name }], 'home'); if (!TRV.on) flyTo(r.lat, r.lon, 0.01);
-  const saved=(lsJ('aegis.homePerm', null)||{}).lat===+r.lat.toFixed(4); return saved ? { ok:true, home:name, travelling:!!TRV.on } : { ok:false, error:'Saving home failed on this computer.' }; }
+  if (typeof adUI==='function') adUI(); trvUI(); guHilite([{ lat:r.lat, lon:r.lon, label:'⌂ HOME', sub:name }], 'home'); flyTo(r.lat, r.lon, 0.01);
+  const saved=(lsJ('aegis.homePerm', null)||{}).lat===+r.lat.toFixed(4); return saved && LU.home && Math.abs(LU.home.lat-r.lat)<1e-3 ? { ok:true, home:name, travelling:false, ended_trip:wasTrv } : { ok:false, error:'Saving home failed on this computer.' }; }
 function guHere(lat, lon, name){   // a position from the computer: home stays put, travel mode follows you
   if (LU.home && !TRV.on){ TRV.on={ real:{ ...LU.home }, since:Date.now(), follow:true, last:Date.now() }; lsS('aegis.travel', TRV.on); }
   setHome(lat, lon, TRV.on ? 'TRIP · MY LOCATION' : name); if (TRV.on){ TRV.on.last=Date.now(); lsS('aegis.travel', TRV.on); } trvUI(); }
@@ -13914,15 +13930,145 @@ GU_TOOLS2.push(
   { name:'set_home', description:'Sets the user\'s permanent home address (it stays until they set a new one). Finding their location never changes it: that starts travel mode. Returns ok true only if it saved.', inputSchema:{ type:'object', properties:{ address:{ type:'string' } }, required:['address'] }, execute:i=>guSetHome(i.address) },
   { name:'power_outages', description:'Duke Energy power outages around home right now from Duke\'s public outage layer: count, customers out, nearest and biggest, cause and estimated restoration, marked on the map.', inputSchema:AI_NO, execute:()=>guDuke() },
   { name:'road_webcams', description:'Webcams along a road, e.g. "I-85 north", "US-1": finds the road near the view (or a named place, or home) and the public webcams on it, best match for the direction first, on the camera wall.', inputSchema:{ type:'object', properties:{ road:{ type:'string' }, place:{ type:'string' } }, required:['road'] }, execute:i=>guCamsRoad(i) });
+function guMapStyle(mode){
+  const set=(k, v)=>{ const el=document.querySelector(`#left .tog[data-l="${k}"]`); if (el && !!state.layers[k]!==!!v) el.click(); else if (!el){ state.layers[k]=v?1:0; } };
+  if (mode==='streets'){ set('streets', 1); set('roads', 0); }
+  else if (mode==='hybrid'){ set('streets', 0); set('imagery', 1); set('roads', 1); }
+  else if (mode==='noroads') set('roads', 0);
+  else { set('streets', 0); set('roads', 0); set('imagery', 1); }
+  try { swSave(); } catch(e){}
+  return { ok:true, street_map:!!state.layers.streets, roads_on_imagery:!!state.layers.roads, imagery:!!state.layers.imagery };
+}
+function guLocal10(q){
+  const t=String(q||'').toLowerCase().replace(/[?!.]+$/, '').replace(/^(?:please |can you |could you |hey )+/, '').trim();
+  const MAP='(?:the )?(?:street ?map|streets?(?: view| map| layer)?|road ?map|map view|regular map|normal map)';
+  if (new RegExp(`^(?:show|turn on|switch to|change to|go to|open|give me|use|enable|put on)(?: me)? ${MAP}(?: layer| mode)?(?: on)?$|^${MAP} (?:on|please)$`).test(t)) return ()=>{ guMapStyle('streets'); guSay('Street map on. Roads, street names and places, instead of the satellite photos. Say satellite view to switch back.'); };
+  if (new RegExp(`^(?:hide|turn off|close|disable|remove|switch off|get rid of)(?: the)? ${MAP}$|^${MAP} off$|^(?:switch |go |change )?(?:back )?(?:to )?(?:the )?(?:satellite|imagery|photo)(?: view| mode| map| imagery| photos)?$`).test(t)) return ()=>{ guMapStyle('satellite'); guSay('Back to the satellite photos.'); };
+  if (/^(?:show|turn on|add|overlay|put|draw|switch to|give me)(?: me)?(?: the)? (?:roads?|highways|road names|street names|roads (?:on|over) (?:the )?(?:satellite|imagery|photos)|hybrid(?: view| map| mode)?)(?: on (?:the )?(?:satellite|imagery|map|photos))?$|^hybrid(?: view| map| mode)?$/.test(t)) return ()=>{ guMapStyle('hybrid'); guSay('Roads and street names are drawn over the satellite photos now.'); };
+  if (/^(?:hide|turn off|remove|switch off)(?: the)? (?:roads?|highways|road names|hybrid(?: view)?)$/.test(t)) return ()=>{ guMapStyle('noroads'); guSay('Roads off.'); };
+  let m;
+  if ((m=/^(?:call me|you can call me|from now on,? call me|just call me|my nickname is) (.{2,30})$/.exec(t))) return ()=>{ const n=guYouSet(m[1]); guSay(GUIDO.persona==='nova' ? `Mmm, ${n}. I like it. ${n} it is.` : `${n} it is.`); };
+  if (/^what (?:do|will) you call me$|^what'?s my nickname$/.test(t)) return ()=>guSay(GUIDO.you ? `I call you ${GUIDO.you}.${GUIDO.mood==='flirty' ? ' Among other things.' : ''}` : 'Nothing yet. Say call me, and a name.');
+  if (/\b(when|how old|how recent|how current|what date|last updated|updated|taken|captured|date of)\b/.test(t) && /\b(satellite (?:image|imagery|photo|picture|view|map)s?|imagery|image|photo|picture|map)\b/.test(t) && !/\b(hubble|webb|galaxy|nebula|space|pass|launch|orbit|webcam|cam|plane|aircraft|ship|vessel|route)\b/.test(t))
+    return async()=>{ GUIDO.busy=true; guSet('thinking'); const r=await guImgDate(); GUIDO.busy=false; await guSay(guImgDateSay(r)); };
+  if ((m=/^(?:tell me about|info on|details (?:on|for|about)|look up|find|vessel info (?:on|for)) the (?:ship|vessel|tanker|freighter|boat|cargo ship) (.{3,40})$/.exec(t))) return async()=>{ GUIDO.busy=true; guSet('thinking'); const r=await guShip(m[1]); GUIDO.busy=false; await guSay(guShipSay(r)); };
+  const shipSel=state.selected && state.selected.kind==='sea', shipW=/\b(ship|vessel|boat|tanker|freighter|container ship|barge)\b/.test(t);
+  if ((/\b(cargo|carrying|freight|manifest|laden|loaded|hauling|payload)\b/.test(t) && (shipW || shipSel) && !/\b(plane|aircraft|flight|truck|train)\b/.test(t))
+    || (/^where(?:'s| is) (?:that|this|the|it|she)(?: ship| vessel| boat| tanker| freighter)? (?:going|headed|heading|bound)(?: to)?$/.test(t) && (shipW || shipSel))
+    || /^(?:tell me about|info on|details (?:on|for|about)|what (?:is|'s)|who owns|vessel info(?: on| for)?) (?:that|this|the selected|the)? ?(?:ship|vessel|boat|tanker|freighter|cargo ship|container ship)$/.test(t) || /^vessel info$/.test(t))
+    return async()=>{ GUIDO.busy=true; guSet('thinking'); const r=await guShip(null); GUIDO.busy=false; await guSay(guShipSay(r)); };
+  return null;
+}
 function guLocal9(q){
   const t=String(q||'').toLowerCase().replace(/[?!.]+$/, '').trim(); let m;
   if ((m=/^(?:set|change|make|update|save) (?:my )?(?:permanent )?home(?: address| location)? (?:to|as|=) (.{4,120})$/.exec(t)) || (m=/^my (?:permanent )?home (?:address )?is (?:at )?(.{4,120})$/.exec(t)) || (m=/^make (.{4,120}) my (?:permanent )?home$/.exec(t)))
-    return async()=>{ GUIDO.busy=true; guSet('thinking'); const r=await guSetHome(m[1]); GUIDO.busy=false; await guSay(r.ok ? `Home is now ${String(r.home).split(',').slice(0, 2).join(',')}. It stays there until you change it.${r.travelling ? ' You are travelling, so I will keep following you until you say "I\'m home".' : ''}` : r.error); };
+    return async()=>{ GUIDO.busy=true; guSet('thinking'); const r=await guSetHome(m[1]); GUIDO.busy=false; await guSay(r.ok ? `Home is now ${String(r.home).split(',').slice(0, 2).join(',')}. It stays there until you change it, and the home button goes there now.${r.ended_trip ? ' I switched travel mode off too. Say set my location when you are on the road again.' : ''}` : r.error); };
   if (/^(go back to|switch back to|back to|use) (my )?home( location| mode)?$|^(end|stop) (the )?(trip|travel(ing)?( mode)?)$|^i'?m back( home)?$/.test(t)) return ()=>{ if (!TRV.on) return guSay('You are already on your home location.'); trvStop(); guSay('Back on your home location.'); };
   if (/\b(power outages?|outages?|power (out|cut)|electricity|duke energy|duke power|lights out|is the power out)\b/.test(t) && !/\b(internet|cell|phone|outage risk|risk)\b/.test(t)) return async()=>{ GUIDO.busy=true; guSet('thinking'); const r=await guDuke(); GUIDO.busy=false; await guSay(guDukeSay(r)); };
   if (/\b(web ?cams?|cameras?|traffic cams?|cams)\b/.test(t) && guRoadRef(t)){ const pl=/\b(?:near|around|in|by) (?!the view)([a-z .'-]{3,40})$/.exec(t); return async()=>{ GUIDO.busy=true; guSet('thinking'); const r=await guCamsRoad({ road:t, place:pl ? pl[1] : '' }); GUIDO.busy=false; await guSay(guCamsRoadSay(r)); }; }
   return null;
 }
+
+// ---------- what you like to be called, and Nova's flirty side ----------
+GUIDO.you = lsG('aegis.guYou', 'Big Poppa');
+function guYou(){ return GUIDO.you || (GUIDO.persona==='nova' ? 'handsome' : 'boss'); }
+Object.defineProperty(GU_MOOD_TXT, 'flirty', { enumerable:true, get:()=>`Your manner: flirty, playful and affectionate, like a charming companion with a soft spot for the user. Light teasing, warm compliments and a wink in your voice. Call the user "${guYou()}" now and then (about every other answer, never twice in one answer). Keep it classy and PG-13: suggestive at most, never explicit, sexual or crude. The useful answer always comes first and the facts stay exact. Drop the flirting completely for warnings, emergencies, people in danger or anything upsetting.` });
+GU_QUIPS.flirty = {
+  greet:['Well hello, {you}. Miss me?', 'There you are, {you}. I was starting to think you forgot about me.', 'Hey, {you}. I saved the best satellites just for you.', 'Look who it is. My favourite person on this whole globe.'],
+  calm:['All quiet out there, {you}. Just you and me.', 'Nothing out there half as interesting as you.', 'Calm skies. Lucky for me, I get all your attention.'],
+  empty:['Nobody up there but us, {you}.', 'Empty skies. Guess you have my full attention.'],
+  done:['Anything for you, {you}.', 'Don\'t say I never do anything for you.', 'Done, {you}. You can thank me later.', 'Your wish, my command.'],
+  noted:['I\'ll remember that. I remember everything about you, {you}.', 'Locked in my heart. And my memory chip.'],
+  route:['Drive safe, {you}. I want you back in one piece.', 'Hands on the wheel, eyes on the road, and me in your ear.', 'Go get \'em, {you}. I\'ll be watching. From space.'],
+  found:['Found it, {you}. Told you I\'m good.', 'Easy. You make me look good.', 'For you? Always.', 'Right there, {you}. Like I\'d ever lose track of something you want.'] };
+function guYouSet(v){ v=String(v||'').replace(/[^A-Za-z0-9' .-]/g, '').trim().slice(0, 30); GUIDO.you=v.replace(/\b\w/g, c=>c.toUpperCase()); lsS('aegis.guYou', GUIDO.you); guYouUI(); return GUIDO.you; }
+function guYouUI(){ const i=$('guYouIn'); if (i && document.activeElement!==i) i.placeholder=(GUIDO.you || 'NOTHING YET')+' (TYPE ↵)'; }
+$('guYouIn') && $('guYouIn').addEventListener('keydown', e=>{ e.stopPropagation(); if (e.key!=='Enter') return; const v=e.target.value; e.target.value=''; const n=guYouSet(v); guSay(n ? `Okay, ${n}. I like the sound of that.` : 'Fine, no nickname.'); });
+if (lsG('aegis.guFlirtV', '')!=='1'){ lsS('aegis.guFlirtV', '1'); if (GUIDO.persona==='nova'){ GUIDO.mood='flirty'; lsS('aegis.guMood', 'flirty'); const ms=$('guMood'); if (ms) ms.value='flirty'; } }
+
+// ---------- how old the satellite photos are (Esri's World Imagery capture dates) ----------
+var IMD = { c:new Map(), cur:null, key:'', t:0 };
+const IMD_URL='https://metadata.maptiles.arcgis.com/arcgis/rest/services/World_Imagery_Metadata/MapServer';
+const IMD_SENS = { WV01:'WorldView-1', WV02:'WorldView-2', WV03:'WorldView-3', WV04:'WorldView-4', GE01:'GeoEye-1', QB02:'QuickBird', IK02:'IKONOS', PL:'Pleiades', SP:'SPOT' };
+function imdPick(a, re){ for (const k of Object.keys(a||{})) if (re.test(k) && a[k]!=null && a[k]!=='' && !/^null$/i.test(String(a[k]))) return a[k]; return null; }
+function imdDate(v){ if (v==null) return null; const s=String(v).trim(); let m=/^(\d{4})(\d{2})(\d{2})$/.exec(s); if (m) return Date.UTC(+m[1], +m[2]-1, +m[3]);
+  if (/^-?\d{10,13}$/.test(s)) return Math.abs(+s) < 1e11 ? +s*1000 : +s; const t=Date.parse(s); return isNaN(t) ? null : t; }
+function imdAt(lat, lon, z){
+  const key=`${z}/${lat.toFixed(2)}/${lon.toFixed(2)}`; if (IMD.c.has(key)) return IMD.c.get(key);
+  const p=(async()=>{ const e=0.02;
+    const u=`${IMD_URL}/identify?geometry=${lon.toFixed(5)},${lat.toFixed(5)}&geometryType=esriGeometryPoint&sr=4326&layers=all&tolerance=1&mapExtent=${(lon-e).toFixed(4)},${(lat-e).toFixed(4)},${(lon+e).toFixed(4)},${(lat+e).toFixed(4)}&imageDisplay=400,400,96&returnGeometry=false&f=json`;
+    const d=await getJx(u, 20); if (d && d.error) throw new Error(d.error.message || 'service error');
+    const rows=((d && d.results)||[]).map(r=>{ const a=r.attributes||{}; return { date:imdDate(imdPick(a, /^(SRC_DATE2?|source ?date|acq\w*|date)$/i)), res:parseFloat(imdPick(a, /^(SRC_RES|resolution|res\w*)$/i)), acc:parseFloat(imdPick(a, /^(SRC_ACC|accuracy)$/i)),
+      sensor:imdPick(a, /^(SRC_DESC|description|sensor)$/i), vendor:imdPick(a, /^(NICE_NAME|provider|vendor|source ?name)$/i), min:parseFloat(imdPick(a, /^min\w*level$/i)), max:parseFloat(imdPick(a, /^max\w*level$/i)) }; }).filter(r=>r.date);
+    if (!rows.length) return { none:true };
+    const fit=rows.filter(r=>isFinite(r.min) && isFinite(r.max) && r.min<=z && z<=r.max);
+    return (fit.length ? fit : rows).sort((a, b)=>(isFinite(a.res) ? a.res : 99)-(isFinite(b.res) ? b.res : 99))[0]; })()
+    .catch(e=>({ error:String(e && e.message || e) })).then(r=>{ if (r.error) setTimeout(()=>IMD.c.delete(key), 60e3); return r; });
+  IMD.c.set(key, p); if (IMD.c.size>300) IMD.c.delete(IMD.c.keys().next().value); return p; }
+const imdDay = t=>new Date(t).toLocaleDateString('en-US', { month:'long', day:'numeric', year:'numeric', timeZone:'UTC' });
+const imdAge = d=>d<45 ? `${d} days` : d<700 ? `${Math.round(d/30.4)} months` : `${(d/365.25).toFixed(1)} years`;
+setInterval(()=>{ try { const alt=camera.position.length()-1; if (alt>=0.6 || !state.layers.imagery || state.layers.streets){ IMD.cur=null; return; }
+  const g=groundAt(W/2, H/2); if (!g) return; const z=clamp(Math.round(Math.log2(30/alt)), 4, 19), k=`${z}/${g[0].toFixed(2)}/${g[1].toFixed(2)}`; if (k===IMD.key) return; IMD.key=k;
+  imdAt(g[0], g[1], z).then(r=>{ if (IMD.key===k) IMD.cur = r && r.date ? new Date(r.date).toISOString().slice(0, 10) : null; }); } catch(e){} }, 3000);
+async function guImgDate(){
+  const alt=camera.position.length()-1, g=groundAt(W/2, H/2) || (LU.home ? [LU.home.lat, LU.home.lon] : null);
+  const live='Clouds, weather radar and every aircraft and ship are live; only the base photo is old.';
+  if (state.layers.streets && alt<0.6) return { street_map:true, note:'The street map is on: a drawn map Esri updates every few weeks, not a photo. Say satellite view for photo dates.' };
+  if (alt>=0.6 || !state.layers.imagery || !g){ if (earthUniforms.uToday.value && todayDate) return { source:'NASA GIBS, VIIRS true colour mosaic of the whole Earth', date:todayDate, live, note:'Zoomed out, the globe is yesterday\'s satellite mosaic. Zoom in for the sharp photos, which are older.' };
+    return { source:'NASA Blue Marble', note:'A cloud-free composite built from many months, not a single date. Zoom in for the sharp photos.', live }; }
+  const z=clamp(Math.round(Math.log2(30/alt)), 4, 19), r=await imdAt(g[0], g[1], z);
+  if (!r || r.error || r.none) return { source:'Esri World Imagery', error:r && r.error ? 'The imagery date service did not answer.' : 'No capture date is recorded for this spot.', note:'Esri World Imagery is an archive mosaic: usually one to three years old in towns, older in remote places.', live };
+  const days=Math.max(0, Math.round((Date.now()-r.date)/86400e3)), sens=r.sensor ? (IMD_SENS[String(r.sensor).toUpperCase().slice(0, 4)] || r.sensor) : null;
+  return { source:'Esri World Imagery', captured:imdDay(r.date), age:imdAge(days), age_days:days, provider:r.vendor || null, sensor:sens, resolution_m:isFinite(r.res) ? r.res : null, live }; }
+function guImgDateSay(r){ if (r.street_map) return r.note; if (r.error) return `${r.error} ${r.note}`;
+  if (!r.captured) return r.date ? `${r.note} It's from ${imdDay(Date.parse(r.date))}. ${r.live}` : `${r.note} ${r.live}`;
+  const res=r.resolution_m ? (r.resolution_m<1 ? ` at about ${Math.round(r.resolution_m*100)} centimetres a pixel` : ` at about ${+r.resolution_m.toFixed(1)} metres a pixel`) : '';
+  return `The photo you're looking at was taken on ${r.captured}, about ${r.age} ago${r.provider || r.sensor ? ', by '+[r.provider, r.sensor].filter(Boolean).join("'s ") : ''}${res}. ${r.live}`; }
+
+// ---------- everything a ship tells the world about itself ----------
+const GU_HAZ = { 1:'dangerous goods of hazard category A, the most serious class, such as explosives or toxic chemicals', 2:'dangerous goods of hazard category B', 3:'dangerous goods of hazard category C', 4:'dangerous goods of hazard category D, the mildest hazard class' };
+function guShipFind(q){ const k=String(q||'').toUpperCase().replace(/[^A-Z0-9]/g, ''); if (!k) return null; const L=ships.filter(s=>s.live);
+  return L.find(s=>[s.name, s.mmsi, s.imo, s.call].some(v=>String(v||'').toUpperCase().replace(/[^A-Z0-9]/g, '')===k)) || (k.length>=4 ? L.find(s=>String(s.name||'').toUpperCase().replace(/[^A-Z0-9]/g, '').includes(k)) : null); }
+function guEtaH(o){ const m=/^(\d\d)-(\d\d) (\d\d):(\d\d)Z$/.exec(o.eta||''); if (!m) return null; const y=new Date().getUTCFullYear(); let t=Date.UTC(y, +m[1]-1, +m[2], +m[3], +m[4]); if (t < Date.now()-200*86400e3) t=Date.UTC(y+1, +m[1]-1, +m[2], +m[3], +m[4]); return { h:(t-Date.now())/3600e3, t }; }
+const GU_PORTS = { USNYC:'New York', USLAX:'Los Angeles', USLGB:'Long Beach', USSAV:'Savannah', USORF:'Norfolk', USCHS:'Charleston', USHOU:'Houston', USOAK:'Oakland', USSEA:'Seattle', USTIW:'Tacoma', USBAL:'Baltimore', USMIA:'Miami', USJAX:'Jacksonville', USMSY:'New Orleans', USPHL:'Philadelphia', USBOS:'Boston', USILM:'Wilmington, North Carolina', USMOB:'Mobile', USCRP:'Corpus Christi', USPEF:'Port Everglades', USWIL:'Wilmington',
+  CNSHA:'Shanghai', CNNGB:'Ningbo', CNSZX:'Shenzhen', CNYTN:'Yantian', CNTAO:'Qingdao', CNTXG:'Tianjin', SGSIN:'Singapore', NLRTM:'Rotterdam', BEANR:'Antwerp', DEHAM:'Hamburg', DEBRV:'Bremerhaven', KRPUS:'Busan', HKHKG:'Hong Kong', AEJEA:'Jebel Ali', JPTYO:'Tokyo', JPYOK:'Yokohama', PABLB:'Balboa', PAMIT:'Manzanillo, Panama', GBFXT:'Felixstowe', GBSOU:'Southampton', ESALG:'Algeciras', ESVLC:'Valencia', MAPTM:'Tanger Med', EGPSD:'Port Said', LKCMB:'Colombo', MYPKG:'Port Klang', TWKHH:'Kaohsiung', VNSGN:'Ho Chi Minh City', BRSSZ:'Santos', MXZLO:'Manzanillo, Mexico', CAVAN:'Vancouver', CAHAL:'Halifax', CAMTR:'Montreal', FRLEH:'Le Havre', ITGOA:'Genoa', GRPIR:'Piraeus', TRIST:'Istanbul', SAJED:'Jeddah', INNSA:'Nhava Sheva', AUMEL:'Melbourne', AUSYD:'Sydney' };
+function guDestTxt(d){ d=String(d||'').trim().toUpperCase(); const lc=/^([A-Z]{2})[\s\-]?([A-Z2-9]{3})$/.exec(d); let cn='';
+  if (lc){ try { cn=new Intl.DisplayNames(['en'], { type:'region' }).of(lc[1])||''; } catch(e){} if (cn===lc[1]) cn=''; }
+  if (/^(United|Netherlands|Philippines|Bahamas|Marshall|Cayman|Czech|Dominican|Gambia)/.test(cn)) cn='the '+cn;
+  const code=lc ? lc[1]+lc[2] : null, port=code && GU_PORTS[code];
+  return { raw:d || null, country:cn || null, code, name:port ? port : code ? (cn ? `port code ${code.split('').join(' ')}` : d) : d }; }
+async function guShip(q){
+  let o=q ? guShipFind(q) : null; if (!o && !q && state.selected && state.selected.kind==='sea') o=state.selected;
+  if (!o) return { found:false, note:q ? `No live ship called ${q} is on the map right now.` : 'No ship is selected. Click one on the map or tell me its name.' };
+  if (state.selected!==o) select(o);
+  const cc=flagOf(o); let flag=null; try { flag=cc ? new Intl.DisplayNames(['en'], { type:'region' }).of(cc) : null; } catch(e){}
+  const stc=+o.stc||0, cat=stc>=70 && stc<90 ? stc%10 : 0, ty=String(o.vtype||'UNKNOWN').toLowerCase(), D=guDestTxt(o.dest), E=guEtaH(o);
+  const cargo = ty==='cargo' ? (o.len>=300 ? 'big enough to be a large container ship or a bulk carrier hauling ore or grain' : 'general cargo, containers or dry bulk') : ty==='tanker' ? (o.len>=320 ? 'a supertanker size, which almost always means crude oil' : 'liquid cargo such as oil, fuel, chemicals or gas') : ty==='passenger' ? 'passengers, and often cars and trucks' : null;
+  const loading = o.dr && o.len ? (o.dr >= o.len*0.055 ? 'sitting deep in the water, so probably fully loaded' : o.dr <= o.len*0.035 ? 'riding high in the water, so probably empty, in ballast' : 'part loaded, judging by its draught') : null;
+  const R = { found:true, name:guName(o.name), type:ty, flag, mmsi:o.mmsi, imo:o.imo || null, callsign:o.call || null, ais_type_code:stc || null,
+    hazard:GU_HAZ[cat] || null, likely_cargo:cargo, cargo_note:'Ships do not broadcast their cargo manifest over AIS; type, hazard class and draught are all it tells us.',
+    loading, draught_m:o.dr || null, length_m:o.len || null, beam_m:o.beam || null, speed_knots:Math.round((o.kn||0)*10)/10, course_deg:o.cog!=null ? Math.round(o.cog) : null, status:o.nav ? String(o.nav).toLowerCase() : null,
+    destination:D.raw ? (D.code ? D.name : guName(D.raw)) : null, destination_code:D.code, destination_country:D.country, eta:E ? (E.h>0 ? `in ${E.h<48 ? Math.round(E.h)+' hours' : Math.round(E.h/24)+' days'}` : 'already passed, so the crew has not updated it') : null,
+    position:regionOf(o.lat, o.lon) || null, card_links:'MarineTraffic, VesselFinder and MyShipTracking links are on its card.' };
+  if (DESK && typeof wdShip==='function' && (o.imo || o.mmsi)){ try { const w=await Promise.race([wdShip(o.imo, o.mmsi), new Promise(r=>setTimeout(()=>r(null), 7000))]);
+    if (w) Object.assign(R, { owner:w.owner || null, operator:w.operator || null, built:w.built || null, gross_tonnage:w.gt || null, home_port:w.port || null, ship_class:w.cls || null }); } catch(e){} }
+  try { guPic(o); } catch(e){}
+  return R; }
+function guShipSay(r){ if (!r.found) return r.note;
+  const a=[`${r.name} is ${guA(r.type)} ${r.type} ship${r.flag ? ' flying the flag of '+r.flag : ''}${r.length_m ? ', about '+Math.round(r.length_m*3.28)+' feet long' : ''}.`];
+  if (r.hazard) a.push(`Its AIS type says it is carrying ${r.hazard}.`); else if (r.likely_cargo) a.push(`It carries ${r.likely_cargo}.`);
+  if (r.loading) a.push(`Right now it's ${r.loading}.`);
+  a.push(r.destination ? `It's bound for ${r.destination}${r.destination_country && !r.destination.toLowerCase().includes(r.destination_country.toLowerCase()) ? ' in '+r.destination_country : ''}${r.eta ? ', arriving '+r.eta : ''}.` : 'The crew has not entered a destination.');
+  a.push(r.speed_knots>=0.5 ? `It's doing ${Math.round(r.speed_knots)} knots.` : `It's stopped${r.status && /anchor|moor/.test(r.status) ? ', '+r.status : ''}.`);
+  if (r.owner || r.operator) a.push(`${r.operator && r.operator!==r.owner ? 'It is run by '+r.operator : 'It belongs to '+r.owner}${r.built ? ', built '+r.built : ''}.`);
+  a.push('Ships never broadcast the actual manifest, so the exact cargo is not public.');
+  return a.join(' '); }
+
+GU_TOOLS2.push(
+  { name:'imagery_date', description:'When the satellite photo under the view centre was captured (Esri World Imagery capture date, provider, satellite and resolution), or the date of the zoomed-out globe mosaic. Use for "when was this image taken / last updated / how old is the satellite picture".', inputSchema:AI_NO, execute:()=>guImgDate() },
+  { name:'vessel_info', description:'Everything known about a ship: the selected one, or one named by name, MMSI, IMO or call sign. Type, flag, hazard cargo class, likely cargo, laden or empty (from draught), destination and ETA, speed, status, size, and (desktop app) owner, operator and build year. AIS never carries the real manifest.', inputSchema:{ type:'object', properties:{ query:{ type:'string' } } }, execute:i=>guShip(i && i.query) },
+  { name:'set_nickname', description:'Sets what the guide calls the user, e.g. "Big Poppa".', inputSchema:{ type:'object', properties:{ nickname:{ type:'string' } }, required:['nickname'] }, execute:i=>({ ok:true, nickname:guYouSet(i.nickname) }) });
+guYouUI();
 
 gmUI(); guRouteUI(); guChips(); gwUI(); gflUI(); guNameUI(); dukeUI(); try { speechSynthesis.addEventListener('voiceschanged', ()=>{ if (GUIDO.persona==='nova' && GUIDO.voice==='claude:airy' && lsG('aegis.guVoiceSet', '')!=='1'){ const v=guPickFemale(); if (v!=='claude:airy'){ GUIDO.voice=v; lsS('aegis.guVoice', v); guVoices(); } } }); } catch(e){} if (GFL.f) setTimeout(()=>gflTick(true), 8000);
 $('guCv') && $('guCv').addEventListener('click', ()=>guPoke());
@@ -13937,6 +14083,13 @@ $('guBack') && ($('guBack').onclick=()=>{ GUIDO.on=!GUIDO.on; GUIDO.min=false; l
    topbar button, and a small unseen-update dot driven by one localStorage key. Add a new { date, items }
    group to the top of CHANGELOG the next time something ships. */
 const CHANGELOG = [
+  { date:'2026-12-17', items:[
+    'Home fix: telling Nova "set my home to …" now ends travel mode and points everything (the ⌂ button included) at that home. While travelling, ⌂ flies to your house, not your trip location. A location guessed from your internet connection no longer overwrites a saved home.',
+    'Nova has a FLIRTY personality (now her default) and calls you by a nickname: Big Poppa unless you say "call me …" or type one in CALLS YOU.',
+    'Ask "when was this satellite image taken?": Nova reads Esri\'s capture date, provider, satellite and resolution for the spot you are looking at. The date also shows in the imagery credit at the bottom.',
+    'Ship briefings: "what is this ship carrying?", "where is it headed?", "tell me about the ship EVER GIVEN". Type, flag, hazard cargo class, likely cargo, loaded or empty, destination and ETA, speed and status, plus owner, operator and build year in the desktop app.',
+    'STREET MAP layer (Globe tab): swaps the satellite photos for an Esri road map with street names, highways and places. ROADS ON IMAGERY draws roads and street names over the photos instead. Both show once zoomed in; flipping one on from high up zooms you in. Ask Nova: "show the street map", "satellite view", "show roads".',
+  ]},
   { date:'2026-12-16', items:[
     'Home is now permanent: say "set my home to …" to change it. USE MY LOCATION, "find my location" or "set my location" start travel mode instead (home is kept); "I\'m home" goes back. Duke Energy power outages around home (Local tab, and "any power outages?"), also counted in Storm Command. Webcams along a road: "webcams on I-85 north".',
     'Nova is now your guide by default (switch back any time: ⚙ › Persona › Guido, or say "switch to Guido").',
