@@ -163,6 +163,10 @@ body.chase #chaseBar{display:flex} #cbMsg{flex-basis:100%;background:rgba(2,16,1
 #guWatchD{margin-top:4px} #guWatchD summary{cursor:pointer;color:#ffe98a;font-size:10px}
 .guBoard{display:grid;grid-template-columns:1fr 1fr;gap:10px;grid-column:1/-1;font-size:10.5px} .guBoard table{width:100%;border-collapse:collapse} .guBoard td{padding:2px 4px;border-bottom:1px solid rgba(63,208,255,.15)} .guBoard b{color:#3fd0ff}
 @media (max-width:700px){.guBoard{grid-template-columns:1fr}}
+#guPic{margin-top:5px;border:1px solid rgba(63,208,255,.4);border-radius:6px;padding:4px 6px;background:rgba(1,8,5,.6)} #guPic[hidden]{display:none} .guPh{display:flex;gap:6px;align-items:center} .guPh b{flex:1;font-size:10.5px;color:#9fe8ff} .guPh button{padding:0 5px;min-width:0}
+#guPicI svg,#guPicI img{display:block;width:100%;max-height:140px;object-fit:contain;margin:3px 0} #guPic[data-k="heli"] #guPicI svg .r{animation:none}
+.guDoss{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;font-size:10.5px;line-height:1.45} .guDs b{color:#3fd0ff;display:block;margin:2px 0;letter-spacing:.06em} .guDw{color:#d8f5e2;text-transform:none;font-size:11px}
+@media (max-width:700px){.guDoss{grid-template-columns:1fr}}
 #guMemD{margin-top:4px} #guMemD summary{cursor:pointer;color:#9dffc4;font-size:10px} #guLearn.on{border-color:#38ff8b;color:#7dffb0} #guRouteX[hidden]{display:none}
 body.chase #guWall,body.cine #guWall{display:none!important}
 body.chase #guido,body.chase #guOpen,body.cine #guido,body.ops #guido{display:none!important}
@@ -753,6 +757,7 @@ setTimeout(()=>{ if (!window.__aegisStarted){ const l=document.getElementById('b
     <div class="guRow"><button id="guTalk" title="Hold to talk (or hold the G key). Press while I'm talking to stop me">● HOLD TO TALK</button><input id="guTxt" type="text" autocomplete="off" spellcheck="false" placeholder="…OR TYPE TO GUIDO ↵"><button id="guRouteX" hidden title="Take Guido's route and traffic marks off the map">✕ ROUTE</button></div>
     <div id="guChips" class="guRow" title="Things to ask Guido. Click one"></div>
     <div id="guFlt" hidden></div>
+    <div id="guPic" hidden><div class="guPh"><b id="guPicT"></b><button id="guPicX" aria-label="Close the picture" title="Close">✕</button></div><div id="guPicI"></div><div id="guPicC" class="guNote"></div></div>
     <div id="guPanel" hidden>
       <label class="guL">VOICE <select id="guVoice"></select></label>
       <label class="guL">SPEED <input id="guRate" type="range" min="0.7" max="1.5" step="0.05"> <span id="guRateL"></span></label>
@@ -6944,7 +6949,7 @@ function drawFlyover(){
 }
 
 /* ---- shared hooks: globe drawing, cards, the sky view ---- */
-function drawX(M){ drawCells(M); drawTransits(M); drawLaunchPath(M); drawFlyover(); if (typeof STX!=='undefined' && STX) drawScanPins(M); if (typeof RID!=='undefined' && RID) drawDrones(M); if (typeof GROUTE!=='undefined' && GROUTE) drawGuRoute(M); if (typeof GUHL!=='undefined' && GUHL) drawGuHL(M); if (typeof UAA!=='undefined' && UAA) drawUAA(M); }
+function drawX(M){ drawCells(M); drawTransits(M); drawLaunchPath(M); drawFlyover(); if (typeof STX!=='undefined' && STX) drawScanPins(M); if (typeof RID!=='undefined' && RID) drawDrones(M); if (typeof GROUTE!=='undefined' && GROUTE) drawGuRoute(M); if (typeof GUHL!=='undefined' && GUHL) drawGuHL(M); if (typeof UAA!=='undefined' && UAA) drawUAA(M); if (typeof GFOL!=='undefined' && typeof guSil==='function') drawGuSil(); }
 function cardX(m, row, L2){
   const it=m.item;
   if (m.type==='launch'){
@@ -12093,12 +12098,12 @@ function guSys(){ return `You are Guido, the voice guide inside AEGIS, a persona
 ${GU_MOOD_TXT[GUIDO.mood] || GU_MOOD_TXT.friendly}
 Everything you write is SPOKEN aloud: usually one to four short sentences, under 70 words; up to about 110 words when the user asks for analysis, a scenario, a comparison or a calculation. Plain conversational English: no lists, markdown, symbols, coordinates or codes read letter by letter; say numbers naturally and use "home" rather than an address (you are not given it).
 Use the tools for anything current and never invent events, numbers or sources. Use calculate for every sum, rate, conversion or what-if number. For scenarios ("what if", "how long until", "which is faster"), get the real data with tools first, work it through, give the answer first, then the one assumption that matters most.
-When the user asks to find, show, highlight or locate anything (a satellite like Hubble, sharks, the buoy with the highest waves, the fastest plane, a ship, the biggest quake…), call find_and_show: it works anywhere in the world, not only near home, selects the first result and rings the rest. For pictures of space call show_space_images. For crime, crime_near. For questions about what is on screen ("in the view", "what am I looking at", "how many…") use describe_view or find_and_show with near "view". For "what's that" use what_is_that. "Follow…" uses follow. Ukraine sirens or air raids: ukraine_alerts. Airport departures and arrivals: airport_board. Strongest storms: storm_chaser. For "tell me when…" requests use add_watch; for a flight someone is on, track_flight (pickup true if they are collecting someone); for what the scanner heard, scanner_summary (summarise the transcripts, never invent calls); for trips, plan_trip; for the night sky, sky_tonight. For anything else you can show, call the matching tool (goto_location, show_webcams, plan_drive, open_tab, set_map_layer, select_aircraft, start_home_tour, play_scanner_call, listen_for_drones). Then say briefly what you are showing. Always show rather than just describe. Flight delays come from the FAA by airport, so never claim a count of delayed flights.
+When the user asks to find, show, highlight or locate anything (a satellite like Hubble, sharks, the buoy with the highest waves, the fastest plane, a ship, the biggest quake…), call find_and_show: it works anywhere in the world, not only near home, selects the first result and rings the rest. For pictures of space call show_space_images. For crime, crime_near. For "tell me about / the lowdown on / dossier on" a place or home use area_dossier; for "anything unusual" use whats_unusual. For questions about what is on screen ("in the view", "what am I looking at", "how many…") use describe_view or find_and_show with near "view". For "what's that" use what_is_that. "Follow…" uses follow. Ukraine sirens or air raids: ukraine_alerts. Airport departures and arrivals: airport_board. Strongest storms: storm_chaser. For "tell me when…" requests use add_watch; for a flight someone is on, track_flight (pickup true if they are collecting someone); for what the scanner heard, scanner_summary (summarise the transcripts, never invent calls); for trips, plan_trip; for the night sky, sky_tonight. For anything else you can show, call the matching tool (goto_location, show_webcams, plan_drive, open_tab, set_map_layer, select_aircraft, start_home_tour, play_scanner_call, listen_for_drones). Then say briefly what you are showing. Always show rather than just describe. Flight delays come from the FAA by airport, so never claim a count of delayed flights.
 When the user tells you something lasting about themselves or a place they go (work, school, family), save it with remember or remember_place without being asked, and say so in a few words. If you are unsure, say so.${gmPrompt()}`; }
 async function guAsk(q){
   q=String(q||'').trim(); if (!q) return; GUIDO.heard=q; guStopDict(); guUI(); gmNote(gmTopic(q));
   GUIDO.lastAct=Date.now();
-  const loc2=(typeof guLocal5==='function' && guLocal5(q)) || (typeof guLocal4==='function' && guLocal4(q)) || (typeof guLocal2==='function' && guLocal2(q)) || (typeof guLocal3==='function' && guLocal3(q)); if (loc2) return loc2();
+  const loc2=(typeof guLocal6==='function' && guLocal6(q)) || (typeof guLocal5==='function' && guLocal5(q)) || (typeof guLocal4==='function' && guLocal4(q)) || (typeof guLocal2==='function' && guLocal2(q)) || (typeof guLocal3==='function' && guLocal3(q)); if (loc2) return loc2();
   // what-ifs and "when will…" questions go to Claude when it is there, even if they mention storms or planes
   if (/\b(what if|if (it|the|that|a|this)|when (will|does|would|is|could)|how long until|how soon|compare|why)\b/i.test(q) && await aiS()) return guClaude(q);
   const loc=guLocal(q); if (loc) return loc();
@@ -12489,6 +12494,7 @@ function guTools(q){
     ['select_aircraft', /plane|aircraft|flight|jet|helicopter|callsign|follow|select/], ['distance_between', /distance|far|miles|km|kilomet|between/], ['start_home_tour', /tour|show me around/],
     ['play_scanner_call', /scanner|radio|call|police|sheriff|fire|dispatch/], ['get_home_briefing', /home|house|brief|around|near me|local|weather|storm|safe/], ['listen_for_drones', /drone/],
     ['remember_place', /remember|save|my |is at|lives|work|office|school/], ['forget', /forget|delete|erase|remove/], ['clear_route', /clear|remove|hide|route/], ['fly_home', /home/]];
+  rel.unshift(['area_dossier', /dossier|lowdown|rundown|intel|about (my|this|the) (home|house|area|town|place)|what'?s around|neighbou?rhood|history/], ['whats_unusual', /unusual|weird|strange|odd|anomal|stand out|suspicious|going on/]);
   rel.unshift(['describe_view', /view|screen|looking at|in front|on the map/], ['what_is_that', /what'?s that|what is that|this one|pointing/], ['follow', /follow|chase|track that|keep on/], ['ukraine_alerts', /ukrain|air.?raid|siren/],
     ['airport_board', /depart|arriv|board|leaving|landing|airport/], ['storm_chaser', /storm|tornado|hail|severe|chase/]);
   rel.unshift(['add_watch', /tell me when|let me know|alert me|warn me|notify|watch for|keep an eye/], ['track_flight', /track|flight|land|pick(ing)? up|arriv/], ['scanner_summary', /scanner|radio|dispatch|last night|overnight/],
@@ -12619,7 +12625,7 @@ async function guFind(i){
   if (near) C=C.filter(x=>inA(x.lat, x.lon, x.r)); if (near && !rank) C.sort((a, b)=>dist(a.lat, a.lon)-dist(b.lat, b.lon));
   if (!C.length) return { kind, found:0, note:near && near.view ? 'Nothing like that in view right now.' : near ? `Nothing like that within ${Math.round(R*0.621371)} miles of ${near.name==='home' ? 'home' : guShort(near.name)}.` : 'Nothing like that in the data right now.' };
   const top=C.slice(0, n); guHilite(top, kind); GROUTE && (GROUTE.r=null);
-  const f=top[0]; if (i.stay || (near && near.view)){ /* a question about the view: ring them, keep the camera where it is */ } else if (f.o && (kind==='aircraft' || kind==='ship' || kind==='satellite')) select(f.o); else { flyTo(f.lat, f.lon, kind==='buoy' || kind==='tagged animal' ? 0.05 : 0.25); setTimeout(()=>{ try { f.card(); } catch(e){} }, 1200); }
+  const f=top[0]; if (i.stay || (near && near.view)){ /* a question about the view: ring them, keep the camera where it is */ } else if (f.o && (kind==='aircraft' || kind==='ship' || kind==='satellite')){ select(f.o); try { guPic(f.o); } catch(e){} } else { flyTo(f.lat, f.lon, kind==='buoy' || kind==='tagged animal' ? 0.05 : 0.25); setTimeout(()=>{ try { f.card(); } catch(e){} }, 1200); }
   guGest('spin'); guExpr('happy', 2500);
   return { kind, found:C.length, showing:top.length, results:top.map((x, k)=>Object.assign({ rank:k+1 }, x.d)), shown_on_map:'The first is selected and every result has a numbered gold ring.' };
 }
@@ -12701,7 +12707,7 @@ try { const _sa=showAlert; showAlert=function(o, title, detail){ const r=_sa.app
 try { const _it=intelToast; intelToast=function(col, icon, title){ const r=_it.apply(this, arguments); try { guHeadsUp(title); } catch(e){} return r; }; } catch(e){}
 
 // ---------- suggestion chips ----------
-const GU_CHIPS = ['What am I looking at?', 'How many planes are in the view?', 'What\'s that?', 'Take me to the strongest storm', 'What\'s leaving RDU?', 'Follow that helicopter', 'What\'s in the sky tonight?', 'What happened on the scanner last night?', 'Tell me when the ISS is overhead', 'Plan a trip to Asheville tomorrow at 8', 'Warn me if a storm is 30 minutes out', 'Find sharks', 'Buoy with the highest waves', 'Where is Hubble?', 'Hubble pictures', 'Biggest earthquake today', 'Highest plane near me', 'Crime near home this week', 'Fastest route to work', 'Roast my commute'];
+const GU_CHIPS = ['Give me the dossier on my home', 'Anything unusual near me today?', 'Dossier on Fort Liberty', 'What am I looking at?', 'How many planes are in the view?', 'What\'s that?', 'Take me to the strongest storm', 'What\'s leaving RDU?', 'Follow that helicopter', 'What\'s in the sky tonight?', 'What happened on the scanner last night?', 'Tell me when the ISS is overhead', 'Plan a trip to Asheville tomorrow at 8', 'Warn me if a storm is 30 minutes out', 'Find sharks', 'Buoy with the highest waves', 'Where is Hubble?', 'Hubble pictures', 'Biggest earthquake today', 'Highest plane near me', 'Crime near home this week', 'Fastest route to work', 'Roast my commute'];
 function guChips(){ const el=$('guChips'); if (!el) return; const pick=GU_CHIPS.slice().sort(()=>Math.random()-0.5).slice(0, 4);
   el.innerHTML=pick.map(c=>`<button type="button" data-chip="${esc(c)}">${esc(c.toUpperCase())}</button>`).join(''); }
 $('guChips') && $('guChips').addEventListener('click', e=>{ const b=e.target.closest('[data-chip]'); if (b){ guAsk(b.dataset.chip); setTimeout(guChips, 4000); } });
@@ -13008,7 +13014,11 @@ function guCount(what){
 // ---------- "what's that?" ----------
 function guThatTarget(){
   const P=GUIDO.ptr; let o=null, m=null;
-  if (P && Date.now()-P.t<30e3){ try { o=pickAt(P.x, P.y, 24); } catch(e){} if (!o) try { m=intelPick(P.x, P.y); } catch(e){} }
+  if (P && Date.now()-P.t<30e3){ let bd=34*34;   // whichever is closest to the pointer: a track (plane, ship, satellite) or a map marker
+    const tryO=(x, r)=>{ if (!x || x.lat==null) return; const q=guOnScreen(x.lat, x.lon, r); if (!q) return; const d=(q[0]-P.x)**2+(q[1]-P.y)**2; if (d<bd){ bd=d; o=x; m=null; } };
+    for (const a of airs) if (a.live) tryO(a); for (const v of ships) if (v.live) tryO(v); for (const st of sats) tryO(st, 1+Math.max(0, st.alt||0)/RE);
+    for (const x of intel.markers||[]){ const d=(x.x-P.x)**2+(x.y-P.y)**2; if (d<bd){ bd=d; m=x; o=null; } }
+    if (!o && !m) try { o=pickAt(P.x, P.y, 24); } catch(e){} }
   if (!o && !m && state.selected) o=state.selected;
   if (!o && !m){ let bd=1e12; for (const x of intel.markers||[]){ const d=(x.x-W/2)**2+(x.y-H/2)**2; if (d<bd){ bd=d; m=x; } }
     for (const a of airs){ if (!a.live) continue; const q=guOnScreen(a.lat, a.lon); if (!q) continue; const d=(q[0]-W/2)**2+(q[1]-H/2)**2; if (d<bd){ bd=d; o=a; m=null; } } }
@@ -13020,12 +13030,14 @@ function guDescribe(o, m){
     return `That's ${cs || 'an aircraft'}${o.desc || o.type ? ', '+guA(o.desc||o.type)+' '+guName(o.desc||o.type) : ''}${op && !/PRIVATE/.test(op) ? ' operated by '+guName(op) : ''}${o.mil ? ', a military aircraft' : ''}. ${o.ground ? "It's on the ground" : `It's at ${Math.round((o.altFt||0)/100)*100} feet, doing ${Math.round(o.gs||0)} knots heading ${guCompass(o.track ?? o.hdg ?? 0)}`}${(o.vr||0)>800 ? ', climbing' : (o.vr||0)<-800 ? ', descending' : ''}, ${fromHome(o.lat, o.lon).trim()}.${r ? ` It's flying from ${guName(r.origin.municipality||r.origin.name)} to ${guName(r.dest.municipality||r.dest.name)}.` : ''}${acEmerg(o) ? ' It is squawking an emergency.' : ''}`; }
   if (o && o.kind==='sea') return `That's ${guName(o.name)}${o.vtype ? ', '+guA(o.vtype)+' '+String(o.vtype).toLowerCase() : ''}, doing ${Math.round(o.kn||0)} knots${o.dest ? ' bound for '+guName(o.dest) : ''}${o.len ? ', about '+Math.round(o.len*3.28)+' feet long' : ''}.`;
   if (o && o.kind==='sat') return `That's ${({ 'HST':'the Hubble Space Telescope', 'ISS (ZARYA)':'the International Space Station', 'CSS (TIANHE)':"China's Tiangong station" })[o.name] || guName(o.name)}, ${o.cls ? String(o.cls).toLowerCase().split(' · ')[0]+', ' : ''}orbiting ${Math.round((o.alt||0)*0.621371)} miles up${o.period ? ' once every '+Math.round(o.period)+' minutes' : ''}, now over ${guPl(regionOf(o.lat, o.lon))}.`;
+  if (m && m.type==='drone'){ const D=m.item||{}, ft=v=>Math.round(v*3.28084/10)*10;
+    return `That's a drone broadcasting Remote ID${D.id ? ', serial '+String(D.id).split('').join(' ').replace(/ /g, '') : ''}${D.ua ? ', '+String(D.ua).toLowerCase() : ''}. ${D.h!=null ? `It's about ${ft(D.h)} feet ${D.hAGL ? 'above the ground' : 'above where it took off'}` : D.altG!=null ? `It's at about ${ft(D.altG)} feet` : "Its height isn't broadcast"}${D.spd!=null ? `, moving ${Math.round(D.spd*2.237)} miles an hour${D.dir!=null ? ' toward the '+guCompass(D.dir) : ''}` : ''},${fromHome(D.lat, D.lon)}.${D.opLat!=null ? ` Its pilot is broadcasting a position ${Math.round(gcKm(D.lat, D.lon, D.opLat, D.opLon)*3281)} feet ${guCompass(bearing(D.lat, D.lon, D.opLat, D.opLon))} of it.` : ''}`; }
   if (m){ const it=m.item||{}, la=it.lat, lo=it.lon, t=String(m.title||'').replace(/&amp;/g, '&');
     const extra = m.type==='buoy' ? ' Buoy readings: '+String(m.sub||'').toLowerCase().replace(/ · ndbc$/, '') : m.type==='ocearch' ? ' '+String(m.sub||'').toLowerCase() : m.type==='cam' ? ' Click it to see the picture.' : m.sub ? ' '+guSent(String(m.sub).split(' · ').slice(0, 2).join(', ')) : '';
     return `That's ${guSent(t.replace(/ · /g, ', '))}.${extra}${la!=null && isFinite(la) ? ' It\'s'+fromHome(la, lo)+'.' : ''}`; }
   return "I'm not sure what you mean. Point at it with the mouse, or click it, and ask again.";
 }
-function guThat(){ const { o, m }=guThatTarget(); const la=o ? o.lat : m && m.item ? m.item.lat : null, lo=o ? o.lon : m && m.item ? m.item.lon : null;
+function guThat(){ const { o, m }=guThatTarget(); GUIDO.that={ o, m, t:Date.now() }; try { guPic(o, m); } catch(e){} const la=o ? o.lat : m && m.item ? m.item.lat : null, lo=o ? o.lon : m && m.item ? m.item.lon : null;
   if (la!=null && isFinite(la)) guHilite([{ lat:la, lon:lo, o:o||null, label:o ? String(o.name||'').trim() : String(m.title||'').slice(0, 40), sub:'' }], 'that'); guGest('point'); return guDescribe(o, m); }
 
 // ---------- 2 · follow cam with commentary ----------
@@ -13042,7 +13054,7 @@ function guFollowTarget(t){
   return state.selected || null;
 }
 function guFollow(o){ if (!o) return "I don't see anything like that to follow. Point at it or click it first.";
-  select(o); GFOL={ o, t0:Date.now(), hist:[], last:Date.now(), said:{}, region:String(regionOf(o.lat, o.lon)||'').split(' · ')[0] }; guGest('point');
+  select(o); GFOL={ o, t0:Date.now(), hist:[], last:Date.now(), said:{}, region:String(regionOf(o.lat, o.lon)||'').split(' · ')[0] }; guGest('point'); try { guPic(o); } catch(e){}
   return o.kind==='sat' ? `Following ${guDescribe(o).replace(/^That's /, '')}` : `Following ${String(o.name||'it').trim()}. I'll tell you when it turns, climbs, descends, circles or crosses into somewhere new.`; }
 function guFollowTick(){
   const F=GFOL, o=F.o; if (!o) return; const now=Date.now();
@@ -13205,6 +13217,130 @@ function guLocal5(q){
   return null;
 }
 
+/* ==================== GUIDO, part 6: pictures of what he's showing, the dossier on a place, and what's unusual today ==================== */
+// ---------- silhouettes for the picture card (side view) ----------
+const GU_SVG = {
+  heli:`<svg viewBox="0 0 220 120" xmlns="http://www.w3.org/2000/svg"><g fill="#cfe9ff" stroke="#3fd0ff" stroke-width="2"><rect x="18" y="18" width="160" height="5" rx="2"/><rect x="95" y="23" width="6" height="12"/><path d="M60 40 Q70 32 110 34 L140 36 Q165 42 168 62 Q166 78 140 80 L80 80 Q58 78 55 60 Z"/><path d="M60 52 L12 50 L8 44 L4 44 L6 60 L60 62 Z"/><circle cx="7" cy="47" r="10" fill="none" stroke-dasharray="4 3"/><path d="M118 40 Q150 42 160 60 L118 60 Z" fill="#08131d"/><path d="M70 90 L160 90 M85 80 L80 90 M135 80 L140 90" fill="none" stroke-width="3"/></g></svg>`,
+  drone:`<svg viewBox="0 0 220 120" xmlns="http://www.w3.org/2000/svg"><g stroke="#ff5ad8" stroke-width="3" fill="none"><path d="M60 30 L160 90 M160 30 L60 90"/><circle cx="60" cy="30" r="22" stroke-dasharray="5 4"/><circle cx="160" cy="30" r="22" stroke-dasharray="5 4"/><circle cx="60" cy="90" r="22" stroke-dasharray="5 4"/><circle cx="160" cy="90" r="22" stroke-dasharray="5 4"/></g><rect x="92" y="46" width="36" height="28" rx="6" fill="#ffb3ef" stroke="#ff5ad8" stroke-width="2"/><circle cx="110" cy="80" r="5" fill="#08131d" stroke="#ff5ad8"/></svg>`,
+  jet:`<svg viewBox="0 0 220 120" xmlns="http://www.w3.org/2000/svg"><g fill="#dff3ff" stroke="#3fd0ff" stroke-width="2"><path d="M14 62 Q20 50 40 50 L180 48 Q205 52 208 60 Q205 68 180 70 L40 70 Q20 70 14 62 Z"/><path d="M90 58 L60 98 L80 98 L130 60 Z"/><path d="M150 52 L172 22 L184 22 L172 52 Z"/><path d="M160 64 L178 80 L188 80 L176 64 Z"/><rect x="72" y="70" width="26" height="9" rx="4"/></g><g fill="#08131d"><circle cx="195" cy="58" r="2"/><rect x="60" y="54" width="100" height="3" rx="1"/></g></svg>`,
+  prop:`<svg viewBox="0 0 220 120" xmlns="http://www.w3.org/2000/svg"><g fill="#dff3ff" stroke="#3fd0ff" stroke-width="2"><path d="M30 62 Q34 52 50 52 L160 54 Q182 56 186 62 Q182 68 160 70 L50 70 Q34 70 30 62 Z"/><rect x="70" y="40" width="70" height="8" rx="3"/><path d="M100 48 L110 54 M120 48 L114 54"/><path d="M40 58 L22 34 L14 34 L22 60 Z"/><path d="M186 46 L190 46 L190 78 L186 78 Z"/><path d="M96 70 L92 86 M130 70 L134 86" fill="none" stroke-width="3"/></g></svg>`,
+  ship:`<svg viewBox="0 0 220 120" xmlns="http://www.w3.org/2000/svg"><g fill="#cfe9ff" stroke="#3fd0ff" stroke-width="2"><path d="M8 70 L212 70 L196 96 L28 96 Z"/><rect x="40" y="52" width="110" height="18"/><rect x="150" y="34" width="34" height="36"/><rect x="160" y="22" width="12" height="12"/></g><path d="M0 102 Q30 96 60 102 T120 102 T180 102 T240 102" stroke="#3fd0ff" fill="none" stroke-width="2"/></svg>`,
+  sat:`<svg viewBox="0 0 220 120" xmlns="http://www.w3.org/2000/svg"><g stroke="#ffd84a" stroke-width="2"><rect x="12" y="40" width="70" height="40" fill="#203a5c"/><rect x="138" y="40" width="70" height="40" fill="#203a5c"/><path d="M82 60 L138 60" /><rect x="90" y="42" width="40" height="36" rx="4" fill="#ffe98a"/><path d="M110 42 L110 20 M100 20 L120 20" fill="none"/></g><g stroke="#3fd0ff" stroke-width="1"><path d="M30 40 L30 80 M47 40 L47 80 M64 40 L64 80 M156 40 L156 80 M173 40 L173 80 M190 40 L190 80"/></g></svg>` };
+function guPicKind(o, m){ if (o && o.kind==='air') return GU_HELI.test((o.desc||'')+' '+(o.type||'')) || o.cat==='A7' ? 'heli' : /^A1$|^A2$/.test(o.cat||'') ? 'prop' : 'jet';
+  if (o && o.kind==='sea') return 'ship'; if (o && o.kind==='sat') return 'sat'; if (m && m.type==='drone') return 'drone'; return null; }
+async function guPic(o, m){
+  const box=$('guPic'); if (!box) return; const k=guPicKind(o, m); if (!k){ box.hidden=true; return; }
+  const tok=GUIDO.picTok={}, title = o ? (o.kind==='air' ? `${String(o.name||o.hex||'').trim()} · ${o.desc||o.type||'AIRCRAFT'}` : o.kind==='sea' ? `${o.name} · ${o.vtype||'VESSEL'}` : `${o.name} · ${o.cls||'SATELLITE'}`) : String((m && m.title) || 'DRONE');
+  $('guPicT').textContent=String(title).toUpperCase().slice(0, 80); $('guPicI').innerHTML=GU_SVG[k]; $('guPicC').textContent = k==='drone' ? 'DRONE BROADCASTING REMOTE ID · ILLUSTRATION' : 'ILLUSTRATION · LOOKING FOR A PHOTO OF THIS EXACT AIRFRAME…'; box.hidden=false; box.dataset.k=k;
+  clearTimeout(GUIDO.picT); GUIDO.picT=setTimeout(()=>{ if (!GFOL.o) box.hidden=true; }, 90e3);
+  if (!(o && o.kind==='air' && o.hex)){ if (k!=='drone') $('guPicC').textContent='ILLUSTRATION'; return; }
+  let p=photoCache.get(o.hex); if (p===undefined){ try { const d=await getJ('https://api.planespotters.net/pub/photos/hex/'+encodeURIComponent(o.hex), 8000); p=(d.photos||[])[0]||null; } catch(e){ p=false; } photoCache.set(o.hex, p); }
+  if (GUIDO.picTok!==tok) return; const src=p && safeUrl((p.thumbnail_large||p.thumbnail||{}).src), link=p && safeUrl(p.link);
+  if (!src){ $('guPicC').textContent = 'ILLUSTRATION · NO PHOTO OF THIS AIRFRAME ON FILE'; return; }
+  const u=DESK ? (await deskImg(src)) || '' : src; if (GUIDO.picTok!==tok || !u) return;
+  $('guPicI').innerHTML=`<img alt="" src="${esc(u)}">`; $('guPicC').innerHTML=`THIS AIRFRAME · PHOTO © ${esc(p.photographer||'UNKNOWN')} · ${link ? `<a href="${esc(link)}" target="_blank" rel="noopener noreferrer">PLANESPOTTERS ↗</a>` : 'PLANESPOTTERS'}`;
+}
+$('guPicX') && ($('guPicX').onclick=()=>{ $('guPic').hidden=true; });
+
+// ---------- top-view silhouettes on the map for whatever Guido is following or pointing at ----------
+function guSil(k, x, y, hdg, col){ const t=performance.now()/1000; octx.save(); octx.translate(x, y); octx.rotate((hdg||0)*DEG); octx.strokeStyle=col; octx.fillStyle=col; octx.lineWidth=2;
+  if (k==='heli'){ octx.globalAlpha=0.25; octx.beginPath(); octx.arc(0, 0, 18, 0, 7); octx.fill(); octx.globalAlpha=1; octx.beginPath(); octx.ellipse(0, 2, 5, 9, 0, 0, 7); octx.fill(); octx.fillRect(-1.2, 10, 2.4, 13); octx.fillRect(-5, 22, 10, 2);
+    for (const a of [t*9, t*9+Math.PI/2]){ octx.beginPath(); octx.moveTo(Math.cos(a)*18, Math.sin(a)*18); octx.lineTo(-Math.cos(a)*18, -Math.sin(a)*18); octx.stroke(); } }
+  else if (k==='drone'){ octx.beginPath(); octx.moveTo(-11, -11); octx.lineTo(11, 11); octx.moveTo(11, -11); octx.lineTo(-11, 11); octx.stroke(); octx.fillRect(-4, -4, 8, 8);
+    for (const [px, py] of [[-11, -11], [11, -11], [-11, 11], [11, 11]]){ octx.globalAlpha=0.3; octx.beginPath(); octx.arc(px, py, 6, 0, 7); octx.fill(); octx.globalAlpha=1; const a=t*14; octx.beginPath(); octx.moveTo(px+Math.cos(a)*6, py+Math.sin(a)*6); octx.lineTo(px-Math.cos(a)*6, py-Math.sin(a)*6); octx.stroke(); } }
+  else if (k==='jet' || k==='prop'){ octx.beginPath(); octx.moveTo(0, -14); octx.lineTo(2.5, -6); octx.lineTo(14, 2); octx.lineTo(14, 5); octx.lineTo(2.5, 1); octx.lineTo(2, 10); octx.lineTo(6, 14); octx.lineTo(-6, 14); octx.lineTo(-2, 10); octx.lineTo(-2.5, 1); octx.lineTo(-14, 5); octx.lineTo(-14, 2); octx.lineTo(-2.5, -6); octx.closePath(); octx.fill(); }
+  else if (k==='ship'){ octx.beginPath(); octx.moveTo(0, -14); octx.lineTo(5, -6); octx.lineTo(5, 12); octx.lineTo(-5, 12); octx.lineTo(-5, -6); octx.closePath(); octx.fill(); }
+  octx.restore(); }
+function drawGuSil(){ const list=[]; if (GFOL.o) list.push({ o:GFOL.o }); if (GUIDO.that && Date.now()-GUIDO.that.t<90e3) list.push(GUIDO.that);
+  for (const x of list){ const o=x.o, k=o ? guPicKind(o) : x.m && x.m.type==='drone' ? 'drone' : null; if (!k || k==='sat') continue; const la=o ? o.lat : x.m.item.lat, lo=o ? o.lon : x.m.item.lon; const q=scr(la, lo, 1.0015); if (!q) continue;
+    guSil(k, q[0]+26, q[1]-26, o ? (o.track ?? o.hdg ?? o.cog ?? 0) : 0, k==='drone' ? '#ff5ad8' : '#ffe98a');
+    octx.save(); octx.strokeStyle='rgba(255,233,138,.6)'; octx.setLineDash([2, 3]); octx.beginPath(); octx.moveTo(q[0], q[1]); octx.lineTo(q[0]+14, q[1]-14); octx.stroke(); octx.restore(); } }
+
+// ---------- the dossier on a place: what is around it, what flies over it, what is in the sky above it ----------
+async function guDossier(i){
+  i=i||{}; const isHome=!i.place || /^(home|my house|here|me|my area|my neighbou?rhood)$/i.test(String(i.place).trim()); const P=isHome ? (LU.home ? { lat:LU.home.lat, lon:LU.home.lon, name:'home', home:true } : { error:'Set home first.' }) : await guWhere(i.place); if (P.error) return P;
+  const la=+P.lat.toFixed(2), lo=+P.lon.toFixed(2), D=(a, b)=>gcKm(P.lat, P.lon, a, b), mi=k=>guMi(k);
+  const q=`[out:json][timeout:30];(nwr["power"="plant"]["plant:source"="nuclear"](around:100000,${la},${lo});nwr["generator:source"="nuclear"](around:100000,${la},${lo});nwr["military"~"airfield|base|range|naval_base|training_area"](around:80000,${la},${lo});nwr["landuse"="military"]["name"](around:80000,${la},${lo});nwr["waterway"="dam"]["name"](around:30000,${la},${lo});nwr["natural"="water"]["name"]["water"~"lake|reservoir"](around:20000,${la},${lo});nwr["historic"~"battlefield|monument|memorial|fort|ruins|archaeological_site|manor|castle|ship|aircraft|wreck"]["name"](around:8000,${la},${lo});nwr["amenity"="prison"](around:30000,${la},${lo});nwr["man_made"~"mast|tower"]["tower:type"="communication"](around:5000,${la},${lo});way["highway"="motorway"](around:20000,${la},${lo});way["railway"="rail"](around:8000,${la},${lo}););out center tags 500;`;
+  const [town, fcc]=await Promise.all([geoPlace(P.lat, P.lon).catch(()=>''), guFcc(la, lo)]);
+  const [wikiR, elev, osm]=await Promise.all([ town ? wikiFind(town.split(',')[0]+(fcc && fcc.st ? ', '+fcc.st : '')).catch(()=>null) : null,
+    getJx(`https://api.open-meteo.com/v1/elevation?latitude=${P.lat.toFixed(4)}&longitude=${P.lon.toFixed(4)}`, 15).then(d=>d && d.elevation ? +d.elevation[0] : null).catch(()=>null),
+    getJx('https://overpass-api.de/api/interpreter?data='+encodeURIComponent(q), 50).catch(()=>null) ]);
+  const E=((osm||{}).elements||[]).map(e=>{ const t=e.tags||{}; return { t, name:String(t.name||t['name:en']||'').trim(), lat:+(e.lat ?? (e.center||{}).lat), lon:+(e.lon ?? (e.center||{}).lon) }; }).filter(e=>isFinite(e.lat)).map(e=>Object.assign(e, { d:D(e.lat, e.lon) }));
+  const near=(f, n)=>{ const seen=new Set(); return E.filter(f).sort((a, b)=>a.d-b.d).filter(e=>{ const k=(e.name||'?').toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, n); };
+  const nuc=near(e=>e.t.power==='plant' && e.t['plant:source']==='nuclear' || e.t['generator:source']==='nuclear', 2), mil=near(e=>(e.t.military || e.t.landuse==='military') && e.name, 3), dams=near(e=>e.t.waterway==='dam', 2), lakes=near(e=>e.t.natural==='water', 3);
+  const hist=near(e=>e.t.historic && e.name, 5), pris=near(e=>e.t.amenity==='prison', 1), towers=E.filter(e=>e.t['tower:type']==='communication').length, mway=near(e=>e.t.highway==='motorway', 1)[0], rail=E.filter(e=>e.t.railway==='rail').sort((a, b)=>a.d-b.d)[0];
+  const apt=nearAps(P.lat, P.lon, 2, 2), help=P.home && typeof RT!=='undefined' && RT.help && !RT.help.busy && !RT.help.err ? RT.help : null;
+  // what flies over (home only: the flyover log), and the sky
+  let fly=null; if (P.home && typeof FLY!=='undefined' && FLY.log.length){ const wk=FLY.log.filter(r=>Date.now()-r.t<7*864e5); if (wk.length){ const op={}, hr={}; for (const r of wk){ const k=flyOp(r.n); op[k]=(op[k]||0)+1; const h=new Date(r.t).getHours(); hr[h]=(hr[h]||0)+1; }
+    const low=wk.filter(r=>r.a>0).sort((a, b)=>a.a-b.a)[0], loud=wk.slice().sort((a, b)=>(b.db||0)-(a.db||0))[0], busy=Object.entries(hr).sort((a, b)=>b[1]-a[1])[0];
+    fly={ week:wk.length, per_day:Math.round(wk.length/7), top_operators:Object.entries(op).sort((a, b)=>b[1]-a[1]).slice(0, 3).map(([k, n])=>`${guName(k)} (${n})`), military:wk.filter(r=>r.m).length, helicopters:wk.filter(r=>r.hl).length,
+      lowest:low ? `${low.n || 'an aircraft'}${low.ty ? ' ('+low.ty+')' : ''} at ${Math.round(low.a/100)*100} ft` : null, loudest:loud && loud.db ? `${loud.n || 'an aircraft'} at about ${loud.db} dB` : null, busiest_hour:busy ? new Date(2000, 0, 1, +busy[0]).toLocaleTimeString([], { hour:'numeric' }) : null }; } }
+  const uf=(typeof UF!=='undefined' ? UF.log : []).filter(u=>Date.now()-u.t<7*864e5 && isFinite(u.lat) && D(u.lat, u.lon)<40).slice(0, 5).map(u=>`${u.cs || u.hex}: ${String(u.title||u.kind).toLowerCase()}`);
+  const sky=P.home && typeof skySum==='function' ? skySum() : null, sc=P.home && typeof SD!=='undefined' && SD.calls.length ? Object.entries(SD.calls.reduce((a, c)=>(a[c.tg]=(a[c.tg]||0)+1, a), {})).sort((a, b)=>b[1]-a[1]).slice(0, 3).map(([k, n])=>`${guName(k)} (${n})`) : [];
+  const wiki=wikiR && wikiR.text ? wikiR.text.split(/(?<=\.)\s+/).slice(0, 2).join(' ') : '';
+  const R={ place:P.home ? 'home' : guShort(P.name), town:town || regionOf(P.lat, P.lon), county:fcc && fcc.county ? fcc.county+' County, '+fcc.st : null, elevation_ft:elev!=null ? Math.round(elev*3.28084) : null, about:wiki, wiki_url:wikiR && wikiR.url || null,
+    nuclear:nuc.map(e=>({ name:e.name || 'nuclear plant', miles:mi(e.d), direction:guCompass(bearing(P.lat, P.lon, e.lat, e.lon)), zone:e.d<=16.1 ? 'inside its 10-mile emergency planning zone' : e.d<=80.5 ? 'inside its 50-mile ingestion planning zone' : 'outside its planning zones' })),
+    military:mil.map(e=>({ name:e.name, miles:mi(e.d), direction:guCompass(bearing(P.lat, P.lon, e.lat, e.lon)) })), lakes:lakes.map(e=>({ name:e.name, miles:+(e.d*0.621371).toFixed(1) })), dams:dams.map(e=>({ name:e.name, miles:mi(e.d) })),
+    history_nearby:hist.map(e=>({ name:e.name, kind:String(e.t.historic).replace(/_/g, ' '), miles:+(e.d*0.621371).toFixed(1) })), prison:pris[0] ? { name:pris[0].name || 'a prison', miles:mi(pris[0].d) } : null, comm_towers_within_3mi:towers,
+    interstate:mway ? { ref:mway.t.ref || mway.name || 'a motorway', miles:+(mway.d*0.621371).toFixed(1) } : null, railroad_miles:rail ? +(rail.d*0.621371).toFixed(1) : null,
+    airports:apt.map(a=>({ name:guName(a.name), code:String(a.icao).replace(/^K/, ''), miles:mi(a.d) })), emergency:help ? { hospital:help.hosp && help.hosp[0] ? `${guName(help.hosp[0].name)} (${help.hosp[0].min ? Math.round(help.hosp[0].min)+' min drive' : mi(help.hosp[0].d)+' mi'})` : null, fire:help.fire && help.fire[0] ? guName(help.fire[0].name) : null } : null,
+    flyovers_last_7_days:fly, unusual_flights_nearby_7d:uf, sky:sky && !sky.error ? { bortle:sky.bortle, darkness:sky.sqm } : null, scanner_busiest:sc };
+  guDossierShow(R); if (!P.home) flyTo(P.lat, P.lon, 0.03); guGest('spin'); guExpr('happy', 2500); return R;
+}
+async function guFcc(la, lo){ try { const d=await getJx(`https://geo.fcc.gov/api/census/area?lat=${la}&lon=${lo}&format=json`, 15); const r=(d.results||[])[0]; return r ? { county:String(r.county_name||'').replace(/ County$/, ''), st:r.state_name||'' } : null; } catch(e){ return null; } }
+function guDossierShow(R){
+  const sec=(t, rows)=>{ rows=rows.filter(Boolean); return rows.length ? `<div class="guDs"><b>${esc(t)}</b>${rows.map(r=>`<div>${r}</div>`).join('')}</div>` : ''; }, E=esc;
+  const html=`<div class="guDoss">${sec('THE PLACE', [R.town ? '📍 '+E(R.town.toUpperCase()) : '', R.county ? E(R.county.toUpperCase()) : '', R.elevation_ft!=null ? `ELEVATION ${R.elevation_ft.toLocaleString()} FT` : '', R.about ? `<span class="guDw">${E(R.about)}</span>${R.wiki_url ? ` <a href="${E(R.wiki_url)}" target="_blank" rel="noopener noreferrer">WIKIPEDIA ↗</a>` : ''}` : ''])}
+    ${sec('WHAT IS AROUND', [...R.nuclear.map(n=>`☢ ${E(n.name.toUpperCase())} · ${n.miles} MI ${E(n.direction.toUpperCase())} · ${E(n.zone.toUpperCase())}`), ...R.military.map(m=>`✪ ${E(m.name.toUpperCase())} · ${m.miles} MI ${E(m.direction.toUpperCase())}`),
+      ...R.lakes.map(l=>`≈ ${E(l.name.toUpperCase())} · ${l.miles} MI`), ...R.dams.map(d=>`▥ ${E(d.name.toUpperCase())} · ${d.miles} MI`), R.interstate ? `▬ ${E(String(R.interstate.ref).toUpperCase())} · ${R.interstate.miles} MI` : '', R.railroad_miles!=null ? `╪ RAILROAD · ${R.railroad_miles} MI` : '',
+      R.comm_towers_within_3mi ? `📡 ${R.comm_towers_within_3mi} COMMUNICATION TOWER${R.comm_towers_within_3mi>1 ? 'S' : ''} WITHIN 3 MI` : '', R.prison ? `⛓ ${E(R.prison.name.toUpperCase())} · ${R.prison.miles} MI` : '', ...R.airports.map(a=>`✈ ${E(a.code)} ${E(a.name.toUpperCase())} · ${a.miles} MI`)])}
+    ${sec('HISTORY WITHIN 5 MILES', R.history_nearby.map(h=>`⌂ ${E(h.name.toUpperCase())} (${E(h.kind.toUpperCase())}) · ${h.miles} MI`))}
+    ${sec('IF SOMETHING HAPPENS', R.emergency ? [R.emergency.hospital ? '✚ NEAREST HOSPITAL: '+E(R.emergency.hospital.toUpperCase()) : '', R.emergency.fire ? '🚒 NEAREST FIRE STATION: '+E(R.emergency.fire.toUpperCase()) : ''] : [])}
+    ${sec('WHAT FLIES OVER (LAST 7 DAYS)', R.flyovers_last_7_days ? [`${R.flyovers_last_7_days.week.toLocaleString()} PASSES · ABOUT ${R.flyovers_last_7_days.per_day} A DAY · BUSIEST AROUND ${E(String(R.flyovers_last_7_days.busiest_hour||'?'))}`, 'TOP: '+E(R.flyovers_last_7_days.top_operators.join(', ').toUpperCase()),
+      `${R.flyovers_last_7_days.military} MILITARY · ${R.flyovers_last_7_days.helicopters} HELICOPTERS`, R.flyovers_last_7_days.lowest ? 'LOWEST: '+E(R.flyovers_last_7_days.lowest.toUpperCase()) : '', R.flyovers_last_7_days.loudest ? 'LOUDEST: '+E(R.flyovers_last_7_days.loudest.toUpperCase()) : '', ...R.unusual_flights_nearby_7d.map(u=>'⚠ '+E(u.toUpperCase()))] : R.unusual_flights_nearby_7d.map(u=>'⚠ '+E(u.toUpperCase())))}
+    ${sec('ABOVE AND ON THE AIR', [R.sky && R.sky.bortle ? `✦ NIGHT SKY: BORTLE ${E(String(R.sky.bortle))}${R.sky.darkness ? ' · SQM '+R.sky.darkness : ''}` : '', R.scanner_busiest.length ? '📻 BUSIEST ON YOUR SCANNER: '+E(R.scanner_busiest.join(', ').toUpperCase()) : ''])}</div>`;
+  guGallery(`🗂 DOSSIER · ${String(R.place==='home' ? (R.town||'HOME') : R.place).toUpperCase()}`, [], 'FROM OPENSTREETMAP, WIKIPEDIA, THE FCC, OPEN-METEO AND WHAT AEGIS HAS SEEN FROM THIS COMPUTER. PUBLIC MAP DATA CAN BE INCOMPLETE OR OUT OF DATE.');
+  const g=$('guWallG'); if (g) g.innerHTML=html;
+}
+function guDossierSay(R){ if (R.error) return R.error; const b=[];
+  b.push(`Here's the dossier on ${R.place==='home' ? 'home' : R.place}${R.town && R.place==='home' ? ', '+guPl(R.town.split(',')[0]) : ''}${R.elevation_ft!=null ? ', '+R.elevation_ft.toLocaleString()+' feet above sea level' : ''}.`);
+  if (R.nuclear[0]) b.push(`${guName(R.nuclear[0].name)} is ${R.nuclear[0].miles} miles ${R.nuclear[0].direction}, so you're ${R.nuclear[0].zone}.`);
+  if (R.military[0]) b.push(`The nearest military site is ${guName(R.military[0].name)}, ${R.military[0].miles} miles ${R.military[0].direction}.`);
+  if (R.history_nearby[0]) b.push(`History next door: ${guName(R.history_nearby[0].name)}, a ${R.history_nearby[0].kind}, ${R.history_nearby[0].miles} miles away.`);
+  const f=R.flyovers_last_7_days; if (f) b.push(`${f.week.toLocaleString()} aircraft passed over this week, mostly ${f.top_operators[0] ? f.top_operators[0].replace(/ \(\d+\)$/, '') : 'private planes'}${f.lowest ? '. The lowest was '+f.lowest : ''}${f.military ? ', and '+f.military+(f.military===1 ? ' was' : ' were')+' military' : ''}.`);
+  else if (R.lakes[0]) b.push(`${guName(R.lakes[0].name)} is ${R.lakes[0].miles} miles away.`);
+  if (R.sky && R.sky.bortle) b.push(`Your night sky rates Bortle ${R.sky.bortle}.`);
+  return b.join(' ')+' The full dossier is on screen.'+(GUIDO.mood==='sarcastic' ? ' Try not to get too excited.' : ''); }
+
+// ---------- what's unusual today: the anomaly brief ----------
+function guUnusual(){
+  const H=LU.home; if (!H) return { error:'Set home first.' }; const now=Date.now(), D=(a, b)=>gcKm(H.lat, H.lon, a, b), out=[];
+  for (const x of ((typeof IW!=='undefined' && IW.list) || []).filter(x=>(x.scope==='home' || x.scope==='state') && x.sev>=1).sort((a, b)=>b.sev-a.sev).slice(0, 3)) out.push({ w:4+x.sev, txt:`${['', 'an advisory', 'a watch', 'a warning'][x.sev]} for ${x.scope==='home' ? 'home' : 'your state'}: ${guSent(x.title)}` });
+  const uf=(typeof UF!=='undefined' ? UF.log : []).filter(u=>now-u.t<24*3600e3 && isFinite(u.lat) && D(u.lat, u.lon)<40); if (uf.length) out.push({ w:4, txt:`${uf.length} unusual flight${uf.length>1 ? 's' : ''} near home in the last day, like ${uf[0].cs || 'one aircraft'} ${String(uf[0].title||uf[0].kind).toLowerCase()}` });
+  const em=airs.filter(o=>o.live && acEmerg(o) && D(o.lat, o.lon)<240); if (em.length) out.push({ w:7, txt:`${String(em[0].name||'').trim()} is squawking ${em[0].squawk} ${guMi(D(em[0].lat, em[0].lon))} miles away` });
+  const ml=airs.filter(o=>o.live && o.mil && !o.ground && D(o.lat, o.lon)<80); if (ml.length>=2) out.push({ w:3, txt:`${ml.length} military aircraft within 50 miles right now` });
+  const he=airs.filter(o=>o.live && !o.ground && GU_HELI.test((o.desc||'')+' '+(o.type||'')) && D(o.lat, o.lon)<8 && (o.altFt||0)<2500); if (he.length) out.push({ w:4, txt:`a helicopter is low over the neighbourhood: ${String(he[0].name||'').trim()} at ${Math.round((he[0].altFt||0)/100)*100} feet` });
+  if (typeof SD!=='undefined' && SD.calls.length>20){ const span=Math.max(1, (SD.calls[0].t-SD.calls[SD.calls.length-1].t)/3600e3), avg=SD.calls.length/span, last=SD.calls.filter(c=>now-c.t<3600e3).length; if (last>=Math.max(6, avg*2)) out.push({ w:5, txt:`your scanner is busy: ${last} calls in the last hour, about ${Math.round(last/avg)} times the usual` }); }
+  const dr=(typeof RID!=='undefined' && RID.log ? RID.log : []).filter(d=>now-(d.t||0)<24*3600e3); if (dr.length) out.push({ w:4, txt:`${dr.length} drone${dr.length>1 ? 's' : ''} heard near home today` });
+  const cl=(SC.list||[]).filter(c=>D(c.lat, c.lon)<120 && (c.tvs || c.meso || c.hail>=1)); if (cl.length) out.push({ w:6, txt:`${cl.length} severe storm cell${cl.length>1 ? 's' : ''} within 75 miles${cl[0].eta!=null ? ', one about '+cl[0].eta+' minutes out' : ''}` });
+  const qk=(intel.events||[]).filter(e=>e.kind==='quake' && now-e.t<24*3600e3 && D(e.lat, e.lon)<400); if (qk.length) out.push({ w:5, txt:`a magnitude ${(+qk[0].mag).toFixed(1)} earthquake ${guMi(D(qk[0].lat, qk[0].lon))} miles away` });
+  out.sort((a, b)=>b.w-a.w); return { items:out.slice(0, 6).map(x=>x.txt), checked:['warnings', 'unusual flights', 'emergencies', 'military and helicopter activity', 'scanner traffic', 'drones', 'storms', 'earthquakes'] }; }
+function guUnusualSay(r){ if (r.error) return r.error; if (!r.items.length) return `Nothing unusual near home. I checked ${r.checked.slice(0, 5).join(', ')} and more.`+(GUIDO.mood==='sarcastic' ? ' Suspiciously quiet. I don\'t like it.' : guQuip('calm'));
+  return `${r.items.length===1 ? 'One thing stands out' : r.items.length+' things stand out'} near home: ${r.items.slice(0, 4).join('; ')}.`; }
+
+// ---------- tools and quick answers ----------
+GU_TOOLS2.push(
+  { name:'area_dossier', description:'An intelligence-style dossier on home (default) or a named place: town, county, elevation, a Wikipedia summary, what is around it (nuclear plants with emergency zones, military sites, lakes, dams, interstates, railroads, communication towers, prisons, airports, historic sites within 5 miles), the nearest hospital and fire station, and for home what flies over (last 7 days: count, airlines, military, helicopters, lowest and loudest), unusual flights, night-sky darkness and the busiest scanner talkgroups. Opens a panel.',
+    inputSchema:{ type:'object', properties:{ place:{ type:'string' } } }, execute:i=>guDossier(i) },
+  { name:'whats_unusual', description:'What stands out around home right now compared with normal: warnings, unusual flights, emergency squawks, military or low helicopter activity, scanner traffic far above usual, drones, severe storms and nearby earthquakes.', inputSchema:AI_NO, execute:()=>guUnusual() });
+function guLocal6(q){
+  const t=String(q||'').toLowerCase().replace(/^(hey|hi|ok|okay|hello)?[ ,]*guido[ ,.!]*/i, '').replace(/[?!.]+$/, '').trim(); let m;
+  if ((m=/\b(?:dossier|lowdown|rundown|intel|scoop|profile|briefing|what'?s (?:special|interesting|cool)) (?:on|about|for|of) (?:my |the )?(.+)$/.exec(t)) || (m=/^(?:tell me about|what should i know about|give me the (?:dossier|lowdown|rundown|intel)(?: on)?) (?:my |the )?(home|house|area|neighbou?rhood|town|place|here|where i am|where i live)$/.exec(t)))
+    return async()=>{ GUIDO.busy=true; guSet('thinking'); const p=/^(home|house|area|neighbou?rhood|town|place|here|where i am|where i live|my home)$/.test(m[1]) ? '' : m[1]; const r=await guDossier({ place:p }); GUIDO.busy=false; if (r.error && /^No place matching/.test(r.error) && await aiS()) return guClaude(q); await guSay(guDossierSay(r)); };
+  if (/\b(anything|what'?s|is there anything) (unusual|weird|strange|odd|different|out of the ordinary|going on|suspicious)\b|\bwhat stands out\b|\banomal/.test(t)) return ()=>guSay(guUnusualSay(guUnusual()));
+  return null;
+}
+
 gmUI(); guRouteUI(); guChips(); gwUI(); gflUI(); if (GFL.f) setTimeout(()=>gflTick(true), 8000);
 $('guCv') && $('guCv').addEventListener('click', ()=>guPoke());
 { const c=$('guChat'), ui=()=>{ if (c){ c.classList.toggle('on', GUIDO.chatty); c.textContent = GUIDO.chatty ? '◉ HEADS-UP: ON' : '○ HEADS-UP: OFF'; } }; ui(); c && (c.onclick=()=>{ GUIDO.chatty=!GUIDO.chatty; lsS('aegis.guChatty', GUIDO.chatty ? '1' : '0'); ui(); }); }
@@ -13219,6 +13355,7 @@ $('guBack') && ($('guBack').onclick=()=>{ GUIDO.on=!GUIDO.on; GUIDO.min=false; l
    group to the top of CHANGELOG the next time something ships. */
 const CHANGELOG = [
   { date:'2026-12-16', items:[
+    'When Guido identifies, finds or follows a helicopter, plane, drone, ship or satellite he shows its picture (a photo of that exact aircraft when one exists, otherwise a drawing), and puts a spinning-rotor helicopter or drone icon on the map. New: "give me the dossier on my home" (or any place): nuclear plants and their emergency zones, military sites, lakes, dams, history nearby, nearest hospital, what flies over your house this week, sky darkness. And "anything unusual near me today?"',
     'Guido hears you faster: hands-free listening now keeps the speech model loaded (whisper-server, part of whisper-cpp) instead of restarting it every second, and his panel shows how long each step took.',
     'Ask Guido about what is on screen: "what am I looking at?", "how many ships are in the view?", "what\'s the highest plane in view?". Point at anything and ask "what\'s that?". "Follow that helicopter" keeps the camera on it with commentary (turns, climbs, circling). "What\'s leaving RDU?" shows a live departures and arrivals board. "Take me to the strongest storm" flies there with close-up radar. Ukraine air-raid alerts by region (Intel tab, needs a free alerts.in.ua token), announced by Guido.',
     'Guido is quicker: just say "Guido…" (no "hey"), he listens in 1-second pieces and answers about a second after you stop, transcribes with faster settings, chimes when he hears you, and uses fast answers by default.',
