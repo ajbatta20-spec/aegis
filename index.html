@@ -13662,7 +13662,7 @@ function guLocal7(q){
   return null;
 }
 
-GUIDO.persona = lsG('aegis.guPersona', 'guido')==='nova' ? 'nova' : 'guido'; GUIDO.name = lsG('aegis.guName', GUIDO.persona==='nova' ? 'Nova' : 'Guido');
+GUIDO.persona = lsG('aegis.guPersona', 'nova')==='guido' ? 'guido' : 'nova';   // Nova is the default guide GUIDO.name = lsG('aegis.guName', GUIDO.persona==='nova' ? 'Nova' : 'Guido');
 /* ==================== GUIDO, part 8: persona and name, saved places that really save, traffic in the view, the selected object, the open card, and better search ==================== */
 // ---------- persona and name ----------
 function guN(){ return String(GUIDO.name || (GUIDO.persona==='nova' ? 'Nova' : 'Guido')).trim() || 'Guido'; }
@@ -13816,6 +13816,9 @@ function guLocal8(q){
   return null;
 }
 
+if (GUIDO.persona==='nova' && lsG('aegis.guNovaV', '')!=='1'){ lsS('aegis.guNovaV', '1'); lsS('aegis.guPersona', 'nova'); if (!/Ava|Zoe|Samantha|Allison|Susan|Karen|Moira|Tessa/i.test(GUIDO.voice)){ lsS('aegis.guVoiceHim', GUIDO.voice); GUIDO.voice=guPickFemale(); lsS('aegis.guVoice', GUIDO.voice); GUIDO.rate=0.95; lsS('aegis.guRate', '0.95'); }
+  try { speechSynthesis.addEventListener('voiceschanged', function once(){ if (GUIDO.persona==='nova' && (GUIDO.voice==='claude:airy' || !/Ava|Zoe|Samantha|Allison|Susan|Karen|Moira|Tessa/i.test(GUIDO.voice))){ const v=guPickFemale(); if (v!=='claude:airy'){ GUIDO.voice=v; lsS('aegis.guVoice', v); try { guVoices(); } catch(e){} } } speechSynthesis.removeEventListener('voiceschanged', once); }); } catch(e){} }
+{ const sd=$('guSaid'); if (sd && /^Hello, I'm Guido\./.test(sd.textContent)) sd.textContent=sd.textContent.replace("Hello, I'm Guido.", `Hello, I'm ${guN()}.`); }
 gmUI(); guRouteUI(); guChips(); gwUI(); gflUI(); guNameUI(); try { speechSynthesis.addEventListener('voiceschanged', ()=>{ if (GUIDO.persona==='nova' && GUIDO.voice==='claude:airy' && lsG('aegis.guVoiceSet', '')!=='1'){ const v=guPickFemale(); if (v!=='claude:airy'){ GUIDO.voice=v; lsS('aegis.guVoice', v); guVoices(); } } }); } catch(e){} if (GFL.f) setTimeout(()=>gflTick(true), 8000);
 $('guCv') && $('guCv').addEventListener('click', ()=>guPoke());
 { const c=$('guChat'), ui=()=>{ if (c){ c.classList.toggle('on', GUIDO.chatty); c.textContent = GUIDO.chatty ? '◉ HEADS-UP: ON' : '○ HEADS-UP: OFF'; } }; ui(); c && (c.onclick=()=>{ GUIDO.chatty=!GUIDO.chatty; lsS('aegis.guChatty', GUIDO.chatty ? '1' : '0'); ui(); }); }
@@ -13830,6 +13833,7 @@ $('guBack') && ($('guBack').onclick=()=>{ GUIDO.on=!GUIDO.on; GUIDO.min=false; l
    group to the top of CHANGELOG the next time something ships. */
 const CHANGELOG = [
   { date:'2026-12-16', items:[
+    'Nova is now your guide by default (switch back any time: ⚙ › Persona › Guido, or say "switch to Guido").',
     'New persona: Nova (she), with her own look and a warm voice, or rename your guide to anything (Settings ⚙ › Persona / Name; the wake word follows). Saved places really save now and are pinned on the map: "save this spot as my hotel", "save the Hilton in Durham as my hotel", "my work is at…", "show my places". "Any wrecks in the view?" marks crashes and jams on screen. Your guide always knows what you have selected ("what\'s its status?", any callsign spelling like UAL-925) and can read the card you have open ("what\'s on this screen?"). Search finds anything by name: aircraft, ships, satellites, saved places, airports, map items, places.',
     'STORM COMMAND: ask Guido "storm command", "will it snow?", "what\'s the wind doing?" or "power outage risk". One panel ties together live and measured wind, lightning, radar cells and arrival times, NWS alerts, the SPC severe outlook with tornado/wind/hail odds, storm ingredients (instability and wind shear), the next 72 hours (gusts, snow, ice, rain), outage and road risk, hurricanes, storm damage reports, the emergency response on your scanner, recovery, and the NWS forecaster\'s own words. He warns you when the threat rises. Storm chaser mode follows the strongest storm and narrates it; live wind shows measured wind at every airport. Also new: "who is circling?", "then and now" (home from above since 2014), "what was that noise?" and "what happened around here this week?".',
     'When Guido identifies, finds or follows a helicopter, plane, drone, ship or satellite he shows its picture (a photo of that exact aircraft when one exists, otherwise a drawing), and puts a spinning-rotor helicopter or drone icon on the map. New: "give me the dossier on my home" (or any place): nuclear plants and their emergency zones, military sites, lakes, dams, history nearby, nearest hospital, what flies over your house this week, sky darkness. And "anything unusual near me today?"',
