@@ -107,5 +107,9 @@
  "32": {
   "test": "t32.js",
   "page": "poa.html"
+ },
+ "33": {
+  "test": "t33.js",
+  "page": "ui.html"
  }
 }

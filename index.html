@@ -6,7 +6,7 @@
 <title>AEGIS // Global Intelligence Grid</title>
 <meta name="claude:search" content="A 3D globe dashboard that tracks satellites, aircraft, ships, hazards and public webcams in real time. You spin and zoom the Earth, toggle data layers and open detail cards for anything on it. Dark green tactical-display look, like a command-center situation map.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{
   --g:#38ff8b; --g2:#1fae5e; --gd:rgba(56,255,139,.14); --cy:#3fd0ff; --am:#ffb347;
@@ -470,6 +470,98 @@ body.trk #keyBox{right:374px} @media (max-width:1180px){body.trk #keyBox{display
 #abP a{color:#7fd8ff} #abP .iwT{font-size:var(--fsC)}
 #ctxM{font-size:16px} #ctxM button{font:16px var(--mono);text-align:left;padding:7px 12px;border-radius:5px}
 </style>
+<style id="skin">
+/* ==================== PHASE 4 DESIGN LAYER: one readable typeface, five sizes, clear cards, every switch explained ====================
+   Sits on top of the older styles and only changes how things look: every id and class the app and its tests use stays as it was. */
+:root{--ui:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;--uT:22px;--uS:19px;--uB:17px;--uC:15px;--uM:13px}
+#left{--fsT:var(--uT);--fsS:var(--uS);--fsB:var(--uB);--fsC:var(--uC)}
+/* 1. inside the control panel: body text is one size and one typeface; titles, captions and big numbers are set below */
+:where(#left) :where(*):not(svg,svg *,canvas,pre,code,.mono){font-size:var(--uB)!important;font-family:var(--ui)!important;letter-spacing:.01em!important}
+:where(#left) :where(input,select,textarea,button){font-family:var(--ui)!important}
+#left .sec>.sec-t:first-child{font-family:var(--head)!important;font-size:var(--uT)!important;letter-spacing:.06em!important;line-height:1.15!important}
+#left .sec>.sec-t:first-child *{font-family:var(--ui)!important;font-size:var(--uC)!important;letter-spacing:.02em!important}
+#left .sec .sec-t:not(:first-child){font-family:var(--head)!important;font-size:var(--uS)!important;letter-spacing:.05em!important}
+#left .sec .sec-t:not(:first-child) *{font-size:var(--uC)!important}
+#left .catN,#left .catN *,#left .setCap,#left .setNote,#left small,#left small *,#left .setBack,#left .setAbout summary,#left .x,#left .x *,#left .tabIntro p{font-size:var(--uC)!important;line-height:1.45!important}
+#left .catN{color:#a9cdb8;margin:2px 0 8px}
+#left .sumG b{font-size:26px!important;font-family:var(--head)!important}
+#left #setRail button b{font-family:var(--head)!important;font-size:var(--uS)!important;letter-spacing:.05em!important}
+#left #setRail button .setN{font-size:var(--uC)!important}
+#left #setPanel .setCat>.sec-t:first-child{font-size:var(--uT)!important}
+#left>h3{font:700 var(--uT)/1.2 var(--head)!important;letter-spacing:.12em!important;padding:8px 14px!important;display:flex;align-items:center;gap:12px}
+#left>h3 *{font-family:var(--ui)!important;letter-spacing:.02em!important}
+#left>h3 small{font-size:var(--uC)!important}
+#left .sec a{color:#7fd8ff}
+/* 2. cards: more room between them, a clear title bar, and one colour per tab */
+#left .sec{margin:8px!important;border-radius:10px!important;border:1px solid rgba(157,255,196,.32)!important;background:rgba(2,16,10,.86)!important;box-shadow:0 2px 10px rgba(0,0,0,.35)}
+#left .sec>.sec-t:first-child{border-radius:10px 10px 0 0;margin:0 -14px 12px!important}
+#left .sec button{border-radius:6px}
+/* 3. switches: the knob is drawn inside the track, so the space under the name can say what the switch does */
+#left .sec .tog,#left .sec .swB{flex-wrap:wrap;align-content:center;row-gap:3px;padding:9px 12px 9px 62px!important}
+#left .sec .tog::before,#left .sec .swB::before{top:12px!important;margin-top:0!important;background:radial-gradient(circle at 11px 50%,#9cb8a7 0 7px,transparent 7.5px),#1d3327!important}
+#left .sec .tog.on::before,#left .sec .swB.on::before{background:radial-gradient(circle at 27px 50%,#ffffff 0 7px,transparent 7.5px),rgba(56,255,139,.6)!important}
+#left .sec .tog::after,#left .sec .swB::after{content:none!important}
+#left .sec .tog[data-desc]::after,#left .sec .swB[data-desc]::after{content:attr(data-desc)!important;position:static!important;flex:0 0 100%;width:auto!important;height:auto!important;margin:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;transition:none!important;font:400 var(--uM)/1.35 var(--ui)!important;letter-spacing:.01em!important;color:#8fb8a0;text-transform:none}
+#left .sec .tog.on[data-desc]::after,#left .sec .swB.on[data-desc]::after{color:#b9dcc8}
+#left .tg{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))!important;gap:8px!important}
+/* 4. ESSENTIALS / EVERYTHING: the less-used tools of a tab fold away until asked for */
+body.vBasic #left .sec.xp:not(.xpShow){display:none!important}
+#left .tabIntro{display:none;flex:0 0 calc(100% - 16px);margin:8px 8px 2px;padding:10px 14px;border-radius:10px;border:1px solid rgba(157,255,196,.25);background:rgba(2,16,10,.9);align-items:center;gap:10px 16px;flex-wrap:wrap;column-span:all;break-inside:avoid}
+#left .tabIntro b{font:700 var(--uT)/1.1 var(--head)!important;letter-spacing:.08em!important;color:var(--st,#9dffc4)}
+#left .tabIntro p{flex:1 1 300px;margin:0;color:#b9d9c6;text-transform:none}
+#left .tabIntro .vSeg{display:flex;border:1px solid rgba(157,255,196,.4);border-radius:8px;overflow:hidden}
+#left .tabIntro .vSeg button{border:0!important;border-radius:0!important;padding:7px 14px!important;background:transparent;color:#b4dcc4;font-size:var(--uC)!important;cursor:pointer}
+#left .tabIntro .vSeg button.on{background:rgba(56,255,139,.2);color:#fff;font-weight:600}
+#left .tabIntro .xpN{flex:0 0 100%;color:#ffd27a;text-transform:none}
+#left .tabIntro .xpN:empty{display:none}
+#left .tabIntro .xpN button{margin-left:8px;padding:3px 10px!important;border:1px solid rgba(255,210,122,.6)!important;background:rgba(255,179,71,.1);color:#ffe2a8;cursor:pointer}
+#left .tabIntro.on{display:flex}
+#left .sec.xp>.sec-t:first-child::after{content:'MORE';font:600 11px/1 var(--ui);letter-spacing:.08em;color:#ffd27a;border:1px solid rgba(255,210,122,.55);border-radius:4px;padding:3px 6px;margin-left:auto}
+/* 5. menu bar and top bar: one size, a narrower bold face so every tab fits on one line */
+#menu .mnB{font-family:var(--head)!important;font-weight:700!important;letter-spacing:.05em!important;font-size:clamp(16px,1.12vw,26px)!important}
+#menu .mnB .mnC,#menu .mnB .mnC *{font-family:var(--ui)!important;font-size:.8em!important}
+#menu .mdd,#menu .mdd *{font-family:var(--ui)!important;letter-spacing:.02em!important}
+#menu .mdd .mh{font-family:var(--head)!important;font-size:var(--uS)!important}
+#menu .mdd>div:not(.mh):not(.mddHd){font-size:var(--uB)!important}
+#topbar .brand{font-size:clamp(18px,1.35vw,30px)!important;letter-spacing:.12em!important}
+#topbar .brand small{font-family:var(--ui)!important;font-size:var(--uC)!important;letter-spacing:.03em!important}
+#topbar button,#topbar .btn{font-family:var(--ui)!important;font-size:var(--uC)!important;letter-spacing:.03em!important}
+/* 6. Nova: readable text and buttons */
+#guido{width:min(500px,calc(100vw - 24px))!important}
+#guBody,#guBody *{font-family:var(--ui)!important;letter-spacing:.01em!important}
+#guBody{font-size:16px!important;line-height:1.45!important;padding:8px 10px!important;border-radius:10px!important}
+#guBody :is(.guNote,.guL,#guState,#guWakeSt,.guMi,.guDoss,.guBoard,.guCam,#guFlt,summary,small){font-size:var(--uM)!important}
+#guHd b{font:700 19px var(--head)!important;letter-spacing:.1em!important}
+#guBody button,#guChips button{font-size:var(--uM)!important;padding:4px 9px!important}
+#guBody input,#guBody select{font-size:15px!important;padding:5px 7px!important}
+/* 7. the bottom edge: the keyboard hint becomes a button, the map key and status lines use readable sizes */
+#hint{display:none!important}
+#keysBtn{position:fixed;right:12px;bottom:6px;z-index:6;font:600 var(--uM)/1 var(--ui);letter-spacing:.04em;color:#9dffc4;background:rgba(2,14,9,.9);border:1px solid rgba(157,255,196,.45);border-radius:6px;padding:5px 9px;cursor:pointer}
+#keysPop{position:fixed;right:12px;bottom:36px;z-index:20;width:min(440px,92vw);padding:12px 14px;background:rgb(2,14,9);border:1px solid rgba(157,255,196,.5);border-radius:10px;box-shadow:0 8px 30px rgba(0,0,0,.6);font:var(--uC)/1.5 var(--ui);color:#d8f5e2}
+#keysPop[hidden]{display:none} #keysPop b{display:block;font:700 var(--uS) var(--head);letter-spacing:.08em;color:#9dffc4;margin-bottom:6px} #keysPop kbd{display:inline-block;min-width:26px;text-align:center;font:600 13px var(--ui);padding:2px 6px;margin-right:8px;border:1px solid rgba(157,255,196,.5);border-radius:4px;background:rgba(56,255,139,.08)} #keysPop div{padding:2px 0}
+body.chase #keysBtn,body.cine #keysBtn,body.ops #keysBtn{display:none}
+#keyBox{bottom:36px!important;border-radius:10px!important} #keyBox,#keyBox *{font-family:var(--ui)!important;letter-spacing:.02em!important}
+#keyBox #legend,#keyBox #shipLegend,#keyBox #intelLegend,#keyBox #wxLbl{font-size:var(--uC)!important} #keyBox .kL,#keyHd span{font-family:var(--head)!important;font-size:var(--uC)!important;letter-spacing:.1em!important}
+#imgCredit{font-family:var(--ui)!important;font-size:12px!important;letter-spacing:.02em!important}
+#topbar .stats{font:500 var(--uC)/1 var(--ui)!important;letter-spacing:.06em!important;align-items:center;gap:8px!important}
+#topbar .stats b{font:600 var(--uS)/1 var(--ui)!important;margin-right:8px}
+#topbar #iwBar{font:600 var(--uC)/1.2 var(--ui)!important;letter-spacing:.03em!important;border-radius:6px;padding:7px 10px}
+#topbar .clock span{font-family:var(--ui)!important;font-size:var(--uC)!important} #topbar .clock small{font-family:var(--ui)!important;font-size:12px!important}
+/* the status lines sit in one column under Nova, clear of the TOUR / ORBIT buttons in the middle */
+#ltLbl,#elevLbl{left:12px!important;max-width:min(500px,calc(50vw - 200px));overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:500 12px/1.3 var(--ui)!important;letter-spacing:.02em!important;border-radius:4px}
+#ltLbl{bottom:28px!important} #elevLbl{bottom:6px!important}
+#replay button{font:600 var(--uM)/1 var(--ui)!important;letter-spacing:.03em!important;padding:6px 10px!important;border-radius:6px}
+/* while the control panel is open, Nova keeps to her talk row so she covers less of it */
+body:has(#left:not(.lpClosed):not(.lpMin)) #guChips{display:none!important}
+/* 8. WHAT'S NEW: one card per date, newest first and marked */
+#clPanel{width:min(680px,90vw)!important}
+#clPanel h3{font:700 var(--uT)/1.2 var(--head)!important;letter-spacing:.1em!important}
+#clPanel #clX{font:600 var(--uM)/1 var(--ui)!important;letter-spacing:.04em!important;padding:6px 11px!important;border-radius:6px}
+#clOut{font-family:var(--ui)} .clCard{border:1px solid rgba(157,255,196,.28);border-radius:10px;background:rgba(2,16,10,.86);margin-bottom:12px;overflow:hidden}
+.clCard>h4{display:flex;align-items:center;gap:10px;margin:0;padding:9px 14px;font:700 var(--uS)/1.2 var(--head);letter-spacing:.08em;color:#f2fff7;background:linear-gradient(90deg,rgba(223,174,107,.2),transparent);border-left:6px solid #dfae6b}
+.clCard>h4 small{font:400 var(--uM) var(--ui);color:#a9cdb8;letter-spacing:.02em} .clCard>h4 em{font:600 11px var(--ui);font-style:normal;letter-spacing:.08em;color:#1b1206;background:#ffd27a;border-radius:4px;padding:3px 6px}
+.clCard ul{margin:0;padding:8px 14px 10px 32px} .clCard li{font:var(--uC)/1.5 var(--ui);color:#d8f5e2;padding:3px 0}
+</style>
 <script>
 /* ==================== before anything else loads ====================
    1. AEGIS runs only on the owner's Mac (their choice): any other computer or phone gets a lock screen.
@@ -609,11 +701,11 @@ body.trk #keyBox{right:374px} @media (max-width:1180px){body.trk #keyBox{display
       <div class="tog on" data-i="los">LINE OF SIGHT</div><div class="tog" data-i="shadow">EARTH SHADOW</div>
       <div class="tog" data-i="terrain">3D TERRAIN</div><div class="tog on" data-i="today">NASA TODAY</div>
       <div class="tog" data-i="choke">CHOKEPOINTS</div><div class="tog" data-i="loiter">LOITERING</div>
-      <div class="tog on" data-i="spoof">AIS SPOOFING</div><div class="tog" data-i="tc">CYCLONES</div><div class="tog" data-i="jet" title="The jet stream: winds at 250 hPa (about 34,000 ft) as moving particles, coloured by speed">JET STREAM</div><div class="tog on" data-i="ocur" title="Ocean surface currents as moving particles, coloured by speed. Zoom in for detail">OCEAN CURRENTS</div><div class="tog on" data-i="shoot" title="Breaking active-shooter reports from the news, checked across outlets and pinned at the city named in the headline">ACTIVE SHOOTER</div>
+      <div class="tog on" data-i="spoof">AIS SPOOFING</div><div class="tog on" data-i="sanc" title="Ships on sanctions and port-detention lists (OpenSanctions maritime list, free for personal use), ringed in red on the globe">SANCTIONED SHIPS</div><div class="tog" data-i="tc">CYCLONES</div><div class="tog" data-i="jet" title="The jet stream: winds at 250 hPa (about 34,000 ft) as moving particles, coloured by speed">JET STREAM</div><div class="tog on" data-i="ocur" title="Ocean surface currents as moving particles, coloured by speed. Zoom in for detail">OCEAN CURRENTS</div><div class="tog on" data-i="shoot" title="Breaking active-shooter reports from the news, checked across outlets and pinned at the city named in the headline">ACTIVE SHOOTER</div>
       <div class="tog on" data-i="wx">US WARNINGS</div><div class="tog on" data-i="tfr">FAA TFR AIRSPACE</div>
       <div class="tog on" data-i="lightning" title="Lightning strikes worldwide as they happen (Blitzortung.org volunteer network). With AUDIO on, thunder rolls in for strikes near home">LIGHTNING</div><div class="tog" data-i="fires" title="Fire hotspots seen by NASA's NOAA-20 satellite in the last 24 h (FIRMS). Turn on NASA TODAY to see the smoke">WILDFIRES</div>
       <div class="tog on" data-i="sw" title="The Sun right now (NOAA GOES picture), solar flares and space-weather alerts. Click the sun box at the bottom left">SPACE WEATHER</div><div class="tog" data-i="ash" title="Volcanic ash clouds that aircraft must avoid (aviation SIGMETs)">VOLCANIC ASH</div>
-      <div class="tog" data-i="flood" title="US river gauges at or above flood stage (NOAA)">US RIVER FLOODS</div><div class="tog" data-i="tsu" title="Tsunami warnings, watches and bulletins (NOAA tsunami.gov)">TSUNAMI</div>
+      <div class="tog" data-i="flood" title="US river gauges at or above flood stage (NOAA), and NWS flood watches, warnings and advisories on the map">US FLOODS (RIVERS + NWS FLOOD ALERTS)</div><div class="tog" data-i="tsu" title="Tsunami warnings, watches and bulletins (NOAA tsunami.gov)">TSUNAMI</div>
       <div class="tog" data-i="aq" title="Air quality index on a grid around the view (model estimate, Open-Meteo / Copernicus)">AIR QUALITY</div><div class="tog on" data-i="cams" title="Public webcams near the view (Windy.com, needs a free key below)">WEBCAMS</div>
       <div class="tog on" data-i="news" title="Defence and conflict headlines from the last day (Google News), pinned at the first place each headline names">CONFLICT NEWS</div>
       <div class="tog on" data-i="cells" title="Thunderstorm cells tracked by every NWS radar: hail size, rotation, tornado signatures and where each is heading in the next hour, with a time to your home">STORM CELLS</div>
@@ -2221,7 +2313,7 @@ const state = {
   layers:{ sat:1, air:1, sea:1, orbits:0, corridors:0, lanes:0, grid:1, clouds:0, imagery:1, labels:1, streets:0, roads:0, feedonly:0, atconly:1, wxradar:1, depth:0, relief:1, blackout:0 },
   threat:[1,1,1,1], crt:false, radar:true, rotate:true, audio:true,
   alerts:0, sweep:0, palette:0, zoom:2, lastSim:0, cam:0, tilt:false, replayOn:false,
-  intel:{ rcam:1, uf:1, cover:0, events:1, launches:1, conj:1, anom:0, aurora:1, jam:1, los:1, shadow:0, terrain:0, today:1, choke:0, loiter:0, spoof:1, tc:0, wx:1, tfr:1, lightning:1, fires:0, sw:1, ash:0, flood:0, tsu:0, aq:0, cams:1, news:1, cells:1, road:0, crime:1, jet:0, ocur:1, shoot:1 },
+  intel:{ sanc:1, rcam:1, uf:1, cover:0, events:1, launches:1, conj:1, anom:0, aurora:1, jam:1, los:1, shadow:0, terrain:0, today:1, choke:0, loiter:0, spoof:1, tc:0, wx:1, tfr:1, lightning:1, fires:0, sw:1, ash:0, flood:0, tsu:0, aq:0, cams:1, news:1, cells:1, road:0, crime:1, jet:0, ocur:1, shoot:1 },
   flags:true, paths:true, declutter:true,
   perf:(()=>{ try { return localStorage.getItem('aegis.perf')==='1'; } catch(e){ return false; } })(),
   cats:(()=>{ const d=()=>({mil:1,gov:1,civ:1,pax:1,com:1}); let c=null; try { c=JSON.parse(localStorage.getItem('aegis.cats')); } catch(e){}
@@ -3590,18 +3682,18 @@ $('tWatch').onclick = ()=>{
 };
 function checkWatch(){
   for (const [k,w] of watch){
-    const o=findKey(k), present=!!o;
+    const o=findKey(k), present=!!o || (w.kind==='sea' && w.ow && Date.now()-w.ow.seen < 30*60e3);
     const quiet = state.replayOn || Date.now()<intel.quietUntil;
     if (!present && w.present && w.kind==='air' && !w.mil){   // civil aircraft are only fetched within 250 nm of the view
       const f=viewFocus('air'); if (!f || gcKm(f[0],f[1],w.lat,w.lon)>420) w.silent=true; }
     if (w.present!==undefined && !quiet && !(w.silent && (present || w.kind==='air'))){
-      if (present && !w.present) queueAlert(()=>showAlert(o, 'WATCHED TRACK REACQUIRED', `${o.kind==='air'?'aircraft':o.kind==='sea'?'vessel':'object'} back in the feed`));
+      if (present && !w.present && o) queueAlert(()=>showAlert(o, 'WATCHED TRACK REACQUIRED', `${o.kind==='air'?'aircraft':o.kind==='sea'?'vessel':'object'} back in the feed`));
       else if (!present && w.present) queueAlert(()=>intelToast('#ffd84a','★','WATCHED TRACK LOST', `${w.name} left the feed${w.kind==='sea'?' (AIS went silent or out of receiver range)':w.kind==='air'?' (landed, left the coverage area or transponder off)':''}`, w.lat, w.lon));
-      else if (present && o.kind==='sea' && w.nav && o.nav && o.nav!==w.nav) queueAlert(()=>showAlert(o, 'WATCHED VESSEL STATUS CHANGE', `${w.nav} → ${o.nav}`));
-      else if (present && o.kind==='air' && w.sq && o.squawk && o.squawk!==w.sq) queueAlert(()=>showAlert(o, 'WATCHED AIRCRAFT SQUAWK CHANGE', `${w.sq} → ${o.squawk}`));
+      else if (present && o && o.kind==='sea' && w.nav && o.nav && o.nav!==w.nav) queueAlert(()=>showAlert(o, /MOORED/.test(o.nav) ? 'WATCHED SHIP ARRIVED (MOORED)' : /ANCHOR/.test(o.nav) ? 'WATCHED SHIP AT ANCHOR' : 'WATCHED VESSEL STATUS CHANGE', `${w.nav} → ${o.nav} · ${regionOf(o.lat,o.lon)||'AT SEA'}${o.dest ? ' · DESTINATION '+o.dest : ''}`));
+      else if (present && o && o.kind==='air' && w.sq && o.squawk && o.squawk!==w.sq) queueAlert(()=>showAlert(o, 'WATCHED AIRCRAFT SQUAWK CHANGE', `${w.sq} → ${o.squawk}`));
     }
     if (present) w.silent=false;
-    w.present=present; if (o){ w.lat=o.lat; w.lon=o.lon; w.nav=o.nav; w.sq=o.squawk; w.name=o.name; w.mil=o.mil; }
+    w.present=present; if (!o && w.ow){ w.lat=w.ow.lat; w.lon=w.ow.lon; } if (o){ w.lat=o.lat; w.lon=o.lon; w.nav=o.nav; w.sq=o.squawk; w.name=o.name; w.mil=o.mil; }
   }
   renderWatch();
 }
@@ -3767,6 +3859,7 @@ function drawIntel(now){
     if (state.intel.choke) sd('chokepoints', ()=>drawChokes(M));
     if (state.intel.loiter) sd('loitering', ()=>drawLoiter(M));
     if (state.intel.spoof) sd('GPS spoofing', ()=>drawSpoof(M));
+    if (state.intel.sanc) sd('sanctioned ships', ()=>drawSanc());
   }
   sd('extra layers', ()=>drawExtra(M, now));
   sd('pass target', ()=>drawPassTarget()); sd('home', ()=>drawHome());
@@ -4515,7 +4608,8 @@ async function pollUS(){
 }
 function drawUS(M){
   const close = camera.position.length()-1 < 0.9;
-  if (state.intel.wx) for (const a of intel.wx){ const col=wxCol(a.event);
+  if (state.intel.wx) for (const a of intel.wx){ if (!state.intel.flood && /FLOOD/.test(a.event)) continue;   // the FLOODS switch covers NWS flood alerts too
+    const col=wxCol(a.event);
     for (const s of a.shapes) fillRing(s, col+'22', col+'cc');
     const q=scr(a.lat,a.lon,1.0009); if (!q) continue; if (close || /TORNADO/.test(a.event)){ octx.fillStyle=col; octx.fillText('⚠ '+a.event.replace(' WARNING',''), q[0]+4, q[1]); }
     M.push(Object.assign(wxMarker(a), { x:q[0], y:q[1] })); }
@@ -4671,6 +4765,7 @@ function cardSix(m, row, L2){
     if (nxt.length) row('FORECAST', nxt.slice(0,5).map(p=>`${esc(p.label.replace(' UTC','Z'))} ${fmtLat(p.lat)} ${fmtLon(p.lon)}`).join(' → '), 1);
     const LF=it.lf||[];
     row('LANDFALL FORECAST', nxt.length ? (LF.length ? LF.map(L=>`<b style="color:#ff8a96">~${utcTxt(L.t)}</b> (IN ${Math.max(0, Math.round((L.t-Date.now())/3600e3))} H) · ${esc(L.country)}${L.near ? ' · NEAR '+esc(L.near)+(L.nearD!=null ? ' ('+uDist(L.nearD)+')' : '') : ''}${L.w ? ' · ~'+Math.round(L.w)+' KM/H ('+tcCatLab(L.w)+')' : ''}`).join('<br>') : 'NONE ON THE FORECAST TRACK: IT STAYS OVER WATER (OR THE FORECAST ENDS FIRST)') : (it.geomErr ? 'NO FORECAST TRACK: '+esc(it.geomErr) : 'NO FORECAST TRACK IN THE FEED RIGHT NOW'), 1);
+    { const S=(intel.tcShips||{})[it.id]; if (S) row('SHIPS IN ITS PATH', S.n ? `<b style="color:#ff8a96">${S.n}</b> TRACKED SHIP${S.n>1?'S':''} INSIDE OR HEADING INTO THE WIND FIELD IN THE NEXT 72 H${S.now ? ` (${S.now} IN IT NOW)` : ''}: ${esc(S.names.join(', '))}` : 'NONE OF THE TRACKED SHIPS ARE IN OR HEADING INTO IT', 1); }
     if (it.home) row('CLOSEST TO HOME', `${uDist(it.home.d)} · ABOUT ${utcTxt(it.home.t)}${it.home.d<400 ? ' · <b style="color:#ff2b4e">CLOSE: FOLLOW OFFICIAL ADVICE</b>' : ''}`, 1);
     row('HOW', 'LANDFALL IS WORKED OUT BY AEGIS WHERE THE FORECAST TRACK FIRST CROSSES A COASTLINE (CHECKED EVERY ~12 KM). THE CENTRE CAN COME ASHORE ANYWHERE IN THE CONE, AND DAMAGING WINDS AND SURGE REACH FAR BEYOND IT.', 1);
     row('OFFICIAL', `<a href="https://www.nhc.noaa.gov/" target="_blank" rel="noopener noreferrer">NATIONAL HURRICANE CENTER ↗</a> · <a href="https://www.metoc.navy.mil/jtwc/jtwc.html" target="_blank" rel="noopener noreferrer">JTWC (PACIFIC / INDIAN OCEAN) ↗</a>${safeUrl(it.url) ? ` · <a href="${esc(it.url)}" target="_blank" rel="noopener noreferrer">GDACS REPORT ↗</a>` : ''}`, 1);
@@ -5787,6 +5882,8 @@ function shipVoyage(o){   // worked out here from what the ship itself broadcast
   if (m){ const now=new Date(); let t=Date.UTC(now.getUTCFullYear(), +m[1]-1, +m[2], +m[3], +m[4]); if (t < Date.now()-200*86400e3) t=Date.UTC(now.getUTCFullYear()+1, +m[1]-1, +m[2], +m[3], +m[4]);
     const h=(t-Date.now())/3600e3; rows.push(infoRow('ETA', h>0 ? `IN ${h<48 ? h.toFixed(1)+' H' : (h/24).toFixed(1)+' DAYS'} · AS ENTERED BY THE CREW` : `${(-h<48 ? (-h).toFixed(1)+' H' : (-h/24).toFixed(1)+' DAYS')} AGO · NOT UPDATED BY THE CREW`)); }
   if (o.dr && o.len) rows.push(infoRow('LOADING', o.dr >= o.len*0.055 ? 'DEEP IN THE WATER: PROBABLY LADEN' : o.dr <= o.len*0.035 ? 'HIGH IN THE WATER: PROBABLY IN BALLAST (EMPTY)' : 'PART LOADED (ROUGH GUESS FROM DRAUGHT)'));
+  const sr=stormRisk(o); if (sr) rows.push(infoRow('STORM', `<b style="color:#ff6b6b">${sr.now ? 'INSIDE THE WIND FIELD OF '+esc(sr.e.name)+' NOW' : 'ON ITS COURSE IT PASSES '+uDist(sr.d)+' FROM '+esc(sr.e.name)+' IN ABOUT '+sr.h+' H'}</b> · ${Math.round(sr.e.wind||0)} KM/H STORM · ASSUMES IT HOLDS ${Math.round(o.cog||0)}° AT ${uSpdKt(o.kn||0)}`));
+  else if (intel.tc && intel.tc.length) rows.push(infoRow('STORM', `NONE NEAR ITS COURSE FOR THE NEXT 72 H (${intel.tc.length} ACTIVE CYCLONE${intel.tc.length>1?'S':''} CHECKED)`));
   return rows.length ? `<div class="iwH" style="margin:4px 0 2px">VOYAGE (FROM ITS OWN AIS)</div>${rows.join('')}` : '';
 }
 var infoFor = null;
@@ -5828,9 +5925,9 @@ async function showInfo(o){
     const mm=encodeURIComponent(o.mmsi), L=(u,t)=>`<a href="${u}" target="_blank" rel="noopener noreferrer">${t} ↗</a>`;
     const links=`<div>${L('https://www.marinetraffic.com/en/ais/details/ships/mmsi:'+mm, 'MARINETRAFFIC')} · ${L('https://www.vesselfinder.com/vessels/details/'+(o.imo ? encodeURIComponent(o.imo) : mm), 'VESSELFINDER')} · ${L('https://www.myshiptracking.com/vessels/mmsi-'+mm, 'MYSHIPTRACKING')} · ${L('https://www.opensanctions.org/search/?q='+encodeURIComponent(o.imo ? 'IMO'+o.imo : (o.name||o.mmsi)), 'SANCTIONS CHECK')}</div>`;
     const voy=shipVoyage(o);
-    put(voy + links + (DESK ? '<div style="color:#4f8a68">LOOKING UP THIS VESSEL…</div>' : ''));
+    put(sancHTML(o) + voy + links + (DESK ? '<div style="color:#4f8a68">LOOKING UP THIS VESSEL…</div>' : ''));
     if (!DESK) return;
-    const [ow, tr, wd] = await Promise.all([owVessel(o.mmsi).catch(()=>null), owTrack(o.mmsi).catch(()=>null), wdShip(o.imo, o.mmsi).catch(()=>null)]);
+    const [ow, tr, wd, sea] = await Promise.all([owVessel(o.mmsi).catch(()=>null), owTrack(o.mmsi).catch(()=>null), wdShip(o.imo, o.mmsi).catch(()=>null), seaState(o.lat, o.lon).catch(()=>null)]);
     if (infoFor!==o) return;
     let h='', pic=null;
     if (wd){ pic = wd.img ? await img(safeUrl(wd.img)) : null; if (infoFor!==o) return;
@@ -5861,7 +5958,7 @@ async function showInfo(o){
       if (w){ const u=await img(safeUrl(w.img)); if (infoFor!==o) return;
         h = (u ? `<img src="${esc(u)}" alt="">` : '') + `<div style="white-space:normal">${esc(cut(w.text, 260))}</div><div style="color:#4f8a68">${safeUrl(w.url) ? `<a href="${esc(w.url)}" target="_blank" rel="noopener noreferrer">WIKIPEDIA: ${esc(w.title)} ↗</a> · ` : ''}BEST MATCH BY NAME: CHECK IT IS THIS SHIP</div>` + h; } }
     if (!h) h = '<div style="color:#4f8a68;white-space:normal">NO REGISTRY RECORD OR PHOTO FOUND FOR THIS VESSEL. THE SITES ABOVE MAY HAVE MORE.</div>';
-    put(h + voy + links);
+    put(sancHTML(o) + seaHTML(sea) + h + shipVoyage(o) + links);
   }
 }
 
@@ -8307,7 +8404,7 @@ function adFeeds(){
   return R;
 }
 /* ---- link and feed check: asks every outside address AEGIS uses or links to, from this computer ---- */
-const LINK_LIST = ["https://acleddata.com", "https://services3.arcgis.com/oX5r75R7mapdoI2F/ArcGIS/rest/services/Outages/FeatureServer", "https://outagemap.duke-energy.com/", "https://api.alerts.in.ua", "https://router.project-osrm.org", "https://api.tomtom.com", "https://acleddata.com/dashboard/", "https://api.adsb.lol", "https://api.adsb.lol/v2/mil", "https://api.adsb.lol/v2/sqk/7500", "https://api.rainviewer.com/public/weather-maps.json", "https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations.json?type=waterlevels", "https://api.water.noaa.gov/nwps/v1/gauges", "https://api.weather.gov/alerts/active?status=actual&severity=Extreme,Severe", "https://api.windy.com/keys", "https://avherald.com/", "https://aviationweather.gov/api/data/isigmet?format=json&hazard=va", "https://cdn.jsdelivr.net/npm/satellite.js@7.2.0/+esm", "https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-50m.json", "https://celestrak.org/SOCRATES/sort-minRange.csv", "https://celestrak.org/satcat/records.php?GROUP=active&FORMAT=json", "https://communitycrimemap.com/", "https://corquaid.github.io/international-space-station-APIs/JSON/people-in-space.json", "https://data-ral.opendata.arcgis.com/", "https://data.charlottenc.gov/", "https://discordstatus.com", "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_week.geojson", "https://eonet.gsfc.nasa.gov/api/v3/events?status=open&days=30", "https://faa.maps.arcgis.com/apps/webappviewer/index.html?id=9c2e4406710048e19806ebf6a06754ad", "https://faadronezone-access.faa.gov/", "https://firms.modaps.eosdis.nasa.gov/data/active_fire/noaa-20-viirs-c2/csv/J1_VIIRS_C2_Global_24h.csv", "https://firms.modaps.eosdis.nasa.gov/map/#d:24hrs;@", "https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@500;700&display=swap", "https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi", "https://gis.charlottenc.gov/arcgis/rest/services/CMPD/CMPDIncidents/MapServer/0", "https://github.com/DSheirer/sdrtrunk/releases", "https://github.com/TrunkRecorder/trunk-recorder", "https://ioda.inetintel.cc.gatech.edu/", "https://ipapi.co/json/", "https://isc.sans.edu/rssfeed_full.xml", "https://liveuamap.com", "https://liveuamap.com/", "https://livewar3d.com", "https://ll.thespacedevs.com/2.3.0/launches/upcoming/?limit=25&mode=detailed&format=json", "https://map.ocearch.org/api/v1/maps/3413/pois.geojson/?h=20", "https://meri.digitraffic.fi/api/ais/v1/locations", "https://meri.digitraffic.fi/api/ais/v1/vessels", "https://mesonet.agron.iastate.edu/geojson/nexrad_attr.geojson", "https://nasstatus.faa.gov/", "https://nasstatus.faa.gov/api/airport-status-information", "https://notams.aim.faa.gov/notamSearch/nsapp.html#/", "https://ntfy.sh/", "https://opendata.adsb.fi/api", "https://openmhz.com/systems", "https://opensky-network.org/api/states/all?extended=1", "https://openwaters.io/ais/token/", "https://plus.nasa.gov/", "https://portwatch.imf.org/", "https://radar.cloudflare.com/", "https://rammb-slider.cira.colostate.edu/?sat=himawari", "https://router.project-osrm.org", "https://scannerradio.app/", "https://services.arcgis.com/v400IkDOw1ad7Yad/arcgis/rest/services/Raleigh_Police_Incidents_Last_90_Days/FeatureServer/0", "https://services.swpc.noaa.gov/images/animations/suvi/primary/304/latest.png", "https://services.swpc.noaa.gov/json/goes/primary/xray-flares-latest.json", "https://services.swpc.noaa.gov/json/ovation_aurora_latest.json", "https://services.swpc.noaa.gov/json/planetary_k_index_1m.json", "https://services.swpc.noaa.gov/products/alerts.json", "https://services9.arcgis.com/weJ1QsnbMYJlCHdG/arcgis/rest/services/Daily_Chokepoints_Data/FeatureServer/0/query", "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/sf/schedule", "https://skyforcenow.com", "https://status.atlassian.com", "https://status.openai.com", "https://status.twilio.com", "https://status.zoom.us", "https://tfr.faa.gov/", "https://tfr.faa.gov/geoserver/TFR/ows?service=WFS&version=1.1.0&request=GetFeature&typeName=TFR:V_TFR_LOC&maxFeatures=2000&outputFormat=application/json&srsname=EPSG:4326", "https://tfr.faa.gov/tfrapi/getTfrList", "https://threejs.org/examples/textures/planets/earth_atmos_2048.jpg", "https://threejs.org/examples/textures/planets/earth_clouds_1024.png", "https://threejs.org/examples/textures/planets/earth_lights_2048.png", "https://threejs.org/examples/textures/planets/earth_specular_2048.jpg", "https://threejs.org/examples/textures/planets/moon_1024.jpg", "https://travel.state.gov/content/travel/en/traveladvisories/traveladvisories.html", "https://unpkg.com/three-globe@2.31.0/example/img/earth-blue-marble.jpg", "https://unpkg.com/three-globe@2.31.0/example/img/earth-night.jpg", "https://unpkg.com/three-globe@2.31.0/example/img/earth-water.png", "https://unpkg.com/world-atlas@2.0.2/countries-110m.json", "https://unpkg.com/world-atlas@2.0.2/countries-50m.json", "https://web.pulsepoint.org/", "https://worldview.earthdata.nasa.gov/", "https://www.cloudflarestatus.com", "https://www.crimemapping.com/", "https://www.defconlevel.com", "https://www.drivenc.gov/developers/doc", "https://www.faa.gov/uas/getting_started/b4ufly", "https://www.faa.gov/uas/getting_started/laanc", "https://www.flightradar24.com/", "https://www.gdacs.org/", "https://www.gdacs.org/gdacsapi/api/events/geteventlist/EVENTS4APP", "https://www.githubstatus.com", "https://www.liveatc.net/", "https://www.mapotic.com/api/v1/maps/3413/pois.geojson/?h=20", "https://www.metoc.navy.mil/jtwc/jtwc.html", "https://www.ncdot.gov/divisions/aviation/uas/", "https://www.ndbc.noaa.gov/data/latest_obs/latest_obs.txt", "https://www.nhc.noaa.gov/", "https://www.radioreference.com/db/browse/stid/37", "https://www.readync.gov/", "https://www.redditstatus.com", "https://www.star.nesdis.noaa.gov/GOES/fulldisk.php?sat=G18", "https://www.star.nesdis.noaa.gov/GOES/fulldisk.php?sat=G19", "https://www.tsunami.gov/events/xml/PAAQAtom.xml", "https://www.tsunami.gov/events/xml/PHEBAtom.xml", "https://www.twilio.com/", "https://www.youtube.com/@sen/streams", "https://zadig.akeo.ie/"];
+const LINK_LIST = ["https://acleddata.com", "https://services3.arcgis.com/oX5r75R7mapdoI2F/ArcGIS/rest/services/Outages/FeatureServer", "https://outagemap.duke-energy.com/", "https://api.alerts.in.ua", "https://router.project-osrm.org", "https://api.tomtom.com", "https://acleddata.com/dashboard/", "https://api.adsb.lol", "https://api.adsb.lol/v2/mil", "https://api.adsb.lol/v2/sqk/7500", "https://api.rainviewer.com/public/weather-maps.json", "https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations.json?type=waterlevels", "https://api.water.noaa.gov/nwps/v1/gauges", "https://api.weather.gov/alerts/active?status=actual&severity=Extreme,Severe", "https://api.windy.com/keys", "https://avherald.com/", "https://aviationweather.gov/api/data/isigmet?format=json&hazard=va", "https://cdn.jsdelivr.net/npm/satellite.js@7.2.0/+esm", "https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-50m.json", "https://celestrak.org/SOCRATES/sort-minRange.csv", "https://celestrak.org/satcat/records.php?GROUP=active&FORMAT=json", "https://communitycrimemap.com/", "https://corquaid.github.io/international-space-station-APIs/JSON/people-in-space.json", "https://data-ral.opendata.arcgis.com/", "https://data.charlottenc.gov/", "https://discordstatus.com", "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_week.geojson", "https://eonet.gsfc.nasa.gov/api/v3/events?status=open&days=30", "https://faa.maps.arcgis.com/apps/webappviewer/index.html?id=9c2e4406710048e19806ebf6a06754ad", "https://faadronezone-access.faa.gov/", "https://firms.modaps.eosdis.nasa.gov/data/active_fire/noaa-20-viirs-c2/csv/J1_VIIRS_C2_Global_24h.csv", "https://firms.modaps.eosdis.nasa.gov/map/#d:24hrs;@", "https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@500;700&family=Inter:wght@400;500;600&display=swap", "https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi", "https://gis.charlottenc.gov/arcgis/rest/services/CMPD/CMPDIncidents/MapServer/0", "https://github.com/DSheirer/sdrtrunk/releases", "https://github.com/TrunkRecorder/trunk-recorder", "https://ioda.inetintel.cc.gatech.edu/", "https://ipapi.co/json/", "https://isc.sans.edu/rssfeed_full.xml", "https://liveuamap.com", "https://liveuamap.com/", "https://livewar3d.com", "https://ll.thespacedevs.com/2.3.0/launches/upcoming/?limit=25&mode=detailed&format=json", "https://map.ocearch.org/api/v1/maps/3413/pois.geojson/?h=20", "https://meri.digitraffic.fi/api/ais/v1/locations", "https://meri.digitraffic.fi/api/ais/v1/vessels", "https://mesonet.agron.iastate.edu/geojson/nexrad_attr.geojson", "https://nasstatus.faa.gov/", "https://nasstatus.faa.gov/api/airport-status-information", "https://notams.aim.faa.gov/notamSearch/nsapp.html#/", "https://ntfy.sh/", "https://opendata.adsb.fi/api", "https://openmhz.com/systems", "https://opensky-network.org/api/states/all?extended=1", "https://openwaters.io/ais/token/", "https://plus.nasa.gov/", "https://portwatch.imf.org/", "https://radar.cloudflare.com/", "https://rammb-slider.cira.colostate.edu/?sat=himawari", "https://router.project-osrm.org", "https://scannerradio.app/", "https://services.arcgis.com/v400IkDOw1ad7Yad/arcgis/rest/services/Raleigh_Police_Incidents_Last_90_Days/FeatureServer/0", "https://services.swpc.noaa.gov/images/animations/suvi/primary/304/latest.png", "https://services.swpc.noaa.gov/json/goes/primary/xray-flares-latest.json", "https://services.swpc.noaa.gov/json/ovation_aurora_latest.json", "https://services.swpc.noaa.gov/json/planetary_k_index_1m.json", "https://services.swpc.noaa.gov/products/alerts.json", "https://services9.arcgis.com/weJ1QsnbMYJlCHdG/arcgis/rest/services/Daily_Chokepoints_Data/FeatureServer/0/query", "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/sf/schedule", "https://skyforcenow.com", "https://status.atlassian.com", "https://status.openai.com", "https://status.twilio.com", "https://status.zoom.us", "https://tfr.faa.gov/", "https://tfr.faa.gov/geoserver/TFR/ows?service=WFS&version=1.1.0&request=GetFeature&typeName=TFR:V_TFR_LOC&maxFeatures=2000&outputFormat=application/json&srsname=EPSG:4326", "https://tfr.faa.gov/tfrapi/getTfrList", "https://threejs.org/examples/textures/planets/earth_atmos_2048.jpg", "https://threejs.org/examples/textures/planets/earth_clouds_1024.png", "https://threejs.org/examples/textures/planets/earth_lights_2048.png", "https://threejs.org/examples/textures/planets/earth_specular_2048.jpg", "https://threejs.org/examples/textures/planets/moon_1024.jpg", "https://travel.state.gov/content/travel/en/traveladvisories/traveladvisories.html", "https://unpkg.com/three-globe@2.31.0/example/img/earth-blue-marble.jpg", "https://unpkg.com/three-globe@2.31.0/example/img/earth-night.jpg", "https://unpkg.com/three-globe@2.31.0/example/img/earth-water.png", "https://unpkg.com/world-atlas@2.0.2/countries-110m.json", "https://unpkg.com/world-atlas@2.0.2/countries-50m.json", "https://web.pulsepoint.org/", "https://worldview.earthdata.nasa.gov/", "https://www.cloudflarestatus.com", "https://www.crimemapping.com/", "https://www.defconlevel.com", "https://www.drivenc.gov/developers/doc", "https://www.faa.gov/uas/getting_started/b4ufly", "https://www.faa.gov/uas/getting_started/laanc", "https://www.flightradar24.com/", "https://www.gdacs.org/", "https://www.gdacs.org/gdacsapi/api/events/geteventlist/EVENTS4APP", "https://www.githubstatus.com", "https://www.liveatc.net/", "https://www.mapotic.com/api/v1/maps/3413/pois.geojson/?h=20", "https://www.metoc.navy.mil/jtwc/jtwc.html", "https://www.ncdot.gov/divisions/aviation/uas/", "https://www.ndbc.noaa.gov/data/latest_obs/latest_obs.txt", "https://www.nhc.noaa.gov/", "https://www.radioreference.com/db/browse/stid/37", "https://www.readync.gov/", "https://www.redditstatus.com", "https://www.star.nesdis.noaa.gov/GOES/fulldisk.php?sat=G18", "https://www.star.nesdis.noaa.gov/GOES/fulldisk.php?sat=G19", "https://www.tsunami.gov/events/xml/PAAQAtom.xml", "https://www.tsunami.gov/events/xml/PHEBAtom.xml", "https://www.twilio.com/", "https://www.youtube.com/@sen/streams", "https://zadig.akeo.ie/"];
 const LK = { busy:false, done:0, res:[], t:0 };
 function lkClass(c){ return c>=200 && c<400 ? ['OK','#7dffb0'] : (c===401||c===403||c===405||c===429||c===999) ? ['REFUSES AUTOMATED CHECKS · OPEN IT TO CONFIRM','#ffd84a'] : c===404||c===410 ? ['GONE (NOT FOUND)','#ff5a5a'] : c>=500 ? ['SERVER ERROR','#ff8c2e'] : ['NO ANSWER','#ff5a5a']; }
 async function linkCheck(){
@@ -8434,32 +8531,37 @@ function flowBox(v){   // the area covered: most of a hemisphere from far out, a
   return { la0, la1, lo0: full ? -180 : lon-hl, span: full ? 360 : 2*hl, full, h, key:`${h}:${lat.toFixed(1)}:${full ? 'F' : lon.toFixed(1)}` };
 }
 async function flowFetch(mode){
-  const F=FLOW[mode], b=flowBox(flowView()); if (F.busy || (F.key===b.key && Date.now()-F.t<3*3600e3)) return;
+  const F=FLOW[mode], b=flowBox(flowView()); if (F.busy || FLOW.lock || (F.key===b.key && Date.now()-F.t<3*3600e3)) return;
+  const bc=[(b.la0+b.la1)/2, wrapLon(b.lo0+b.span/2)];
+  // a turning or slowly panned globe keeps its grid: only refetch for a real change of zoom or place (each point is one Open-Meteo call)
+  if (F.g && F.g.h===b.h && Date.now()-F.t<30*60e3 && (b.full && F.g.full || (Math.abs(bc[0]-F.g.c[0])<b.h*0.6 && Math.abs(wrapLon(bc[1]-F.g.c[1]))*Math.max(Math.cos(bc[0]*DEG), 0.3)<b.h*0.6))) return;
   const c=FLOW.cache.get(mode+'|'+b.key); if (c && Date.now()-c.t<3*3600e3){ F.g=c.g; F.key=b.key; F.t=c.t; F.P=[]; return; }
-  if (Date.now()-F.last<8000) return; F.busy=true; F.last=Date.now(); F.st='LOADING…';
+  if (Date.now()-F.last<45e3) return; F.busy=true; FLOW.lock=true; F.last=Date.now(); F.st='LOADING…';
   try {
-    const NX=b.full ? 24 : 18, NY=13, n=NX*NY, u=new Float32Array(n), v=new Float32Array(n), ok=new Uint8Array(n), pts=[];
+    const NX=b.full ? 20 : 16, NY=11, n=NX*NY, u=new Float32Array(n), v=new Float32Array(n), ok=new Uint8Array(n), pts=[];
     for (let j=0;j<NY;j++) for (let i=0;i<NX;i++){ const la=b.la0+(b.la1-b.la0)*j/(NY-1), lo=wrapLon(b.lo0+b.span*i/(b.full ? NX : NX-1));
       if (mode==='ocur' && typeof countryAt==='function' && countryAt(la, lo)) continue;   // currents only over water
       pts.push([j*NX+i, la, lo]); }
     let max=0, core=null, got=0;
-    for (let s=0; s<pts.length; s+=130){ const B=pts.slice(s, s+130);
+    for (let s=0; s<pts.length; s+=60){ const B=pts.slice(s, s+60);
       const qs=`latitude=${B.map(p=>p[1].toFixed(2)).join(',')}&longitude=${B.map(p=>p[2].toFixed(2)).join(',')}`;
       const url = mode==='jet' ? `https://api.open-meteo.com/v1/forecast?${qs}&current=wind_speed_250hPa,wind_direction_250hPa&wind_speed_unit=kmh`
                                : `https://marine-api.open-meteo.com/v1/marine?${qs}&current=ocean_current_velocity,ocean_current_direction`;
-      let j=await getJx(url, 40); if (j && j.error) throw new Error(String(j.reason||'REFUSED').slice(0,60)); if (!Array.isArray(j)) j=[j];
+      let j; try { j=await getJx(url, 40); } catch(e){ if (got) break; throw e; } if (j && j.error){ if (got) break; throw new Error(String(j.reason||'REFUSED').slice(0,90)); } if (!Array.isArray(j)) j=[j];
       B.forEach((p, k)=>{ const cur=(j[k] && j[k].current) || {}, spd = mode==='jet' ? cur.wind_speed_250hPa : cur.ocean_current_velocity, dir = mode==='jet' ? cur.wind_direction_250hPa : cur.ocean_current_direction;
         if (spd==null || dir==null || !isFinite(spd) || !isFinite(dir)) return;
         const to = mode==='jet' ? (dir+180)%360 : dir;   // winds are reported as where they come FROM, currents as where they flow TO
         u[p[0]]=spd*Math.sin(to*DEG); v[p[0]]=spd*Math.cos(to*DEG); ok[p[0]]=1; got++;
         if (spd>max){ max=spd; core={ lat:p[1], lon:p[2], spd, to }; } });
-      if (s+130<pts.length) await new Promise(r=>setTimeout(r, 400)); }
+      if (s+60<pts.length) await new Promise(r=>setTimeout(r, 4000)); }
     if (!got) throw new Error('NO DATA FOR THIS AREA');
-    const g={ ...b, NX, NY, u, v, ok, n:got, max, core };
+    const g={ ...b, c:bc, NX, NY, u, v, ok, n:got, max, core };
     F.g=g; F.key=b.key; F.t=Date.now(); F.P=[]; F.st=`${got} POINTS · FASTEST ${Math.round(max)} KM/H`;
     FLOW.cache.set(mode+'|'+b.key, { g, t:F.t }); if (FLOW.cache.size>16) FLOW.cache.delete(FLOW.cache.keys().next().value);
-  } catch(e){ F.st='UNAVAILABLE: '+String((e && e.message) || e).slice(0,70); }
-  F.busy=false;
+  } catch(e){ const m=String((e && e.message) || e);
+    if (/429|limit|too many/i.test(m)){ F.st='OPEN-METEO FREE LIMIT REACHED · RETRYING IN 10 MIN'; F.last=Date.now()+10*60e3; }
+    else F.st='UNAVAILABLE: '+m.slice(0,70); }
+  F.busy=false; FLOW.lock=false;
 }
 function flowAt(g, lat, lon){   // bilinear sample of the grid: [u, v] km/h, or null outside it / over missing cells
   const fy=(lat-g.la0)/(g.la1-g.la0)*(g.NY-1); let dl=lon-g.lo0; dl=((dl%360)+360)%360; if (!g.full && dl>g.span) return null;
@@ -9818,7 +9920,7 @@ var SET_CARDS = [   // [category, key, card title, how]: sec = move a whole sect
   ['air','lf','LIFE FLIGHT ALERTS',{ sec:['air','LIFE FLIGHT ALERTS'] }],
   ['air','fly','FLYOVER LOG',{ from:[['air','WHAT FLEW OVER MY HOUSE']], mirror:'flyStat', parts:[['p','flyOn'],['cap','LOG AIRCRAFT PASSING WITHIN'],['el','flyRad']] }],
   ['sea','seaf','VESSEL FILTERS',{ sec:['sea','VESSELS'] }],
-  ['sea','seal','SEA MAP LAYERS',{ i:['anom','spoof','loiter','choke'], late:['oceTog','oceDays','buoyTog','tideTog','buoyStat'] }],
+  ['sea','seal','SEA MAP LAYERS',{ i:['anom','spoof','sanc','loiter','choke'], late:['oceTog','oceDays','buoyTog','tideTog','buoyStat'] }],
   ['sea','ais','SHIP FEED KEY',{ sec:['sea','SHIP FEED'] }],
   ['space','satf','SATELLITE FILTERS',{ sec:['space','SATELLITES'] }],
   ['space','spl','SPACE MAP LAYERS',{ i:['launches','conj','sw','aurora'] }],
@@ -9939,6 +10041,107 @@ menuBuild();
 { const mn=$('lpMin'), mx=$('lpX'), su=$('lpScrollUp'), sd=$('lpScrollDn'); if (mn) mn.addEventListener('click', e=>{ e.stopPropagation(); $('left').classList.toggle('lpMin'); }); if (mx) mx.addEventListener('click', e=>{ e.stopPropagation(); $('left').classList.add('lpClosed'); document.querySelectorAll('#menu .mn').forEach(m=>m.classList.remove('on')); });
   if (su) su.addEventListener('click', e=>{ e.stopPropagation(); $('left').scrollBy({ top:-260, behavior:'smooth' }); });
   if (sd) sd.addEventListener('click', e=>{ e.stopPropagation(); $('left').scrollBy({ top:260, behavior:'smooth' }); }); }
+/* ==================== PHASE 4: plain-English switches, ESSENTIALS / EVERYTHING, a line about each tab, the keyboard help ==================== */
+const SW_DESC = {
+  'l:grid':'Latitude and longitude lines', 'l:clouds':'Live satellite clouds, every 3 hours', 'l:imagery':'Sharp satellite photos when you zoom in (Esri)', 'l:labels':'Country, city and place names',
+  'l:streets':'Road map instead of satellite photos, when zoomed in', 'l:roads':'Roads and street names over the photos, when zoomed in', 'l:wxradar':'Rain and storms from radar, last 2 hours',
+  'l:depth':'Sea coloured by depth; point at it to read the depth', 'l:relief':'Shaded mountains and valleys; point to read the height', 'l:blackout':'Countries with an internet or power outage glow',
+  'd:crt':'Old-monitor scan-line look (key C)', 'd:radar':'Rotating radar sweep effect (key R)', 'd:rotate':'The globe turns slowly when you leave it alone', 'd:audio':'Sounds for alerts and nearby thunder',
+  'd:paths':'Trails behind aircraft and ships', 'd:flags':'Country flags on tracks when zoomed in', 'd:declutter':'Hides labels that overlap; +N shows how many', 'd:perf':'Lighter drawing for slower computers',
+  'l:air':'Live aircraft from ADS-B receivers', 'l:atconly':'Only aircraft with a known route (for ATC audio)', 'l:sea':'Live ships from AIS', 'l:lanes':'Main shipping routes (reference lines, not live)',
+  'l:sat':'Satellites in orbit right now', 'l:orbits':'The path each satellite follows', 'l:feedonly':'Only satellites with imagery you can watch live',
+  'i:events':'Earthquakes, volcanoes and disasters', 'i:launches':'Upcoming rocket launches', 'i:uf':'Alerts for aircraft holding, diving or diverting', 'i:cover':'Where AEGIS receives aircraft and ships, and the gaps',
+  'i:conj':'Satellites passing close to each other', 'i:anom':'Ships gone dark or meeting at sea', 'i:aurora':'Northern and southern lights forecast', 'i:jam':'GPS jamming, from aircraft position quality',
+  'i:los':'Satellites above the horizon of the selected aircraft or ship', 'i:shadow':'Dims satellites inside Earth\'s shadow', 'i:terrain':'Mountains raised in 3D', 'i:today':'NASA\'s latest true-colour picture of Earth',
+  'i:choke':'Shipping chokepoints and their queues', 'i:loiter':'Aircraft circling over one area', 'i:spoof':'Ships reporting impossible positions', 'i:tc':'Hurricanes and typhoons with their forecast tracks',
+  'i:jet':'Jet-stream winds at about 34,000 ft', 'i:ocur':'Ocean surface currents, coloured by speed', 'i:shoot':'Active-shooter news reports, checked across outlets', 'i:wx':'US weather warnings (National Weather Service)',
+  'i:tfr':'FAA temporary flight restrictions', 'i:lightning':'Lightning strikes as they happen', 'i:fires':'Fire hotspots from NASA, last 24 hours', 'i:sw':'The Sun now, solar flares and space-weather alerts',
+  'i:ash':'Volcanic ash clouds aircraft must avoid', 'i:flood':'US rivers at or above flood stage', 'i:tsu':'Tsunami warnings and watches', 'i:aq':'Air quality index around the view',
+  'i:cams':'Public webcams near the view (free Windy key)', 'i:news':'Conflict headlines placed on the map', 'i:cells':'Storm cells: hail, rotation and where each is heading',
+  'i:road':'NC crashes, closures and police activity (free key)', 'i:rcam':'NC DOT traffic cameras and vehicle counts (free key)', 'i:crime':'Police reports near home (Raleigh, Charlotte)',
+  'dr:grid':'Heights the FAA approves instantly near airports', 'dr:nofly':'National-security no-drone zones and stadium rings', 'dr:cls':'Controlled airspace around airports',
+  'dr:sua':'Military operations and restricted areas', 'dr:rc':'FAA-recognised model aircraft fields',
+  'i:ocearch':'Tagged sharks, whales and turtles (OCEARCH)', 'i:buoy':'Wind, waves and water temperature at sea buoys', 'i:tide':'Where NOAA tide stations are',
+  'i:moonsites':'Where missions landed on the Moon', 'i:moonfeat':'Named seas, craters and mountains on the Moon', 'i:nfl':'Where the next 49ers game is played',
+  '#txOn':'Text messages for the alerts you pick below', '#aiAuto':'Writes the daily brief by itself each morning',
+  '#ovOn':'Pop-up when an aircraft passes over home', '#ovSpeak':'Nova also says the alert out loud', '#lfOn':'Pop-up when a medical helicopter is nearby', '#lfSpeak':'Nova also says the alert out loud' };
+const TAB_INTRO = {
+  sum:'The whole picture in one place: what is happening near home and in the world right now.',
+  view:'How the globe looks: map layers, which kinds of objects show, and the clock.',
+  air:'Live aircraft: what flies over home, follow a flight, emergencies and alerts.',
+  sea:'Live ships and the ship feed.',
+  space:'Satellites, launches, and what you can see overhead tonight.',
+  drone:'Before you fly a drone: airspace, weather, nearby aircraft and restrictions.',
+  intel:'Open-source intelligence: event layers, satellite pictures, webcams and news.',
+  local:'Around home: traffic, outages, road incidents, cameras, police reports and people search.',
+  warn:'Early warnings: signs of trouble worldwide and near home.',
+  ai:'The Analyst (Claude): ask a question, daily and weekly briefs, standing watches.',
+  sky:'Astronomy from your doorstep: planets, meteor showers, sky darkness, camera planning.',
+  admin:'Every switch and setting in one place, grouped by topic. Type in "Find a setting" to search.' };
+const TAB_MORE = {   // the less-used tools of each tab: folded away in ESSENTIALS, one click brings them back
+  view:['TIME WARP'], air:['MILITARY AIRCRAFT BY ROLE','LIFE FLIGHT ALERTS','MY OWN RECEIVER','UNUSUAL FLIGHTS','FAA NOTAMS'], space:['ISS / TIANGONG'],
+  drone:['LOW AIRCRAFT NEARBY','MAP LAYERS','OFFICIAL TOOLS'], intel:['HOME IMAGERY WATCH','UKRAINE AIR-RAID','OTHER OPEN-SOURCE TRACKERS','GDELT GLOBAL EVENTS','MY NETWORK EXPOSURE','CUSTOM FEEDS'],
+  local:['SCANNER AUDIO'], warn:['UNUSUAL ACTIVITY'], ai:['MY WATCHES','ABOUT THE ANALYST'], sky:['SKY QUALITY','CAMERA PLANNER'] };
+function swKey(t){ for (const a of ['l','d','i','dr']) if (t.dataset[a]) return a+':'+t.dataset[a]; return t.id ? '#'+t.id : ''; }
+function swDescAll(){
+  document.querySelectorAll('#left .tog, #left .swB').forEach(t=>{ if (t.dataset.desc) return;
+    let d=SW_DESC[swKey(t)] || '';
+    if (!d && t.title){ d=t.title.split(/(?<=[a-z0-9)])\.\s|\s\(|;\s/)[0].trim(); if (d.length>80) d=d.slice(0, 78).replace(/\s+\S*$/, '')+'…'; }
+    if (d) t.dataset.desc=d; });
+}
+const VIEW = { mode:'basic' };
+try { VIEW.mode = localStorage.getItem('aegis.view') || (navigator.webdriver ? 'all' : 'basic'); } catch(e){}
+function viewMark(){
+  document.querySelectorAll('#left .sec[data-tab]').forEach(s=>{ const L=TAB_MORE[s.dataset.tab]; const t=secTitle(s).toUpperCase(); s.classList.toggle('xp', !!(L && L.some(x=>t.includes(x)))); });
+}
+function viewSet(m){
+  VIEW.mode = m==='all' ? 'all' : 'basic'; try { localStorage.setItem('aegis.view', VIEW.mode); } catch(e){}
+  document.body.classList.toggle('vBasic', VIEW.mode==='basic');
+  if (VIEW.mode==='all') document.querySelectorAll('#left .sec.xpShow').forEach(s=>s.classList.remove('xpShow'));
+  viewIntro();
+}
+function viewIntro(){
+  const L=$('left'), el=$('tabIntro'); if (!L || !el) return;
+  const t=L.dataset.tab||'view', mi=MENU.find(m=>m[0]===t), name=(mi ? mi[1] : t.toUpperCase()).replace(/^[▲⚙◉◆✦⌂] /,'');
+  const col=getComputedStyle(document.querySelector(`#left .sec[data-tab="${t}"]`) || L).getPropertyValue('--st').trim();
+  if (col) el.style.setProperty('--st', col);
+  el.querySelector('b').textContent=name; el.querySelector('p').textContent=TAB_INTRO[t]||'';
+  el.querySelectorAll('.vSeg button').forEach(b=>b.classList.toggle('on', b.dataset.v===VIEW.mode));
+  const hid=[...document.querySelectorAll(`#left .sec.xp[data-tab="${t}"]:not(.xpShow)`)].map(s=>secTitle(s).replace(/^[^A-Z0-9]+/,''));
+  const n=el.querySelector('.xpN');
+  if (VIEW.mode==='basic' && hid.length){ n.textContent=`${hid.length} less-used ${hid.length===1 ? 'tool is' : 'tools are'} folded away: ${hid.join(' · ')}`;
+    const b=document.createElement('button'); b.type='button'; b.textContent='Show them'; b.onclick=()=>viewSet('all'); n.appendChild(b); }
+  else n.textContent='';
+  el.classList.toggle('on', !L.classList.contains('lpMin'));
+}
+try {
+  const L=$('left'), LB=$('lpBody');
+  if (L && LB && !$('tabIntro')){
+    const el=document.createElement('div'); el.id='tabIntro'; el.className='tabIntro';
+    el.innerHTML='<b></b><p></p><span class="vSeg" title="ESSENTIALS folds away the less-used tools of each tab; EVERYTHING shows them all"><button type="button" data-v="basic">Essentials</button><button type="button" data-v="all">Everything</button></span><div class="xpN"></div>';
+    el.querySelectorAll('.vSeg button').forEach(b=>b.onclick=e=>{ e.stopPropagation(); viewSet(b.dataset.v); });
+    L.insertBefore(el, LB);
+    viewMark(); swDescAll(); viewSet(VIEW.mode);
+    new MutationObserver(()=>{ swDescAll(); viewIntro(); }).observe(L, { attributes:true, attributeFilter:['data-tab','class'] });
+    setInterval(swDescAll, 5000);   // switches drawn later (watches, feeds) get their line too
+  }
+  // a section opened from a menu or a link shows even while it is folded away
+  const mg0=menuGo; menuGo=function(tab, sec){ if (sec && sec.classList && sec.classList.contains('xp')){ sec.classList.add('xpShow'); setTimeout(viewIntro, 0); } return mg0.apply(this, arguments); };
+} catch(e){ console.warn('view: build failed', e); }
+// the keyboard hint moves off the map into a KEYS button
+try {
+  const h=$('hint');
+  if (h && !$('keysBtn')){
+    const b=document.createElement('button'); b.id='keysBtn'; b.type='button'; b.textContent='⌨ KEYS'; b.title='Mouse and keyboard controls';
+    const p=document.createElement('div'); p.id='keysPop'; p.hidden=true;
+    const lines=h.textContent.split('·').map(s=>s.trim()).filter(Boolean);
+    p.innerHTML='<b>MOUSE AND KEYBOARD</b>'+lines.map(s=>{ const m=s.match(/^(.*?)\s*(\[[^\]]+\](?:\s*\[[^\]]+\])*)\s*(.*)$/); return m ? `<div><kbd>${esc((m[2]).replace(/[[\]]/g,' ').trim())}</kbd>${esc((m[1]+' '+m[3]).trim())}</div>` : `<div>${esc(s)}</div>`; }).join('');
+    b.onclick=e=>{ e.stopPropagation(); p.hidden=!p.hidden; };
+    addEventListener('keydown', e=>{ if (e.key==='Escape') p.hidden=true; });
+    document.addEventListener('click', e=>{ if (!p.hidden && !p.contains(e.target) && e.target!==b) p.hidden=true; });
+    document.body.append(b, p);
+  }
+} catch(e){ console.warn('keys: build failed', e); }
 setTimeout(()=>{ satOwnLoad(); ctryUI(true); }, 12000);
 setInterval(()=>{ const t=$('left').dataset.tab; if (t==='air' || t==='sea' || t==='space') ctryUI(); if (t==='admin'){ adUI(); ctryUI(); txUI(); } }, 5000);
 setInterval(()=>satOwnLoad(), 6*3600e3);
@@ -14579,6 +14782,13 @@ $('guBack') && ($('guBack').onclick=()=>{ GUIDO.on=!GUIDO.on; GUIDO.min=false; l
    group to the top of CHANGELOG the next time something ships. */
 const CHANGELOG = [
   { date:'2026-12-18', items:[
+    'Easier to read and use: one clear typeface in five sizes everywhere (nothing smaller than 13 px), each section in its own card, and a short line under every switch saying what it does.',
+    'Each tab now opens with a line saying what it is for, and an ESSENTIALS / EVERYTHING switch. ESSENTIALS folds the less-used tools away and lists them, with a SHOW THEM button. Anything you open from a menu still shows.',
+    'The keyboard hint moved off the map into a KEYS button (bottom right). The status lines at the bottom no longer sit on top of the TOUR / ORBIT buttons, and WHAT\'S NEW shows one card per day.',
+    'SANCTIONED SHIPS (Settings › Sea map layers): ships on sanctions and port-detention lists (OpenSanctions maritime list) are ringed in red on the globe, alert when they come into view, and their card says which lists name them.',
+    'WATCHED SHIPS now alert anywhere in the world (Open Waters is asked about each one every 3 min): entering or leaving a chokepoint, going silent while under way, meeting another ship, arriving or anchoring, and heading into a cyclone.',
+    'SHIP CARDS show the sea conditions where the ship is (waves, swell, wind, the next 48 h peak) and whether its course takes it into an active cyclone; a cyclone card lists the tracked ships in its path.',
+    'FIXES: the US FLOODS switch now also hides NWS flood alerts on the map. Jet stream and ocean currents no longer refetch as the globe turns, which was using up Open-Meteo\'s free limit; if the limit is hit, the legend says so and retries.',
     'The People of Aegis: your new private research app, linked from the Local tab. One Nova across both apps: AEGIS shares your nickname, her persona and what she has learned; she can tell you your open cases and what can be searched in any state ("how are my cases?", "what can we search in Ohio?"). Case details never leave that app.',
     'Vehicle counts: the detector now hands its engine to ONNX Runtime itself (downloaded once on the Mac and checked), because the Claude viewer blocks the engine fetching it.',
     'ROAD CAMERAS (NC DOT): every DriveNC traffic camera on the map (same free key as NC road incidents). Click one for its picture and ▶ COUNT VEHICLES NOW. A small AI model (YOLOX) counts cars, trucks, buses, motorcycles, bicycles and people on this Mac; nothing is uploaded, and it never reads plates or faces or follows a vehicle.',
@@ -14683,10 +14893,9 @@ const CHANGELOG = [
 ];
 function clRender(){
   const out=$('clOut'); if (!out) return;
-  out.innerHTML = CHANGELOG.map(g=>`<div style="margin-bottom:14px">
-    <div style="color:#7fbf98;font-size:10px;letter-spacing:.1em;border-bottom:1px solid rgba(127,191,152,.25);padding-bottom:4px;margin-bottom:6px">${esc(g.date.toUpperCase())}</div>
-    ${g.items.map(t=>`<div style="color:#cfe;font-size:12px;padding:4px 0;line-height:1.5">▸ ${t}</div>`).join('')}
-  </div>`).join('');
+  const fd=d=>{ const t=new Date(d+'T12:00:00Z'); return isNaN(t) ? d : t.toLocaleDateString('en-US', { weekday:'short', month:'long', day:'numeric', year:'numeric', timeZone:'UTC' }).toUpperCase(); };
+  out.innerHTML = CHANGELOG.map((g,i)=>`<section class="clCard"><h4>${esc(fd(g.date))}<small>${g.items.length} change${g.items.length===1 ? '' : 's'}</small>${i===0 ? '<em>LATEST</em>' : ''}</h4>
+    <ul>${g.items.map(t=>`<li>${t}</li>`).join('')}</ul></section>`).join('');
 }
 try {
   if (!document.getElementById('clPanel')){
@@ -15179,7 +15388,7 @@ animate();
 /* ==================== menu bar item and desktop notifications (installed app only) ==================== */
 const MB = { on:false, nOn:true, sent:new Map(), hour:[], asked:false, timer:0 };
 try { MB.nOn = localStorage.getItem('aegis.macNotif') !== '0'; } catch(e){}
-const MB_RX = /AURORA|GEOMAGNETIC STORM|SOLAR FLARE|TORNADO|LIFE FLIGHT|OVERHEAD|EARTHQUAKE|TSUNAMI|SITUATION|INCIDENT|WATCHED|LAUNCH IN|CONJUNCTION|MILITARY (ORBIT|RACETRACK)|FLOOD|LIGHTNING|FIRE DETECTED|TFR NEAR HOME|FORECAST TO PASS|FORECAST LANDFALL|COMBINED WARNING|INDICATOR|ANALYST WATCH|SQUAWK|EMERGENCY|LOOK UP SOON/;
+const MB_RX = /SANCTION|SCANNER|HEADING INTO|AURORA|GEOMAGNETIC STORM|SOLAR FLARE|TORNADO|LIFE FLIGHT|OVERHEAD|EARTHQUAKE|TSUNAMI|SITUATION|INCIDENT|WATCHED|LAUNCH IN|CONJUNCTION|MILITARY (ORBIT|RACETRACK)|FLOOD|LIGHTNING|FIRE DETECTED|TFR NEAR HOME|FORECAST TO PASS|FORECAST LANDFALL|COMBINED WARNING|INDICATOR|ANALYST WATCH|SQUAWK|EMERGENCY|LOOK UP SOON/;
 function mbIcon(){
   const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d');
   x.strokeStyle = '#000'; x.lineWidth = 5; x.beginPath(); x.arc(32,32,24,0,7); x.stroke();
@@ -15246,6 +15455,132 @@ if (DESKAPI && DESKAPI.tray && DESKAPI.permissions){
     addEventListener('pointerdown', ask, true);
   })();
 }
+
+/* ==================== 1. sanctioned ships (OpenSanctions maritime list, CC BY-NC: free for personal use) ==================== */
+const SANC = { byImo:new Map(), byMmsi:new Map(), n:0, t:0, err:'', seen:new Set(), toastT:[], busy:false };
+function sancIndex(list, t){ SANC.byImo.clear(); SANC.byMmsi.clear();
+  for (const r of list){ if (r[1]) SANC.byImo.set(String(r[1]), r); if (r[2]) SANC.byMmsi.set(String(r[2]), r); } SANC.n=list.length; SANC.t=t||Date.now(); }
+async function sancLoad(){
+  if (!DESK || SANC.busy) return; SANC.busy=true;
+  const file = desk.tmp ? desk.tmp + '/maritime.json' : '';
+  try {
+    if (file && await DESKAPI.fs.exists(file)){ const st=await DESKAPI.fs.stat(file);
+      if (Date.now()-st.mtimeMs < 24*3600e3){ sancIndex(JSON.parse(await DESKAPI.fs.readFile(file, 'utf8')), st.mtimeMs); SANC.busy=false; return; } }
+  } catch(e){}
+  try {
+    let url = 'https://data.opensanctions.org/datasets/latest/maritime/maritime.csv';
+    try { const idx = await deskJSON('https://data.opensanctions.org/datasets/latest/maritime/index.json', 40);
+      const r = (idx.resources||[]).find(x=>/maritime\.csv$/.test(String(x.name||x.path||x.url||''))); if (r && r.url) url = r.url; } catch(e){}
+    const r = await deskText(url, 180); if (!r.ok) throw new Error(r.status ? 'HTTP '+r.status : 'NO ANSWER');
+    const rows = csvRows(r.body), H = (rows.shift()||[]).map(h=>h.trim().toLowerCase()), ix = n=>H.indexOf(n);
+    const T=ix('type'), C=ix('caption'), I=ix('imo'), M=ix('mmsi'), R=ix('risk'), F=ix('flag'), D=ix('datasets'), U=ix('url');
+    if (T<0 || I<0) throw new Error('LIST CHANGED FORMAT');
+    const list = [];
+    for (const x of rows){ if (String(x[T]).toUpperCase()!=='VESSEL') continue; const imo=String(x[I]||'').replace(/\D/g,''), mm=String(M>=0 ? x[M]||'' : '').replace(/\D/g,''); if (!imo && !mm) continue;
+      list.push([String(x[C]||'').slice(0,60), imo, mm, String(R>=0 ? x[R]||'' : '').slice(0,60), String(F>=0 ? x[F]||'' : '').slice(0,20), String(D>=0 ? x[D]||'' : '').slice(0,160), String(U>=0 ? x[U]||'' : '')]); }
+    if (!list.length) throw new Error('EMPTY LIST');
+    sancIndex(list); SANC.err='';
+    if (file) try { await DESKAPI.fs.writeFile(file, JSON.stringify(list), 'utf8'); } catch(e){}
+  } catch(e){ SANC.err = String(e && e.message || e).toUpperCase().slice(0, 80); }
+  SANC.busy=false;
+}
+const sancOf = o => o && o.kind==='sea' ? (o.imo && SANC.byImo.get(String(o.imo))) || SANC.byMmsi.get(String(o.mmsi)) || null : null;
+const sancTxt = r => { const risk=String(r[3]||'').replace(/[._]/g,' ').toUpperCase(), ds=String(r[5]||'').split(/[;,]/).map(x=>x.trim()).filter(Boolean);
+  return `${risk || 'LISTED'}${ds.length ? ' · '+ds.slice(0,4).join(', ').toUpperCase()+(ds.length>4 ? ' +'+(ds.length-4) : '') : ''}`; };
+function sancHTML(o){ const r=sancOf(o); if (!r) return '';
+  return `<div style="border:1px solid #ff2b4e;padding:4px 6px;margin:2px 0 4px;white-space:normal"><b style="color:#ff2b4e">⚠ ON SANCTIONS / DETENTION LISTS</b><br>${esc(r[0])}${r[1] ? ' · IMO '+esc(r[1]) : ''}${r[4] ? ' · FLAG '+esc(String(r[4]).toUpperCase()) : ''}<br><span style="color:#ffb3bd">${esc(sancTxt(r))}</span><br>${safeUrl(r[6]) ? `<a href="${esc(r[6])}" target="_blank" rel="noopener noreferrer">OPENSANCTIONS PROFILE ↗</a> · ` : ''}<span style="color:#6fae88">MATCHED BY ${o.imo && SANC.byImo.get(String(o.imo))===r ? 'IMO' : 'MMSI'} · OPENSANCTIONS (CC BY-NC)</span></div>`; }
+function sancScan(){
+  if (!SANC.n || !state.intel.sanc || state.replayOn) return;
+  const now=Date.now(); SANC.toastT=SANC.toastT.filter(t=>now-t<600e3);
+  for (const o of ships){ if (!o.live) continue; const r=sancOf(o); o.sanc=r||null; if (!r || SANC.seen.has(o.mmsi)) continue; SANC.seen.add(o.mmsi);
+    if (SANC.toastT.length>=3) continue; SANC.toastT.push(now);
+    queueAlert(()=>intelToast('#ff2b4e','⚠','SANCTIONED SHIP IN VIEW', `${o.name} (${o.vtype||'VESSEL'}) · ${sancTxt(r)} · ${regionOf(o.lat,o.lon)||'AT SEA'} · ${uSpdKt(o.kn||0)}`, o.lat, o.lon, ()=>select(o))); }
+}
+function drawSanc(){
+  octx.save(); octx.lineWidth=1.6; octx.strokeStyle='#ff2b4e'; octx.fillStyle='#ff6b80';
+  for (const o of ships){ if (!o.sanc || !o.live || !isVis(o)) continue; const p=scr(o.lat, o.lon, 1.0008); if (!p) continue;
+    octx.beginPath(); octx.arc(p[0], p[1], 7, 0, 7); octx.stroke(); octx.fillText('⚠ SANCTIONED · '+cut(o.name||'', 18), p[0]+10, p[1]-6); }
+  octx.restore();
+}
+setInterval(sancScan, 15e3);
+if (DESK){ setTimeout(sancLoad, 20e3); setInterval(sancLoad, 6*3600e3); }
+
+/* ---- watched ships anywhere: Open Waters is asked about each one every 3 min, so alerts work outside the streamed boxes ---- */
+async function owWatchPoll(){
+  if (!DESK) return; const now=Date.now();
+  for (const [k, w] of watch){ if (w.kind!=='sea') continue; const mm=k.slice(4); if (!/^\d{6,9}$/.test(mm)) continue;
+    try { const d=await deskJSON('https://ais.openwaters.io/v1/vessels/'+mm.padStart(9,'0'), 25, owHdr()); const g=d && d.geometry, P=(d && d.properties)||{};
+      if (g && g.type==='Point'){ const sn=P.seen!=null ? (typeof P.seen==='number' ? (P.seen<1e12 ? P.seen*1000 : P.seen) : Date.parse(P.seen)) : NaN;
+        w.ow={ lat:g.coordinates[1], lon:g.coordinates[0], seen: isFinite(sn) ? sn : now, sog: P.sog!=null ? +P.sog : null }; } } catch(e){} }
+  watchShipEvents();
+}
+function watchShipEvents(){
+  const now=Date.now();
+  for (const [k, w] of watch){ if (w.kind!=='sea') continue;
+    const o=findKey(k), lat=o ? o.lat : w.ow && w.ow.lat, lon=o ? o.lon : w.ow && w.ow.lon; if (lat==null) continue;
+    const seen = o && o.fix ? o.fix.ts : w.ow ? w.ow.seen : null, sog = o ? o.kn : w.ow ? w.ow.sog : null;
+    // chokepoints
+    const c = CHOKES.find(c=>gcKm(lat, lon, c.lat, c.lon) <= c.km);
+    if ((c ? c.id : '') !== (w.choke||'')){ if (w.choke!==undefined){ const name=c ? c.name : (CHOKES.find(x=>x.id===w.choke)||{}).name;
+      queueAlert(()=>intelToast('#ffd84a','★', c ? `WATCHED SHIP ENTERED ${name}` : `WATCHED SHIP LEFT ${name}`, `${w.name} · ${sog!=null ? uSpdKt(sog) : ''}`, lat, lon, o ? ()=>select(o) : null)); }
+      w.choke = c ? c.id : ''; }
+    // gone silent while under way
+    if (seen && now-seen > 2*3600e3 && (w.lastSog||0) >= 3){ if (!w.darkSaid){ w.darkSaid=true;
+      queueAlert(()=>intelToast('#ffb347','★','WATCHED SHIP WENT SILENT', `${w.name} not heard for ${Math.round((now-seen)/3600e3)} h; it was under way at ${uSpdKt(w.lastSog)} near ${regionOf(lat,lon)||'sea'}`, lat, lon)); } }
+    else if (seen && now-seen < 30*60e3){ w.darkSaid=false; if (sog!=null) w.lastSog=sog; }
+    // ship-to-ship meeting
+    const st = ((intel.anom && intel.anom.sts) || []).find(x=>String(x.a)===k.slice(4) || String(x.b)===k.slice(4));
+    if (st && !w.stsSaid){ w.stsSaid=true; queueAlert(()=>intelToast('#ff7ad9','★','WATCHED SHIP MEETING ANOTHER SHIP', `${st.an} and ${st.bn} stopped ${st.m} m apart · ${regionOf(st.lat,st.lon)||'at sea'}`, st.lat, st.lon)); }
+    if (!st) w.stsSaid=false;
+    // storm on its course
+    if (o){ const sr=stormRisk(o); const key = sr ? sr.e.id : '';
+      if (key && key!==w.stormSaid) queueAlert(()=>intelToast('#ff6b6b','★', sr.now ? `WATCHED SHIP INSIDE ${sr.e.name}` : `WATCHED SHIP HEADING INTO ${sr.e.name}`, `${w.name} · ${sr.now ? 'in the storm now' : 'passes '+uDist(sr.d)+' from its centre in about '+sr.h+' h on its present course'}`, o.lat, o.lon, ()=>select(o)));
+      w.stormSaid = key; }
+  }
+  try { saveWatch(); } catch(e){}
+}
+setInterval(()=>{ try { owWatchPoll(); } catch(e){} }, 180e3); setTimeout(()=>{ try { owWatchPoll(); } catch(e){} }, 30e3);
+setInterval(()=>{ try { watchShipEvents(); } catch(e){} }, 30e3);
+
+/* ==================== 5. sea state at a ship, and ships in a cyclone's path ==================== */
+function seaState(lat, lon){ const la=Math.round(lat*4)/4, lo=Math.round(lon*4)/4;
+  return nxCache('sea:'+la+','+lo, 30*60e3, async()=>{
+    const [m, w] = await Promise.all([
+      getJx(`https://marine-api.open-meteo.com/v1/marine?latitude=${la}&longitude=${lo}&current=wave_height,wave_direction,wave_period,swell_wave_height,swell_wave_period,swell_wave_direction&hourly=wave_height&forecast_days=2&timezone=UTC`, 25).catch(()=>null),
+      getJx(`https://api.open-meteo.com/v1/forecast?latitude=${la}&longitude=${lo}&current=wind_speed_10m,wind_direction_10m,wind_gusts_10m&wind_speed_unit=kn&timezone=UTC`, 25).catch(()=>null)]);
+    if (!m && !w) return null; const c=(m && m.current)||{}, cw=(w && w.current)||{}, hw=(m && m.hourly && m.hourly.wave_height)||[];
+    const peak=hw.slice(0, 48).reduce((a,v)=>v!=null && v>a ? v : a, -1);
+    return { wh:c.wave_height, wd:c.wave_direction, wp:c.wave_period, sh:c.swell_wave_height, sp:c.swell_wave_period, sd:c.swell_wave_direction, ws:cw.wind_speed_10m, wg:cw.wind_gusts_10m, wdir:cw.wind_direction_10m, peak: peak>=0 ? peak : null }; }); }
+const DOUGLAS = h => h<0.1 ? 'CALM' : h<0.5 ? 'SMOOTH' : h<1.25 ? 'SLIGHT' : h<2.5 ? 'MODERATE' : h<4 ? 'ROUGH' : h<6 ? 'VERY ROUGH' : h<9 ? 'HIGH' : h<14 ? 'VERY HIGH' : 'PHENOMENAL';
+const uWave = m => isMetric() ? (+m).toFixed(1)+' M' : (m*3.28084).toFixed(0)+' FT';
+function seaHTML(x){ if (!x) return ''; const rows=[];
+  if (x.wh!=null) rows.push(infoRow('WAVES', `<b>${uWave(x.wh)} · ${DOUGLAS(x.wh)}</b>${x.wd!=null ? ' FROM '+COMPASS16[Math.round(x.wd/22.5)%16] : ''}${x.wp ? ' · '+Math.round(x.wp)+' S APART' : ''}${x.sh!=null ? ' · SWELL '+uWave(x.sh)+(x.sp ? ' / '+Math.round(x.sp)+' S' : '') : ''}`));
+  if (x.ws!=null) rows.push(infoRow('WIND', `<b>${Math.round(x.ws)} KN</b>${x.wg!=null ? ' GUSTING '+Math.round(x.wg) : ''}${x.wdir!=null ? ' FROM '+COMPASS16[Math.round(x.wdir/22.5)%16] : ''} · ${x.ws<11 ? 'LIGHT' : x.ws<22 ? 'MODERATE TO FRESH' : x.ws<34 ? 'STRONG' : x.ws<48 ? 'GALE' : 'STORM'}`));
+  if (x.peak!=null) rows.push(infoRow('NEXT 48 H', `WAVES PEAK AT ${uWave(x.peak)} (${DOUGLAS(x.peak)})`));
+  return rows.length ? `<div class="iwH" style="margin:4px 0 2px">SEA CONDITIONS HERE</div>${rows.join('')}<div style="color:#4f8a68">MODEL FORECAST: OPEN-METEO MARINE (NEAREST 0.25° CELL), NOT A MEASUREMENT</div>` : ''; }
+function shipDR(o, h){   // where the ship will be after h hours if it holds course and speed
+  const d=(o.kn||0)*1.852*h/6371, b=(o.cog||0)*DEG, la=o.lat*DEG, lo=o.lon*DEG;
+  const la2=Math.asin(Math.sin(la)*Math.cos(d)+Math.cos(la)*Math.sin(d)*Math.cos(b)), lo2=lo+Math.atan2(Math.sin(b)*Math.sin(d)*Math.cos(la), Math.cos(d)-Math.sin(la)*Math.sin(la2));
+  return [la2/DEG, ((lo2/DEG+540)%360)-180]; }
+function tcAt(e, t){
+  const P=(e.pts||[]).filter(p=>p.t!=null).sort((a,b)=>a.t-b.t), now=Date.now();
+  if (P.length && t>=P[0].t && t<=P[P.length-1].t){ for (let i=1;i<P.length;i++) if (t<=P[i].t){ const f=(t-P[i-1].t)/Math.max(1,P[i].t-P[i-1].t), dl=((P[i].lon-P[i-1].lon+540)%360)-180;
+    return [P[i-1].lat+(P[i].lat-P[i-1].lat)*f, ((P[i-1].lon+dl*f+540)%360)-180]; } }
+  return Math.abs(t-now) < 2*3600e3 ? [e.lat, e.lon] : null; }
+function stormRisk(o){
+  if (!o || !intel.tc || !intel.tc.length || o.lat==null) return null; const now=Date.now(); let best=null;
+  for (const e of intel.tc){ const R = (e.wind||0) >= 178 ? 350 : (e.wind||0) >= 119 ? 300 : 200;   // rough reach of gale-force winds by storm strength
+    if (gcKm(o.lat, o.lon, e.lat, e.lon) > 72*((o.kn||0)*1.852+40) + R) continue;   // cannot meet within 72 h
+    for (let h=0; h<=72; h+=3){ const c=tcAt(e, now+h*3600e3); if (!c) continue; const p = (o.kn||0) < 1 ? [o.lat, o.lon] : shipDR(o, h), d=gcKm(p[0], p[1], c[0], c[1]);
+      if (d<R && (!best || d<best.d)) best={ e, d, h, now:h===0 }; } }
+  return best; }
+function tcShipScan(){
+  if (!intel.tc || !intel.tc.length){ intel.tcShips={}; return; } const out={};
+  for (const e of intel.tc) out[e.id]={ n:0, now:0, names:[] };
+  for (const o of ships){ if (!o.live) continue; const r=stormRisk(o); if (!r) continue; const S=out[r.e.id]; S.n++; if (r.now) S.now++; if (S.names.length<6) S.names.push(o.name); }
+  intel.tcShips=out; }
+setInterval(()=>{ try { tcShipScan(); } catch(e){} }, 120e3); setTimeout(()=>{ try { tcShipScan(); } catch(e){} }, 60e3);
+
 </script>
 </body>
 </html>
