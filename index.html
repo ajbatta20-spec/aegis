@@ -432,7 +432,7 @@ body.ops #left,body.ops #tele,body.ops #legend,body.ops #shipLegend,body.ops #in
 #left .ntA{display:inline-block;font:var(--fsC) var(--mono);padding:7px 12px;border-radius:5px;border:1px solid rgba(63,208,255,.6);color:#bfefff;background:rgba(63,208,255,.1);text-decoration:none;letter-spacing:.05em}
 #left .ntA:hover{background:rgba(63,208,255,.22);color:#fff}
 #setBtn{background:#ff2d2d;color:#38ff8b;border-color:#ff2d2d;font-weight:700;white-space:nowrap}
-#poaBtn{flex:none;display:inline-flex;align-items:center;padding:6px 10px;border:1px solid #ff7a5c;border-radius:6px;background:rgba(255,122,92,.14);color:#ffd2c4;font:600 var(--uC,15px)/1 var(--ui,sans-serif);letter-spacing:.03em;text-decoration:none;white-space:nowrap} #poaBtn:hover{background:rgba(255,122,92,.3);color:#fff} @media (max-width:1700px){ #poaBtn .pbF{display:none} } @media (max-width:1600px){ #topbar .brand small{max-width:9vw!important} #topbar .brand{letter-spacing:.07em!important} }
+#poaBtn{flex:none;display:inline-flex;cursor:pointer;align-items:center;padding:6px 10px;border:1px solid #ff7a5c;border-radius:6px;background:rgba(255,122,92,.14);color:#ffd2c4;font:600 var(--uC,15px)/1 var(--ui,sans-serif);letter-spacing:.03em;text-decoration:none;white-space:nowrap} #poaBtn:hover{background:rgba(255,122,92,.3);color:#fff} @media (max-width:1700px){ #poaBtn .pbF{display:none} } @media (max-width:1600px){ #topbar .brand small{max-width:9vw!important} #topbar .brand{letter-spacing:.07em!important} }
 #setBtn:hover{background:#ff5555;border-color:#ff5555;color:#38ff8b}
 #topbar>button,#topbar .clock,#topbar .stats{flex:none;white-space:nowrap}
 #topbar #iwBar{flex:0 1 auto;min-width:140px}
@@ -544,6 +544,9 @@ body.vBasic #left .sec.xp:not(.xpShow){display:none!important}
 #left .rcs-key{color:#ffd27a;border-color:rgba(255,179,71,.6)!important;background:rgba(255,179,71,.08)} #left .rcs-bad{color:#ff9aa6;border-color:rgba(255,90,110,.7)!important;background:rgba(255,43,78,.1)}
 #left .rcs-load{color:#fff;border-color:#3fd0ff!important;animation:iwPulse 1.2s ease-in-out infinite} #left .rcs.on{outline:2px solid #fff;outline-offset:1px}
 #left .rcsB{border-top:1px solid rgba(157,255,196,.2);padding-top:8px;margin-top:4px} #left .rcsH{margin-bottom:4px} #left .rcsH b{color:#f2fff7}
+#poaPop{position:fixed;top:64px;z-index:30;width:min(460px,92vw);padding:14px 16px;background:rgb(2,14,9);border:1px solid #ff7a5c;border-radius:10px;box-shadow:0 8px 30px rgba(0,0,0,.6);font:var(--uC)/1.5 var(--ui);color:#e6f2ec;text-transform:none}
+#poaPop[hidden]{display:none} #poaPop b.h{display:block;font:700 var(--uS) var(--head);letter-spacing:.06em;color:#ffd2c4;margin-bottom:6px} #poaPop ol{margin:4px 0 8px;padding-left:20px} #poaPop li{margin:4px 0} #poaPop a{color:#7fd8ff} #poaPop small{display:block;color:#a9cdb8;margin-top:6px}
+#poaPop button{float:right;margin:-4px -4px 0 8px;padding:3px 9px;border-radius:6px}
 #keysBtn{position:fixed;right:12px;bottom:6px;z-index:6;font:600 var(--uM)/1 var(--ui);letter-spacing:.04em;color:#9dffc4;background:rgba(2,14,9,.9);border:1px solid rgba(157,255,196,.45);border-radius:6px;padding:5px 9px;cursor:pointer}
 #keysPop{position:fixed;right:12px;bottom:36px;z-index:20;width:min(440px,92vw);padding:12px 14px;background:rgb(2,14,9);border:1px solid rgba(157,255,196,.5);border-radius:10px;box-shadow:0 8px 30px rgba(0,0,0,.6);font:var(--uC)/1.5 var(--ui);color:#d8f5e2}
 #keysPop[hidden]{display:none} #keysPop b{display:block;font:700 var(--uS) var(--head);letter-spacing:.08em;color:#9dffc4;margin-bottom:6px} #keysPop kbd{display:inline-block;min-width:26px;text-align:center;font:600 13px var(--ui);padding:2px 6px;margin-right:8px;border:1px solid rgba(157,255,196,.5);border-radius:4px;background:rgba(56,255,139,.08)} #keysPop div{padding:2px 0}
@@ -653,7 +656,7 @@ body:has(#left:not(.lpClosed):not(.lpMin)) #guChips{display:none!important}
 <div id="hovertag"></div>
 
 <header id="topbar">
-  <div class="brand"><span class="dot"></span>AEGIS <b>//</b> <span class="bsub">GLOBAL INTELLIGENCE GRID</span><small id="feedSrc">CONNECTING…</small></div><button id="liveBtn" hidden></button><a id="poaBtn" href="https://claude.ai/artifact/R4oWR6iLWREm7mmGq6FCR6" target="_blank" rel="noopener noreferrer" title="Open The People of Aegis, your private people-search app (its own passphrase)">🔎 PEOPLE<span class="pbF"> OF AEGIS</span></a><button id="setBtn" type="button" title="Every on/off switch, in one place. Click again to close">⚙ SETTINGS</button>
+  <div class="brand"><span class="dot"></span>AEGIS <b>//</b> <span class="bsub">GLOBAL INTELLIGENCE GRID</span><small id="feedSrc">CONNECTING…</small></div><button id="liveBtn" hidden></button><button id="poaBtn" type="button" title="How to open The People of Aegis, your private people-search app">🔎 PEOPLE<span class="pbF"> OF AEGIS</span></button><button id="setBtn" type="button" title="Every on/off switch, in one place. Click again to close">⚙ SETTINGS</button>
   <div class="stats"><span hidden><b id="cSat">0</b><b id="cAir">0</b><b id="cSea">0</b></span>ALERTS <b id="cAlerts">0</b> KP <b id="cKp">–</b></div>
   <div id="iwBar" title="Indicators and warnings. Click for the full analysis"></div>
   <div class="clock"><span id="utc">--:--:--Z</span><small id="warpLabel">REAL TIME</small></div>
@@ -757,7 +760,7 @@ body:has(#left:not(.lpClosed):not(.lpMin)) #guChips{display:none!important}
   <div class="sec" data-tab="local"><div class="sec-t">🔎 THE PEOPLE OF AEGIS <span id="poaStat"></span></div>
     <div class="warp"><a href="https://claude.ai/artifact/R4oWR6iLWREm7mmGq6FCR6" target="_blank" rel="noopener noreferrer">OPEN THE PEOPLE OF AEGIS ↗</a></div>
     <div class="luh"><input id="poaName" type="text" autocomplete="off" spellcheck="false" placeholder="A PERSON'S NAME TO LOOK UP ↵" title="Sends only this name to The People of Aegis, where it waits as a new search behind its passphrase and purpose check"><button id="poaSend" type="button">SEND TO THE PEOPLE OF AEGIS</button></div><div id="poaHo" class="catN"></div>
-    <div class="catN">YOUR PRIVATE RESEARCH APP, LOCKED BEHIND ITS OWN PASSPHRASE. NOVA HERE SEES ONLY CASE TITLES, HOW SURE SHE IS, WHAT CAN BE SEARCHED IN EACH STATE AND WHAT SHE HAS LEARNED. ASK HER "HOW ARE MY CASES?", "WHAT CAN WE SEARCH IN OHIO?" OR "LOOK UP JANE DOE IN THE PEOPLE OF AEGIS". A NAME SENT FROM THE BOX ABOVE OR BY NOVA ARRIVES THERE AS A NEW SEARCH (NOT FROM THE GLOBE'S SEARCH BOX, WHICH ASKS THE MAP SERVICES); NOTHING ELSE CROSSES, AND NOTHING FROM A CASE IS EVER SENT TO THE CAMERAS OR TRACKERS.</div></div>
+    <div class="catN">YOUR PRIVATE RESEARCH APP, LOCKED BEHIND ITS OWN PASSPHRASE. NOVA HERE SEES ONLY CASE TITLES, HOW SURE SHE IS, WHAT CAN BE SEARCHED IN EACH STATE AND WHAT SHE HAS LEARNED. IT RUNS AS ITS OWN MAC APP: OPEN IT FROM ITS ICON (THE 🔎 PEOPLE OF AEGIS BUTTON AT THE TOP SAYS HOW); IN A WEB BROWSER ITS SEARCHES CANNOT RUN. ASK HER "HOW ARE MY CASES?", "WHAT CAN WE SEARCH IN OHIO?" OR "LOOK UP JANE DOE IN THE PEOPLE OF AEGIS". A NAME SENT FROM THE BOX ABOVE OR BY NOVA ARRIVES THERE AS A NEW SEARCH (NOT FROM THE GLOBE'S SEARCH BOX, WHICH ASKS THE MAP SERVICES); NOTHING ELSE CROSSES, AND NOTHING FROM A CASE IS EVER SENT TO THE CAMERAS OR TRACKERS.</div></div>
   <div class="sec" data-tab="local"><div class="sec-t">📷 ROAD CAMERAS · VEHICLE COUNTS <span id="rcStat"></span></div>
     <div class="warp"><select id="rcScope" title="Which cameras to count"><option value="near">NEAR ME (25 MI)</option><option value="state">WHOLE STATE</option></select><button id="rcNow" title="Count every camera in the chosen area once (up to 60)">▶ COUNT NOW</button><button id="rcLive" title="Keep counting in the background: one camera every 4 seconds, each at most every 10 minutes">◉ LIVE COUNTING</button></div>
     <div id="rcProg" class="catN" style="margin-top:3px"></div>
@@ -12518,7 +12521,7 @@ function guLocal(q){
 
 // ---------- everything else: Claude, with AEGIS's data tools and Guido's own controls ----------
 function guLayer(name, on){
-  const n=String(name||'').toLowerCase(); const togs=[...document.querySelectorAll('.tog')].filter(t=>t.textContent.toLowerCase().includes(n) || (t.title||'').toLowerCase().includes(n));
+  const n=String(name||'').toLowerCase(), f=typeof layerFind==='function' ? layerFind(n) : null; const togs=f ? [f.t] : [...document.querySelectorAll('.tog')].filter(t=>t.textContent.toLowerCase().includes(n) || (t.title||'').toLowerCase().includes(n));
   const t=togs.sort((a, b)=>a.textContent.length-b.textContent.length)[0]; if (!t) return { ok:false, note:'NO LAYER BY THAT NAME' };
   if (t.classList.contains('on')!==!!on) t.click(); return { ok:true, layer:t.textContent.trim(), on:t.classList.contains('on') };
 }
@@ -12547,7 +12550,7 @@ async function guAsk(q){ try { return await guAsk0(q); } catch(e){ aeErr('guide'
 async function guAsk0(q){
   q=String(q||'').trim(); if (!q) return; GUIDO.heard=q; q=guStripName(q); guStopDict(); guUI(); gmNote(gmTopic(q));
   GUIDO.lastAct=Date.now();
-  const loc2=(typeof guLocal16==='function' && guLocal16(q)) || (typeof guLocal15==='function' && guLocal15(q)) || (typeof guLocal14==='function' && guLocal14(q)) || (typeof guLocal13==='function' && guLocal13(q)) || (typeof guLocal12==='function' && guLocal12(q)) || (typeof guLocal11==='function' && guLocal11(q)) || (typeof guLocal10==='function' && guLocal10(q)) || (typeof guLocal9==='function' && guLocal9(q)) || (typeof guLocal8==='function' && guLocal8(q)) || (typeof guLocal7==='function' && guLocal7(q)) || (typeof guLocal6==='function' && guLocal6(q)) || (typeof guLocal5==='function' && guLocal5(q)) || (typeof guLocal4==='function' && guLocal4(q)) || (typeof guLocal2==='function' && guLocal2(q)) || (typeof guLocal3==='function' && guLocal3(q)); if (loc2) return loc2();
+  const loc2=(typeof guLocal17==='function' && guLocal17(q)) || (typeof guLocal16==='function' && guLocal16(q)) || (typeof guLocal15==='function' && guLocal15(q)) || (typeof guLocal14==='function' && guLocal14(q)) || (typeof guLocal13==='function' && guLocal13(q)) || (typeof guLocal12==='function' && guLocal12(q)) || (typeof guLocal11==='function' && guLocal11(q)) || (typeof guLocal10==='function' && guLocal10(q)) || (typeof guLocal9==='function' && guLocal9(q)) || (typeof guLocal8==='function' && guLocal8(q)) || (typeof guLocal7==='function' && guLocal7(q)) || (typeof guLocal6==='function' && guLocal6(q)) || (typeof guLocal5==='function' && guLocal5(q)) || (typeof guLocal4==='function' && guLocal4(q)) || (typeof guLocal2==='function' && guLocal2(q)) || (typeof guLocal3==='function' && guLocal3(q)); if (loc2) return loc2();
   // what-ifs and "when will…" questions go to Claude when it is there, even if they mention storms or planes
   if (/\b(what if|if (it|the|that|a|this)|when (will|does|would|is|could)|how long until|how soon|compare|why)\b/i.test(q) && await aiS()) return guClaude(q);
   const loc=guLocal(q); if (loc) return loc();
@@ -14324,8 +14327,15 @@ function guRoadRef(t){ const m=/\b(i|interstate|us|u\.s\.|nc|sc|va|ga|ca|fl|ny|t
   const k=m[1].toLowerCase().replace(/\./g, ''), sys=/^(i|interstate)$/.test(k) ? 'I' : k==='us' ? 'US' : /^[a-z]{2}$/.test(k) && k!=='sr' ? k.toUpperCase() : 'SR', dir=(m[3]||'').toLowerCase().replace(/^(nb|northbound)$/, 'north').replace(/^(sb|southbound)$/, 'south').replace(/^(eb|eastbound)$/, 'east').replace(/^(wb|westbound)$/, 'west');
   return { sys, num:m[2], dir, label:`${sys==='I' ? 'I-' : sys+' '}${m[2]}${dir ? ' '+dir : ''}` }; }
 async function guCamsRoad(i){
-  if (!CAM.key) return { error:'Webcams need a free Windy key, in the Intel tab under Webcams.' };
   const R=guRoadRef(i.road); if (!R) return { error:'Which road? Say it like I-85 or US-1.' };
+  try { const t=`cameras on ${R.label}${i.place ? ' in '+i.place : ''}`, st=rcTargetSt(String(i.road||'')+(i.place ? ' in '+i.place : '')), S=rcSrcFor(st);
+    if (S && (!S.key || rcKeyOf(S))){ const E=await rcEnsure(st);
+      if (!E.error){ const P=rcPickCams(t, 12); if (P.cams.length){
+        rcGallery(`📷 DOT CAMERAS · ${P.where.toUpperCase()}`, P.cams, 'STILL PICTURES FROM THE STATE DOT, REFRESHED EVERY FEW MINUTES. SAY "COUNT THE TRUCKS" TO COUNT THEM.');
+        const la=P.cams.reduce((s, c)=>s+c.lat, 0)/P.cams.length, lo=P.cams.reduce((s, c)=>s+c.lon, 0)/P.cams.length; flyTo(la, lo, 0.03);
+        return { dot:true, road:R.label, where:P.where, found:P.cams.length, there:P.total, source:S.name, cameras:P.cams.slice(0, 6).map(rcSpoken) }; } } } }
+  catch(e){ aeErr('road webcams (DOT)', e); }
+  if (!CAM.key) return { error:`I found no DOT cameras on ${R.label} I can show, and public webcams need a free Windy key, in the Intel tab under Webcams.` };
   let C=null; if (i.place){ const p=await guWhere(i.place); if (!p.error) C=p; }
   if (!C){ const v=guViewCenter(), alt=camera.position.length()-1; C = v && alt<0.3 ? v : LU.home ? { lat:LU.home.lat, lon:LU.home.lon } : v; } if (!C) return { error:'I could not tell where to look.' };
   const refRe=new RegExp(`\\b(?:${R.sys==='I' ? 'I|INTERSTATE|IH' : R.sys==='US' ? 'US|U\\.S\\.' : R.sys==='SR' ? 'SR|ROUTE|HWY|HIGHWAY|[A-Z]{2}' : R.sys})[\\s-]*${R.num}\\b`, 'i');
@@ -14342,7 +14352,9 @@ async function guCamsRoad(i){
   CAM.list=uniq; CAM.focus={ name:R.label, live:false, t:Date.now(), all:uniq.length, nLive:uniq.filter(w=>w.live).length }; CAM.st=`${uniq.length} ON ${R.label.toUpperCase()} (GUIDE)`;
   if (!state.intel.cams) guLayer('webcams', true); if (uniq.length){ guWall(uniq); const la=uniq.reduce((s, w)=>s+w.lat, 0)/uniq.length, lo=uniq.reduce((s, w)=>s+w.lon, 0)/uniq.length; flyTo(la, lo, 0.03); trCams(uniq).then(()=>guWall(uniq)).catch(()=>{}); }
   return { road:R.label, found:uniq.length, live_video:uniq.filter(w=>w.live).length, facing_direction_named:dirRe ? uniq.filter(w=>dirRe.test(w.raw)).length : null, road_geometry_points:road.length, cameras:uniq.slice(0, 8).map(w=>w.title.toLowerCase()) }; }
-function guCamsRoadSay(r){ if (r.error) return r.error; if (!r.found) return `I couldn't find any public webcams on ${r.road} within about 45 miles${r.road_geometry_points ? '' : ', and I could not load the road itself'}. Most DOT traffic cameras are not on Windy.`;
+function guCamsRoadSay(r){ if (r.error) return r.error;
+  if (r.dot) return `Here ${r.found===1 ? 'is' : 'are'} ${r.found} DOT traffic camera${r.found===1 ? '' : 's'} ${r.where}${r.there>r.found ? `, the nearest of ${r.there}` : ''}, on the camera wall. Say "count the trucks" to count them.`;
+  if (!r.found) return `I couldn't find any public webcams on ${r.road} within about 45 miles${r.road_geometry_points ? '' : ', and I could not load the road itself'}. Most DOT traffic cameras are not on Windy.`;
   return `I found ${r.found} webcam${r.found>1 ? 's' : ''} along ${r.road}${r.live_video ? ', '+r.live_video+' with live video' : ''}${r.facing_direction_named ? ', '+r.facing_direction_named+' labelled for that direction' : ''}. They're on the camera wall and the map.`; }
 
 // ---------- tools and quick answers ----------
@@ -15205,12 +15217,67 @@ function guLocal16(q){
   const who=m[1].replace(/^(?:a person (?:named|called)|someone (?:named|called)|the person)\s+/, '');
   return async()=>{ const r=await poaHandoff(who); await guSay(r.error || `I've sent ${r.name} to The People of Aegis. Open it from the Local tab and unlock it: the name is waiting as a new search. Only the name went across.`); };
 }
+
+// ---- the PEOPLE OF AEGIS button: how to open it in its own app. An artifact can install or open only itself, and a link to
+// another one opens in the web browser, where its searches cannot run and it cannot share with AEGIS ----
+function poaPop(show){
+  let p=$('poaPop');
+  if (!p){ p=document.createElement('div'); p.id='poaPop'; p.hidden=true;
+    p.innerHTML=`<button type="button" id="poaPopX">✕</button><b class="h">THE PEOPLE OF AEGIS</b>It runs as its own Mac app, beside AEGIS:<ol>
+      <li>Open it from its icon: the Dock, Launchpad or Applications › <b>The People of Aegis</b>.</li>
+      <li>Not installed yet? In the Claude desktop app, open The People of Aegis from your artifacts, press <b>⋯</b> and choose <b>Install as app</b>.</li>
+      <li>Unlock it once on this Mac. After that Nova here sees your case titles, and names you send from the Local tab wait there.</li></ol>
+      <a href="${POA_URL}" target="_blank" rel="noopener noreferrer">Open the web page instead ↗</a><small>In a web browser it opens, but its searches cannot run and it cannot share with AEGIS.</small>`;
+    document.body.appendChild(p); $('poaPopX').onclick=e=>{ e.stopPropagation(); p.hidden=true; };
+    document.addEventListener('click', e=>{ if (!p.hidden && !p.contains(e.target) && !e.target.closest('#poaBtn')) p.hidden=true; });
+    addEventListener('keydown', e=>{ if (e.key==='Escape') p.hidden=true; }); }
+  p.hidden = show===undefined ? !p.hidden : !show;
+  const b=$('poaBtn'); if (b && !p.hidden){ const r=b.getBoundingClientRect(); p.style.left=Math.max(8, Math.min(innerWidth-p.offsetWidth-8, r.left))+'px'; }
+  return !p.hidden; }
+$('poaBtn') && ($('poaBtn').onclick=e=>{ e.stopPropagation(); poaPop(); });
+
+// ---- switching things on and off by voice or typing: done here on the Mac, not left to Claude to decide ----
+const LAYER_SYN = { 'radar':'weather radar', 'rain':'weather radar', 'rain radar':'weather radar', 'weather':'weather radar', 'sea temp':'sea temperature', 'sea temps':'sea temperature', 'sea temperatures':'sea temperature',
+  'water temperature':'sea temperature', 'water temp':'sea temperature', 'ocean temperature':'sea temperature', 'ocean temp':'sea temperature', 'sst':'sea temperature', 'planes':'aircraft', 'airplanes':'aircraft',
+  'flights':'aircraft', 'air traffic':'aircraft', 'ships':'vessels', 'boats':'vessels', 'ship traffic':'vessels', 'sats':'satellites', 'orbits':'orbit paths', 'grid':'graticule', 'lat long lines':'graticule',
+  'latitude lines':'graticule', 'labels':'place names', 'names':'place names', 'streets':'street map', 'roads':'roads on imagery', 'cameras':'road cameras', 'traffic cameras':'road cameras', 'dot cameras':'road cameras',
+  'road cams':'road cameras', 'hurricanes':'cyclones', 'tropical storms':'cyclones', 'typhoons':'cyclones', 'storms':'storm cells', 'thunderstorms':'storm cells', 'quakes':'hazards', 'earthquakes':'hazards',
+  'fires':'wildfires', 'floods':'us floods', 'flood alerts':'us floods', 'sound':'audio', 'sounds':'audio', 'surveillance':'least-watched map', 'least watched':'least-watched map', 'least-watched':'least-watched map',
+  'surveillance map':'least-watched map', 'jet':'jet stream', 'currents':'ocean currents', 'depth':'ocean depth', 'relief':'land relief', 'terrain':'3d terrain', 'sharks':'ocearch', 'whales':'ocearch',
+  'buoys':'noaa marine buoys', 'tides':'noaa tide stations', 'news':'conflict news', 'weather warnings':'us warnings', 'warnings':'us warnings', 'tfrs':'faa tfr airspace', 'tfr':'faa tfr airspace',
+  'police':'police reports', 'crime':'police reports', 'air quality':'air quality', 'smoke':'air quality', 'auto rotate':'auto-orbit', 'spin':'auto-orbit', 'rotation':'auto-orbit', 'sweep':'sweep', 'crt':'crt' };
+const layerNorm = s=>String(s||'').toLowerCase().replace(/\[[^\]]*\]/g, ' ').replace(/\([^)]*\)/g, ' ').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();   // "least-watched" and "least watched" are the same
+function layerFind(q, strict){   // the switch a spoken or typed name means: its own name first, then a known nickname, then a close match
+  let n=layerNorm(q).replace(/^(?:the|my|all the|all)\s+/, '').replace(/\s+(?:layers?|switch|overlay|on the (?:map|globe)|map layer)$/, '').trim(); n=layerNorm(LAYER_SYN[n] || n); if (!n || n.length<3) return null;
+  const T=[...document.querySelectorAll('.tog')].map(t=>({ t, name:layerNorm(t.textContent) })).filter(x=>x.name);
+  const exact=T.find(x=>x.name===n); if (exact) return exact;
+  const starts=T.filter(x=>x.name.startsWith(n+' ') || x.name.startsWith(n)).sort((a, b)=>a.name.length-b.name.length)[0]; if (starts) return starts;
+  if (strict) return null;
+  return T.filter(x=>x.name.includes(n)).sort((a, b)=>a.name.length-b.name.length)[0] || T.filter(x=>x.name.length>=5 && n.includes(x.name)).sort((a, b)=>b.name.length-a.name.length)[0] || null; }
+function layerSet(f, on){ const was=f.t.classList.contains('on'), want=on==='flip' ? !was : !!on; if (was!==want) f.t.click(); const now=f.t.classList.contains('on'); return { name:f.name, was, want, now, changed:was!==now, ok:now===want }; }
+const GU_TAB_WORDS = { summary:'sum', globe:'view', map:'view', air:'air', aircraft:'air', sea:'sea', ships:'sea', space:'space', satellites:'space', drone:'drone', drones:'drone', intel:'intel', local:'local',
+  warnings:'warn', warning:'warn', alerts:'warn', analyst:'ai', sky:'sky', settings:'admin', setting:'admin' };
+function guLocal17(q){
+  const t=String(q||'').toLowerCase().replace(/[?!.]+$/, '').replace(/^(?:hey\s+)?nova[, ]+/, '').replace(/^(?:please|can you|could you|would you|will you)\s+/, '').replace(/\s+please$/, '').trim(); let m, on=null, name=null, strict=false;
+  if ((m=/^(?:turn|switch|flip|put)\s+(on|off)\s+(?:the\s+)?(.+)$/.exec(t))){ on=m[1]==='on'; name=m[2]; }
+  else if ((m=/^(?:turn|switch|flip|put)\s+(?:the\s+)?(.+?)\s+(on|off)$/.exec(t))){ on=m[2]==='on'; name=m[1]; }
+  else if ((m=/^(enable|disable|activate|deactivate)\s+(?:the\s+)?(.+)$/.exec(t))){ on=/^(enable|activate)$/.test(m[1]); name=m[2]; }
+  else if ((m=/^toggle\s+(?:the\s+)?(.+)$/.exec(t))){ on='flip'; name=m[1]; }
+  else if ((m=/^(show|hide)\s+(?:the\s+)?(.+?)(?:\s+on the (?:map|globe))?$/.exec(t))){ on=m[1]==='show'; name=m[2]; strict=true; }
+  else if ((m=/^(?:the\s+)?(.+?)\s+(on|off)$/.exec(t)) && layerFind(m[1], true)){ on=m[2]==='on'; name=m[1]; strict=true; }   // "radar off", "sea temperature on"
+  else if ((m=/^(?:open|go to|show|switch to|take me to|bring up)\s+(?:the\s+)?([a-z]+)(?:\s+(?:tab|menu|panel|page))?$/.exec(t)) && GU_TAB_WORDS[m[1]]){ const tab=GU_TAB_WORDS[m[1]];
+    return ()=>{ menuGo(tab); const mi=MENU.find(x=>x[0]===tab); guSay(`Here's the ${(mi ? mi[1] : tab).replace(/^[^A-Z]+/, '').toLowerCase()} tab.`); }; }
+  if (!name) return null;
+  if (/^(everything|all tools|all the tools|all sections)$/.test(name)) return ()=>{ viewSet(on ? 'all' : 'basic'); guSay(on ? 'Showing everything in every tab.' : 'Showing just the essentials.'); };
+  const f=layerFind(name, strict);
+  if (!f) return strict ? null : ()=>guSay(`I couldn't find a switch called "${name}". In the Settings tab, type it in "Find a setting".`);
+  return ()=>{ const r=layerSet(f, on); guSay(r.ok ? (r.changed ? `Done: ${r.name} is ${r.now ? 'on' : 'off'}.` : `${r.name.charAt(0).toUpperCase()+r.name.slice(1)} was already ${r.now ? 'on' : 'off'}.`) : `I pressed ${r.name}, but it stayed ${r.now ? 'on' : 'off'}. It may need a key or the desktop app.`); };
+}
 function guLocal13(q){
   const t=String(q||'').toLowerCase().replace(/[?!.]+$/, '').trim(); let m;
   if (/\b(people of aegis|my cases|open cases|case board|my investigations?|background (search|check)s?)\b/.test(t) && !/\b(open|launch|go to|take me to)\b/.test(t)) return async()=>{ try { await novaShare(); } catch(e){} await guSay(poaCasesSay()); };   // read the shared file now, not up to 2 minutes later
-  if (/^(open|launch|go to|take me to|bring up|show)( me)?( the)? (people of aegis|people app|case board|investigations?)$/.test(t)) return ()=>{ let w=null; try { w=window.open(POA_URL, '_blank', 'noopener'); } catch(e){}
-    if (!w) intelToast('#ff7a5c', '🔎', 'THE PEOPLE OF AEGIS', 'Press 🔎 PEOPLE OF AEGIS at the top of the screen to open it.');
-    guSay(w ? 'Opening The People of Aegis. Your cases stay locked behind its passphrase.' : 'Press the People of Aegis button at the top of the screen. Your cases stay locked behind its passphrase there.'); };
+  if (/^(open|launch|go to|take me to|bring up|show)( me)?( the)? (people of aegis|people app|case board|investigations?)$/.test(t)) return ()=>{ poaPop(true);
+    guSay("The People of Aegis runs as its own app on this Mac: open it from your Dock or Applications. If it isn't installed yet, the steps are on screen."); };
   if ((m=/^(?:what|which) (?:records|data|information|things) can (?:we|you|i|nova) (?:search|get|find|look up) in ([a-z .]{2,24})$|^what can (?:we|you|i) search in ([a-z .]{2,24})$|^(?:search )?coverage (?:for|in) ([a-z .]{2,24})$/.exec(t))){ const r=poaCoverSay(m[1] || m[2] || m[3]); if (r) return ()=>guSay(r); }
   return null;
 }
@@ -15232,7 +15299,9 @@ $('guBack') && ($('guBack').onclick=()=>{ GUIDO.on=!GUIDO.on; GUIDO.min=false; l
    group to the top of CHANGELOG the next time something ships. */
 const CHANGELOG = [
   { date:'2026-12-18', items:[
-    '🔎 PEOPLE OF AEGIS button in the top bar opens it straight away; "Nova, open the People of Aegis" does too. "Search people of aegis" with no name asks who to look up, and "search people of aegis for Jane Doe" sends the name.',
+    'Nova switches things on and off herself now, instantly and without Claude: "turn on sea temperature", "radar off", "switch off the planes", "enable hurricanes", "toggle place names", "hide the clouds", and opens tabs ("open the air tab", "go to settings"). She says what changed, or that she could not find it.',
+    '"Webcams on I-85 north" (and the road_webcams tool) now shows the state DOT\'s own traffic cameras on that road first; the Windy public webcams are only the fallback. The 🔎 PEOPLE OF AEGIS button now says how to open it as its own Mac app: a link would open it in the web browser, where its searches cannot run.',
+    '🔎 PEOPLE OF AEGIS button in the top bar: how to open it as its own Mac app (and install it once); "Nova, open the People of Aegis" shows the same. "Search people of aegis" with no name asks who to look up, and "search people of aegis for Jane Doe" sends the name.',
     'Going to a place now lands 10 miles above it: a search result, home (⌂), a camera, an incident, a saved spot. Wider views keep their framing: a state, a country, a storm, the USA, Ukraine and Iran buttons.',
     'SEARCH HAND-OFF to The People of Aegis: type a person\'s name in the new box on THE PEOPLE OF AEGIS card (Local tab), or tell Nova "look up Jane Doe in the People of Aegis". Not from the globe\'s search box, which asks the map services. Only the name crosses, through the shared folder on your Mac; several names wait in line; it waits there as a new search behind the passphrase and the purpose check. Nothing from a case is ever sent to the cameras or trackers.',
     'SEA TEMPERATURE (Globe tab): colours the sea by its surface temperature from the daily satellite analysis (NOAA CoastWatch: NASA JPL MUR, or NOAA OISST). Red is 80°F and up, warm enough to feed a hurricane; then orange 70s, yellow 60s, green 50s, light blue 40s, blue 32–39°F and violet below freezing. Point at the sea to read it in the map key; hurricane cards say whether the sea under the storm can feed it. Ask Nova: "how warm is the water off Wilmington?" or "how much of the ocean is over 80?"',

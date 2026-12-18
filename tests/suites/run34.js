@@ -66,5 +66,7 @@ const { chromium } = require('playwright');
   ok('asking about "CA 99" alone targets California', await E(()=>__G.target('how many cars on ca 99'))==='CA' && await E(()=>__G.target('how many cars on nc 54'))==='NC');
   const tx=await E(()=>__G.txHome());
   ok('home in a state with no feed: a named county uses the state whose cameras have it, else a loaded state', tx[0]==='NC' && tx[1]!=='TX', tx);
+  a=await E(()=>__G.ask('webcams on I-85 north')); ok('"webcams on I-85": the DOT cameras on that road, no Windy key needed', /^Here is 1 DOT traffic camera on I-85/.test(a), a);
+  a=await E(()=>__G.ask('webcams on I-5 in california')); ok('…in another state too', /^Here are 2 DOT traffic cameras on I-5 in California/.test(a), a);
   ok('no uncaught errors', errs.length===0, errs);
   console.log(`RESULT ${pass} PASS, ${fail} FAIL`); await b.close(); })();

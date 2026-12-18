@@ -21,6 +21,9 @@ __G.place = (bb) => { goPlace({ lat:35.78, lon:-78.64, name:'Raleigh, North Caro
 __G.home = () => { setHome(35.78, -78.64, 'Raleigh, North Carolina'); TRV.on=null; goHome(); return +((zoomTarget-1)*RE/1.609344).toFixed(2); };
 __G.miles = () => +((camera.position.length()-1)*RE/1.609344).toFixed(2);
 __G.btn = () => { const b=document.getElementById('poaBtn'), s=document.getElementById('setBtn'), r=b.getBoundingClientRect(), q=s.getBoundingClientRect(), t=document.getElementById('topbar').getBoundingClientRect();
-  return { href:b.getAttribute('href'), target:b.target, txt:b.textContent, inBar:r.top>=t.top && r.bottom<=t.bottom && r.right<=innerWidth, overlap:r.left<q.right && q.left<r.right && r.top<q.bottom && q.top<r.bottom, w:r.width }; };
+  return { tag:b.tagName, txt:b.textContent, inBar:r.top>=t.top && r.bottom<=t.bottom && r.right<=innerWidth, overlap:r.left<q.right && q.left<r.right && r.top<q.bottom && q.top<r.bottom, w:r.width }; };
+__G.pop = async () => { const o=window.open; let opened=0; window.open=()=>{ opened++; return {}; }; try { document.getElementById('poaBtn').click(); await new Promise(r=>setTimeout(r, 200)); const p=document.getElementById('poaPop');
+  const r={ shown:p && !p.hidden, txt:p ? p.innerText.replace(/\s+/g, ' ') : '', link:p ? (p.querySelector('a')||{}).href : '', opened }; document.body.click(); await new Promise(r=>setTimeout(r, 100)); r.closed=p.hidden; return r; } finally { window.open=o; } };
+__G.popShown = () => { const p=document.getElementById('poaPop'); return !!p && !p.hidden; };
 __G.openSpy = async (q) => { const o=window.open; let got=null; window.open=(u)=>{ got=u; return {}; }; try { const s=await __G.ask(q); return { got, s }; } finally { window.open=o; } };
 __G.focused = () => [document.activeElement && document.activeElement.id, document.getElementById('left').dataset.tab];

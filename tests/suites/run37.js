@@ -46,8 +46,9 @@ const { chromium } = require('playwright');
   ok('home (⌂) is 10 miles up', (await E(()=>__G.home()))===10);
   await p.waitForTimeout(9000); const mi=await E(()=>__G.miles()); ok('…and the camera really arrives about 10 miles above it', mi>9 && mi<11, mi);
   // the button and Nova's ways in
-  const bt=await E(()=>__G.btn()); ok('a PEOPLE OF AEGIS button in the top bar opens it in a new window, clear of SETTINGS', /R4oWR6iLWREm7mmGq6FCR6$/.test(bt.href) && bt.target==='_blank' && /PEOPLE OF AEGIS/.test(bt.txt) && bt.inBar && !bt.overlap && bt.w>60, bt);
-  const op=await E(q=>__G.openSpy(q), 'open the people of aegis'); ok('"open the People of Aegis" opens it', /R4oWR6iLWREm7mmGq6FCR6$/.test(op.got || '') && /^Opening The People of Aegis/.test(op.s), op);
+  const bt=await E(()=>__G.btn()); ok('a PEOPLE OF AEGIS button in the top bar, clear of SETTINGS', bt.tag==='BUTTON' && /PEOPLE OF AEGIS/.test(bt.txt) && bt.inBar && !bt.overlap && bt.w>60, bt);
+  const pp=await E(()=>__G.pop()); ok('…it says how to open the app (Dock or Applications, Install as app), opens no browser page, and closes on a click elsewhere', pp.shown && /Dock, Launchpad or Applications/.test(pp.txt) && /Install as app/.test(pp.txt) && /searches cannot run/.test(pp.txt) && /R4oWR6iLWREm7mmGq6FCR6$/.test(pp.link) && pp.opened===0 && pp.closed, pp);
+  const op=await E(q=>__G.openSpy(q), 'open the people of aegis'); ok('"open the People of Aegis": the same steps, no browser page', op.got===null && /runs as its own app on this Mac/.test(op.s) && await E(()=>__G.popShown()), op);
   a=await E(()=>__G.ask('search people of aegis')); await p.waitForTimeout(700); ok('"search people of aegis" with no name asks who, and opens the box', /^Who should I look up\?/.test(a) && J(await E(()=>__G.focused()))==='["poaName","local"]', [a, await E(()=>__G.focused())]);
   await E(()=>__G.clear()); a=await E(()=>__G.ask('search people of aegis for jane doe')); ok('"search people of aegis for Jane Doe" sends the name', /^I've sent Jane Doe/.test(a) && J(await E(()=>__G.items()))==='["Jane Doe"]', a);
   ok('no uncaught errors', errs.length===0, errs);

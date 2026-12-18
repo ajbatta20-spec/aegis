@@ -127,5 +127,9 @@
  "37": {
   "test": "t37.js",
   "page": "ho.html"
+ },
+ "38": {
+  "test": "t38.js",
+  "page": "sw.html"
  }
 }
