@@ -547,6 +547,8 @@ body.vBasic #left .sec.xp:not(.xpShow){display:none!important}
 #keysPop{position:fixed;right:12px;bottom:36px;z-index:20;width:min(440px,92vw);padding:12px 14px;background:rgb(2,14,9);border:1px solid rgba(157,255,196,.5);border-radius:10px;box-shadow:0 8px 30px rgba(0,0,0,.6);font:var(--uC)/1.5 var(--ui);color:#d8f5e2}
 #keysPop[hidden]{display:none} #keysPop b{display:block;font:700 var(--uS) var(--head);letter-spacing:.08em;color:#9dffc4;margin-bottom:6px} #keysPop kbd{display:inline-block;min-width:26px;text-align:center;font:600 13px var(--ui);padding:2px 6px;margin-right:8px;border:1px solid rgba(157,255,196,.5);border-radius:4px;background:rgba(56,255,139,.08)} #keysPop div{padding:2px 0}
 body.chase #keysBtn,body.cine #keysBtn,body.ops #keysBtn{display:none}
+#keyBox #sstKey{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:8px 12px 0;font-size:var(--uC)!important;color:#e6fff0;pointer-events:none} #keyBox #sstKey[hidden]{display:none}
+#keyBox #sstKey small{font:400 13px var(--ui)!important;color:#a9cdb8;letter-spacing:.02em!important} #keyBox #sstPt{flex:0 0 100%;color:#ffe2a8} #keyBox #sstPt:empty{display:none}
 #keyBox{bottom:36px!important;border-radius:10px!important} #keyBox,#keyBox *{font-family:var(--ui)!important;letter-spacing:.02em!important}
 #keyBox #legend,#keyBox #shipLegend,#keyBox #intelLegend,#keyBox #wxLbl{font-size:var(--uC)!important} #keyBox .kL,#keyHd span{font-family:var(--head)!important;font-size:var(--uC)!important;letter-spacing:.1em!important}
 #imgCredit{font-family:var(--ui)!important;font-size:13px!important;letter-spacing:.02em!important}
@@ -667,7 +669,7 @@ body:has(#left:not(.lpClosed):not(.lpMin)) #guChips{display:none!important}
       <div class="tog on" data-l="imagery">HI-RES IMAGERY</div><div class="tog on" data-l="labels">PLACE NAMES</div>
       <div class="tog" data-l="streets" title="Swaps the satellite photos for a street map with roads, street names, highways and points of interest (Esri). Shows once you zoom in below about 3,800 km">STREET MAP</div><div class="tog" data-l="roads" title="Draws roads, highways and street names over the satellite photos (a hybrid view). Shows once you zoom in">ROADS ON IMAGERY</div>
       <div class="tog on" data-l="wxradar" title="Live rain and storms from weather radars worldwide (RainViewer), last 2 hours animated">WEATHER RADAR</div>
-      <div class="tog" data-l="depth" title="Colours the sea by how deep it is (shallow = light, deep = dark). Point at the sea to read the depth">OCEAN DEPTH</div><div class="tog on" data-l="relief" title="Shades mountains and valleys on land. Point at the ground to read its height">LAND RELIEF</div>
+      <div class="tog" data-l="sst" title="Colours the sea by its surface temperature from the daily satellite analysis (NOAA CoastWatch). Red = 80 °F and up, warm enough to feed a hurricane; then orange 70s, yellow 60s, green 50s, light blue 40s, blue 32–39 °F, violet below freezing. Point at the sea to read it">SEA TEMPERATURE</div><div class="tog" data-l="depth" title="Colours the sea by how deep it is (shallow = light, deep = dark). Point at the sea to read the depth">OCEAN DEPTH</div><div class="tog on" data-l="relief" title="Shades mountains and valleys on land. Point at the ground to read its height">LAND RELIEF</div>
       <div class="tog" data-l="blackout" title="Glows countries with an active internet or power outage, from the same IODA data behind Indicators &amp; Warnings. Brighter, faster pulse = a stronger, nationwide drop">BLACKOUT GLOW</div>
     </div>
     <div class="catN">ZOOM WITH THE WHEEL OR [+] DOWN TO ABOUT 1 KM ABOVE THE GROUND (HI-RES IMAGERY ON). SEARCH AN ADDRESS TO FLY STRAIGHT TO IT. [T] TILTS TO A 3D VIEW. STREET MAP SWAPS THE PHOTOS FOR A ROAD MAP; ROADS ON IMAGERY DRAWS ROADS OVER THEM.</div></div>
@@ -753,7 +755,8 @@ body:has(#left:not(.lpClosed):not(.lpMin)) #guChips{display:none!important}
     <div id="rdList" class="drO" style="margin-top:4px;max-height:260px;overflow:auto"></div></div>
   <div class="sec" data-tab="local"><div class="sec-t">🔎 THE PEOPLE OF AEGIS <span id="poaStat"></span></div>
     <div class="warp"><a href="https://claude.ai/artifact/R4oWR6iLWREm7mmGq6FCR6" target="_blank" rel="noopener noreferrer">OPEN THE PEOPLE OF AEGIS ↗</a></div>
-    <div class="catN">YOUR PRIVATE RESEARCH APP, LOCKED BEHIND ITS OWN PASSPHRASE. NOVA HERE SEES ONLY CASE TITLES, HOW SURE SHE IS, WHAT CAN BE SEARCHED IN EACH STATE AND WHAT SHE HAS LEARNED. ASK HER "HOW ARE MY CASES?" OR "WHAT CAN WE SEARCH IN OHIO?".</div></div>
+    <div class="luh"><input id="poaName" type="text" autocomplete="off" spellcheck="false" placeholder="A PERSON'S NAME TO LOOK UP ↵" title="Sends only this name to The People of Aegis, where it waits as a new search behind its passphrase and purpose check"><button id="poaSend" type="button">SEND TO THE PEOPLE OF AEGIS</button></div><div id="poaHo" class="catN"></div>
+    <div class="catN">YOUR PRIVATE RESEARCH APP, LOCKED BEHIND ITS OWN PASSPHRASE. NOVA HERE SEES ONLY CASE TITLES, HOW SURE SHE IS, WHAT CAN BE SEARCHED IN EACH STATE AND WHAT SHE HAS LEARNED. ASK HER "HOW ARE MY CASES?", "WHAT CAN WE SEARCH IN OHIO?" OR "LOOK UP JANE DOE IN THE PEOPLE OF AEGIS". A NAME SENT FROM THE BOX ABOVE OR BY NOVA ARRIVES THERE AS A NEW SEARCH (NOT FROM THE GLOBE'S SEARCH BOX, WHICH ASKS THE MAP SERVICES); NOTHING ELSE CROSSES, AND NOTHING FROM A CASE IS EVER SENT TO THE CAMERAS OR TRACKERS.</div></div>
   <div class="sec" data-tab="local"><div class="sec-t">📷 ROAD CAMERAS · VEHICLE COUNTS <span id="rcStat"></span></div>
     <div class="warp"><select id="rcScope" title="Which cameras to count"><option value="near">NEAR ME (25 MI)</option><option value="state">WHOLE STATE</option></select><button id="rcNow" title="Count every camera in the chosen area once (up to 60)">▶ COUNT NOW</button><button id="rcLive" title="Keep counting in the background: one camera every 4 seconds, each at most every 10 minutes">◉ LIVE COUNTING</button></div>
     <div id="rcProg" class="catN" style="margin-top:3px"></div>
@@ -2324,7 +2327,7 @@ function spawnRing(o, color){
 /* ==================== state ==================== */
 const state = {
   simMs: Date.now(), warp: 1, lastWarp: 1, paused:false, selected:null, hover:null, follow:false, followDist:2.6,
-  layers:{ sat:1, air:1, sea:1, orbits:0, corridors:0, lanes:0, grid:1, clouds:0, imagery:1, labels:1, streets:0, roads:0, feedonly:0, atconly:1, wxradar:1, depth:0, relief:1, blackout:0 },
+  layers:{ sat:1, air:1, sea:1, orbits:0, corridors:0, lanes:0, grid:1, clouds:0, imagery:1, labels:1, streets:0, roads:0, feedonly:0, atconly:1, wxradar:1, depth:0, relief:1, blackout:0, sst:0 },
   threat:[1,1,1,1], crt:false, radar:true, rotate:true, audio:true,
   alerts:0, sweep:0, palette:0, zoom:2, lastSim:0, cam:0, tilt:false, replayOn:false,
   intel:{ surv:0, sanc:1, rcam:1, uf:1, cover:0, events:1, launches:1, conj:1, anom:0, aurora:1, jam:1, los:1, shadow:0, terrain:0, today:1, choke:0, loiter:0, spoof:1, tc:0, wx:1, tfr:1, lightning:1, fires:0, sw:1, ash:0, flood:0, tsu:0, aq:0, cams:1, news:1, cells:1, road:0, crime:1, jet:0, ocur:1, shoot:1 },
@@ -2391,7 +2394,7 @@ function applyVisibility(){
   laneGroup.visible = !!state.layers.lanes;
   for (const ln of LANES) ln.line.material = (state.selected && state.selected.lane===ln) ? laneMatSel : laneMat;
   earthUniforms.uGrid.value = state.layers.grid;
-  wxRadarApply(); reliefApply();
+  wxRadarApply(); reliefApply(); if (typeof sstApply==='function') sstApply();
   cloudUniforms.uOn.value = state.layers.clouds ? 1 : 0; if (state.layers.clouds && typeof cloudLive==='function') try { cloudLive(); } catch(e){}
   if (state.selected && !isVis(state.selected)) deselect();
   updateCounts();
@@ -4019,7 +4022,8 @@ function showResults(list, note){
   el.innerHTML = list.map((r,i)=>`<div class="if" data-r="${i}" style="border-color:${r.track?colorOf(r.track):'#3fd0ff'}"><i style="color:${r.track?colorOf(r.track):'#3fd0ff'}">${r.track?(r.track.kind==='sat'?'●':r.track.kind==='air'?'◆':'■'):'⌖'}</i><b>${esc(r.name.split(',')[0])}</b><span></span><small>${esc(r.track?r.sub:r.name)}</small></div>`).join('')
     + (note?`<div style="color:#4f8a68;font-size:10px">${esc(note)}</div>`:'');
 }
-$('sres').addEventListener('click', e=>{ const row=e.target.closest('.if'); const r=row && sRes[+row.dataset.r]; if (!r) return; if (r.track) select(r.track); else goPlace(r); });
+$('sres').addEventListener('click', e=>{ const row=e.target.closest('.if'); const r=row && sRes[+row.dataset.r]; if (!r) return;
+  if (r.track) select(r.track); else goPlace(r); });
 let searchBusy=false;
 async function runSearch(raw){
   const q=raw.trim(), Q=q.toUpperCase(); if (!q || searchBusy) return;
@@ -4622,7 +4626,7 @@ async function pollUS(){
 }
 function drawUS(M){
   const close = camera.position.length()-1 < 0.9;
-  if (state.intel.wx) for (const a of intel.wx){ if (!state.intel.flood && /FLOOD/.test(a.event)) continue;   // the FLOODS switch covers NWS flood alerts too
+  if (state.intel.wx) for (const a of intel.wx){ if (!state.intel.flood && /FLOOD/.test(a.event) && !/FLOOD WARNING/i.test(a.event)) continue;   // flood watches and advisories follow the FLOODS switch; flood and flash-flood warnings always show (life safety)
     const col=wxCol(a.event);
     for (const s of a.shapes) fillRing(s, col+'22', col+'cc');
     const q=scr(a.lat,a.lon,1.0009); if (!q) continue; if (close || /TORNADO/.test(a.event)){ octx.fillStyle=col; octx.fillText('⚠ '+a.event.replace(' WARNING',''), q[0]+4, q[1]); }
@@ -4779,6 +4783,7 @@ function cardSix(m, row, L2){
     if (nxt.length) row('FORECAST', nxt.slice(0,5).map(p=>`${esc(p.label.replace(' UTC','Z'))} ${fmtLat(p.lat)} ${fmtLon(p.lon)}`).join(' → '), 1);
     const LF=it.lf||[];
     row('LANDFALL FORECAST', nxt.length ? (LF.length ? LF.map(L=>`<b style="color:#ff8a96">~${utcTxt(L.t)}</b> (IN ${Math.max(0, Math.round((L.t-Date.now())/3600e3))} H) · ${esc(L.country)}${L.near ? ' · NEAR '+esc(L.near)+(L.nearD!=null ? ' ('+uDist(L.nearD)+')' : '') : ''}${L.w ? ' · ~'+Math.round(L.w)+' KM/H ('+tcCatLab(L.w)+')' : ''}`).join('<br>') : 'NONE ON THE FORECAST TRACK: IT STAYS OVER WATER (OR THE FORECAST ENDS FIRST)') : (it.geomErr ? 'NO FORECAST TRACK: '+esc(it.geomErr) : 'NO FORECAST TRACK IN THE FEED RIGHT NOW'), 1);
+    { const w=SST && SST.grid ? sstNear(it.lat, it.lon, 3) : null; if (w) row('SEA UNDER IT', `<b style="color:${sstBand(w.c)[1]}">${esc(sstTxt(w.c))}</b> · ${sstF(w.c)>=80 ? 'WARM ENOUGH TO FEED IT (80°F / 26.5°C AND UP)' : 'BELOW THE ABOUT 80°F A HURRICANE NEEDS: IT TENDS TO WEAKEN OVER WATER THIS COOL'}`); }
     { const S=(intel.tcShips||{})[it.id]; if (S) row('SHIPS IN ITS PATH', S.n ? `<b style="color:#ff8a96">${S.n}</b> TRACKED SHIP${S.n>1?'S':''} INSIDE OR HEADING INTO THE WIND FIELD IN THE NEXT 72 H${S.now ? ` (${S.now} IN IT NOW)` : ''}: ${esc(S.names.join(', '))}` : 'NONE OF THE TRACKED SHIPS ARE IN OR HEADING INTO IT', 1); }
     if (it.home) row('CLOSEST TO HOME', `${uDist(it.home.d)} · ABOUT ${utcTxt(it.home.t)}${it.home.d<400 ? ' · <b style="color:#ff2b4e">CLOSE: FOLLOW OFFICIAL ADVICE</b>' : ''}`, 1);
     row('HOW', 'LANDFALL IS WORKED OUT BY AEGIS WHERE THE FORECAST TRACK FIRST CROSSES A COASTLINE (CHECKED EVERY ~12 KM). THE CENTRE CAN COME ASHORE ANYWHERE IN THE CONE, AND DAMAGING WINDS AND SURGE REACH FAR BEYOND IT.', 1);
@@ -5252,6 +5257,121 @@ $('clipA').addEventListener('click', e=>{
     } catch(err){ console.warn('save clip', err); }
   })();
 });
+
+/* ==================== SEA TEMPERATURE: the sea coloured by how warm it is, from the daily satellite analysis ====================
+   One global grid (1°) a day from NOAA CoastWatch's ERDDAP server: NASA JPL's MUR analysis, or NOAA's OISST if that fails. Fetched
+   on the Mac, kept 12 h (and on disk between starts), drawn only over water using the app's own land/sea mask. Red is 80 °F and up:
+   about the 26.5 °C a hurricane needs to grow. */
+var SST = { grid:null, t:0, day:'', src:'', busy:false, err:'', mesh:null, tex:null, mask:null, built:'' };
+const SST_BANDS = [[80, '#ff2b2b', '80°F AND UP'], [70, '#ff8c2e', '70–79°F'], [60, '#ffd84a', '60–69°F'], [50, '#5fd35f', '50–59°F'], [40, '#3fd0ff', '40–49°F'], [32, '#3b6cff', '32–39°F'], [-999, '#b48cff', 'BELOW 32°F']];
+const SST_SRC = [
+  { name:'NASA JPL MUR, VIA NOAA COASTWATCH', url:'https://coastwatch.pfeg.noaa.gov/erddap/griddap/jplMURSST41.json?analysed_sst%5B(last)%5D%5B(-89.99):100:(89.99)%5D%5B(-179.99):100:(179.99)%5D' },
+  { name:'NOAA OISST, VIA NOAA COASTWATCH', url:'https://coastwatch.pfeg.noaa.gov/erddap/griddap/ncdcOisst21Agg_LonPM180.json?sst%5B(last)%5D%5B(0.0)%5D%5B(-89.875):4:(89.875)%5D%5B(-179.875):4:(179.875)%5D' } ];
+const sstF = c=>c*9/5+32;
+const sstBand = c=>{ const f=sstF(c); return SST_BANDS.find(b=>f>=b[0]) || SST_BANDS[SST_BANDS.length-1]; };
+const sstTxt = c=>`${Math.round(sstF(c))}°F (${c.toFixed(1)}°C)`;
+function sstParse(j){   // ERDDAP's table: one row per cell, [time, (zlev,) latitude, longitude, value]
+  const T=j && j.table; if (!T || !Array.isArray(T.rows) || !Array.isArray(T.columnNames)) throw new Error('the reply had no data table');
+  const cn=T.columnNames, iLa=cn.indexOf('latitude'), iLo=cn.indexOf('longitude'), iT=cn.indexOf('time'), iV=cn.length-1; if (iLa<0 || iLo<0) throw new Error('the reply had no latitude or longitude');
+  const g=new Float32Array(180*360).fill(NaN); let n=0, day='';
+  for (const r of T.rows){ let v=r[iV]; if (v==null || !isFinite(v)) continue; v=+v; if (v>150) v-=273.15;   // kelvin, should a server send it that way
+    if (v<-3 || v>40) continue; const la=+r[iLa], lo=+r[iLo]; if (!isFinite(la) || !isFinite(lo)) continue;
+    const i=Math.min(179, Math.max(0, Math.floor(90-la))), k=Math.min(359, Math.max(0, Math.floor((((lo+180)%360)+360)%360)));
+    g[i*360+k]=v; n++; if (!day && iT>=0) day=String(r[iT]||'').slice(0, 10); }
+  if (n<2000) throw new Error(`only ${n} sea values came back`);
+  return { g, n, day };
+}
+function sstAt(lat, lon){   // bilinear between cell centres; cells over land are left out
+  const G=SST.grid; if (!G) return null; const y=89.5-lat, x=lon+179.5, i0=Math.floor(y), j0=Math.floor(x), fy=y-i0, fx=x-j0; let s=0, w=0;
+  for (const [di, dj, ww] of [[0, 0, (1-fy)*(1-fx)], [0, 1, (1-fy)*fx], [1, 0, fy*(1-fx)], [1, 1, fy*fx]]){ const i=i0+di; if (i<0 || i>179) continue; const j=(((j0+dj)%360)+360)%360, v=G[i*360+j]; if (isFinite(v) && ww>0){ s+=v*ww; w+=ww; } }
+  return w>0.05 ? s/w : null; }
+function sstWet(lat, lon){ const M=SST.mask; if (!M) return true; const W=1440, H=720, x=Math.min(W-1, Math.max(0, Math.floor((lon+180)/360*W))), y=Math.min(H-1, Math.max(0, Math.floor((90-lat)/180*H))); return M[y*W+x]>=128; }
+const sstSea = (lat, lon)=>sstWet(lat, lon) ? sstAt(lat, lon) : null;
+function sstNear(lat, lon, maxDeg){   // the nearest sea cell to a place (a coast town, a storm)
+  const G=SST.grid; if (!G) return null; const v0=sstSea(lat, lon); if (v0!=null) return { c:v0, lat, lon, km:0 };
+  let best=null; const R=maxDeg||3;
+  for (let dy=-R; dy<=R; dy++) for (let dx=-R; dx<=R; dx++){ const la=lat+dy, lo=lon+dx; if (Math.abs(la)>89.5) continue; const i=Math.floor(90-la), j=(((Math.floor(lo+180))%360)+360)%360, v=G[i*360+j];
+    if (!isFinite(v)) continue; const cla=89.5-i, clo=j-179.5; if (!sstWet(cla, clo)) continue; const d=gcKm(lat, lon, cla, clo); if (!best || d<best.km) best={ c:v, lat:cla, lon:clo, km:d }; }
+  return best; }
+function sstSave(){ try { const q=new Int16Array(SST.grid.length); for (let i=0; i<q.length; i++) q[i]=isFinite(SST.grid[i]) ? Math.round(SST.grid[i]*100) : -32768;
+  let b=''; const u=new Uint8Array(q.buffer); for (let i=0; i<u.length; i+=8192) b+=String.fromCharCode.apply(null, u.subarray(i, i+8192));
+  localStorage.setItem('aegis.sst', JSON.stringify({ t:SST.t, day:SST.day, src:SST.src, b:btoa(b) })); } catch(e){} }
+function sstRestore(){ try { const o=JSON.parse(localStorage.getItem('aegis.sst')||'null'); if (!o || !o.b) return; const s=atob(o.b), u=new Uint8Array(s.length); for (let i=0; i<s.length; i++) u[i]=s.charCodeAt(i);
+  const q=new Int16Array(u.buffer), g=new Float32Array(q.length); for (let i=0; i<q.length; i++) g[i]=q[i]===-32768 ? NaN : q[i]/100; if (g.length!==180*360) return;
+  Object.assign(SST, { grid:g, t:o.t, day:o.day||'', src:o.src||'' }); } catch(e){} }
+sstRestore();
+async function sstLoad(force){
+  if (SST.busy) return SST.p; if (!force && SST.grid && Date.now()-SST.t<12*3600e3) return;
+  if (!force && SST.failT && Date.now()-SST.failT<10*60e3) return;   // both servers failed a moment ago: try again in 10 min, not in a loop
+  SST.busy=true; sstUI(); let done; SST.p=new Promise(r=>done=r); let ok=false;
+  for (const S of SST_SRC){ try { const p=sstParse(await getJx(S.url, 90)); Object.assign(SST, { grid:p.g, t:Date.now(), day:p.day, src:S.name, err:'', failT:0 }); SST.built=''; sstSave(); ok=true; break; }
+    catch(e){ SST.err='SEA TEMPERATURE UNAVAILABLE: '+String(e && e.message || e).toUpperCase().slice(0, 70); aeErr('sea temperature '+S.name.split(',')[0].toLowerCase(), e); } }
+  if (!ok) SST.failT=Date.now(); SST.busy=false; done(); try { await sstMask(); } catch(e){} sstApply(); sstUI();
+}
+async function sstMask(){   // the app's land/sea picture (white = water), at the colour picture's size
+  if (SST.mask) return SST.mask;
+  const im=new Image(); im.src='tex/water.png'; await im.decode(); const W=1440, H=720, c=document.createElement('canvas'); c.width=W; c.height=H; const x=c.getContext('2d'); x.drawImage(im, 0, 0, W, H);
+  const d=x.getImageData(0, 0, W, H).data, m=new Uint8Array(W*H); for (let i=0; i<m.length; i++) m[i]=d[4*i]; return SST.mask=m; }
+async function sstBuild(){
+  if (!SST.grid || SST.built===SST.day+SST.t) return; const W=1440, H=720; let M=null; try { M=await sstMask(); } catch(e){ aeErr('sea temperature mask', e); }
+  const c=document.createElement('canvas'); c.width=W; c.height=H; const x=c.getContext('2d'), img=x.createImageData(W, H), D=img.data;
+  const rgb=SST_BANDS.map(b=>[parseInt(b[1].slice(1, 3), 16), parseInt(b[1].slice(3, 5), 16), parseInt(b[1].slice(5, 7), 16)]);
+  for (let y=0; y<H; y++){ const lat=90-(y+.5)/H*180; for (let k=0; k<W; k++){ const p=y*W+k; if (M && M[p]<128) continue; const v=sstAt(lat, -180+(k+.5)/W*360); if (v==null) continue;
+    const f=sstF(v), bi=SST_BANDS.findIndex(b=>f>=b[0]), C=rgb[bi<0 ? rgb.length-1 : bi]; D[4*p]=C[0]; D[4*p+1]=C[1]; D[4*p+2]=C[2]; D[4*p+3]=150; } }
+  x.putImageData(img, 0, 0);
+  if (SST.tex) SST.tex.dispose(); SST.tex=new THREE.CanvasTexture(c); SST.tex.colorSpace=THREE.SRGBColorSpace; SST.tex.anisotropy=4;
+  if (SST.mesh){ SST.mesh.material.map=SST.tex; SST.mesh.material.needsUpdate=true; } SST.built=SST.day+SST.t; }
+function sstApply(){
+  if (!SST) return; const on=!!state.layers.sst;
+  if (on && !SST.mesh){ SST.mesh=new THREE.Mesh(new THREE.SphereGeometry(1.0012, 160, 80), new THREE.MeshBasicMaterial({ map:null, transparent:true, depthWrite:false }));
+    SST.mesh.renderOrder=2; SST.mesh.visible=false; earthGroup.add(SST.mesh); }
+  if (on && SST.grid && SST.built!==SST.day+SST.t) sstBuild().then(()=>{ if (SST.mesh) SST.mesh.visible=!!state.layers.sst && !!SST.tex; sstUI(); });
+  if (SST.mesh) SST.mesh.visible=on && !!SST.tex && SST.built===SST.day+SST.t;
+  if (on) sstLoad(); sstUI();
+}
+setInterval(()=>{ if (state.layers.sst) sstLoad(); }, 3600e3);
+// ---- the map key: the colours, and the temperature under the pointer ----
+function sstUI(){
+  const kb=$('keyBox'); if (!kb) return; let el=$('sstKey');
+  if (!el){ el=document.createElement('div'); el.id='sstKey';
+    el.innerHTML=`<span class="kL">SEA TEMPERATURE <small id="sstSrc"></small></span>`+SST_BANDS.map(b=>`<span><i style="background:${b[1]}"></i>${b[2]}</span>`).join('')+`<span id="sstPt"></span>`; kb.appendChild(el); }
+  el.hidden=!state.layers.sst; if (el.hidden) return;
+  const s=$('sstSrc'); if (s) s.textContent = SST.busy && !SST.grid ? '· LOADING…' : SST.err && !SST.grid ? '· '+SST.err : SST.grid ? `· ${SST.day ? 'FOR '+SST.day+' · ' : ''}${SST.src}${SST.busy ? ' · REFRESHING…' : ''}` : '';
+}
+setInterval(()=>{ if (!state.layers.sst) return; const p=$('sstPt'); if (!p) return; const g=mouse.x>=0 ? groundAt(mouse.x, mouse.y) : null, v=g && sstSea(g[0], g[1]);
+  const t=!SST.grid ? '' : v!=null ? `UNDER THE POINTER: ${sstTxt(v)}` : 'POINT AT THE SEA TO READ ITS TEMPERATURE'; if (p.textContent!==t) p.textContent=t; }, 300);
+// ---- Nova and Claude ----
+function sstOver(fMin){ const G=SST.grid; let a=0, w=0, hot=null; if (!G) return null;
+  for (let i=0; i<180; i++){ const cw=Math.cos((89.5-i)*DEG); for (let j=0; j<360; j++){ const v=G[i*360+j]; if (!isFinite(v)) continue; w+=cw; if (sstF(v)>=fMin) a+=cw; if (!hot || v>hot.c) hot={ c:v, lat:89.5-i, lon:j-179.5 }; } }
+  return { pct:w ? Math.round(a/w*100) : 0, hot }; }
+async function sstAsk(place, lat, lon){
+  if (!state.layers.sst){ const el=document.querySelector('.tog[data-l="sst"]'); if (el) el.click(); else { state.layers.sst=1; sstApply(); } }
+  await sstLoad(); try { await sstMask(); } catch(e){} if (!SST.grid) return { error:SST.err ? SST.err.toLowerCase() : 'the sea temperature has not loaded yet.' };
+  let where=place || 'you';
+  if (lat==null){ if (place){ const p=await guWhere(place); if (p.error) return { error:p.error }; lat=p.lat; lon=p.lon; where=p.name || place; } else { const H=LU.home; if (!H) return { error:'Set your home first, or tell me a place.' }; lat=H.lat; lon=H.lon; where='you'; } }
+  const n=sstNear(lat, lon, 4); if (!n) return { error:`I don't have sea readings within about 400 km of ${where}.`, where };
+  return { where, f:Math.round(sstF(n.c)), c:+n.c.toFixed(1), km_offshore:Math.round(n.km), band:sstBand(n.c)[2], day:SST.day, source:SST.src, feeds_hurricanes:sstF(n.c)>=80 };
+}
+function sstSay(r){ if (r.error) return r.error;
+  return `The sea ${r.where==='you' ? 'nearest you' : 'near '+r.where} is ${r.f} degrees Fahrenheit, ${r.c} Celsius${r.km_offshore>5 ? `, about ${r.km_offshore} km out` : ''}${r.feeds_hurricanes ? '. That is warm enough to feed a hurricane' : ''}. From the satellite analysis${r.day ? ' for '+r.day : ''}.`; }
+function sstPlace(t){   // a sea or gulf named anywhere in what was said, from the app's own list; "the gulf" alone is the Gulf of Mexico
+  const U=t.toUpperCase(), hit=[...SEAS, ...WATERWAYS].filter(w=>U.includes(w[0])).sort((x, y)=>y[0].length-x[0].length)[0];
+  if (hit) return { name:hit[0].toLowerCase().replace(/\b\w/g, c=>c.toUpperCase()), lat:hit[1], lon:hit[2] };
+  if (/\bthe gulf\b/.test(t) && !/\bgulf of\b/.test(t)) return { name:'the Gulf of Mexico', lat:25, lon:-90 };
+  return null; }
+function guLocal15(q){
+  const t=String(q||'').toLowerCase().replace(/[?!.]+$/, '').trim();
+  if (!/\b(sea|seas|ocean|oceans|water|gulf|bay|sound)\b/.test(t)) return null;
+  if (!/(\b(temp|temps|temperatures?|warm|warmer|warmest|cold|colder|coldest|cool|hot|hotter|hottest|degrees?)\b|°)/.test(t)) return null;
+  if (/\b(what if|would|could|suppose|imagine|drink|drinking|tap|bath|shower|pool|hot tub|boil|heater|kettle|buoys?|air|outside|weather|forecast|is it|it is|it's|feel)\b/.test(t)) return null;
+  const over=/\b(?:above|over|at least|warmer than|hotter than)\s*(\d{2,3})\b/.exec(t);
+  if (over || /\b(warmest|hottest)\b/.test(t) && !sstPlace(t)) return async()=>{ GUIDO.busy=true; guSet('thinking'); await sstAsk(null, 0, 0); GUIDO.busy=false;
+    const f=over ? +over[1] : 80, o=sstOver(f); await guSay(!o ? (SST.err || 'The sea temperature has not loaded yet.').toLowerCase()
+      : `About ${o.pct} percent of the ocean is at ${f} degrees Fahrenheit or warmer right now.${o.pct ? ` The warmest water is ${Math.round(sstF(o.hot.c))} degrees, near ${regionOf(o.hot.lat, o.hot.lon)}. It's on the globe in red.` : ''}`); };
+  const sea=sstPlace(t), clean=t.replace(/\s+(right now|now|today|tonight|this (?:morning|afternoon|evening|week)|at the moment|currently)$/, '');
+  const m=/\b(?:at|in|off|near|around|by)\s+(?:the\s+)?([a-z][a-z .'-]{2,40})$/.exec(clean), place=sea ? null : m && !/\b(me|here|home|my house)\b/.test(m[1]) ? m[1] : null;
+  return async()=>{ GUIDO.busy=true; guSet('thinking'); const r=sea ? await sstAsk(sea.name, sea.lat, sea.lon) : await sstAsk(place); GUIDO.busy=false; await guSay(sstSay(r)); };
+}
 
 /* ==================== live weather radar: RainViewer's worldwide composite, last ~2 h, reprojected onto a shell over the globe ==================== */
 var WX = { frames:[], i:0, hold:0, busy:false, loadedAt:0, mesh:null, cur:0 };
@@ -10059,7 +10179,7 @@ menuBuild();
 const SW_DESC = {
   'l:grid':'Latitude and longitude lines', 'l:clouds':'Live satellite clouds, every 3 hours', 'l:imagery':'Sharp satellite photos when you zoom in (Esri)', 'l:labels':'Country, city and place names',
   'l:streets':'Road map instead of satellite photos, when zoomed in', 'l:roads':'Roads and street names over the photos, when zoomed in', 'l:wxradar':'Rain and storms from radar, last 2 hours',
-  'l:depth':'Sea coloured by depth; point at it to read the depth', 'l:relief':'Shaded mountains and valleys; point to read the height', 'l:blackout':'Countries with an internet or power outage glow',
+  'l:sst':'Sea coloured by temperature: red 80°F and up, then cooler colours', 'l:depth':'Sea coloured by depth; point at it to read the depth', 'l:relief':'Shaded mountains and valleys; point to read the height', 'l:blackout':'Countries with an internet or power outage glow',
   'd:crt':'Old-monitor scan-line look (key C)', 'd:radar':'Rotating radar sweep effect (key R)', 'd:rotate':'The globe turns slowly when you leave it alone', 'd:audio':'Sounds for alerts and nearby thunder',
   'd:paths':'Trails behind aircraft and ships', 'd:flags':'Country flags on tracks when zoomed in', 'd:declutter':'Hides labels that overlap; +N shows how many', 'd:perf':'Lighter drawing for slower computers',
   'l:air':'Live aircraft from ADS-B receivers', 'l:atconly':'Only aircraft with a known route (for ATC audio)', 'l:sea':'Live ships from AIS', 'l:lanes':'Main shipping routes (reference lines, not live)',
@@ -12425,7 +12545,7 @@ async function guAsk(q){ try { return await guAsk0(q); } catch(e){ aeErr('guide'
 async function guAsk0(q){
   q=String(q||'').trim(); if (!q) return; GUIDO.heard=q; q=guStripName(q); guStopDict(); guUI(); gmNote(gmTopic(q));
   GUIDO.lastAct=Date.now();
-  const loc2=(typeof guLocal14==='function' && guLocal14(q)) || (typeof guLocal13==='function' && guLocal13(q)) || (typeof guLocal12==='function' && guLocal12(q)) || (typeof guLocal11==='function' && guLocal11(q)) || (typeof guLocal10==='function' && guLocal10(q)) || (typeof guLocal9==='function' && guLocal9(q)) || (typeof guLocal8==='function' && guLocal8(q)) || (typeof guLocal7==='function' && guLocal7(q)) || (typeof guLocal6==='function' && guLocal6(q)) || (typeof guLocal5==='function' && guLocal5(q)) || (typeof guLocal4==='function' && guLocal4(q)) || (typeof guLocal2==='function' && guLocal2(q)) || (typeof guLocal3==='function' && guLocal3(q)); if (loc2) return loc2();
+  const loc2=(typeof guLocal16==='function' && guLocal16(q)) || (typeof guLocal15==='function' && guLocal15(q)) || (typeof guLocal14==='function' && guLocal14(q)) || (typeof guLocal13==='function' && guLocal13(q)) || (typeof guLocal12==='function' && guLocal12(q)) || (typeof guLocal11==='function' && guLocal11(q)) || (typeof guLocal10==='function' && guLocal10(q)) || (typeof guLocal9==='function' && guLocal9(q)) || (typeof guLocal8==='function' && guLocal8(q)) || (typeof guLocal7==='function' && guLocal7(q)) || (typeof guLocal6==='function' && guLocal6(q)) || (typeof guLocal5==='function' && guLocal5(q)) || (typeof guLocal4==='function' && guLocal4(q)) || (typeof guLocal2==='function' && guLocal2(q)) || (typeof guLocal3==='function' && guLocal3(q)); if (loc2) return loc2();
   // what-ifs and "when will…" questions go to Claude when it is there, even if they mention storms or planes
   if (/\b(what if|if (it|the|that|a|this)|when (will|does|would|is|could)|how long until|how soon|compare|why)\b/i.test(q) && await aiS()) return guClaude(q);
   const loc=guLocal(q); if (loc) return loc();
@@ -14473,7 +14593,12 @@ function rcStAt(lat, lon){   // which state a point is in: by county outline onc
   if (RC.counties && RC.counties.length){ const k=RC.counties.find(k=>lon>=k.bb[0] && lon<=k.bb[2] && lat>=k.bb[1] && lat<=k.bb[3] && inCountry(k, lon, lat)); if (k) return RC_FIPS_ST[k.id.padStart(5, '0').slice(0, 2)] || null; }
   const S=RC_SRC.filter(S=>lon>=S.bb[0] && lon<=S.bb[2] && lat>=S.bb[1] && lat<=S.bb[3]).sort((a, b)=>(a.bb[2]-a.bb[0])*(a.bb[3]-a.bb[1])-(b.bb[2]-b.bb[0])*(b.bb[3]-b.bb[1]))[0];
   return S ? S.st[0] : null; }
-function rcTargetSt(t){ const H=LU.home, rr=guRoadRef(t), rs=rr && RC_STN[rr.sys] ? rr.sys : null; return rcStateIn(String(t||'').toLowerCase()) || rs || (H && rcStAt(H.lat, H.lon)) || 'NC'; }   // "CA 99" means California
+function rcTargetSt(t){ const H=LU.home, low=String(t||'').toLowerCase(), rr=guRoadRef(t), rs=rr && RC_STN[rr.sys] ? rr.sys : null, named=rcStateIn(low) || rs; if (named) return named;
+  const loaded=[...new Set(RC.list.map(c=>c.st).filter(Boolean))];
+  const ck=rcCountyKeys().find(([n])=>new RegExp(`\\b${guEsc(n.toLowerCase())}\\s+(county|parish|borough)\\b`).test(low)); if (ck) return ck[1];   // "in Wake County": the state whose camera list has it
+  const hs=H && rcStAt(H.lat, H.lon), S=hs && rcSrcFor(hs);
+  if (hs && S && (!S.key || rcKeyOf(S))) return hs;
+  return loaded.sort((a, b)=>RC.list.filter(c=>c.st===b).length-RC.list.filter(c=>c.st===a).length)[0] || hs || 'NC'; }   // "CA 99" means California
 // each feed's own shape, turned into the flat one rcParse reads
 function rcNormCaltrans(d){ return ((d && d.data) || []).map(x=>x && x.cctv).filter(Boolean).map(c=>{ const L=c.location || {}, I=c.imageData || {};
   return { Id:`d${L.district || ''}-${c.index}`, Latitude:L.latitude, Longitude:L.longitude, Location:[L.locationName, L.nearbyPlace].filter(Boolean).join(' · '), Roadway:L.route, Direction:L.direction, County:L.county,
@@ -14964,7 +15089,9 @@ $('svOut') && $('svOut').addEventListener('click', e=>{ const a=e.target.closest
   if (f){ const [la, lo, al]=f.dataset.svfly.split(',').map(Number); flyTo(la, lo, al); } });
 setInterval(()=>{ if ($('left') && $('left').dataset.tab==='intel') svUI(); }, 3000);
 // ---- the map: states when zoomed out, counties of the states you ranked when zoomed in; green = fewest per area ----
-function svCol(rows, r){ const R=svSort(rows), i=R.indexOf(r); if (i<0) return '#7d8f86'; const q=i/Math.max(1, R.length-1); return q<1/3 ? '#7dffb0' : q<2/3 ? '#ffd84a' : '#ff6b6b'; }
+function svCol(rows, r){   // ranked once per answer (rows._rk), not on every frame
+  if (rows._rk!==rows.length){ const R=svSort(rows); for (const x of rows) x._col='#7d8f86'; R.forEach((x, i)=>{ const q=i/Math.max(1, R.length-1); x._col=q<1/3 ? '#7dffb0' : q<2/3 ? '#ffd84a' : '#ff6b6b'; }); rows._rk=rows.length; }
+  return r._col || '#7d8f86'; }
 function drawSurv(M){
   if (!state.intel.surv || !SV) return; const alt=camera.position.length()-1;
   const draw=(r, rows, lvl)=>{ if (r.lat==null) return; const q=scr(r.lat, r.lon, 1.001); if (!q) return; const col=svCol(rows, r);
@@ -15000,10 +15127,16 @@ function svSay(r){ if (r.error) return r.error;
 function guLocal14(q){
   const t=String(q||'').toLowerCase();
   if (!/\b(surveill\w*|watched|cctv|plate readers?|alpr|flock cameras?|security cameras?)\b/.test(t) || !/\b(least|fewest|lowest|less|minimum|no|without|most)\b/.test(t)) return null;
+  if (/\b(aircraft|planes?|flights?|drones?|helicopters?|satellites?|ships?|vessels?|what if)\b/.test(t)) return null;   // surveillance flights and the like belong to the trackers
   if (/\b(watched (ship|vessel|aircraft|flight|track|zone)s?|my watch)/.test(t)) return null;
   const st=rcStateIn(t);
   return async()=>{ GUIDO.busy=true; guSet('thinking'); guSay(st ? 'Counting county by county.' : 'Counting across the states. This takes a minute the first time.'); const r=await svAnswer(st || ''); GUIDO.busy=false; await guSay(svSay(r)); };
 }
+GU_TOOLS2.push({ name:'sea_temperature', description:'The sea surface temperature (from the daily satellite analysis) at or nearest to a place, or to the user\'s home if none is given, in °F and °C, and whether it is warm enough (80 °F / about 26.5 °C) to feed a hurricane. Also turns on the SEA TEMPERATURE map layer (red = 80 °F and up).',
+  inputSchema:{ type:'object', properties:{ place:{ type:'string', description:'A place name, e.g. "Wilmington, NC" or "the Gulf of Mexico"' }, lat:{ type:'number' }, lon:{ type:'number' } } },
+  execute:async i=>sstAsk(i && i.place || null, i && isFinite(i.lat) ? +i.lat : null, i && isFinite(i.lon) ? +i.lon : null) });
+GU_TOOLS2.push({ name:'send_to_people_of_aegis', description:'Sends a person\'s name, and nothing else, to The People of Aegis on this Mac, where it waits as a new search; the user opens and unlocks that app to start it (its purpose check still applies). Use when the user asks to look someone up there.',
+  inputSchema:{ type:'object', properties:{ name:{ type:'string', description:'First and last name' } }, required:['name'] }, execute:async i=>poaHandoff(i && i.name) });
 GU_TOOLS2.push({ name:'least_surveillance', description:'Ranks US states, or the counties of one state, by how many surveillance devices are mapped per 1,000 km² in OpenStreetMap (CCTV cameras, licence-plate readers, gunshot detectors), fewest first, and shows them on the map. A low number can mean nobody has mapped there yet. Places only, never people.',
   inputSchema:{ type:'object', properties:{ state:{ type:'string', description:'A US state name or code for its counties; leave out to rank the states' } } }, execute:async i=>svAnswer(i && i.state || '') });
 
@@ -15035,6 +15168,34 @@ function poaCasesSay(){ const P=NOVA_SH.people;
 function poaCoverSay(st){ const P=NOVA_SH.people, s=usSt(st); if (!s) return null;
   const c=P && P.coverage && P.coverage[s[0]]; if (!c) return `Open The People of Aegis once and I'll know what can be searched in ${s[1]}.`;
   return `In ${s[1]}, about ${c.reach} percent of what matters for finding someone can be reached, and ${c.auto} percent is searched automatically. I'm ${c.conf==='high' ? 'fairly sure of' : c.conf==='medium' ? 'reasonably sure of' : 'not yet sure of'} that list. The full breakdown, county by county, is in The People of Aegis.`; }
+// ---- search hand-off: a person's name, and only the name, to The People of Aegis (it waits there as a new search) ----
+var POA_HO = { write:null, read:null, dir:'', last:null };   // write, read and dir are replaced by the tests   // write: replaced by the tests; on the Mac it is the desktop file API
+const poaName = s=>String(s||'').replace(/\s+/g, ' ').trim().replace(/(^|[\s'-])([a-z])/g, (m, a, b)=>a+b.toUpperCase());
+const poaNameOk = n=>/^[A-Za-z][A-Za-z .'-]{1,79}$/.test(n) && n.split(' ').filter(w=>/[A-Za-z]/.test(w)).length>=2;
+async function poaHandoff(raw){
+  const name=poaName(raw); if (!poaNameOk(name)) return { error:'Give a first and a last name, letters only.' };
+  const w=POA_HO.write || (DESK && DESKAPI && DESKAPI.fs ? async (f, s)=>{ try { await DESKAPI.fs.mkdir(f.replace(/\/[^/]*$/, ''), { recursive:true }); } catch(e){} await DESKAPI.fs.writeFile(f, s, 'utf8'); } : null);
+  const rd=POA_HO.read || (DESK && DESKAPI && DESKAPI.fs ? async f=>{ if (!(await DESKAPI.fs.exists(f))) return ''; const b=await DESKAPI.fs.readFile(f); return typeof b==='string' ? b : new TextDecoder().decode(b); } : null);
+  if (!w) return { error:'Sending a name to The People of Aegis needs the desktop app on your Mac.' };
+  try { const dir=POA_HO.dir || await lxPath('~/.aegis-work/nova');
+    if (!dir || dir.startsWith('~')) return { error:'I could not find your home folder on this Mac, so the name was not sent.' };
+    const f=dir+'/handoff.json'; let Q=[]; try { const o=JSON.parse((rd && await rd(f)) || '{}'); Q=Array.isArray(o.items) ? o.items : o && o.kind==='person-search' ? [o] : []; } catch(e){}
+    const h={ app:'AEGIS', kind:'person-search', id:Date.now().toString(36)+Math.random().toString(36).slice(2, 7), t:Date.now(), name };
+    Q=Q.filter(x=>x && x.name!==name && Date.now()-(+x.t||0)<3*86400e3).concat(h).slice(-10);   // a line of names waiting, newest last; the same name only once
+    await w(f, JSON.stringify({ app:'AEGIS', kind:'person-search-queue', items:Q })); POA_HO.last=h; poaHoUI(); return { ok:true, name, waiting:Q.length, link:POA_URL }; }
+  catch(e){ aeErr('people search hand-off', e); return { error:'I could not leave the name for The People of Aegis: '+String(e && e.message || e).slice(0, 60)+'.' }; }
+}
+function poaHoUI(msg){ const el=$('poaHo'); if (!el) return; const h=POA_HO.last;
+  el.innerHTML = msg ? esc(msg) : h ? `SENT: <b>${esc(h.name.toUpperCase())}</b>. <a href="${esc(POA_URL)}" target="_blank" rel="noopener noreferrer">OPEN THE PEOPLE OF AEGIS ↗</a> AND UNLOCK IT: THE NAME WAITS THERE AS A NEW SEARCH. ONLY THE NAME WAS SENT.` : ''; }
+$('poaSend') && ($('poaSend').onclick=async()=>{ const i=$('poaName'), r=await poaHandoff(i.value); if (r.error) poaHoUI(r.error); else i.value=''; });
+$('poaName') && $('poaName').addEventListener('keydown', e=>{ e.stopPropagation(); if (e.key==='Enter') $('poaSend').click(); });
+function guLocal16(q){
+  const t=String(q||'').toLowerCase().replace(/[?!.]+$/, '').trim(); let m;
+  if (!(m=/^(?:please\s+)?(?:look up|search for|search|find|run|check|investigate|start a (?:case|search) (?:on|for))\s+(.+?)\s+(?:in|with|on|using)\s+(?:the\s+)?people(?: of aegis| app)$/.exec(t)
+    || /^(?:send|pass|give)\s+(.+?)\s+to\s+(?:the\s+)?people(?: of aegis| app)$/.exec(t) || /^people search(?: for)?\s+(.+)$/.exec(t))) return null;
+  const who=m[1].replace(/^(?:a person (?:named|called)|someone (?:named|called)|the person)\s+/, '');
+  return async()=>{ const r=await poaHandoff(who); await guSay(r.error || `I've sent ${r.name} to The People of Aegis. Open it from the Local tab and unlock it: the name is waiting as a new search. Only the name went across.`); };
+}
 function guLocal13(q){
   const t=String(q||'').toLowerCase().replace(/[?!.]+$/, '').trim(); let m;
   if (/\b(people of aegis|my cases|open cases|case board|my investigations?|background (search|check)s?)\b/.test(t) && !/\b(open|launch|go to|take me to)\b/.test(t)) return ()=>guSay(poaCasesSay());
@@ -15060,6 +15221,8 @@ $('guBack') && ($('guBack').onclick=()=>{ GUIDO.on=!GUIDO.on; GUIDO.min=false; l
    group to the top of CHANGELOG the next time something ships. */
 const CHANGELOG = [
   { date:'2026-12-18', items:[
+    'SEARCH HAND-OFF to The People of Aegis: type a person\'s name in the new box on THE PEOPLE OF AEGIS card (Local tab), or tell Nova "look up Jane Doe in the People of Aegis". Not from the globe\'s search box, which asks the map services. Only the name crosses, through the shared folder on your Mac; several names wait in line; it waits there as a new search behind the passphrase and the purpose check. Nothing from a case is ever sent to the cameras or trackers.',
+    'SEA TEMPERATURE (Globe tab): colours the sea by its surface temperature from the daily satellite analysis (NOAA CoastWatch: NASA JPL MUR, or NOAA OISST). Red is 80°F and up, warm enough to feed a hurricane; then orange 70s, yellow 60s, green 50s, light blue 40s, blue 32–39°F and violet below freezing. Point at the sea to read it in the map key; hurricane cards say whether the sea under the storm can feed it. Ask Nova: "how warm is the water off Wilmington?" or "how much of the ocean is over 80?"',
     'LEAST-WATCHED PLACES (Intel tab): ranks the states, then the counties of any state, by how many surveillance devices are mapped per 1,000 km² (CCTV cameras, licence-plate readers and gunshot detectors in OpenStreetMap), fewest first, with a LEAST-WATCHED MAP layer (green = fewest). Ask Nova: "where is the least surveillance?" A low number can mean nobody has mapped there yet.',
     'ROAD CAMERAS NATIONWIDE: besides NC, AEGIS now reads the public camera feeds of California (Caltrans, no key) and, each with its own free key, Washington, Ohio, Arizona, Georgia, Florida, Louisiana, Nevada, Utah, Idaho, Alaska, Connecticut, Wisconsin, New York and New England 511 (Maine, New Hampshire, Vermont). A state loads by itself when you zoom in over it or ask Nova about it. Vehicle counts, the county table and Nova work the same everywhere ("how many trucks on I-5 in California?", "find a bus in Fulton County, Georgia").',
     'ROAD CAMERAS BY STATE (Local tab): all 50 states and DC at a glance, green loaded, blue ready, amber needs a free key, grey no feed AEGIS can read yet. Click one for its source, key box, sign-up link and what the last load returned.',
@@ -15069,7 +15232,7 @@ const CHANGELOG = [
     'SANCTIONED SHIPS (Settings › Sea map layers): ships on sanctions and port-detention lists (OpenSanctions maritime list) are ringed in red on the globe, alert when they come into view, and their card says which lists name them.',
     'WATCHED SHIPS now alert anywhere in the world (Open Waters is asked about each one every 3 min): entering or leaving a chokepoint, going silent while under way, meeting another ship, arriving or anchoring, and heading into a cyclone.',
     'SHIP CARDS show the sea conditions where the ship is (waves, swell, wind, the next 48 h peak) and whether its course takes it into an active cyclone; a cyclone card lists the tracked ships in its path.',
-    'FIXES: the US FLOODS switch now also hides NWS flood alerts on the map. Jet stream and ocean currents no longer refetch as the globe turns, which was using up Open-Meteo\'s free limit; if the limit is hit, the legend says so and retries.',
+    'FIXES: the US FLOODS switch now also adds or hides NWS flood watches and advisories on the map (flood and flash-flood WARNINGS always show with US WARNINGS). Jet stream and ocean currents no longer refetch as the globe turns, which was using up Open-Meteo\'s free limit; if the limit is hit, the legend says so and retries.',
     'The People of Aegis: your new private research app, linked from the Local tab. One Nova across both apps: AEGIS shares your nickname, her persona and what she has learned; she can tell you your open cases and what can be searched in any state ("how are my cases?", "what can we search in Ohio?"). Case details never leave that app.',
     'Vehicle counts: the detector now hands its engine to ONNX Runtime itself (downloaded once on the Mac and checked), because the Claude viewer blocks the engine fetching it.',
     'ROAD CAMERAS (NC DOT): every DriveNC traffic camera on the map (same free key as NC road incidents). Click one for its picture and ▶ COUNT VEHICLES NOW. A small AI model (YOLOX) counts cars, trucks, buses, motorcycles, bicycles and people on this Mac; nothing is uploaded, and it never reads plates or faces or follows a vehicle.',

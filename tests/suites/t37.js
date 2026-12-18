@@ -1,0 +1,18 @@
+window.__G = {};
+const HOF='/Users/test/.aegis-work/nova/handoff.json';
+__G.setup = () => { AI.s=null; aiS=async()=>null; POA_HO.files={}; POA_HO.dir='/Users/test/.aegis-work/nova'; POA_HO.write=async (f, s)=>{ POA_HO.files[f]=s; }; POA_HO.read=async f=>POA_HO.files[f]||''; return 'ok'; };
+__G.file = () => { const v=POA_HO.files[HOF]; return v ? JSON.parse(v) : null; };
+__G.items = () => { const f=__G.file(); return f ? f.items.map(x=>x.name) : []; };
+__G.clear = () => { POA_HO.files={}; return 1; };
+__G.send = async (n) => { const r=await poaHandoff(n); const f=__G.file(); return { r, f, last:f && f.items[f.items.length-1] }; };
+__G.nodesk = async () => { const w=POA_HO.write; POA_HO.write=null; try { return await poaHandoff('Jane Doe'); } finally { POA_HO.write=w; } };
+__G.nohome = async () => { const d=POA_HO.dir; POA_HO.dir='~/.aegis-work/nova'; try { return [await poaHandoff('Jane Doe'), Object.keys(POA_HO.files).filter(k=>k.startsWith('~'))]; } finally { POA_HO.dir=d; } };
+__G.ask = async (q) => { GUIDO.said=''; await guAsk(q); for (let k=0; k<100 && (GUIDO.state!=='idle' || GUIDO.busy); k++) await new Promise(r=>setTimeout(r, 100)); return GUIDO.said; };
+__G.search = async (q) => { await runSearch(q); return [...document.querySelectorAll('#sres .if')].map(r=>r.innerText.replace(/\s+/g, ' ')); };
+__G.card = async (n) => { menuGo('local'); document.getElementById('poaName').value=n; document.getElementById('poaSend').click(); await new Promise(r=>setTimeout(r, 300)); return { items:__G.items(), msg:document.getElementById('poaHo').innerText.replace(/\s+/g, ' '), cleared:document.getElementById('poaName').value==='' }; };
+__G.tool = async (n) => GU_TOOLS2.find(t=>t.name==='send_to_people_of_aegis').execute({ name:n });
+__G.cardText = () => [...document.querySelectorAll('#left .sec')].find(s=>/THE PEOPLE OF AEGIS/.test(secTitle(s))).innerText.replace(/\s+/g, ' ');
+__G.trig = (q) => [!!guLocal14(q), !!guLocal15(q), !!guLocal16(q)];
+__G.sstPlace = (q) => sstPlace(q.toLowerCase());
+__G.target = (t) => rcTargetSt(t);
+__G.svRank = () => { const rows=[{ name:'A', d:3, all:3 }, { name:'B', d:1, all:1 }, { name:'C', d:2, all:2 }]; const c=rows.map(r=>svCol(rows, r)); const t=performance.now(); for (let i=0; i<20000; i++) svCol(rows, rows[i%3]); return { c, ms:performance.now()-t }; };

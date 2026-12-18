@@ -26,3 +26,4 @@ __G.tool = async (i) => { const r=await GU_TOOLS2.find(t=>t.name==='road_camera_
 __G.roads = () => [rcRoadKey('CA-99 at Fresno'), rcRoadKey('GA 400'), rcRoadKey('I 5'), guRoadRef('on ca 99 north').label, guRoadRef('on i-5').label, guRoadRef('nc 54').label];
 __G.stIn = () => [rcStateIn('how many trucks on i-5 in california'), rcStateIn('in washington county'), rcStateIn('cameras in new york city'), rcStateIn('in west virginia'), rcStateIn('how many cars right now')];
 __G.target = (t) => rcTargetSt(t);
+__G.txHome = () => { setHome(30.27, -97.74, 'Austin, Texas'); const r=[rcTargetSt('how many trucks on i-40 in wake county'), rcTargetSt('how many trucks right now')]; setHome(35.78, -78.64, 'Raleigh, North Carolina'); return r; };

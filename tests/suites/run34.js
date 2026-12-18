@@ -64,5 +64,7 @@ const { chromium } = require('playwright');
   const tl=await E(()=>__G.tool({ road:'I-5', state:'CA' })); ok('Nova\'s Claude tool takes a state, by code too', tl.where==='on I-5 in California' && tl.n===2 && tl.schema.includes('state'), tl);
   ok('California was asked once per district (12), not again on every look', hits['cwwp2.dot.ca.gov']===12, hits['cwwp2.dot.ca.gov']);
   ok('asking about "CA 99" alone targets California', await E(()=>__G.target('how many cars on ca 99'))==='CA' && await E(()=>__G.target('how many cars on nc 54'))==='NC');
+  const tx=await E(()=>__G.txHome());
+  ok('home in a state with no feed: a named county uses the state whose cameras have it, else a loaded state', tx[0]==='NC' && tx[1]!=='TX', tx);
   ok('no uncaught errors', errs.length===0, errs);
   console.log(`RESULT ${pass} PASS, ${fail} FAIL`); await b.close(); })();

@@ -3,7 +3,7 @@
 Every change to `index.html` must pass this before it goes live.
 
 ```bash
-./run_all.sh          # every suite (about 30 minutes)
+./run_all.sh          # every suite (about 35 minutes)
 ./run_all.sh 29 30    # just those suites
 ```
 
@@ -34,4 +34,7 @@ switch described, ESSENTIALS / EVERYTHING, KEYS, WHAT'S NEW cards, no overlap at
 other states (Caltrans, WSDOT, OHGO and the 511 platform's v2 and v1 formats, a refused key, counties per state, the
 STATES card, loading by view, Nova and the Claude tool); `run35` LEAST-WATCHED PLACES (states and counties from mocked
 Overpass answers, areas from the county outlines, a border county left out, Nova, the map and the card);
-`runperf` times 2,000 aircraft. The whole gate takes about 30 minutes.
+`run36` SEA TEMPERATURE (both NOAA formats, the land mask, colours, the pointer readout, the hurricane card, falling back,
+no retry loop); `run37` the search hand-off to The People of Aegis (only the name, a queue, the home-folder guard, Nova,
+the Local card, not from the globe's search box) and the fixes from the final review;
+`runperf` times 2,000 aircraft. The whole gate takes about 35 minutes.

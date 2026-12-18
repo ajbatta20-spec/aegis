@@ -1,0 +1,51 @@
+const { chromium } = require('playwright');
+(async()=>{ const b=await chromium.launch(); const ctx=await b.newContext({ viewport:{ width:1400, height:900 } }); const p=await ctx.newPage(); const errs=[]; const hits={ mur:0, oi:0 }; let FAIL='';
+  await p.addInitScript(()=>{ window.__forceLive=true; try { localStorage.clear(); } catch(e){} try { window.speechSynthesis.speak=u=>{ setTimeout(()=>{ u.onend && u.onend(); }, 20); }; } catch(e){} });
+  // a synthetic world: 30 °C at the equator, 0.4 °C cooler per degree of latitude, never below -1.8 °C; nothing over a block of "land" in the middle of the US
+  const rows=(withZ, step, kelvin)=>{ const R=[]; for (let la=-89.5; la<90; la+=1) for (let lo=-179.5; lo<180; lo+=1){ const land=la>30 && la<48 && lo>-110 && lo<-85; const c=Math.max(-1.8, 30-0.4*Math.abs(la));
+    R.push(withZ ? ['2026-12-17T12:00:00Z', 0, la, lo, land ? null : (kelvin ? c+273.15 : c)] : ['2026-12-16T09:00:00Z', la, lo, land ? null : c]); } return R; };
+  const MUR={ table:{ columnNames:['time', 'latitude', 'longitude', 'analysed_sst'], rows:rows(false) } }, OI={ table:{ columnNames:['time', 'zlev', 'latitude', 'longitude', 'sst'], rows:rows(true) } };
+  await ctx.route(u=>!/^http:\/\/127\.0\.0\.1/.test(u.href), r=>{ const u=r.request().url(), H={ 'access-control-allow-origin':'*' };
+    const fail=FAIL;
+    if (/coastwatch\.pfeg\.noaa\.gov\/erddap\/griddap\/jplMURSST41\.json\?analysed_sst%5B\(last\)%5D/.test(u)){ hits.mur++; return /mur|both/.test(fail) ? r.fulfill({ status:500, headers:H, body:'Error' }) : r.fulfill({ contentType:'application/json', headers:H, body:JSON.stringify(MUR) }); }
+    if (/coastwatch\.pfeg\.noaa\.gov\/erddap\/griddap\/ncdcOisst21Agg_LonPM180\.json\?sst%5B\(last\)%5D%5B\(0\.0\)%5D/.test(u)){ hits.oi++; return /both/.test(fail) ? r.fulfill({ status:503, headers:H, body:'' }) : r.fulfill({ contentType:'application/json', headers:H, body:JSON.stringify(OI) }); }
+    return r.abort(); });
+  await ctx.route(/unpkg\.com\/three@0\.160\.0\//, r=>{ const u=r.request().url().replace(/^.*three@0\.160\.0\//,''); r.fulfill({ path:process.env.T_THREE+'/'+u, contentType:'application/javascript' }); });
+  p.on('pageerror', e=>errs.push(String(e.message).slice(0,200)));
+  await p.goto('http://127.0.0.1:8765/sst.html'); await p.waitForFunction(()=>window.__G && window.__aegisStarted, null, { timeout:90000 }); await p.waitForTimeout(3000);
+  await p.evaluate(()=>{ const x=document.getElementById('boot'); x && x.classList.add('done'); });
+  const E=(f, a)=>p.evaluate(f, a), J=JSON.stringify; let pass=0, fail=0; const ok=(n, c, i)=>{ c ? pass++ : fail++; console.log(c ? 'PASS' : 'FAIL', n, i!==undefined ? J(i) : ''); };
+  await E(()=>__G.setup());
+  const pr=await E(()=>__G.parse());
+  ok('reads the MUR table, skips empty cells, takes the date', pr.an===2571 && pr.aday==='2026-12-16', pr);
+  ok('reads the OISST table (extra depth column); kelvin turned to °C', pr.bday==='2026-12-17' && pr.bval===22, pr);
+  ok('a reply without coordinates or without a table is refused', /no latitude/.test(pr.bad) && /no data table/.test(pr.none), pr);
+  ok('the layer is off until switched on, and nothing is fetched', !(await E(()=>__G.layerOn())) && hits.mur===0 && hits.oi===0, hits);
+  ok('the switch says what it does', J(await E(()=>__G.desc()))==='["SEA TEMPERATURE","Sea coloured by temperature: red 80°F and up, then cooler colours"]', await E(()=>__G.desc()));
+  let o=await E(()=>__G.on()); ok('switching it on loads NOAA\'s grid once and shows the coloured shell', o.on===1 && o.grid && o.tex && o.vis && hits.mur===1 && /MUR/.test(o.src) && o.day==='2026-12-16', [o, hits]);
+  let a=await E(()=>__G.at(0, -150)); ok('the equator: 29.8 °C (between the cells at 0.5° N and S), 86 °F, red band', J(a)==='[29.8,86,"80°F AND UP"]', a);
+  a=await E(()=>__G.at(45, -30)); ok('45° N: 12 °C, 54 °F, the 50s band', J(a)==='[12,54,"50–59°F"]', a);
+  a=await E(()=>__G.at(-80, 0)); ok('near Antarctica: below freezing band', a && a[2]==='BELOW 32°F', a);
+  ok('land has no reading', (await E(()=>__G.at(39, -98)))===null);
+  let px=await E(()=>__G.px(0, -150)); const near=(q, w)=>q.every((v, i)=>Math.abs(v-w[i])<=3);
+  ok('the picture: red over the warm Pacific, see-through', near(px, [255, 43, 43, 150]), px);
+  px=await E(()=>__G.px(38.5, -98)); ok('…and nothing drawn over land (the app\'s land mask)', px[3]===0, px);
+  px=await E(()=>__G.px(22, -60)); ok('…orange where the sea is in the 70s', near(px, [255, 140, 46, 150]), px);
+  const k=await E(()=>__G.key()); ok('the map key: every band, the source and the date', /SEA TEMPERATURE/.test(k) && /80°F AND UP/.test(k) && /BELOW 32°F/.test(k) && /FOR 2026-12-16/.test(k) && /MUR/.test(k), k);
+  const pt=await E(()=>__G.point()); ok('point at the sea: its temperature in the map key', /^UNDER THE POINTER: (8[5-6])°F \(29\.\d°C\)|^UNDER THE POINTER: 86°F \(30\.0°C\)/.test(pt), pt);
+  let s=await E(()=>__G.ask('how warm is the sea near me')); ok('Nova: the nearest sea to home, in °F and °C', /^The sea nearest you is (5[89]|6\d) degrees Fahrenheit, 1[5-7]\.\d Celsius, about \d+ km out\. From the satellite analysis for 2026-12-16\.$/.test(s), s);
+  s=await E(()=>__G.ask('how much of the ocean is over 80 degrees')); ok('Nova: how much of the ocean is 80 °F or warmer, and the warmest spot', /^About \d+ percent of the ocean is at 80 degrees Fahrenheit or warmer right now\. The warmest water is 86 degrees/.test(s), s);
+  ok('only sea-temperature questions go there', await E(()=>__G.trig('what is the water temperature off wilmington'))===true && await E(()=>__G.trig('is the gulf warm enough for a hurricane'))===true
+    && await E(()=>__G.trig('how warm is it outside'))===false && await E(()=>__G.trig('how hot is the tap water'))===false && await E(()=>__G.trig('how many ships in the gulf'))===false);
+  const t=await E(()=>__G.tool({ lat:10, lon:-140 })); ok('Claude tool: a point, with the hurricane threshold', t.f===79 && t.c===26 && t.feeds_hurricanes===false && t.km_offshore===0, t);
+  const t2=await E(()=>__G.tool({ lat:2, lon:-140 })); ok('…80 °F and up is warm enough to feed a hurricane', t2.f>=85 && t2.feeds_hurricanes===true, t2);
+  let c=await E(()=>__G.tc(5, -140)); ok('a hurricane card: the sea under it can feed it', /SEA UNDER IT 8[2-4]°F \(2[89]\.\d°C\) · WARM ENOUGH TO FEED IT/.test(c), c);
+  c=await E(()=>__G.tc(35, -140)); ok('…or is too cool for it', /SEA UNDER IT 6\d°F .* BELOW THE ABOUT 80°F A HURRICANE NEEDS/.test(c), c);
+  let r=await E(()=>__G.restore()); ok('the grid is kept on disk and back at the next start', r.grid && r.day==='2026-12-16' && r.v===29.8, r);
+  FAIL='mur'; r=await E(()=>__G.reload(true)); ok('MUR failing: falls back to NOAA OISST', r.grid && /OISST/.test(r.src) && hits.oi===1, [r, hits]);
+  FAIL='both'; r=await E(()=>__G.reload(true)); ok('both failing: says so in the map key', !r.grid && /SEA TEMPERATURE UNAVAILABLE/.test(r.err), r);
+  const n0=hits.mur+hits.oi; await p.waitForTimeout(2500); FAIL='';
+  ok('…and does not retry in a loop (next try in 10 minutes)', hits.mur+hits.oi===n0, [n0, hits]);
+  const f=await E(()=>__G.off()); ok('switching it off hides the shell and its key', f.on===0 && !f.vis && f.key, f);
+  ok('no uncaught errors', errs.length===0, errs);
+  console.log(`RESULT ${pass} PASS, ${fail} FAIL`); await b.close(); })();
