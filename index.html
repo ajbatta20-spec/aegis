@@ -617,7 +617,7 @@ body.trk #keyBox{right:374px} @media (max-width:1180px){body.trk #keyBox{display
       <div class="tog" data-i="aq" title="Air quality index on a grid around the view (model estimate, Open-Meteo / Copernicus)">AIR QUALITY</div><div class="tog on" data-i="cams" title="Public webcams near the view (Windy.com, needs a free key below)">WEBCAMS</div>
       <div class="tog on" data-i="news" title="Defence and conflict headlines from the last day (Google News), pinned at the first place each headline names">CONFLICT NEWS</div>
       <div class="tog on" data-i="cells" title="Thunderstorm cells tracked by every NWS radar: hail size, rotation, tornado signatures and where each is heading in the next hour, with a time to your home">STORM CELLS</div>
-      <div class="tog" data-i="road" title="NC crashes, closures and police activity on roads (NCDOT DriveNC, needs a free key in the LAW ENFORCEMENT section)">NC ROAD INCIDENTS</div><div class="tog on" data-i="crime" title="Police reports near home from city open data (Raleigh, Charlotte)">POLICE REPORTS</div>
+      <div class="tog" data-i="road" title="NC crashes, closures and police activity on roads (NCDOT DriveNC, needs a free key in the LAW ENFORCEMENT section)">NC ROAD INCIDENTS</div><div class="tog on" data-i="rcam" title="NC DOT traffic cameras on the map (same free DriveNC key). Click one for its picture; vehicles are counted on this Mac">ROAD CAMERAS (NC DOT)</div><div class="tog on" data-i="crime" title="Police reports near home from city open data (Raleigh, Charlotte)">POLICE REPORTS</div>
     </div></div>
   <div class="sec" data-tab="intel"><div class="sec-t">SATELLITE EYES <span id="eyeStat"></span></div><div class="luh"><button id="eyeHereB" title="Before / after images of the place in the middle of the globe">🛰 WHERE I'M LOOKING</button><button id="eyeHomeB">🛰 HOME</button></div><div id="eyeOut" class="drO"></div><div class="catN">EVERY INDICATOR, HOTSPOT AND CHOKEPOINT WITH A PLACE HAS A 🛰 BUTTON TOO.</div></div>
   <div class="sec" data-tab="intel"><div class="sec-t">HOME IMAGERY WATCH</div>
@@ -648,6 +648,11 @@ body.trk #keyBox{right:374px} @media (max-width:1180px){body.trk #keyBox{display
   <div class="sec" data-tab="local"><div class="sec-t">NC ROAD INCIDENTS <span id="rdStat"></span></div>
     <div class="luh"><input id="rdKey" type="password" autocomplete="off" placeholder="DRIVENC DEVELOPER KEY ↵" spellcheck="false" style="flex:1;min-width:0"><button id="rdSave">SAVE</button></div>
     <div id="rdList" class="drO" style="margin-top:4px;max-height:260px;overflow:auto"></div></div>
+  <div class="sec" data-tab="local"><div class="sec-t">📷 ROAD CAMERAS · VEHICLE COUNTS <span id="rcStat"></span></div>
+    <div class="warp"><select id="rcScope" title="Which cameras to count"><option value="near">NEAR ME (25 MI)</option><option value="state">WHOLE STATE</option></select><button id="rcNow" title="Count every camera in the chosen area once (up to 60)">▶ COUNT NOW</button><button id="rcLive" title="Keep counting in the background: one camera every 4 seconds, each at most every 10 minutes">◉ LIVE COUNTING</button></div>
+    <div id="rcProg" class="catN" style="margin-top:3px"></div>
+    <div id="rcTab" class="drO" style="margin-top:4px;max-height:320px;overflow:auto"></div>
+    <div class="catN">NC DOT TRAFFIC CAMERAS (DRIVENC), USING THE SAME FREE KEY AS NC ROAD INCIDENTS ABOVE. STILL PICTURES, REFRESHED EVERY FEW MINUTES. A SMALL AI MODEL (YOLOX) COUNTS VEHICLES AND PEOPLE ON THIS MAC: NOTHING IS SENT ANYWHERE. A COUNT IS WHAT THE CAMERAS SEE RIGHT NOW, NOT TRAFFIC VOLUME, AND "TRUCK" INCLUDES PICKUPS AND SEMIS. NEVER LICENSE PLATES, FACES, OR FOLLOWING A VEHICLE BETWEEN CAMERAS. CLICK A COUNTY TO COUNT JUST THAT COUNTY. ASK NOVA: "HOW MANY TRUCKS ON I-40 IN WAKE COUNTY RIGHT NOW?" OR "FIND A RED PICKUP ON I-85 ON THE CAMERAS".</div></div>
   <div class="sec" data-tab="local"><div class="sec-t">POLICE REPORTS NEAR HOME <span id="crStat"></span></div>
     <div class="warp" id="crPer"></div><div class="warp" id="crRad" style="margin-top:3px"></div>
     <div id="crOut" class="drO" style="margin-top:4px;max-height:300px;overflow:auto"></div></div>
@@ -2213,7 +2218,7 @@ const state = {
   layers:{ sat:1, air:1, sea:1, orbits:0, corridors:0, lanes:0, grid:1, clouds:0, imagery:1, labels:1, streets:0, roads:0, feedonly:0, atconly:1, wxradar:1, depth:0, relief:1, blackout:0 },
   threat:[1,1,1,1], crt:false, radar:true, rotate:true, audio:true,
   alerts:0, sweep:0, palette:0, zoom:2, lastSim:0, cam:0, tilt:false, replayOn:false,
-  intel:{ uf:1, cover:0, events:1, launches:1, conj:1, anom:0, aurora:1, jam:1, los:1, shadow:0, terrain:0, today:1, choke:0, loiter:0, spoof:1, tc:0, wx:1, tfr:1, lightning:1, fires:0, sw:1, ash:0, flood:0, tsu:0, aq:0, cams:1, news:1, cells:1, road:0, crime:1, jet:0, ocur:1, shoot:1 },
+  intel:{ rcam:1, uf:1, cover:0, events:1, launches:1, conj:1, anom:0, aurora:1, jam:1, los:1, shadow:0, terrain:0, today:1, choke:0, loiter:0, spoof:1, tc:0, wx:1, tfr:1, lightning:1, fires:0, sw:1, ash:0, flood:0, tsu:0, aq:0, cams:1, news:1, cells:1, road:0, crime:1, jet:0, ocur:1, shoot:1 },
   flags:true, paths:true, declutter:true,
   perf:(()=>{ try { return localStorage.getItem('aegis.perf')==='1'; } catch(e){ return false; } })(),
   cats:(()=>{ const d=()=>({mil:1,gov:1,civ:1,pax:1,com:1}); let c=null; try { c=JSON.parse(localStorage.getItem('aegis.cats')); } catch(e){}
@@ -3713,12 +3718,13 @@ function renderCard(){
     row('ZONE', `${it.km} KM RADIUS · ${fmtLat(it.lat)} ${fmtLon(it.lon)} · ${esc(regionOf(it.lat,it.lon))}`);
     row('INSIDE NOW', `${it.nAir??0} AIRCRAFT · ${it.nSea??0} VESSELS`);
   }
-  cardExtra(m, row, L2); cardSix(m, row, L2); cardNew(m, row, L2);
+  cardExtra(m, row, L2); cardSix(m, row, L2); cardNew(m, row, L2); if (typeof cardRcam==='function') cardRcam(m, row, L2);
   try { if (typeof cardDQ==='function') cardDQ(m, row); } catch(e){ console.warn('accuracy block', e); }
   const url = safeUrl(it.url);
   if (url) L2.push(`<div><a href="${esc(url)}" target="_blank" rel="noopener noreferrer">OPEN SOURCE REPORT ↗</a></div>`);
   $('icT').innerHTML=`<span style="color:${m.col}">${m.icon} ${esc(cut(m.title, 46))}</span>`; $('icard').style.borderColor=m.col;
   const html=L2.join(''); if ($('icB').innerHTML!==html) $('icB').innerHTML=html;
+  if (typeof rcCardHook==='function') try { rcCardHook(); } catch(e){ aeErr('camera card', e); }
   $('icard').classList.remove('hidden');
 }
 
@@ -6210,6 +6216,7 @@ function nxApply(k){
   else if (k==='news') pollNews(true);
   else if (k==='cells') pollCells(true);
   else if (k==='road') pollRoad(true);
+  else if (k==='rcam') rcPoll(true);
   else if (k==='crime') pollCrime(true);
   else if (k==='aq'){ AIRQ.key=''; AIRQ.t=0; pollAQ(); } else if (k==='cams'){ CAM.at=''; CAM.t=0; pollCams(); }
   swBox();
@@ -7035,7 +7042,7 @@ function drawFlyover(){
 /* ---- one layer failing must never take the others with it: each draw runs fenced, and its error is kept for the self-check ---- */
 function aeErr(name, e){ const r=AE_ERR.get(name) || { n:0, msg:'', t:0 }; r.n++; r.msg=String(e && (e.message || e) || 'error').slice(0, 160); const first=!r.t || Date.now()-r.t>60e3; r.t=Date.now(); AE_ERR.set(name, r); if (first) console.warn('AEGIS: '+name+' failed', e); }
 function sd(name, fn){ try { fn(); } catch(e){ aeErr(name, e); try { octx.setLineDash([]); octx.globalAlpha=1; octx.shadowBlur=0; } catch(_){} } }
-function drawX(M){ sd('storm cells', ()=>drawCells(M)); sd('transits', ()=>drawTransits(M)); sd('launch path', ()=>drawLaunchPath(M)); sd('flyover', ()=>drawFlyover()); if (typeof STX!=='undefined' && STX) sd('scanner pins', ()=>drawScanPins(M)); if (typeof RID!=='undefined' && RID) sd('drones', ()=>drawDrones(M)); if (typeof GROUTE!=='undefined' && GROUTE) sd('guide route', ()=>drawGuRoute(M)); if (typeof GUHL!=='undefined' && GUHL) sd('guide highlights', ()=>drawGuHL(M)); if (typeof UAA!=='undefined' && UAA) sd('Ukraine alerts', ()=>drawUAA(M)); if (typeof GFOL!=='undefined' && typeof guSil==='function') sd('silhouette', ()=>drawGuSil()); if (typeof GST!=='undefined' && GST) sd('wind arrows', ()=>drawWind(M)); if (typeof drawGuPlaces==='function') sd('saved places', ()=>drawGuPlaces(M)); if (typeof DUKE!=='undefined' && DUKE) sd('Duke outages', ()=>drawDuke(M)); }
+function drawX(M){ sd('storm cells', ()=>drawCells(M)); sd('transits', ()=>drawTransits(M)); sd('launch path', ()=>drawLaunchPath(M)); sd('flyover', ()=>drawFlyover()); if (typeof STX!=='undefined' && STX) sd('scanner pins', ()=>drawScanPins(M)); if (typeof RID!=='undefined' && RID) sd('drones', ()=>drawDrones(M)); if (typeof GROUTE!=='undefined' && GROUTE) sd('guide route', ()=>drawGuRoute(M)); if (typeof GUHL!=='undefined' && GUHL) sd('guide highlights', ()=>drawGuHL(M)); if (typeof UAA!=='undefined' && UAA) sd('Ukraine alerts', ()=>drawUAA(M)); if (typeof GFOL!=='undefined' && typeof guSil==='function') sd('silhouette', ()=>drawGuSil()); if (typeof GST!=='undefined' && GST) sd('wind arrows', ()=>drawWind(M)); if (typeof drawGuPlaces==='function') sd('saved places', ()=>drawGuPlaces(M)); if (typeof DUKE!=='undefined' && DUKE) sd('Duke outages', ()=>drawDuke(M)); if (typeof RC!=='undefined' && RC) sd('road cameras', ()=>drawRcam(M)); }
 function cardX(m, row, L2){
   const it=m.item;
   if (m.type==='launch'){
@@ -9819,7 +9826,7 @@ var SET_CARDS = [   // [category, key, card title, how]: sec = move a whole sect
   ['intel','wc','WEBCAMS KEY (WINDY)',{ sec:['intel','WEBCAMS'] }],
   ['intel','net','NETWORK EXPOSURE KEY',{ from:[['intel','MY NETWORK EXPOSURE']], mirror:'netStat', parts:[['cap','ABUSEIPDB KEY (OPTIONAL)'],['p','netKey']] }],
   ['intel','fd','CUSTOM FEEDS',{ sec:['intel','CUSTOM FEEDS'] }],
-  ['local','locl','LOCAL MAP LAYERS',{ i:['road','crime'] }],
+  ['local','locl','LOCAL MAP LAYERS',{ i:['road','rcam','crime'] }],
   ['local','le','LAW ENFORCEMENT AIRCRAFT',{ from:[['local','LAW ENFORCEMENT AIRCRAFT']], mirror:'leStat', parts:[['p','leTag'],['cap','CIRCLING ALERT WITHIN'],['el','leKm']] }],
   ['local','rd','NC ROAD INCIDENTS KEY (DRIVENC)',{ from:[['local','NC ROAD INCIDENTS']], mirror:'rdStat', parts:[['p','rdKey']] }],
   ['local','sd','MY SCANNER (SDRTRUNK)',{ from:[['local','MY SCANNER (SDRTRUNK)']], mirror:'sdStat', parts:[['row',['sdOn','sdAuto']],['cap','ALERT WORDS OR TALKGROUPS'],['p','sdWatch'],['cap','RECORDINGS FOLDER'],['p','sdDir'],['el','sdHelp']] }],
@@ -12198,7 +12205,7 @@ async function guAsk(q){ try { return await guAsk0(q); } catch(e){ aeErr('guide'
 async function guAsk0(q){
   q=String(q||'').trim(); if (!q) return; GUIDO.heard=q; q=guStripName(q); guStopDict(); guUI(); gmNote(gmTopic(q));
   GUIDO.lastAct=Date.now();
-  const loc2=(typeof guLocal11==='function' && guLocal11(q)) || (typeof guLocal10==='function' && guLocal10(q)) || (typeof guLocal9==='function' && guLocal9(q)) || (typeof guLocal8==='function' && guLocal8(q)) || (typeof guLocal7==='function' && guLocal7(q)) || (typeof guLocal6==='function' && guLocal6(q)) || (typeof guLocal5==='function' && guLocal5(q)) || (typeof guLocal4==='function' && guLocal4(q)) || (typeof guLocal2==='function' && guLocal2(q)) || (typeof guLocal3==='function' && guLocal3(q)); if (loc2) return loc2();
+  const loc2=(typeof guLocal12==='function' && guLocal12(q)) || (typeof guLocal11==='function' && guLocal11(q)) || (typeof guLocal10==='function' && guLocal10(q)) || (typeof guLocal9==='function' && guLocal9(q)) || (typeof guLocal8==='function' && guLocal8(q)) || (typeof guLocal7==='function' && guLocal7(q)) || (typeof guLocal6==='function' && guLocal6(q)) || (typeof guLocal5==='function' && guLocal5(q)) || (typeof guLocal4==='function' && guLocal4(q)) || (typeof guLocal2==='function' && guLocal2(q)) || (typeof guLocal3==='function' && guLocal3(q)); if (loc2) return loc2();
   // what-ifs and "when will…" questions go to Claude when it is there, even if they mention storms or planes
   if (/\b(what if|if (it|the|that|a|this)|when (will|does|would|is|could)|how long until|how soon|compare|why)\b/i.test(q) && await aiS()) return guClaude(q);
   const loc=guLocal(q); if (loc) return loc();
@@ -12763,7 +12770,7 @@ async function guSpace(q){
   guGest('spin'); guExpr('happy', 2500);
   return { query:q, pictures:L.length, newest:L.slice(0, 5).map(x=>({ title:x.title, date:x.t ? new Date(x.t).toDateString() : '', about:cut(x.desc, 160) })), shown:'Gallery open at the top of the screen.' };
 }
-function guImg(im, url){ if (!url) return; if (typeof DESK!=='undefined' && DESK && typeof deskImg==='function') deskImg(url).then(u=>{ if (u) im.src=u; else im.src=url; }).catch(()=>{ im.src=url; }); else im.src=url; }
+function guImg(im, url){ if (!url) return; if (!/^https?:/i.test(url)){ im.src=url; return; } if (typeof DESK!=='undefined' && DESK && typeof deskImg==='function') deskImg(url).then(u=>{ if (u) im.src=u; else im.src=url; }).catch(()=>{ im.src=url; }); else im.src=url; }
 function guGallery(title, items, note){
   const box=$('guWall'), g=$('guWallG'); if (!box || !g) return; $('guWallT').textContent=title; const nt=box.querySelector('.guNote'); if (nt) nt.textContent=note||'';
   g.innerHTML=items.slice(0, 24).map((w, k)=>`<div class="guCam">${w.img ? `<img alt="" data-gi="${k}">` : '<div class="guNo">NO PICTURE</div>'}<div class="guCt">${esc(cut(w.title, 90))}</div><div class="guCl">${esc(w.sub||'')} ${(w.links||[]).map(([t, u])=>`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(t)}</a>`).join(' ')}</div></div>`).join('');
@@ -14159,6 +14166,7 @@ async function guSelfCheck(){
     wake:{ switched_on:!!GWAKE.on, listening:!!GWAKE.proc, state:GWAKE.state || 'OFF', problem:GWAKE.err || '', fast_server:!!GWAKE.srvOk, name:guN() },
     guide:{ busy:!!GUIDO.busy, state:GUIDO.state, claude_available:claude },
     storm_cells:{ switched_on:!!state.intel.cells, status:SC.st, tracked_in_us:(SC.list||[]).length, within_250_miles_of_home:near },
+    road_cameras:typeof RC!=='undefined' ? { switched_on:!!state.intel.rcam, status:RC.st || (RD.key ? 'not loaded yet' : 'needs the DriveNC key'), feed:RC.diag, detector:RC.det.st } : null,
     home:H ? { name:H.name, travelling:!!TRV.on } : null, duke:DUKE && DUKE.on ? DUKE.st : 'off', map_tiles:tiles.size, safe_mode:!!window.__aegisSafe, device:window.__aegisMac ? 'Mac' : 'test browser' };
 }
 function guSelfCheckSay(r){ const a=[];
@@ -14166,6 +14174,7 @@ function guSelfCheckSay(r){ const a=[];
   a.push(!r.wake.switched_on ? `Listening for my name is switched off. Turn on hands-free in my settings.` : !r.wake.listening ? `Listening for my name is switched on but not running${r.wake.problem ? ': '+guSpk(r.wake.problem) : ''}.` : `I'm listening for ${r.wake.name}${r.wake.fast_server ? ' with the fast speech server' : ', the slower way'}.`);
   a.push(r.guide.claude_available ? 'Claude is connected.' : 'Claude is not available, so I can only do my built-in answers.');
   a.push(!r.storm_cells.switched_on ? 'Storm cell tracking is switched off.' : /UNAVAILABLE/.test(r.storm_cells.status) ? 'The storm cell feed is not answering right now.' : r.storm_cells.tracked_in_us ? `Radars are tracking ${r.storm_cells.tracked_in_us} storm cells, ${r.storm_cells.within_250_miles_of_home} of them within 250 miles of home.` : 'No radar is tracking any storm cells right now, so there are no storm track arrows to draw.');
+  if (r.road_cameras && r.road_cameras.switched_on) a.push(/UNAVAILABLE|REFUSED/.test(r.road_cameras.status) ? `The road camera list is failing: ${guSpk(r.road_cameras.status)}.` : /NEEDS/i.test(r.road_cameras.status) ? 'The road cameras need your DriveNC key.' : `Road cameras: ${guSpk(r.road_cameras.status)}.`);
   if (r.safe_mode) a.push('I am running in safe mode, with default settings. Say exit safe mode when you are ready.');
   if (r.home) a.push(r.home.travelling ? `Travel mode is on; home stays at ${guName(String(r.home.name).split(',')[0])}.` : `Home is ${guName(String(r.home.name).split(',')[0])}.`); else a.push('No home is set.');
   return a.join(' '); }
@@ -14173,7 +14182,7 @@ function guLocal11(q){
   const t=String(q||'').toLowerCase().replace(/[?!.]+$/, '').replace(/^(?:please |can you |could you )+/, '').trim();
   if (/^(?:run (?:a |an )?)?(?:self[- ]?check|self[- ]?test|diagnostics?|system check|health check)(?: please)?$|^(?:what'?s|is anything|is something) (?:broken|wrong|failing|not working)(?: with (?:you|the app|aegis))?$|^check yourself$/.test(t))
     return async()=>{ GUIDO.busy=true; guSet('thinking'); const r=await guSelfCheck(); GUIDO.busy=false;
-      try { intelToast(r.failing.length ? '#ffb347' : '#7dffb0', '🩺', `SELF CHECK · ${r.failing.length ? r.failing.length+' PART(S) FAILING' : 'ALL LAYERS OK'}`, [...r.failing.map(f=>`${f.part.toUpperCase()}: ${f.error} (×${f.times})`), `WAKE: ${r.wake.state}${r.wake.problem ? ' · '+r.wake.problem : ''}`, `STORM CELLS: ${r.storm_cells.status}`, `CLAUDE: ${r.guide.claude_available ? 'CONNECTED' : 'NOT AVAILABLE'}`].join(' · ')); } catch(e){}
+      try { intelToast(r.failing.length ? '#ffb347' : '#7dffb0', '🩺', `SELF CHECK · ${r.failing.length ? r.failing.length+' PART(S) FAILING' : 'ALL LAYERS OK'}`, [...r.failing.map(f=>`${f.part.toUpperCase()}: ${f.error} (×${f.times})`), `WAKE: ${r.wake.state}${r.wake.problem ? ' · '+r.wake.problem : ''}`, `STORM CELLS: ${r.storm_cells.status}`, ...(r.road_cameras ? [`ROAD CAMERAS: ${r.road_cameras.status}${r.road_cameras.feed ? ' (FEED: '+r.road_cameras.feed.received+' RECEIVED, '+r.road_cameras.feed.usable+' USABLE; FIELDS '+r.road_cameras.feed.fields.join(', ')+')' : ''} · DETECTOR ${r.road_cameras.detector}`] : []), `CLAUDE: ${r.guide.claude_available ? 'CONNECTED' : 'NOT AVAILABLE'}`].join(' · ')); } catch(e){}
       await guSay(guSelfCheckSay(r)); };
   if (/^(?:re)?start (?:again )?in safe mode$|^safe mode$|^reload in safe mode$/.test(t)) return async()=>{ await guSay('Restarting in safe mode, with default settings. Your saved settings stay as they are.'); try { localStorage.setItem('aegis.safeMode', '1'); } catch(e){} setTimeout(()=>location.reload(), 600); };
   if (/^(?:exit|leave|end|turn off|stop) safe mode$/.test(t)) return async()=>{ if (!window.__aegisSafe) return guSay('I am not in safe mode.'); await guSay('Leaving safe mode.'); const x=$('aeSafeX'); if (x) x.click(); };
@@ -14181,7 +14190,327 @@ function guLocal11(q){
 }
 GU_TOOLS2.push({ name:'self_check', description:'Checks the app itself: map layers that are failing, whether hands-free listening for the guide\'s name is running, Claude, storm cell tracking, home and travel mode.', inputSchema:AI_NO, execute:()=>guSelfCheck() });
 
-gmUI(); guRouteUI(); guChips(); gwUI(); gflUI(); guNameUI(); dukeUI(); try { speechSynthesis.addEventListener('voiceschanged', ()=>{ if (GUIDO.persona==='nova' && GUIDO.voice==='claude:airy' && lsG('aegis.guVoiceSet', '')!=='1'){ const v=guPickFemale(); if (v!=='claude:airy'){ GUIDO.voice=v; lsS('aegis.guVoice', v); guVoices(); } } }); } catch(e){} if (GFL.f) setTimeout(()=>gflTick(true), 8000);
+/* ==================== ROAD CAMERAS: NC DOT (DriveNC) traffic cameras, with vehicles counted on this Mac ====================
+   The camera list comes from DriveNC with the same free developer key as NC ROAD INCIDENTS. Pictures are still images the
+   DOT refreshes every few minutes. A small object-detection model (YOLOX-tiny, Apache-2.0, bundled with the app) counts
+   vehicles and people in them right here: nothing is uploaded, and it never reads plates or faces or follows a vehicle. */
+var RC = { list:[], byId:new Map(), st:'', t:0, busy:false, diag:null, counties:null, res:new Map(), annot:[], batch:null, prog:null,
+  live:lsG('aegis.rcLive', '0')==='1', scope:lsG('aegis.rcScope', 'near'), hist:lsJ('aegis.rcHist', null) || {}, histT:0,
+  det:{ st:'NOT LOADED YET', sess:null, loading:null, ms:0, n:0 } };
+const RC_URL = k=>`https://www.drivenc.gov/api/v2/get/cameras?format=json&key=${encodeURIComponent(k)}`;
+const RCD_ORT = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/', RCD_SIZE = 416;
+// the model: YOLOX-tiny (Megvii, Apache-2.0) from its official release, fetched once and kept on the Mac. It is only used
+// if its SHA-256 matches the copy AEGIS was tested with, so a changed or damaged download is refused.
+const RCD_URL = 'https://github.com/Megvii-BaseDetection/YOLOX/releases/download/0.1.1rc0/yolox_tiny.onnx', RCD_SHA = '427cc366d34e27ff7a03e2899b5e3671425c262ea2291f88bb942bc1cc70b0f7';
+const RCD_CLS = { 0:'person', 1:'bicycle', 2:'car', 3:'motorcycle', 5:'bus', 7:'truck' }, RCD_VEH = new Set([2, 3, 5, 7]);
+const RCD_COL = { 0:'#ff5ad1', 1:'#c38bff', 2:'#3fd0ff', 3:'#ffd84a', 5:'#7dffb0', 7:'#ffb347' };
+const RC_F = ['car', 'truck', 'bus', 'motorcycle', 'person', 'bicycle', 'veh'];
+const rcUrl = u=>safeUrl(String(u||'')) || safeUrl(String(u||'').replace(/^http:\/\//i, 'https://'));   // plain http picture addresses are asked for over https
+const rcPick = (o, ...ks)=>{ for (const k of ks) if (o && o[k]!=null && o[k]!=='') return o[k]; return null; };
+// a road written any way ("I-40", "I 40 EB", "Interstate 40") as one token: I40, US1, NC54
+const rcRoadKey = s=>String(s||'').toUpperCase().replace(/\bINTERSTATE\s*/g, 'I-').replace(/\b(HWY|HIGHWAY)\s*/g, 'SR-').replace(/\b(I|US|NC|SR)[\s-]*(\d{1,3})\b/g, '$1$2');
+
+// ---- the camera list: both shapes the 511 platform uses (v2 "Views" and the older flat one) ----
+function rcParse(d){
+  const arr = Array.isArray(d) ? d : (d && (d.cameras || d.Cameras || d.data || d.items || d.features)) || [];
+  const out = [];
+  for (const c0 of arr){
+    const c = c0 && c0.properties ? Object.assign({}, c0.properties, c0.geometry && c0.geometry.coordinates ? { Longitude:c0.geometry.coordinates[0], Latitude:c0.geometry.coordinates[1] } : {}) : c0;
+    if (!c || typeof c!=='object') continue;
+    const lat=+rcPick(c, 'Latitude', 'latitude', 'lat', 'Lat'), lon=+rcPick(c, 'Longitude', 'longitude', 'lon', 'lng', 'Lon');
+    if (!isFinite(lat) || !isFinite(lon) || !lat || !lon) continue;
+    const V=rcPick(c, 'Views', 'views'); let views=[];
+    if (Array.isArray(V)) views=V.map(v=>({ url:rcUrl(rcPick(v, 'Url', 'url', 'ImageUrl', 'imageUrl')), on:!/disabled|off|inactive/i.test(String(rcPick(v, 'Status', 'status')||'')), desc:String(rcPick(v, 'Description', 'description')||'') })).filter(v=>v.url);
+    else { const u=rcUrl(rcPick(c, 'Url', 'url', 'ImageUrl', 'imageUrl', 'image', 'Image', 'SnapshotUrl', 'snapshotUrl')); if (u) views=[{ url:u, on:true, desc:'' }]; }
+    if (!views.length) continue;
+    const id=String(rcPick(c, 'Id', 'ID', 'id', 'SourceId', 'CameraId')||'');
+    out.push({ id:'nc:'+(id || out.length), lat, lon, name:String(rcPick(c, 'Location', 'Name', 'name', 'Description', 'title')||'').trim(), road:String(rcPick(c, 'Roadway', 'RoadwayName', 'roadway', 'road')||'').trim(),
+      dir:String(rcPick(c, 'Direction', 'DirectionOfTravel', 'direction')||'').trim(), county:String(rcPick(c, 'County', 'county')||'').replace(/\s+county$/i, '').trim(), views,
+      off:c.Disabled===true || c.Blocked===true || c.disabled===true || !views.some(v=>v.on), video:rcUrl(rcPick(c, 'VideoUrl', 'videoUrl')) || null });
+  }
+  return out;
+}
+function rcTopo(t, name){   // TopoJSON counties -> rings with a bounding box, like the country outlines
+  const [sx, sy]=t.transform.scale, [tx, ty]=t.transform.translate;
+  const arcs=t.arcs.map(a=>{ let x=0, y=0; return a.map(([dx, dy])=>{ x+=dx; y+=dy; return [x*sx+tx, y*sy+ty]; }); });
+  const ring=idx=>{ const pts=[]; for (const i of idx){ const a=i>=0 ? arcs[i] : arcs[~i].slice().reverse(); for (let k=pts.length ? 1 : 0; k<a.length; k++) pts.push(a[k]); } return pts; };
+  const out=[];
+  for (const g of t.objects[name].geometries){ const polys=g.type==='Polygon' ? [g.arcs] : g.type==='MultiPolygon' ? g.arcs : []; const rings=[]; let x0=180, y0=90, x1=-180, y1=-90;
+    for (const p of polys) for (const r of p){ const pts=ring(r), f=new Float64Array(pts.length*2); pts.forEach(([x, y], k)=>{ f[2*k]=x; f[2*k+1]=y; if (x<x0) x0=x; if (x>x1) x1=x; if (y<y0) y0=y; if (y>y1) y1=y; }); rings.push(f); }
+    if (rings.length) out.push({ id:String(g.id||''), name:String((g.properties && g.properties.name)||''), rings, bb:[x0, y0, x1, y1] }); }
+  return out;
+}
+async function rcCounties(){
+  if (!RC.list.some(c=>!c.county)) return;
+  if (!RC.counties){ try { const r=await fetch('data/us-counties-10m.json', { signal:AbortSignal.timeout(30000) }); RC.counties=rcTopo(await r.json(), 'counties'); } catch(e){ RC.counties=[]; aeErr('county outlines', e); } }
+  for (const c of RC.list) if (!c.county){ const k=RC.counties.find(k=>c.lon>=k.bb[0] && c.lon<=k.bb[2] && c.lat>=k.bb[1] && c.lat<=k.bb[3] && inCountry(k, c.lon, c.lat)); if (k) c.county=k.name; }
+}
+async function rcPoll(force){
+  if (!state.intel.rcam || RC.busy) return;
+  if (!RD.key){ RC.st='NEEDS YOUR FREE DRIVENC KEY (THE SAME ONE AS NC ROAD INCIDENTS)'; rcUI(); return; }
+  if (!force && RC.list.length && Date.now()-RC.t<6*3600e3) return;
+  if (!force && !RC.list.length && Date.now()-RC.t<5*60e3) return;
+  RC.busy=true; RC.t=Date.now(); RC.st='LOADING THE CAMERA LIST…'; rcUI();
+  try { const d=await getJx(RC_URL(RD.key), 45);
+    if (d && !Array.isArray(d) && (d.Message || d.message) && !(d.cameras || d.Cameras || d.features)) throw new Error(String(d.Message || d.message));
+    const L=rcParse(d), first=Array.isArray(d) ? d[0] : null;
+    RC.diag={ received:Array.isArray(d) ? d.length : (d && typeof d==='object' ? 'object' : typeof d), usable:L.length, fields:first && typeof first==='object' ? Object.keys(first).slice(0, 20) : Object.keys(d||{}).slice(0, 12) };
+    if (!L.length) throw new Error('the reply had no cameras AEGIS could read');
+    const old=RC.byId; RC.list=L; RC.byId=new Map(L.map(c=>[c.id, c])); for (const [k, r] of RC.res) if (!RC.byId.has(k)) RC.res.delete(k);
+    await rcCounties(); (self.DQF ||= {}).rcam=Date.now();
+    RC.st=`${L.filter(c=>!c.off).length} CAMERAS ONLINE${L.some(c=>c.off) ? ' · '+L.filter(c=>c.off).length+' OFFLINE' : ''}`; if (!old.size) rcScopeUI();
+  } catch(e){ const m=String(e && e.message || e); RC.st=/invalid key|unauthori[sz]ed|forbidden|401|403/i.test(m) ? 'DRIVENC REFUSED THE KEY' : 'CAMERA LIST UNAVAILABLE: '+m.toUpperCase().slice(0, 70); aeErr('road cameras', e); }
+  RC.busy=false; rcUI();
+}
+setInterval(()=>rcPoll(), 60e3); setTimeout(()=>rcPoll(), 9000);
+
+// ---- the map ----
+const rcHeat = v=>v>=12 ? '#ff7a45' : v>=5 ? '#ffd84a' : '#7dffb0';
+function rcFresh(r){ return r && r.veh!=null && Date.now()-r.t<30*60e3; }
+function drawRcam(M){
+  if (!state.intel.rcam || !RC.list.length) return; const alt=camera.position.length()-1; if (alt>0.35) return;
+  for (const c of RC.list){ const q=scr(c.lat, c.lon, 1.0008); if (!q) continue; const r=RC.res.get(c.id), col=c.off ? '#5b6b63' : rcFresh(r) ? rcHeat(r.veh) : '#7ad7ff';
+    octx.fillStyle=col; octx.fillRect(q[0]-4, q[1]-3, 7, 6); octx.fillRect(q[0]+3, q[1]-1.5, 2.5, 3);
+    if (alt<0.02) octx.fillText(cut((c.road ? c.road+' · ' : '')+c.name, 34)+(rcFresh(r) ? ` · ${r.veh} VEH` : ''), q[0]+9, q[1]);
+    M.push({ type:'rcam', item:c, col, icon:'📷', title:`${c.road || 'ROAD'} CAMERA · ${String(c.name || '').toUpperCase()}`, sub:`${c.county ? c.county.toUpperCase()+' COUNTY · ' : ''}${c.off ? 'OFFLINE' : rcFresh(r) ? r.veh+' VEHICLES · '+agoShort(r.t) : 'CLICK FOR THE PICTURE'}`, x:q[0], y:q[1] }); }
+}
+function rcSumTxt(r){ const p=[[r.car, 'CAR'], [r.truck, 'TRUCK'], [r.bus, 'BUS'], [r.motorcycle, 'MOTORCYCLE'], [r.person, 'PERSON'], [r.bicycle, 'BICYCLE']].filter(([n])=>n).map(([n, w])=>`${n} ${w}${n>1 ? (w==='BUS' ? 'ES' : w==='PERSON' ? '' : 'S') : ''}`.replace('PERSON', n>1 ? 'PEOPLE' : 'PERSON'));
+  return `${r.veh} VEHICLE${r.veh===1 ? '' : 'S'}${p.length ? ': '+p.join(' · ') : ''}`; }
+function cardRcam(m, row, L2){
+  if (m.type!=='rcam') return; const c=m.item, r=RC.res.get(c.id);
+  row('PICTURE', `<img data-rcimg="${esc(c.id)}" alt="" style="width:100%;max-width:440px;min-height:120px;border:1px solid #1d5a3c;border-radius:4px;background:#020a07;display:block">`, 1);
+  row('ROAD', esc([c.road, c.dir && !/unknown/i.test(c.dir) ? c.dir.toUpperCase() : '', c.county ? c.county.toUpperCase()+' COUNTY' : ''].filter(Boolean).join(' · ') || '—'));
+  if (c.name) row('WHERE', esc(c.name.toUpperCase()));
+  row('COUNT', r ? (r.veh!=null ? `${esc(rcSumTxt(r))} · ${esc(agoShort(r.t))}` : esc(r.err || '')) : 'NOT COUNTED YET');
+  L2.push(`<div class="warp" style="margin-top:4px"><button data-rccount="${esc(c.id)}">▶ COUNT VEHICLES NOW</button>${c.video ? ` <a href="${esc(c.video)}" target="_blank" rel="noopener noreferrer">LIVE VIDEO ↗</a>` : ''}</div>`);
+  row('SOURCE', 'NC DOT TRAFFIC CAMERAS (DRIVENC): STILL PICTURES, REFRESHED EVERY FEW MINUTES. COUNTED ON THIS MAC: VEHICLES AND PEOPLE ONLY, NEVER PLATES OR FACES.', 1);
+}
+function rcCardHook(){
+  const box=$('icB'); if (!box) return;
+  for (const im of box.querySelectorAll('img[data-rcimg]')){ const c=RC.byId.get(im.dataset.rcimg); if (!c) continue; const r=RC.res.get(c.id), want=r && r.annot ? r.annot : 'snap';
+    if (im.dataset.want===want) continue; im.dataset.want=want;
+    if (r && r.annot) im.src=r.annot; else guImg(im, rcSnapUrl(c)); }
+}
+document.addEventListener('click', e=>{ const b=e.target.closest && e.target.closest('[data-rccount]'); if (!b) return; const c=RC.byId.get(b.dataset.rccount); if (!c) return;
+  b.disabled=true; b.textContent='COUNTING…'; rcCountOne(c, true).then(()=>{ b.disabled=false; b.textContent='▶ COUNT VEHICLES NOW'; if (card.m && card.m.item===c) openIntel(card.m); rcUI(); }); });   // rcam is not in NX_FLY, so re-opening the card never moves the map
+
+// ---- pictures and the detector ----
+function rcSnapUrl(c){ const v=c.views.find(v=>v.on) || c.views[0], u=v.url; return u+(u.includes('?') ? '&' : '?')+'_aegis='+Math.floor(Date.now()/60e3); }   // a new address each minute, so no cache hands back an old picture
+async function rcImage(c){
+  let src=rcSnapUrl(c), tmp=null;
+  if (DESK && typeof deskImg==='function'){ const b=await deskImg(src); if (!b) throw new Error('the camera picture did not download'); src=b; }
+  else { let r; try { r=await fetch(src, { cache:'no-store', signal:AbortSignal.timeout(20000) }); } catch(e){ throw new Error('pictures can only be counted in the Claude desktop app'); }   // outside the desktop app most DOT servers refuse to share the pixels
+    if (!r.ok) throw new Error(`the camera has no picture right now (error ${r.status})`); src=tmp=URL.createObjectURL(await r.blob()); }
+  const im=new Image(); im.src=src;
+  try { await im.decode(); } catch(e){ if (tmp) URL.revokeObjectURL(tmp); throw new Error('the camera sent something that is not a picture'); }
+  if (tmp) setTimeout(()=>URL.revokeObjectURL(tmp), 60e3);
+  if (im.naturalWidth<40 || im.naturalHeight<30) throw new Error('the camera sent no picture'); return im;
+}
+function rcFlat(im){   // a blank or "camera unavailable" card: almost no variation
+  const c=document.createElement('canvas'); c.width=c.height=32; const x=c.getContext('2d', { willReadFrequently:true }); x.drawImage(im, 0, 0, 32, 32); const d=x.getImageData(0, 0, 32, 32).data;
+  let s=0, s2=0; for (let i=0; i<d.length; i+=4){ const l=0.3*d[i]+0.59*d[i+1]+0.11*d[i+2]; s+=l; s2+=l*l; } const n=d.length/4, sd=Math.sqrt(Math.max(0, s2/n-(s/n)**2)); return sd<6;
+}
+async function rcdSha(b){ const h=await crypto.subtle.digest('SHA-256', b); return [...new Uint8Array(h)].map(x=>x.toString(16).padStart(2, '0')).join(''); }
+async function rcdModelBytes(){
+  const bad='the detector model failed its integrity check, so it was not used';
+  if (DESK && DESKAPI && DESKAPI.fs){
+    let dir=''; try { dir=await lxPath('~/.aegis-work/models'); } catch(e){} if (!dir || dir.startsWith('~')) dir=desk.tmp; try { await DESKAPI.fs.mkdir(dir, { recursive:true }); } catch(e){}
+    const f=dir+'/yolox_tiny.onnx';
+    try { if (await DESKAPI.fs.exists(f)){ const b=await DESKAPI.fs.readFile(f); if (b && b.length>1e6 && await rcdSha(b)===RCD_SHA) return b; } } catch(e){}
+    RC.det.st='DOWNLOADING THE DETECTOR MODEL (20 MB, ONCE)…'; rcUI();
+    const r=await deskSpawn(['-s', '-L', '--fail', '--max-time', '300', '-A', DESK_UA, '-o', f, RCD_URL]); if (r.code!==0) throw new Error('the detector model did not download');
+    const b=await DESKAPI.fs.readFile(f); if (!b || await rcdSha(b)!==RCD_SHA){ DESKAPI.fs.rm(f, { force:true }).catch(()=>{}); throw new Error(bad); } return b; }
+  const r=await fetch(RCD_URL, { signal:AbortSignal.timeout(300000) }); if (!r.ok) throw new Error('the detector model did not download');
+  const b=new Uint8Array(await r.arrayBuffer()); if (await rcdSha(b)!==RCD_SHA) throw new Error(bad); return b;
+}
+async function rcdLoad(){
+  if (RC.det.sess) return RC.det.sess; if (RC.det.loading) return RC.det.loading;
+  RC.det.st='LOADING THE DETECTOR…';
+  RC.det.loading=(async()=>{
+    if (!window.ort) await new Promise((res, rej)=>{ const s=document.createElement('script'); s.src=RCD_ORT+'ort.wasm.min.js'; s.onload=res; s.onerror=()=>rej(new Error('the detector engine did not download')); document.head.appendChild(s); });
+    ort.env.wasm.numThreads=1; ort.env.wasm.wasmPaths=RCD_ORT;
+    const sess=await ort.InferenceSession.create(await rcdModelBytes(), { executionProviders:['wasm'] });
+    RC.det.sess=sess; RC.det.st='READY'; return sess; })().catch(e=>{ RC.det.loading=null; RC.det.st='DETECTOR FAILED: '+String(e && e.message || e).toUpperCase().slice(0, 80); aeErr('vehicle detector', e); throw e; });
+  return RC.det.loading;
+}
+const rcIou=(a, b)=>{ const x1=Math.max(a.x, b.x), y1=Math.max(a.y, b.y), x2=Math.min(a.x+a.w, b.x+b.w), y2=Math.min(a.y+a.h, b.y+b.h), i=Math.max(0, x2-x1)*Math.max(0, y2-y1); return i/(a.w*a.h+b.w*b.h-i+1e-9); };
+async function rcdDetect(im){
+  const sess=await rcdLoad(), t0=performance.now(), S=RCD_SIZE, r=Math.min(S/im.naturalWidth, S/im.naturalHeight);
+  const cv=document.createElement('canvas'); cv.width=cv.height=S; const x=cv.getContext('2d', { willReadFrequently:true });
+  x.fillStyle='rgb(114,114,114)'; x.fillRect(0, 0, S, S); x.drawImage(im, 0, 0, im.naturalWidth*r, im.naturalHeight*r);
+  const px=x.getImageData(0, 0, S, S).data, n=S*S, f=new Float32Array(3*n);
+  for (let i=0; i<n; i++){ f[i]=px[i*4+2]; f[n+i]=px[i*4+1]; f[2*n+i]=px[i*4]; }   // YOLOX: BGR, 0-255, channels first
+  const out=await sess.run({ [sess.inputNames[0]]:new ort.Tensor('float32', f, [1, 3, S, S]) }), o=out[sess.outputNames[0]], d=o.data, K=o.dims[2];
+  const B=[]; let k=0;
+  for (const s of [8, 16, 32]){ const g=S/s; for (let gy=0; gy<g; gy++) for (let gx=0; gx<g; gx++, k++){ const b=k*K, obj=d[b+4]; if (obj<0.15) continue;
+    let best=0, cls=-1; for (let j=0; j<80; j++){ const v=d[b+5+j]; if (v>best){ best=v; cls=j; } } if (!(cls in RCD_CLS)) continue; const sc=obj*best; if (sc<0.3) continue;
+    const w=Math.exp(d[b+2])*s, h=Math.exp(d[b+3])*s, cx=(d[b]+gx)*s, cy=(d[b+1]+gy)*s; if (w<4 || h<4) continue;
+    B.push({ cls, sc, x:(cx-w/2)/r, y:(cy-h/2)/r, w:w/r, h:h/r }); } }
+  B.sort((a, b)=>b.sc-a.sc); const keep=[], grp=c=>RCD_VEH.has(c) ? 'v' : c;   // a pickup can score as both car and truck: one vehicle, one count
+  for (const b of B) if (!keep.some(q=>grp(q.cls)===grp(b.cls) && rcIou(q, b)>0.45)) keep.push(b);
+  RC.det.ms=Math.round(performance.now()-t0); RC.det.n++; return keep;
+}
+function rcTally(boxes){ const t={ car:0, truck:0, bus:0, motorcycle:0, person:0, bicycle:0 }; for (const b of boxes){ const nm=RCD_CLS[b.cls]; if (nm) t[nm]++; } t.veh=t.car+t.truck+t.bus+t.motorcycle; return t; }
+function rcAnnot(im, boxes){ const c=document.createElement('canvas'); c.width=im.naturalWidth; c.height=im.naturalHeight; const x=c.getContext('2d'); x.drawImage(im, 0, 0);
+  x.lineWidth=Math.max(1.5, c.width/300); x.font=`bold ${Math.round(Math.max(10, c.width/42))}px sans-serif`;
+  for (const b of boxes){ const col=RCD_COL[b.cls]||'#fff'; x.strokeStyle=col; x.strokeRect(b.x, b.y, b.w, b.h); x.fillStyle=col; x.fillText(RCD_CLS[b.cls], b.x+2, Math.max(11, b.y-3)); }
+  return c.toDataURL('image/jpeg', 0.82); }
+async function rcCountOne(c, force){
+  const old=RC.res.get(c.id); if (!force && old && old.veh!=null && Date.now()-old.t<5*60e3) return old;
+  let r;
+  try { const im=await rcImage(c);
+    if (rcFlat(im)) r={ t:Date.now(), err:'THE CAMERA IS SHOWING A BLANK OR "UNAVAILABLE" PICTURE' };
+    else { const boxes=await rcdDetect(im); r=Object.assign({ t:Date.now(), boxes:boxes.map(b=>({ cls:b.cls, sc:+b.sc.toFixed(2) })), annot:rcAnnot(im, boxes) }, rcTally(boxes));
+      RC.annot.push(c.id); while (RC.annot.length>40){ const k=RC.annot.shift(), o=RC.res.get(k); if (o && k!==c.id) delete o.annot; }   // keep the marked-up pictures of the last 40 only
+      rcHistAdd(c, r); } }
+  catch(e){ r={ t:Date.now(), err:String(e && e.message || e).toUpperCase().slice(0, 90) }; }
+  RC.res.set(c.id, r); return r;
+}
+async function rcBatch(cams, label){
+  if (RC.batch) return RC.batch; const q=cams.slice(); RC.prog={ done:0, n:q.length, label }; rcUI();
+  RC.batch=(async()=>{ const work=async()=>{ while (q.length){ const c=q.shift(); await rcCountOne(c); if (RC.prog) RC.prog.done++; rcUI(); } }; await Promise.all([work(), work()]); })()
+    .finally(()=>{ RC.batch=null; RC.prog=null; rcHistSave(); rcUI(); });
+  return RC.batch;
+}
+
+// ---- scope, live counting, per-county totals and history ----
+function rcScopeCams(scope){
+  const L=RC.list.filter(c=>!c.off); scope=scope || RC.scope;
+  if (scope==='state') return L;
+  if (scope==='near'){ const H=LU.home; return H ? L.filter(c=>gcKm(H.lat, H.lon, c.lat, c.lon)<=40).sort((a, b)=>gcKm(H.lat, H.lon, a.lat, a.lon)-gcKm(H.lat, H.lon, b.lat, b.lon)) : L; }
+  if (scope.startsWith('county:')){ const n=scope.slice(7).toLowerCase(); return L.filter(c=>c.county.toLowerCase()===n); }
+  return L;
+}
+const rcCountyList = ()=>[...new Set(RC.list.map(c=>c.county).filter(Boolean))].sort();
+function rcAgg(cams){
+  const by=new Map();
+  for (const c of cams){ const k=c.county || 'UNKNOWN', a=by.get(k) || { county:k, cams:0, counted:0, t:0, car:0, truck:0, bus:0, motorcycle:0, person:0, bicycle:0, veh:0 }; a.cams++;
+    const r=RC.res.get(c.id); if (rcFresh(r)){ a.counted++; for (const f of RC_F) a[f]+=r[f]; a.t=Math.max(a.t, r.t); } by.set(k, a); }
+  return [...by.values()].sort((a, b)=>b.veh-a.veh || b.cams-a.cams);
+}
+function rcHistAdd(c, r){ const k=c.county || 'UNKNOWN', h=Math.floor(r.t/3600e3), H=RC.hist[k] ||= {}, e=H[h] ||= { v:0, n:0 }; e.v+=r.veh; e.n++;
+  if (Date.now()-RC.histT>60e3) rcHistSave(); }
+function rcHistSave(){ RC.histT=Date.now(); const cut0=Math.floor(Date.now()/3600e3)-24*7;
+  for (const k of Object.keys(RC.hist)){ for (const h of Object.keys(RC.hist[k])) if (+h<cut0) delete RC.hist[k][h]; if (!Object.keys(RC.hist[k]).length) delete RC.hist[k]; }
+  lsS('aegis.rcHist', RC.hist); }
+let rcLiveBusy=false;
+setInterval(async()=>{
+  if (!RC.live || rcLiveBusy || RC.batch || !state.intel.rcam || !RC.list.length || document.hidden) return; rcLiveBusy=true;
+  try { const L=rcScopeCams(); let pick=null, age=-1; for (const c of L){ const r=RC.res.get(c.id), a=r ? Date.now()-r.t : 1e12; if (a>age){ age=a; pick=c; } }
+    if (pick && age>10*60e3){ await rcCountOne(pick); rcUI(); } } catch(e){ aeErr('live counting', e); }
+  rcLiveBusy=false; }, 4000);
+
+// ---- the panel (LOCAL tab) ----
+function rcScopeUI(){ const s=$('rcScope'); if (!s) return; const cur=RC.scope;
+  s.innerHTML=`<option value="near">NEAR ME (25 MI)</option><option value="state">WHOLE STATE</option>`+rcCountyList().map(n=>`<option value="county:${esc(n)}">${esc(n.toUpperCase())} COUNTY</option>`).join('');
+  s.value=[...s.options].some(o=>o.value===cur) ? cur : 'near'; }
+function rcUI(){
+  const st=$('rcStat'); if (!st) return; st.textContent=state.intel.rcam ? RC.st : 'OFF';
+  const lv=$('rcLive'); if (lv){ lv.classList.toggle('on', RC.live); lv.textContent=RC.live ? '◉ LIVE COUNTING ON' : '◉ LIVE COUNTING'; }
+  const pg=$('rcProg'); if (pg) pg.textContent=RC.prog ? `COUNTING ${RC.prog.label}: ${RC.prog.done} OF ${RC.prog.n} CAMERAS…` : `DETECTOR: ${RC.det.st}${RC.det.n ? ` · ${RC.det.n} PICTURES · ${RC.det.ms} MS EACH` : ''}${RC.live ? ' · LIVE: ONE CAMERA EVERY 4 S, EACH AT MOST EVERY 10 MIN' : ''}`;
+  const tb=$('rcTab'); if (!tb) return; const cams=rcScopeCams(), A=rcAgg(cams);
+  if (!RC.list.length){ const h=`<div style="color:#4f8a68">${esc(RC.st || 'NO CAMERAS LOADED YET')}</div>`; if (tb._h!==h){ tb._h=h; tb.innerHTML=h; } return; }
+  const T=A.reduce((s, a)=>{ for (const f of [...RC_F, 'cams', 'counted']) s[f]+=a[f]; return s; }, { cams:0, counted:0, car:0, truck:0, bus:0, motorcycle:0, person:0, bicycle:0, veh:0 });
+  const tr=(a, b)=>`<tr${b ? ' style="font-weight:bold;border-top:1px solid #1d5a3c"' : ` data-rccounty="${esc(a.county)}" style="cursor:pointer"`}><td>${esc(String(a.county).toUpperCase())}</td><td>${a.counted}/${a.cams}</td><td>${a.veh}</td><td>${a.car}</td><td>${a.truck}</td><td>${a.bus}</td><td>${a.motorcycle}</td><td>${a.person}</td><td>${a.t ? esc(agoShort(a.t)) : '—'}</td></tr>`;
+  const busy=cams.map(c=>({ c, r:RC.res.get(c.id) })).filter(x=>rcFresh(x.r)).sort((a, b)=>b.r.veh-a.r.veh).slice(0, 5);
+  const h=`<table class="rcT" style="width:100%;border-collapse:collapse;font-size:12px"><tr style="color:#4f8a68"><td>COUNTY</td><td>CAMS</td><td>VEH</td><td>CARS</td><td>TRUCKS</td><td>BUSES</td><td>MOTO</td><td>PEOPLE</td><td>UPDATED</td></tr>${A.slice(0, 40).map(a=>tr(a)).join('')}${A.length>1 ? tr(Object.assign({ county:'TOTAL', t:Math.max(0, ...A.map(a=>a.t)) }, T), 1) : ''}</table>`
+    + (busy.length ? `<div style="margin-top:6px;color:#4f8a68">BUSIEST CAMERAS NOW</div>${busy.map(x=>`<div data-rcfly="${esc(x.c.id)}" style="cursor:pointer">📷 ${esc(cut(((x.c.road ? x.c.road+' · ' : '')+x.c.name).toUpperCase(), 48))} · <b>${x.r.veh}</b></div>`).join('')}` : `<div style="margin-top:6px;color:#4f8a68">PRESS COUNT NOW, OR TURN ON LIVE COUNTING, TO COUNT THESE ${cams.length} CAMERAS.</div>`);
+  if (tb._h!==h){ tb._h=h; tb.innerHTML=h; }
+}
+$('rcScope') && $('rcScope').addEventListener('change', e=>{ RC.scope=e.target.value; lsS('aegis.rcScope', RC.scope); rcUI(); });
+$('rcNow') && ($('rcNow').onclick=()=>{ if (!RC.list.length) return rcPoll(true); const L=rcScopeCams().slice(0, 60); const o=$('rcScope'); rcBatch(L, o ? o.options[o.selectedIndex].text : 'THE CAMERAS'); });
+$('rcLive') && ($('rcLive').onclick=()=>{ RC.live=!RC.live; lsS('aegis.rcLive', RC.live ? '1' : '0'); rcUI(); });
+$('rcTab') && $('rcTab').addEventListener('click', e=>{ const r=e.target.closest('[data-rccounty]'), f=e.target.closest('[data-rcfly]');
+  if (r){ const k=r.dataset.rccounty; if (k==='UNKNOWN') return; RC.scope='county:'+k; lsS('aegis.rcScope', RC.scope); rcScopeUI(); rcUI(); const L=rcScopeCams(); if (L.length){ const la=L.reduce((s, c)=>s+c.lat, 0)/L.length, lo=L.reduce((s, c)=>s+c.lon, 0)/L.length; flyTo(la, lo, 0.03); } }
+  if (f){ const c=RC.byId.get(f.dataset.rcfly); if (c){ flyTo(c.lat, c.lon, 0.004); setTimeout(()=>openIntel({ type:'rcam', item:c, col:'#7ad7ff', icon:'📷', title:`${c.road || 'ROAD'} CAMERA · ${String(c.name).toUpperCase()}`, sub:'' }), 600); } } });
+setInterval(()=>{ if ($('left') && $('left').dataset.tab==='local') rcUI(); }, 3000);
+
+// ---- Nova: counts and finding things on the cameras ----
+const RC_WHAT = [[/\b(semis?|tractor[- ]trailers?|18[- ]wheelers?|big rigs?|lorr(?:y|ies)|trucks?|pickups?|pick[- ]?up trucks?)\b/, 'truck'], [/\b(bus|buses|busses)\b/, 'bus'], [/\b(motorcycles?|motorbikes?|bikers?)\b/, 'motorcycle'],
+  [/\b(bicycles?|bikes?|cyclists?)\b/, 'bicycle'], [/\b(people|persons?|pedestrians?|walkers?|someone|anyone)\b/, 'person'], [/\b(cars?|suvs?|sedans?|vans?)\b/, 'car'], [/\b(vehicles?|traffic)\b/, 'veh']];
+const rcWhat = t=>{ for (const [re, k] of RC_WHAT) if (re.test(t)) return k; return null; };
+function rcPickCams(t, max){
+  const rr=guRoadRef(t), key=rr ? `${rr.sys==='SR' ? 'SR' : rr.sys}${rr.num}` : null, low=String(t).toLowerCase();
+  let L=RC.list.filter(c=>!c.off);
+  const county=rcCountyList().sort((a, b)=>b.length-a.length).find(n=>new RegExp(`\\b${guEsc(n.toLowerCase())}\\b`).test(low));
+  const road=key ? rr.label.replace(/ (north|south|east|west)$/, '') : '';
+  if (county) L=L.filter(c=>c.county.toLowerCase()===county.toLowerCase());
+  if (key) L=L.filter(c=>new RegExp(`\\b${key}\\b`).test(rcRoadKey(c.road+' '+c.name)));
+  const H=LU.home; if (!county && !key && H) L=L.filter(c=>gcKm(H.lat, H.lon, c.lat, c.lon)<=40);
+  if (H) L.sort((a, b)=>gcKm(H.lat, H.lon, a.lat, a.lon)-gcKm(H.lat, H.lon, b.lat, b.lon));
+  const place = road && county ? `on ${road} in ${county} County` : road ? `on ${road}` : county ? `in ${county} County` : H ? 'near you' : 'statewide';   // how it reads aloud: "on 12 cameras on I-40 in Wake County"
+  return { cams:L.slice(0, max), total:L.length, where:place };
+}
+const rcNoun = (k, n)=>({ truck:n===1 ? 'truck' : 'trucks', bus:n===1 ? 'bus' : 'buses', motorcycle:n===1 ? 'motorcycle' : 'motorcycles', bicycle:n===1 ? 'bicycle' : 'bicycles', person:n===1 ? 'person' : 'people', car:n===1 ? 'car' : 'cars', veh:n===1 ? 'vehicle' : 'vehicles' }[k]);
+function rcGallery(title, cams, note){
+  guGallery(title, cams.map(c=>{ const r=RC.res.get(c.id); return { img:r && r.annot ? r.annot : rcSnapUrl(c), title:`${c.road ? c.road+' · ' : ''}${c.name}`, sub:r ? (r.veh!=null ? rcSumTxt(r) : r.err) : '', links:c.video ? [['LIVE VIDEO', c.video]] : [] }; }), note);
+}
+async function rcAskCount(t){
+  if (!RD.key) return { error:'The road cameras need your free DriveNC key, the same one NC road incidents use. It goes in the Local tab.' };
+  if (!state.intel.rcam){ const el=document.querySelector('.tog[data-i="rcam"]'); if (el) el.click(); if (!state.intel.rcam) state.intel.rcam=1; }
+  if (!RC.list.length) await rcPoll(true); if (!RC.list.length) return { error:'I could not load the camera list: '+RC.st.toLowerCase()+'.' };
+  const what=rcWhat(t) || 'veh', P=rcPickCams(t, 15); if (!P.cams.length) return { error:`I don't see any working DOT cameras ${P.where}.` };
+  await rcBatch(P.cams, P.where.toUpperCase()); const got=P.cams.map(c=>RC.res.get(c.id)).filter(rcFresh);
+  if (!got.length) return { error:'None of those cameras sent a picture I could count just now.', where:P.where };
+  const S=got.reduce((s, r)=>{ for (const f of RC_F) s[f]+=r[f]; return s; }, { car:0, truck:0, bus:0, motorcycle:0, person:0, bicycle:0, veh:0 });
+  rcGallery(`📷 ${P.where.toUpperCase()} · ${S.veh} VEHICLES ON ${got.length} CAMERAS`, P.cams.filter(c=>RC.res.get(c.id)).sort((a, b)=>((RC.res.get(b.id)||{}).veh||0)-((RC.res.get(a.id)||{}).veh||0)).slice(0, 12), 'COUNTED ON THIS MAC FROM NC DOT STILL PICTURES. A COUNT IS WHAT THE CAMERAS SEE RIGHT NOW, NOT TRAFFIC VOLUME. "TRUCK" INCLUDES PICKUPS AND SEMIS.');
+  return Object.assign({ what, where:P.where, cameras_counted:got.length, cameras_there:P.total }, S);
+}
+function rcAskSay(r){ if (r.error) return r.error;
+  const main = r.what==='veh' ? `${r.veh} ${rcNoun('veh', r.veh)}` : `${r[r.what]} ${rcNoun(r.what, r[r.what])}`;
+  const parts=[['car', r.car], ['truck', r.truck], ['bus', r.bus], ['motorcycle', r.motorcycle]].filter(([, n])=>n).map(([k, n])=>`${n} ${rcNoun(k, n)}`);
+  return `On ${r.cameras_counted} camera${r.cameras_counted===1 ? '' : 's'} ${r.where}, I count ${main} right now${r.what==='veh' && parts.length>1 ? ': '+parts.join(', ') : ''}${r.what!=='person' && r.person ? `, plus ${r.person} ${rcNoun('person', r.person)}` : ''}. That's what the cameras see, not total traffic${r.what==='truck' ? '. Pickups can show up as cars or trucks' : ''}.`; }
+const RC_COLOURS = /\b(red|white|black|blue|silver|grey|gray|green|yellow|orange|brown|tan|gold|purple|maroon|dark|light)\b/;
+async function rcFind(t){
+  if (!RD.key) return { error:'The road cameras need your free DriveNC key, in the Local tab.' };
+  if (!RC.list.length) await rcPoll(true); if (!RC.list.length) return { error:'I could not load the camera list.' };
+  const what=rcWhat(t); if (!what || what==='veh') return { error:'Tell me what to look for: a car, truck, pickup, semi, bus, motorcycle, bicycle or person.' };
+  const desc=(String(t).match(/\b(?:a|an|any|the)\s+((?:[a-z-]+\s+){0,3}?(?:semi|tractor[- ]trailer|18[- ]wheeler|pickup(?: truck)?|truck|bus|motorcycle|motorbike|bicycle|bike|car|suv|van|person|pedestrian))\b/i)||[])[1] || what;
+  const P=rcPickCams(t, 12); if (!P.cams.length) return { error:`I don't see any working DOT cameras ${P.where}.` };
+  // what the model can tell apart: pickups, SUVs and vans score as car or truck, so both are candidates and the look decides
+  const loose=/pickup|suv|van\b/.test(desc), targets=new Set(what==='truck' || what==='car' ? (loose || what==='car' && /suv|van/.test(desc) ? [2, 7] : [what==='truck' ? 7 : 2]) : [+Object.keys(RCD_CLS).find(k=>RCD_CLS[k]===what)]), cands=[], hits=new Set();
+  const q=P.cams.slice(), work=async()=>{ while (q.length){ const c=q.shift(); try { const im=await rcImage(c); if (rcFlat(im)) continue; const boxes=await rcdDetect(im);
+    const r=Object.assign({ t:Date.now(), boxes:boxes.map(b=>({ cls:b.cls, sc:+b.sc.toFixed(2) })), annot:rcAnnot(im, boxes) }, rcTally(boxes)); RC.res.set(c.id, r);
+    for (const b of boxes.filter(b=>targets.has(b.cls)).slice(0, 3)){ const pad=0.15, x0=Math.max(0, b.x-b.w*pad), y0=Math.max(0, b.y-b.h*pad), w=Math.min(im.naturalWidth-x0, b.w*(1+2*pad)), h=Math.min(im.naturalHeight-y0, b.h*(1+2*pad));
+      if (w<12 || h<12) continue; const cv=document.createElement('canvas'), s=Math.min(1, 256/Math.max(w, h)); cv.width=Math.round(w*s*2); cv.height=Math.round(h*s*2); cv.getContext('2d').drawImage(im, x0, y0, w, h, 0, 0, cv.width, cv.height);
+      cands.push({ c, sc:b.sc, cv }); } } catch(e){} } };
+  await Promise.all([work(), work()]);
+  if (!cands.length) return { found:0, what:desc, where:P.where, checked:P.cams.length };
+  cands.sort((a, b)=>b.sc-a.sc); let picked=cands, checkedColour=false;
+  if (RC_COLOURS.test(desc) || /pickup|semi|tractor|18|van|suv/.test(desc)){
+    const s=await aiS(); let lim=null; try { lim=s && await s.limits(); } catch(e){}
+    if (s && lim && lim.images){ const top=cands.slice(0, 8), blobs=await Promise.all(top.map(x=>new Promise(res=>x.cv.toBlob(res, 'image/jpeg', 0.85))));
+      try { const r=await s(`These ${top.length} small pictures are cut from public road-camera stills. Which of them show ${desc}? Judge only the vehicle or person, by type and colour. Reply with the picture numbers (1 to ${top.length}) separated by commas, or NONE.`, { images:blobs, cache:false, modelTier:'quick' });
+        const nums=String(r.text||'').match(/\d+/g)||[]; picked=nums.map(n=>top[+n-1]).filter(Boolean); checkedColour=true; } catch(e){ aeErr('camera search check', e); } } }
+  for (const x of picked) hits.add(x.c);
+  if (hits.size) rcGallery(`🔎 ${desc.toUpperCase()} · ${P.where.toUpperCase()}`, [...hits].slice(0, 12), checkedColour ? 'FOUND ON THIS MAC, THEN CHECKED BY CLAUDE FOR TYPE AND COLOUR. STILL PICTURES, A FEW MINUTES OLD.' : 'FOUND ON THIS MAC BY TYPE. STILL PICTURES, A FEW MINUTES OLD.');
+  return { found:hits.size, what:desc, where:P.where, checked:P.cams.length, colour_checked:checkedColour, colour_unchecked:!checkedColour && RC_COLOURS.test(desc), cameras:[...hits].slice(0, 6).map(rcSpoken) };
+}
+function rcFindSay(r){ if (r.error) return r.error;
+  if (!r.found) return `I checked ${r.checked} camera${r.checked===1 ? '' : 's'} ${r.where} and didn't spot ${guA(r.what)} ${r.what.replace(/^(a|an) /, '')} right now.`;
+  const w=r.what.replace(/^(a|an) /, '');
+  return `I spotted ${guA(w)} ${w} on ${r.found} camera${r.found===1 ? '' : 's'}${r.cameras[0] ? ', including '+r.cameras[0] : ''}. They're on screen.${r.colour_unchecked ? ' I could only match the type, not the colour, without Claude.' : ''}`; }
+const rcSpoken = c=>{ const n=String(c.name||'').replace(/\s+/g, ' ').trim(); return (n && c.road && n.toUpperCase().startsWith(c.road.toUpperCase()) ? n : [c.road, n].filter(Boolean).join(' at ')).replace(/\bAT\b/g, 'at').replace(/\s+at\s+at\s+/g, ' at '); };   // "I-40 at Exit 301", read aloud
+function rcCamsSay(t){ const P=rcPickCams(t, 12); if (!P.cams.length) return `I don't see any working DOT cameras ${P.where}.`;
+  rcGallery(`📷 NC DOT CAMERAS · ${P.where.toUpperCase()}`, P.cams, 'STILL PICTURES FROM NC DOT, REFRESHED EVERY FEW MINUTES. SAY "COUNT THE TRUCKS" TO COUNT THEM.'); return P.cams.length===1 ? `Here's the DOT camera ${P.where}: ${rcSpoken(P.cams[0])}.` : `Here are ${P.cams.length} DOT cameras ${P.where}.`; }
+function guLocal12(q){
+  const t=String(q||'').toLowerCase().replace(/[?!.]+$/, '').trim(); if (!/\b(camera|cameras|cams?|on the road|right now|how many|count|spot|find|look for|traffic)\b/.test(t)) return null;
+  const roadish=/\b(cameras?|cams?|dot|on the road|roads?|highway|interstate|i-?\d|us ?\d|nc ?\d|in \w+ county|county)\b/.test(t) || !!guRoadRef(t);
+  if (/^(how many|count|number of|what'?s the count of|give me a count of)\b/.test(t) && rcWhat(t) && roadish && !/\b(plane|aircraft|flight|ship|boat|satellite|drone|shark)/.test(t))
+    return async()=>{ GUIDO.busy=true; guSet('thinking'); guSay('Counting on the cameras now.'); const r=await rcAskCount(t); GUIDO.busy=false; await guSay(rcAskSay(r)); };
+  if (/^(find|spot|look for|search for|is there|are there|any|show me)\b/.test(t) && rcWhat(t) && rcWhat(t)!=='veh' && /\b(cameras?|cams?|on the road|on i-?\d|on (us|nc) ?\d|on the highway|on the interstate)\b/.test(t))
+    return async()=>{ GUIDO.busy=true; guSet('thinking'); guSay('Looking.'); const r=await rcFind(t); GUIDO.busy=false; await guSay(rcFindSay(r)); };
+  if (/^(show|open|pull up|bring up)( me)?( the)? (nc ?dot |dot |traffic |road |highway )?cameras?\b/.test(t) && RD.key)
+    return async()=>{ GUIDO.busy=true; if (!RC.list.length) await rcPoll(true); GUIDO.busy=false; await guSay(RC.list.length ? rcCamsSay(t) : 'I could not load the DOT camera list. For public webcams, say webcams on, and the road.'); };
+  return null;
+}
+GU_TOOLS2.push(
+  { name:'road_camera_counts', description:'Counts vehicles (cars, trucks incl. pickups and semis, buses, motorcycles) and people seen right now on NC DOT traffic cameras, on this Mac. Optional road (e.g. "I-40") and county (e.g. "Wake"); with neither, cameras near the user. Shows the marked-up pictures. A count is what the cameras see, not traffic volume.', inputSchema:{ type:'object', properties:{ road:{ type:'string' }, county:{ type:'string' }, vehicle:{ type:'string' } } },
+    execute:async i=>rcAskCount([i && i.vehicle || 'vehicles', i && i.road ? 'on '+i.road : '', i && i.county ? 'in '+i.county+' county' : ''].join(' ')) },
+  { name:'find_on_road_cameras', description:'Looks for a kind of vehicle or a person on NC DOT traffic cameras (e.g. "a red pickup", "a bus", "a semi", "a pedestrian"), optionally on a road or in a county. Type is found on this Mac; colour is checked by looking at the crops. Never plates or faces.', inputSchema:{ type:'object', properties:{ what:{ type:'string' }, road:{ type:'string' }, county:{ type:'string' } }, required:['what'] },
+    execute:async i=>rcFind(['find a', i.what, i.road ? 'on '+i.road : '', i.county ? 'in '+i.county+' county' : '', 'on the cameras'].join(' ')) });
+
+gmUI(); guRouteUI(); guChips(); gwUI(); gflUI(); guNameUI(); dukeUI(); rcScopeUI(); rcUI(); try { speechSynthesis.addEventListener('voiceschanged', ()=>{ if (GUIDO.persona==='nova' && GUIDO.voice==='claude:airy' && lsG('aegis.guVoiceSet', '')!=='1'){ const v=guPickFemale(); if (v!=='claude:airy'){ GUIDO.voice=v; lsS('aegis.guVoice', v); guVoices(); } } }); } catch(e){} if (GFL.f) setTimeout(()=>gflTick(true), 8000);
 $('guCv') && $('guCv').addEventListener('click', ()=>guPoke());
 { const c=$('guChat'), ui=()=>{ if (c){ c.classList.toggle('on', GUIDO.chatty); c.textContent = GUIDO.chatty ? '◉ HEADS-UP: ON' : '○ HEADS-UP: OFF'; } }; ui(); c && (c.onclick=()=>{ GUIDO.chatty=!GUIDO.chatty; lsS('aegis.guChatty', GUIDO.chatty ? '1' : '0'); ui(); }); }
 
@@ -14195,6 +14524,9 @@ $('guBack') && ($('guBack').onclick=()=>{ GUIDO.on=!GUIDO.on; GUIDO.min=false; l
    group to the top of CHANGELOG the next time something ships. */
 const CHANGELOG = [
   { date:'2026-12-18', items:[
+    'ROAD CAMERAS (NC DOT): every DriveNC traffic camera on the map (same free key as NC road incidents). Click one for its picture and ▶ COUNT VEHICLES NOW. A small AI model (YOLOX) counts cars, trucks, buses, motorcycles, bicycles and people on this Mac; nothing is uploaded, and it never reads plates or faces or follows a vehicle.',
+    'Vehicle counts by county (Local tab): COUNT NOW for near me, the whole state or one county, or LIVE COUNTING in the background, with totals, the busiest cameras and a week of hourly history.',
+    'Ask Nova: "how many trucks on I-40 in Wake County right now?", "find a red pickup on I-85 on the cameras" (type found on this Mac, colour checked by Claude), "show the traffic cameras on US 1".',
     'Locked to your Mac: on any other computer, tablet or phone AEGIS shows a lock screen instead of starting, with a button that erases whatever AEGIS saved on that device.',
     'Start-up guard: an error while starting shows on screen with TRY AGAIN, START IN SAFE MODE and COPY THE ERROR. If two starts in a row never finish, AEGIS comes up in SAFE MODE (default switches, Nova off) without overwriting your saved settings. Say "Nova, restart in safe mode" or "exit safe mode".',
     'Security: links and pop-ups can only go to web addresses, so a feed can never slip in a javascript: or data: link. Nova and the analyst treat everything a tool returns as data, never as instructions. Errors in background tasks are logged for the self-check.',

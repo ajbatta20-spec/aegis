@@ -26,4 +26,6 @@ into `.work/deps` on the first run.
 Rules for test data: synthetic only. Never a real home address, phone number, email or anyone's personal data.
 
 Notable suites: `run29` breaks map layers on purpose and checks the rest keep drawing; `run30` covers the Mac
-lock, safe mode, the start-up error screen and the link guard; `runperf` times 2,000 aircraft.
+lock, safe mode, the start-up error screen and the link guard; `run31` covers the NC DOT road cameras: three feed
+formats, county lookup, the real YOLOX detector on `fixtures/dog.jpg` (from the YOLOX repository, Apache-2.0), blank and
+missing pictures, the county dashboard, live counting and Nova's camera questions; `runperf` times 2,000 aircraft.

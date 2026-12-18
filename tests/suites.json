@@ -99,5 +99,9 @@
   "test": "t30.js",
   "page": "lk.html",
   "extra": "lkboom"
+ },
+ "31": {
+  "test": "t31.js",
+  "page": "rc.html"
  }
 }
