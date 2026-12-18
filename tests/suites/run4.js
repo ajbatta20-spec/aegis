@@ -1,0 +1,17 @@
+const { chromium } = require('playwright');
+(async()=>{ const b=await chromium.launch(); const p=await b.newPage({ viewport:{ width:1600, height:1000 } }); const errs=[]; await p.addInitScript(()=>{ window.__forceLive=true; });
+  await p.route(/unpkg\.com\/three@0\.160\.0\//, r=>{ const u=r.request().url().replace(/^.*three@0\.160\.0\//,''); r.fulfill({ path:process.env.T_THREE+'/'+u, contentType:'application/javascript' }); });
+  await p.route(/cdn\.jsdelivr\.net\/npm\/satellite\.js@7\.2\.0\//, r=>{ let u=r.request().url().replace(/^.*satellite\.js@7\.2\.0\//,''); if (u==='+esm') u='index.js'; r.fulfill({ path:process.env.T_SATJS+'/'+u, contentType:'application/javascript' }); });
+  p.on('pageerror', e=>errs.push(String(e.stack).slice(0,500))); p.on('console', m=>{ if (m.type()==='error' || /accuracy|quality|satellite/i.test(m.text())) errs.push(m.type()+': '+m.text().slice(0,300)); });
+  await p.goto('file://'+process.env.T_SITE+'/index.html'); await p.waitForFunction(()=>window.__dq4, null, { timeout:90000 });
+  await p.waitForTimeout(3000);
+  await p.evaluate(()=>document.getElementById('boot') && document.getElementById('boot').classList.add('done'));
+  const RR=await p.evaluate(()=>window.__dq4()); console.log(JSON.stringify(RR, null, 1));
+  await p.evaluate(()=>window.__sel4()); await p.waitForTimeout(1200); await p.screenshot({ path:'m_tele.png' });
+  console.log('TELE:', await p.evaluate(()=>['pacc','ltc','dqg'].map(k=>{ const e=document.getElementById('tv_'+k); return e ? e.textContent : 'missing'; }).join(' || ')));
+  await p.evaluate(()=>window.__abDQ()); await p.waitForTimeout(600); await p.screenshot({ path:'m_ab.png' });
+  await p.evaluate(()=>document.getElementById('abBody').scrollTop=1400); await p.waitForTimeout(200); await p.screenshot({ path:'m_ab2.png' });
+  await p.evaluate(()=>document.getElementById('abBody').scrollTop=4000); await p.waitForTimeout(200); await p.screenshot({ path:'m_ab3.png' });
+  await p.evaluate(()=>window.__abX()); await p.click('#menu .mn[data-tab="ai"] .mnB'); await p.waitForTimeout(300);
+  await p.evaluate(()=>window.__dqUI()); await p.waitForTimeout(500); await p.screenshot({ path:'m_left.png' });
+  console.log('ERRORS', [...new Set(errs.filter(e=>!/Fetch API|CORS|Failed to load|ERR_|net::/.test(e)))]); await b.close(); })();

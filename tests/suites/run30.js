@@ -1,0 +1,55 @@
+const { chromium } = require('playwright');
+(async()=>{ const b=await chromium.launch(); let pass=0, fail=0; const J=JSON.stringify; const ok=(n, c, i)=>{ c ? pass++ : fail++; console.log(c ? 'PASS' : 'FAIL', n, i!==undefined ? J(i) : ''); };
+  const page=async(url, init, store)=>{ const ctx=await b.newContext({ viewport:{ width:1300, height:850 } }); const p=await ctx.newPage(); const errs=[];
+    await p.addInitScript(init||(()=>{})); if (store) await p.addInitScript(store);
+    await ctx.route(u=>!/^http:\/\/127\.0\.0\.1/.test(u.href), r=>r.abort());
+    await p.route(/unpkg\.com\/three@0\.160\.0\//, r=>{ const u=r.request().url().replace(/^.*three@0\.160\.0\//,''); r.fulfill({ path:process.env.T_THREE+'/'+u, contentType:'application/javascript' }); });
+    p.on('pageerror', e=>errs.push(String(e.message).slice(0, 100))); p.on('dialog', d=>d.accept());
+    await p.goto('http://127.0.0.1:8765/'+url); return { p, ctx, errs }; };
+  const asDev=(plat, touch)=>new Function(`Object.defineProperty(navigator,'webdriver',{get:()=>false}); Object.defineProperty(navigator,'platform',{get:()=>'${plat}'}); Object.defineProperty(navigator,'maxTouchPoints',{get:()=>${touch||0}}); try{ Object.defineProperty(navigator,'userAgentData',{get:()=>undefined}); }catch(e){}`);
+  // 1. the Dell
+  let { p, ctx } = await page('lk.html', asDev('Win32'), ()=>{ if (!sessionStorage.getItem('s')){ localStorage.setItem('aegis.home', '{"lat":1,"lon":2}'); localStorage.setItem('aegis.guMem', '{}'); localStorage.setItem('other.app', 'keep'); sessionStorage.setItem('s', '1'); } });
+  await p.waitForTimeout(5000);
+  let st=await p.evaluate(()=>({ lock:!!document.getElementById('aeLock'), started:!!window.__aegisStarted, txt:(document.getElementById('aeLock')||{}).innerText||'' }));
+  ok('Windows (the Dell): lock screen shown, app does not start', st.lock && !st.started, { lock:st.lock, started:st.started });
+  ok('lock screen names the device', /Win32/.test(st.txt) && /LOCKED TO YOUR MAC/.test(st.txt));
+  await p.click('#aeLockErase'); await p.waitForTimeout(300);
+  const left=await p.evaluate(()=>({ aegis:Object.keys(localStorage).filter(k=>/^aegis\./.test(k)), other:localStorage.getItem('other.app'), msg:document.getElementById('aeLockMsg').textContent }));
+  ok('erase removes every AEGIS item on that device and nothing else', left.aegis.length===0 && left.other==='keep', left); await ctx.close();
+  // 2. an iPad / phone
+  ({ p, ctx } = await page('lk.html', asDev('MacIntel', 5))); await p.waitForTimeout(3000);
+  ok('iPad reporting as a Mac: still locked', await p.evaluate(()=>!!document.getElementById('aeLock'))); await ctx.close();
+  ({ p, ctx } = await page('lk.html', asDev('iPhone', 5))); await p.waitForTimeout(3000);
+  ok('iPhone: locked', await p.evaluate(()=>!!document.getElementById('aeLock'))); await ctx.close();
+  // 3. the Mac
+  let errs; ({ p, ctx, errs } = await page('lk.html', asDev('MacIntel'))); await p.waitForFunction(()=>window.__aegisStarted, null, { timeout:60000 }).catch(()=>{});
+  st=await p.evaluate(()=>({ lock:!!document.getElementById('aeLock'), started:!!window.__aegisStarted, safe:!!document.getElementById('aeSafe'), boot:localStorage.getItem('aegis.boot') }));
+  ok('Mac: starts normally, no lock, no safe mode', !st.lock && st.started && !st.safe, st);
+  ok('Mac: the start is recorded as finished', /"inProgress":false/.test(st.boot), st.boot);
+  const bg=await p.evaluate(()=>__G.bg()); ok('background error captured; a feed not answering is ignored', /background boom/.test(bg['background task']||'') && !/fetch/i.test(bg['background task']||''), bg);
+  ok('Mac: no uncaught errors except the two planted ones', errs.every(e=>/background boom|Failed to fetch/.test(e)), errs); await ctx.close();
+  // 4. two starts that never finished -> safe mode
+  ({ p, ctx } = await page('lk.html', null, ()=>{ if (!sessionStorage.getItem('s')){ localStorage.setItem('aegis.boot', JSON.stringify({ inProgress:true, fails:1 })); localStorage.setItem('aegis.sw', JSON.stringify({ v:1, layers:{ grid:0 }, intel:{}, disp:{} })); sessionStorage.setItem('s', '1'); } }));
+  await p.waitForFunction(()=>window.__aegisStarted, null, { timeout:60000 }).catch(()=>{}); await p.waitForTimeout(1500);
+  st=await p.evaluate(()=>({ safe:!!document.getElementById('aeSafe'), txt:(document.getElementById('aeSafe')||{}).innerText||'', grid:__G.grid(), nova:GUIDO_ON() }).catch ? null : null).catch(()=>null);
+  st=await p.evaluate(()=>({ safe:!!document.getElementById('aeSafe'), txt:(document.getElementById('aeSafe')||{}).innerText||'', grid:__G.grid(), saved:JSON.parse(localStorage.getItem('aegis.sw')||'{}') }));
+  ok('two unfinished starts: safe mode banner', st.safe && /did not finish/.test(st.txt), st.txt);
+  ok('safe mode ignores saved switches but keeps them stored', st.grid===1 && st.saved.layers.grid===0, { grid:st.grid, saved:st.saved.layers });
+  await Promise.all([p.waitForNavigation({ timeout:30000 }).catch(()=>{}), p.click('#aeSafeX')]); await p.waitForFunction(()=>window.__aegisStarted, null, { timeout:60000 }).catch(()=>{}); await p.waitForTimeout(1500);
+  st=await p.evaluate(()=>({ safe:!!document.getElementById('aeSafe'), grid:__G.grid() }));
+  ok('exit safe mode: normal start with saved switches back', !st.safe && st.grid===0, st); await ctx.close();
+  // 5. a crash while starting -> error screen with a way out
+  ({ p, ctx } = await page('lkboom.html')); await p.waitForTimeout(4000);
+  st=await p.evaluate(()=>({ btns:[...document.querySelectorAll('#aeBootBtns button')].map(b=>b.textContent), log:(document.getElementById('bootlog')||{}).textContent||'' }));
+  ok('crash while starting: error shown with TRY AGAIN / SAFE MODE / COPY', st.btns.length===3 && /planted start-up crash/.test(st.log), st);
+  await Promise.all([p.waitForNavigation({ timeout:30000 }).catch(()=>{}), p.click('text=START IN SAFE MODE')]); await p.waitForTimeout(800);
+  ok('safe-mode button sets safe mode for the next start', await p.evaluate(()=>localStorage.getItem('aegis.safeMode')==='1')); await ctx.close();
+  // 6. Nova
+  ({ p, ctx } = await page('lk.html')); await p.waitForFunction(()=>window.__aegisStarted, null, { timeout:60000 }).catch(()=>{}); await p.waitForTimeout(1500);
+  const said=await p.evaluate(()=>__G.ask('Nova, exit safe mode')); ok('Nova: exit safe mode when not in it', /not in safe mode/.test(said), said); await ctx.close();
+  ({ p, ctx } = await page('lk.html')); await p.waitForFunction(()=>window.__aegisStarted, null, { timeout:60000 }).catch(()=>{}); await p.waitForTimeout(1000);
+  const lt=await p.evaluate(()=>__G.linkTest());
+  ok('a javascript: link from a feed does not run', lt.pwn===0, lt);
+  ok('javascript: and data: pop-ups refused, web pop-ups still allowed', lt.js===null && lt.data===null && lt.httpsOpened, lt);
+  ok('blocked attempts recorded for the self-check', lt.err.includes('blocked link') && lt.err.includes('blocked pop-up'), lt.err); await ctx.close();
+  console.log(`RESULT ${pass} PASS, ${fail} FAIL`); await b.close(); })();

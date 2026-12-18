@@ -1,0 +1,36 @@
+const { chromium } = require('playwright');
+(async()=>{ const b=await chromium.launch(); const ctx=await b.newContext({ viewport:{ width:1400, height:900 }, timezoneId:'America/New_York' }); const p=await ctx.newPage(); const errs=[];
+  await p.addInitScript(()=>{ window.__forceLive=true; try { if (!sessionStorage.getItem('x')){ localStorage.clear(); sessionStorage.setItem('x','1'); } } catch(e){} try { window.speechSynthesis.speak=u=>{ setTimeout(()=>{ u.onend && u.onend(); }, 30); }; } catch(e){} });
+  const T=process.env.T_FIX+'/tiles/'; const now=new Date().toISOString();
+  await p.route(u=>!/^http:\/\/127\.0\.0\.1/.test(u.href), r=>{ const u=r.request().url(); const F=f=>r.fulfill({ path:T+f, contentType:'image/png', headers:{ 'access-control-allow-origin':'*' } });
+    if (/nexrad_attr\.geojson/.test(u)) return r.fulfill({ contentType:'application/json', headers:{ 'access-control-allow-origin':'*' }, body:JSON.stringify({ type:'FeatureCollection', features:[
+      { type:'Feature', geometry:{ type:'Point', coordinates:[-79.35, 35.58] }, properties:{ nexrad:'RAX', storm_id:'K4', range:30, tvs:'NONE', meso:'NONE', posh:40, poh:80, max_size:1.25, vil:50, max_dbz:62, max_dbz_height:20, top:40, drct:225, sknt:35, valid:now } },
+      { type:'Feature', geometry:{ type:'Point', coordinates:[-79.6, 35.5] }, properties:{ nexrad:'RAX', storm_id:'M2', range:50, tvs:'NONE', meso:'NONE', posh:0, poh:10, max_size:0, vil:20, max_dbz:52, max_dbz_height:15, top:30, drct:250, sknt:28, valid:now } } ] }) });
+    if (/World_Imagery\/MapServer\/tile/.test(u)) return F('img.png'); if (/MapServer\/tile/.test(u)) return F('lbl.png');
+    return r.abort(); });
+  await p.route(/unpkg\.com\/three@0\.160\.0\//, r=>{ const u=r.request().url().replace(/^.*three@0\.160\.0\//,''); r.fulfill({ path:process.env.T_THREE+'/'+u, contentType:'application/javascript' }); });
+  p.on('pageerror', e=>errs.push(String(e.stack).slice(0,300)));
+  await p.goto('http://127.0.0.1:8765/fx.html'); await p.waitForFunction(()=>window.__G, null, { timeout:90000 }); await p.waitForTimeout(6000);
+  await p.evaluate(()=>{ const x=document.getElementById('boot'); x && x.classList.add('done'); });
+  const E=(f, a)=>p.evaluate(f, a), J=JSON.stringify, W=ms=>p.waitForTimeout(ms); let pass=0, fail=0; const ok=(name, c, info)=>{ c ? pass++ : fail++; console.log(c ? 'PASS' : 'FAIL', name, info!==undefined ? J(info) : ''); };
+  await E(()=>__G.setup()); const C=await E(()=>__G.cells()); ok('storm cells loaded', C[1]===2, C);
+  await E(()=>__G.fly(35.66, -79.25, 0.02)); await W(5000);
+  console.log('DBG', J(await E(()=>__G.dbgCells()))); let f=await E(()=>__G.frame()); ok('baseline: home marker drawn', f.home, f); ok('baseline: storm track arrow + 30 MIN label', f.storm30 && f.stormTag && f.cellMarkers===2, f); ok('baseline: no layer errors', Object.keys(await E(()=>__G.err())).length===0, await E(()=>__G.err()));
+  await E(()=>__G.breakNews()); await E(()=>__G.breakFlow()); await W(600); f=await E(()=>__G.frame());
+  ok('news + jet-stream layers broken: home still drawn', f.home, f); ok('broken layers: storm tracks still drawn', f.storm30 && f.cellMarkers===2, f); const er=await E(()=>__G.err()); ok('broken layers recorded for self-check', er.news && er['jet stream and currents'], er);
+  const t0=await E(()=>__G.tiles()); await E(()=>__G.fly(35.9, -78.9, 0.01)); await W(4500); const t1=await E(()=>__G.tiles()); ok('map tiles keep updating with broken layers', t1[1]>0 && t0[2]!==t1[2], [t0, t1]);
+  await E(()=>__G.duke()); await E(()=>__G.fly(35.66, -79.25, 0.02)); await W(3000); f=await E(()=>__G.frame()); ok('Duke edge-case data draws, no Duke error', !('Duke outages' in (await E(()=>__G.err()))) && f.home && f.duke, [f, await E(()=>__G.err())]);
+  const tr=await E(()=>__G.trip()); await W(2500); const gh=await E(()=>__G.goHome()); ok('travel: home button flies to the house', gh && Math.abs(gh[0]-35.72)<0.01, gh);
+  await E(()=>__G.fly(35.72, -79.18, 0.02)); await W(4000); f=await E(()=>__G.frame()); ok('travel: HOME marker drawn at the house', f.home, f);
+  await E(()=>__G.fly(36.1, -80.2, 0.02)); await W(4000); f=await E(()=>__G.frame()); ok('travel: YOU (TRIP) dot drawn at the trip spot', f.trip, f);
+  let a=await E(()=>__G.ask("I'm home")); ok('back home: trip ended', true, a);
+  await E(()=>__G.breakImg()); a=await E(()=>__G.ask('Nova, when was this satellite image taken?')); ok('a request that crashes: Nova answers and is not left busy', /tripped me up/.test(a[0]) && a[1]===false && a[2]==='idle', a);
+  a=await E(()=>__G.ask('what do you call me')); ok('next request works after the crash', /Big Poppa/.test(a[0]), a);
+  await E(()=>__G.stuck()); await W(6500); const st=await E(()=>__G.st()); ok('watchdog clears a stuck busy state', st[0]===false, st);
+  const wk=await E(()=>__G.wake(['Hey Nova, what is the weather', 'Nova.', 'Noah, what is overhead', 'hey noah how is traffic', 'Nover what time is it', 'Okay Nova show the street map', 'hey nava', 'I bought a casanova record', 'the novel was good', 'we watched Noah\'s ark', 'Hey Guido']));
+  console.log('WAKE', J(wk));
+  const exp=[1,1,1,1,1,1,1,0,0,0,0]; ok('wake word: hears Nova and common mishearings, ignores lookalikes', wk.every((w, i)=>(!!w[1])===!!exp[i]), wk.map(w=>!!w[1]));
+  ok('strip name', J(await E(()=>__G.strip(['Nova, show roads', 'hey novah what is up', 'show roads'])))==='["show roads","what is up","show roads"]', await E(()=>__G.strip(['Nova, show roads', 'hey novah what is up', 'show roads'])));
+  a=await E(()=>__G.ask('Nova, run a self check')); ok('self-check names the failing layers', /failing/.test(a[0]) && /news|jet stream/.test(a[0]), a);
+  ok('no uncaught page errors', errs.length===0, errs);
+  console.log(`RESULT ${pass} PASS, ${fail} FAIL`); await b.close(); })();

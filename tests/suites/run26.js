@@ -1,0 +1,25 @@
+const { chromium } = require('playwright');
+(async()=>{ const b=await chromium.launch(); const ctx=await b.newContext({ viewport:{ width:1400, height:900 }, geolocation:{ latitude:35.994, longitude:-78.8986, accuracy:20 }, permissions:['geolocation'], timezoneId:'America/New_York' }); const p=await ctx.newPage(); const errs=[];
+  await p.addInitScript(()=>{ window.__forceLive=true; try { const ss=window.speechSynthesis; ss.speak=u=>{ setTimeout(()=>{ u.onend && u.onend(); }, 30); }; } catch(e){} });
+  const now=Date.now();
+  await p.route(u=>!/^http:\/\/127\.0\.0\.1/.test(u.href), r=>{ const u=r.request().url(); const J=o=>r.fulfill({ contentType:'application/json', headers:{ 'access-control-allow-origin':'*' }, body:JSON.stringify(o) });
+    if (/Outages\/FeatureServer\?f=json/.test(u)) return J({ layers:[{ id:0, name:'Outage Events' }, { id:1, name:'Outage Areas' }] });
+    if (/Outages\/FeatureServer\/0\/query/.test(u)) return J({ features:[{ attributes:{ OBJECTID:11, CUSTOMERS_AFFECTED:230, CAUSE:'Tree on line', ETR:now+3*3600e3, OUTAGE_START:now-3600e3, COUNTY:'Chatham', STATUS:'Crew assigned' }, geometry:{ x:-79.15, y:35.72 } }, { attributes:{ OBJECTID:12, CUSTOMERS_AFFECTED:12, CAUSE:'Under investigation', COUNTY:'Chatham' }, geometry:{ x:-79.3, y:35.65 } }] });
+    if (/Outages\/FeatureServer\/1\/query/.test(u)) return J({ features:[{ attributes:{ OBJECTID:31, NUM_CUST_OUT:900, COUNTY:'Lee' }, geometry:{ rings:[[[-79.2,35.5],[-79.1,35.5],[-79.1,35.45],[-79.2,35.45],[-79.2,35.5]]] } }] });
+    if (/overpass-api/.test(u)) return J({ elements:[{ type:'way', geometry:[...Array(30)].map((_, k)=>({ lat:35.95+k*0.01, lon:-78.95+k*0.012 })) }] });
+    if (/api\.windy\.com\/webcams/.test(u)) return J({ webcams:[{ webcamId:1, title:'I-85 at Exit 170 NB', location:{ latitude:36.0, longitude:-78.89 }, images:{ current:{ preview:'https://x.example/1.jpg' } }, urls:{ detail:'https://www.windy.com/webcams/1' }, player:{ live:'https://webcams.windy.com/live/1' } }, { webcamId:2, title:'Downtown Durham', location:{ latitude:35.99, longitude:-78.9 }, images:{}, urls:{}, player:{} }, { webcamId:3, title:'I85 SB Hillsborough Rd', location:{ latitude:36.05, longitude:-78.83 }, images:{}, urls:{}, player:{ day:'https://webcams.windy.com/day/3' } }, { webcamId:4, title:'Highway near road', location:{ latitude:36.07, longitude:-78.8622 }, images:{}, urls:{}, player:{} }] });
+    if (/nominatim.*reverse/.test(u)) return J({ address:{ town:'Durham' }, display_name:'Durham, North Carolina' });
+    return r.abort(); });
+  await p.route(/unpkg\.com\/three@0\.160\.0\//, r=>{ const u=r.request().url().replace(/^.*three@0\.160\.0\//,''); r.fulfill({ path:process.env.T_THREE+'/'+u, contentType:'application/javascript' }); });
+  p.on('pageerror', e=>errs.push(String(e.stack).slice(0,400)));
+  await p.goto('http://127.0.0.1:8765/hm.html'); await p.waitForFunction(()=>window.__G, null, { timeout:90000 }); await p.waitForTimeout(8000);
+  await p.evaluate(()=>{ const x=document.getElementById('boot'); x && x.classList.add('done'); });
+  const E=(f, a)=>p.evaluate(f, a), J=JSON.stringify;
+  console.log('SETUP', await E(()=>__G.setup()));
+  for (const q of ['Nova, set my home to 100 Test Lane, Pittsboro NC', 'set my location', 'where am i', "i'm home", 'find my location', 'go back to home'])
+    console.log('ASK', q, '=>', J(await E(q=>__G.ask(q), q)));
+  console.log('BTN (use my location)', J(await E(()=>__G.btn()))); await E(()=>__G.ask("i'm home"));
+  console.log('ASK outages =>', J(await E(()=>__G.ask('any power outages?')))); console.log('DUKE', J(await E(()=>__G.duke())));
+  await E(()=>__G.fly()); await p.waitForTimeout(2500);
+  console.log('ASK cams =>', J(await E(()=>__G.ask('show me webcams on I-85 North')))); console.log('WALL', await E(()=>document.getElementById('guWallT').textContent+' | '+document.getElementById('guWallG').innerText.replace(/\s+/g,' ').slice(0, 200)));
+  console.log('ERRORS', errs); await b.close(); })();

@@ -1,0 +1,29 @@
+# AEGIS test gate
+
+Every change to `index.html` must pass this before it goes live.
+
+```bash
+./run_all.sh          # every suite (about 20 minutes)
+./run_all.sh 29 30    # just those suites
+```
+
+It builds a test copy of the app for each suite, serves it on `127.0.0.1:8765`, and drives it in headless
+Chromium. Every feed a suite checks is mocked with synthetic data, so results never depend on the live internet.
+A few older suites do not block their unmocked side requests; in the cloud sessions these are refused by the
+network proxy (you will see `agent-proxy` notes). New suites should block everything with `ctx.route`.
+Exit code 0 means every suite passed; logs and screenshots land in `.work/out/`.
+
+| What | Where |
+|---|---|
+| One builder for every test page | `build.py` (adds `window.__G` test hooks inside the app's module) |
+| Which page and hooks each suite uses | `suites.json` |
+| The suites (`runN.js`) and their hooks (`tN.js`) | `suites/` |
+| Sample tiles and images the mocks serve | `fixtures/` |
+
+Needs Node, Python 3 and Playwright with Chromium. `three@0.160.0` and `satellite.js@7.2.0` are fetched from npm
+into `.work/deps` on the first run.
+
+Rules for test data: synthetic only. Never a real home address, phone number, email or anyone's personal data.
+
+Notable suites: `run29` breaks map layers on purpose and checks the rest keep drawing; `run30` covers the Mac
+lock, safe mode, the start-up error screen and the link guard; `runperf` times 2,000 aircraft.

@@ -1,0 +1,37 @@
+#!/bin/bash
+# AEGIS test gate: builds every test page from ../index.html, serves them locally, runs every suite.
+# Prints one line per suite and exits non-zero if anything failed. Nothing is fetched from the live
+# internet during the tests: every feed is either mocked or refused.
+#   ./run_all.sh            all suites
+#   ./run_all.sh 29 30      only those suites
+set -u
+HERE=$(cd "$(dirname "$0")" && pwd); ROOT=$(dirname "$HERE"); W="$HERE/.work"; SITE="$W/site"
+mkdir -p "$SITE" "$W/out" "$W/deps"
+# libraries the page loads from a CDN, served from a local copy instead
+dep(){ local pkg=$1 dir=$2; [ -d "$W/deps/$dir/package" ] && return 0
+  (cd "$W/deps" && npm pack -q "$pkg" >/dev/null 2>&1 && mkdir -p "$dir" && tar xzf "$(ls -t *.tgz | head -1)" -C "$dir" && rm -f *.tgz) || { echo "could not fetch $pkg"; exit 2; }; }
+dep three@0.160.0 three; dep satellite.js@7.2.0 satjs
+node -e "require('playwright')" 2>/dev/null || { echo "Playwright is not installed: npm i -g playwright && npx playwright install chromium"; exit 2; }
+export T_SITE="$SITE" T_THREE="$W/deps/three/package" T_SATJS="$W/deps/satjs/package/dist" T_FIX="$HERE/fixtures" T_OUT="$W/out" NO_PROXY=127.0.0.1,localhost
+ln -sfn "$ROOT/data" "$SITE/data"; ln -sfn "$ROOT/tex" "$SITE/tex"
+# build the pages
+python3 - "$ROOT/index.html" "$HERE" "$SITE" <<'PY' || exit 2
+import json, subprocess, sys
+idx, here, site = sys.argv[1:4]; P = json.load(open(here+'/suites.json'))
+for n, c in P.items():
+    t = here+'/suites/'+c['test'] if c['test'] else '-'
+    subprocess.run([sys.executable, here+'/build.py', idx, t, site+'/'+c['page']], check=True)
+    if c.get('extra') == 'lkboom': subprocess.run([sys.executable, here+'/build.py', idx, t, site+'/lkboom.html', '--boom'], check=True)
+PY
+cp "$HERE"/suites/*.js "$W/"
+# serve
+(cd "$SITE" && exec python3 -m http.server 8765 --bind 127.0.0.1 >/dev/null 2>&1) & SRV=$!; trap 'kill $SRV 2>/dev/null' EXIT; sleep 1
+LIST=${*:-$(python3 -c "import json;print(' '.join(json.load(open('$HERE/suites.json'))))")}
+bad=0; printf "%-8s %-6s %s\n" SUITE RESULT DETAIL
+for n in $LIST; do f="$W/run$n.js"; [ -f "$f" ] || { echo "run$n: missing"; bad=1; continue; }
+  log="$W/out/run$n.log"; (cd "$W" && timeout 480 node "$f" >"$log" 2>&1); code=$?
+  if [ $code -ne 0 ] || grep -qE '^FAIL |RESULT [0-9]+ PASS, [1-9]|ERRORS \[.+\]|PAGEERRORS [1-9]|CONSOLE ERRORS [1-9]' "$log"; then res=FAIL; bad=1; else res=pass; fi
+  printf "%-8s %-6s %s\n" "run$n" "$res" "$(grep -E 'RESULT|ERRORS' "$log" | tail -1 | cut -c1-80)"
+done
+[ $bad -eq 0 ] && echo "ALL SUITES PASSED" || echo "SOMETHING FAILED: logs in $W/out"
+exit $bad

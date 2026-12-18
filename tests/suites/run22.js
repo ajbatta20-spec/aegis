@@ -1,0 +1,30 @@
+const { chromium } = require('playwright');
+(async()=>{ const b=await chromium.launch(); const p=await b.newPage({ viewport:{ width:1400, height:900 } }); const errs=[];
+  await p.addInitScript(()=>{ window.__forceLive=true; try { const ss=window.speechSynthesis; ss.speak=u=>{ setTimeout(()=>{ u.onend && u.onend(); }, 30); }; } catch(e){} });
+  await p.route(u=>!/^http:\/\/127\.0\.0\.1/.test(u.href), r=>{ const u=r.request().url(); const J=o=>r.fulfill({ contentType:'application/json', headers:{ 'access-control-allow-origin':'*' }, body:JSON.stringify(o) });
+    if (/plnspttrs\.net/.test(u)) return r.fulfill({ path:process.env.T_FIX+'/gu_big.png', contentType:'image/png' });
+    if (/planespotters/.test(u)) return J({ photos:/abc123/.test(u) ? [{ thumbnail_large:{ src:'https://t.plnspttrs.net/test/heli.jpg' }, link:'https://www.planespotters.net/photo/1', photographer:'Test Shooter' }] : [] });
+    if (/nominatim.*reverse/.test(u)) return J({ address:{ town:'Pittsboro', county:'Chatham County', state:'North Carolina', country:'United States' } });
+    if (/geo\.fcc\.gov/.test(u)) return J({ results:[{ county_name:'Chatham County', state_name:'North Carolina' }] });
+    if (/open-meteo\.com\/v1\/elevation/.test(u)) return J({ elevation:[125] });
+    if (/w\/api\.php/.test(u)) return J({ query:{ search:[{ title:'Pittsboro, North Carolina' }] } });
+    if (/rest_v1\/page\/summary/.test(u)) return J({ type:'standard', title:'Pittsboro, North Carolina', extract:'Pittsboro is a town in and the county seat of Chatham County, North Carolina. It was founded in 1785 and named after William Pitt the Younger. Its population was 4,537 at the 2020 census.', content_urls:{ desktop:{ page:'https://en.wikipedia.org/wiki/Pittsboro,_North_Carolina' } } });
+    if (/overpass-api/.test(u)) return J({ elements:[{ type:'node', lat:35.633, lon:-78.955, tags:{ power:'plant', 'plant:source':'nuclear', name:'Shearon Harris Nuclear Power Plant' } }, { type:'way', center:{ lat:35.14, lon:-79.0 }, tags:{ landuse:'military', name:'Fort Liberty' } },
+      { type:'way', center:{ lat:35.75, lon:-79.0 }, tags:{ natural:'water', water:'reservoir', name:'B. Everett Jordan Lake' } }, { type:'node', lat:35.72, lon:-79.175, tags:{ historic:'memorial', name:'Chatham County Confederate Monument' } },
+      { type:'node', lat:35.7, lon:-79.15, tags:{ man_made:'mast', 'tower:type':'communication' } }, { type:'way', center:{ lat:35.7, lon:-79.1 }, tags:{ highway:'motorway', ref:'US 64' } }, { type:'way', center:{ lat:35.73, lon:-79.19 }, tags:{ railway:'rail' } }] });
+    return r.abort(); });
+  await p.route(/unpkg\.com\/three@0\.160\.0\//, r=>{ const u=r.request().url().replace(/^.*three@0\.160\.0\//,''); r.fulfill({ path:process.env.T_THREE+'/'+u, contentType:'application/javascript' }); });
+  p.on('pageerror', e=>errs.push(String(e.stack).slice(0,400)));
+  await p.goto('http://127.0.0.1:8765/dz.html'); await p.waitForFunction(()=>window.__G, null, { timeout:90000 }); await p.waitForTimeout(9000);
+  await p.evaluate(()=>{ const x=document.getElementById('boot'); x && x.classList.add('done'); });
+  const E=(f, a)=>p.evaluate(f, a), J=JSON.stringify;
+  console.log('SETUP', await E(()=>__G.setup())); await p.waitForTimeout(4000);
+  await E(()=>__G.point('N55PD')); console.log('THAT heli', J(await E(()=>__G.ask("what's that"))));
+  await p.waitForTimeout(1200); await p.screenshot({ path:'pic_heli.png' });
+  await E(()=>__G.point('drone')); console.log('THAT drone', J(await E(()=>__G.ask("what's that"))));
+  await p.waitForTimeout(800); await p.screenshot({ path:'pic_drone.png' });
+  console.log('FOLLOW', J(await E(()=>__G.ask('follow DAL2201'))));
+  console.log('DOSS', J(await E(()=>__G.ask('give me the dossier on my home')))); console.log('DOSSTXT', await E(()=>__G.doss()));
+  await p.waitForTimeout(800); await p.screenshot({ path:'doss.png' });
+  console.log('UNUSUAL', J(await E(()=>__G.ask('anything unusual near me today'))));
+  console.log('ERRORS', errs); await b.close(); })();

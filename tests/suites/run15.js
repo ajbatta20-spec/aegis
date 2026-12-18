@@ -1,0 +1,12 @@
+const { chromium } = require('playwright');
+(async()=>{ const b=await chromium.launch(); const ctx=await b.newContext({ viewport:{ width:1400, height:900 }, geolocation:{ latitude:35.2271, longitude:-80.8431, accuracy:30 }, permissions:['geolocation'], timezoneId:'America/New_York' });
+  const p=await ctx.newPage(); const errs=[];
+  await p.addInitScript(()=>{ try { const ss=window.speechSynthesis; ss.speak=u=>{ setTimeout(()=>{ u.onend && u.onend(); }, 30); }; } catch(e){} });
+  await p.route(u=>!/^http:\/\/127\.0\.0\.1/.test(u.href), r=>r.abort());
+  await p.route(/unpkg\.com\/three@0\.160\.0\//, r=>{ const u=r.request().url().replace(/^.*three@0\.160\.0\//,''); r.fulfill({ path:process.env.T_THREE+'/'+u, contentType:'application/javascript' }); });
+  p.on('pageerror', e=>errs.push(String(e.stack).slice(0,400)));
+  await p.goto('http://127.0.0.1:8765/q.html'); await p.waitForFunction(()=>window.__G, null, { timeout:90000 }); await p.waitForTimeout(6000);
+  console.log(await p.evaluate(()=>__G.setup()));
+  for (const q of ['where am i', 'update my location', 'where am i', "i'm not home", "i'm home", 'where am i']) console.log('ASK', q, '=>', JSON.stringify(await p.evaluate(q=>__G.ask(q), q)));
+  for (const [q, m] of [['what is happening in ukraine', 'auto'], ['what if that storm keeps moving east, when does it reach charlotte', 'auto'], ['tell me a joke', 'auto'], ['tell me a joke', 'deep'], ['what if x', 'fast']]) console.log('TIER', JSON.stringify(await p.evaluate(([q, m])=>__G.tier(q, m), [q, m])));
+  console.log('ERRORS', errs); await b.close(); })();

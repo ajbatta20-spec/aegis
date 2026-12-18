@@ -1,0 +1,18 @@
+const { chromium } = require('playwright');
+(async()=>{ const b=await chromium.launch(); const p=await b.newPage({ viewport:{ width:1400, height:900 } }); const errs=[];
+  await p.addInitScript(()=>{ window.__forceLive=true; try { const ss=window.speechSynthesis; ss.speak=u=>{ setTimeout(()=>{ u.onend && u.onend(); }, 30); }; ss.getVoices=()=>[{ name:'Samantha (Enhanced)', lang:'en-US' }, { name:'Daniel', lang:'en-GB' }]; } catch(e){} });
+  await p.route(u=>!/^http:\/\/127\.0\.0\.1/.test(u.href), r=>r.abort());
+  await p.route(/unpkg\.com\/three@0\.160\.0\//, r=>{ const u=r.request().url().replace(/^.*three@0\.160\.0\//,''); r.fulfill({ path:process.env.T_THREE+'/'+u, contentType:'application/javascript' }); });
+  p.on('pageerror', e=>errs.push(String(e.stack).slice(0,400)));
+  await p.goto('http://127.0.0.1:8765/g.html'); await p.waitForFunction(()=>window.__G, null, { timeout:90000 }); await p.waitForTimeout(9000);
+  await p.evaluate(()=>{ const x=document.getElementById('boot'); x && x.classList.add('done'); });
+  console.log('SETUP', await p.evaluate(()=>__G.setup()));
+  console.log('LOCAL', JSON.stringify(await p.evaluate(()=>__G.local())));
+  console.log('BRIEF', JSON.stringify(await p.evaluate(()=>__G.brief()), null, 1));
+  console.log('TOUR', JSON.stringify(await p.evaluate(()=>__G.tour()), null, 1));
+  console.log('ASK1', JSON.stringify(await p.evaluate(()=>__G.ask("what's flying over my house"))));
+  console.log('ASK2', JSON.stringify(await p.evaluate(()=>__G.ask('how many ships are in the strait of hormuz'))));
+  await p.evaluate(()=>{ document.getElementById('guSet').click(); }); await p.waitForTimeout(600);
+  console.log('UI', JSON.stringify(await p.evaluate(()=>__G.ui())));
+  await p.screenshot({ path:'gu_full.png' }); await p.screenshot({ path:'gu_close.png', clip:{ x:0, y:520, width:470, height:330 } });
+  console.log('ERRORS', errs); await b.close(); })();

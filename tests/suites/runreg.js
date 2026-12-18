@@ -1,0 +1,24 @@
+const { chromium } = require('playwright');
+(async()=>{ const b=await chromium.launch(); const ctx=await b.newContext({ viewport:{ width:1400, height:900 } }); const p=await ctx.newPage(); const errs=[], cons=[];
+  await p.route(u=>!/^http:\/\/127\.0\.0\.1/.test(u.href), r=>r.abort());
+  await p.route(/unpkg\.com\/three@0\.160\.0\//, r=>{ const u=r.request().url().replace(/^.*three@0\.160\.0\//,''); r.fulfill({ path:process.env.T_THREE+'/'+u, contentType:'application/javascript' }); });
+  await p.route(/cdn\.jsdelivr\.net\/npm\/satellite\.js@7\.2\.0/, r=>{ let u=r.request().url().replace(/^.*satellite\.js@7\.2\.0\//,'').replace(/\/\+esm$/,'').replace(/^\+esm$/,'index.js'); if (!/\.js$/.test(u)) u='index.js'; r.fulfill({ path:process.env.T_SATJS+'/'+u, contentType:'application/javascript' }); });
+  p.on('pageerror', e=>errs.push(String(e.stack||e).slice(0,500)));
+  p.on('console', m=>{ if (m.type()==='error' && !/Failed to load resource|ERR_|net::|404|CORS|blocked/i.test(m.text())) cons.push(m.text().slice(0,200)); });
+  await p.goto('http://127.0.0.1:8765/reg.html'); await p.waitForTimeout(25000);
+  await p.evaluate(()=>{ const x=document.getElementById('boot'); x && x.classList.add('done'); });
+  const step=async(name, fn)=>{ const n=errs.length; try { await fn(); } catch(e){ errs.push('STEP '+name+': '+String(e).slice(0,200)); } if (errs.length>n) console.log('  errors after', name, errs.length-n); };
+  await step('tabs', async()=>{ const tabs=await p.$$eval('#ltabs button', b=>b.map(x=>x.dataset.tab)); for (const t of tabs){ await p.click(`#ltabs button[data-tab="${t}"]`, { timeout:3000 }).catch(()=>{}); await p.waitForTimeout(700); } console.log('tabs', tabs.length); });
+  await step('menu', async()=>{ const n=await p.$$eval('#menu button, .menuBar button, #topMenu button', b=>b.length); console.log('menu buttons', n); });
+  await step('settings', async()=>{ await p.evaluate(()=>document.getElementById('setBtn').click()); await p.waitForTimeout(1200); const cats=await p.$$eval('#setPanel [data-cat]', b=>[...new Set(b.map(x=>x.dataset.cat))]); console.log('setting cats', cats.length);
+    const togs=await p.$$eval('.tog', t=>t.length); console.log('toggles', togs);
+    for (let i=0;i<togs;i++){ await p.evaluate(i=>{ const t=document.querySelectorAll('.tog')[i]; if (t){ t.click(); } }, i); await p.waitForTimeout(60); await p.evaluate(i=>{ const t=document.querySelectorAll('.tog')[i]; if (t){ t.click(); } }, i); await p.waitForTimeout(40); }
+    await p.keyboard.press('Escape'); await p.waitForTimeout(500); });
+  await step('keys', async()=>{ for (const k of ['h','u','t','t','r','r','c','c','Space','Space','Escape']){ await p.keyboard.press(k); await p.waitForTimeout(400); } });
+  await step('whatsnew', async()=>{ const ok=await p.evaluate(()=>{ const b=[...document.querySelectorAll('button')].find(x=>/WHAT'S NEW/.test(x.textContent)); if (b){ b.click(); return true; } return false; }); await p.waitForTimeout(800); console.log('whatsnew', ok); });
+  await step('report', async()=>{ await p.evaluate(()=>{ document.getElementById('left').dataset.tab='ai'; document.getElementById('wkView').click(); }); await p.waitForTimeout(800); console.log('wk', await p.evaluate(()=>document.getElementById('wkOut').innerText.slice(0,120))); });
+  await step('travel', async()=>{ await p.evaluate(()=>document.getElementById('trvBtn').click()); await p.waitForTimeout(2500); console.log('trv', await p.evaluate(()=>[document.getElementById('trvBtn').textContent, document.getElementById('trvOut').innerText.slice(0,100)])); await p.evaluate(()=>{ const e=document.querySelector('[data-trv="end"]'); e && e.click(); }); await p.waitForTimeout(500); console.log('trv end', await p.evaluate(()=>document.getElementById('trvBtn').textContent)); });
+  await p.waitForTimeout(20000);
+  console.log('PAGEERRORS', errs.length); errs.slice(0,12).forEach(e=>console.log(' -', e));
+  console.log('CONSOLE ERRORS', cons.length); [...new Set(cons)].slice(0,12).forEach(e=>console.log(' -', e));
+  await p.screenshot({ path:'reg.png' }); await b.close(); })();

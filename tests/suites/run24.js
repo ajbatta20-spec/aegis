@@ -1,0 +1,24 @@
+const { chromium } = require('playwright');
+(async()=>{ const b=await chromium.launch(); const p=await b.newPage({ viewport:{ width:1400, height:900 } }); const errs=[];
+  await p.addInitScript(()=>{ window.__forceLive=true; try { const ss=window.speechSynthesis; ss.speak=u=>{ setTimeout(()=>{ u.onend && u.onend(); }, 30); }; ss.getVoices=()=>[{ name:'Zarvox', lang:'en-US' }, { name:'Ava (Premium)', lang:'en-US' }, { name:'Daniel', lang:'en-GB' }]; } catch(e){} });
+  await p.route(u=>!/^http:\/\/127\.0\.0\.1/.test(u.href), r=>{ const u=r.request().url(); const J=o=>r.fulfill({ contentType:'application/json', headers:{ 'access-control-allow-origin':'*' }, body:JSON.stringify(o) });
+    if (/api\.tomtom\.com\/traffic/.test(u)) return J({ incidents:[{ type:'Feature', geometry:{ type:'Point', coordinates:[-79.16, 35.73] }, properties:{ iconCategory:1, magnitudeOfDelay:3, events:[{ description:'Crash, right lane blocked' }], from:'Exit 1', to:'Exit 2', length:900, delay:600, roadNumbers:['US-15-501'] } }] });
+    if (/nominatim.*reverse/.test(u)) return J({ display_name:'Hillsboro Street, Pittsboro, Chatham County, North Carolina' });
+    return r.abort(); });
+  await p.route(/unpkg\.com\/three@0\.160\.0\//, r=>{ const u=r.request().url().replace(/^.*three@0\.160\.0\//,''); r.fulfill({ path:process.env.T_THREE+'/'+u, contentType:'application/javascript' }); });
+  p.on('pageerror', e=>errs.push(String(e.stack).slice(0,400)));
+  await p.goto('http://127.0.0.1:8765/pn.html'); await p.waitForFunction(()=>window.__G, null, { timeout:90000 }); await p.waitForTimeout(9000);
+  await p.evaluate(()=>{ const x=document.getElementById('boot'); x && x.classList.add('done'); });
+  const E=(f, a)=>p.evaluate(f, a), J=JSON.stringify;
+  console.log('SETUP', await E(()=>__G.setup())); await p.waitForTimeout(3000);
+  console.log('WAKE'); for (const r of await E(()=>__G.wake())) console.log('  ', r);
+  console.log('PERSONA', J(await E(()=>__G.persona('nova')))); await p.waitForTimeout(1500); await p.screenshot({ path:'nova.png', clip:{ x:0, y:560, width:220, height:320 } });
+  console.log('PTR', J(await E(()=>__G.ptr())));
+  for (const q of ['Nova, save this spot as my hotel', 'save the hilton garden inn durham as my favorite hotel', 'my work is at 100 main st, charlotte', 'save my gym at the moon base', 'show my places', "where's my hotel", 'any wrecks in the view?'])
+    console.log('ASK', q, '=>', J(await E(q=>__G.ask(q), q)));
+  console.log('SEL', await E(()=>__G.sel('N55PD'))); console.log('ASK its status =>', J(await E(()=>__G.ask("what's its status?"))));
+  console.log('ASK UAL =>', J(await E(()=>__G.ask("UAL-925, what's it status?"))));
+  console.log('CARD', J(await E(()=>__G.card()))); console.log('ASK screen =>', J(await E(()=>__G.ask("What's the information on this screen?"))));
+  for (const q of ['find KRDU', 'find hotel', 'where is N55PD', 'find the asdfghjk']) console.log('ASK', q, '=>', J(await E(q=>__G.ask(q), q)));
+  console.log('PERSONA back', J(await E(()=>__G.persona('guido'))));
+  console.log('ERRORS', errs); await b.close(); })();

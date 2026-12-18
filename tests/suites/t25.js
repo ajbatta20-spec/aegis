@@ -1,0 +1,1 @@
+window.__G = {}; __G.chk = () => [GUIDO.persona, guN(), GUIDO.voice, GUIDO.rate, document.querySelector('#guHd b').textContent, document.getElementById('guSaid').textContent.slice(0, 40), !!(GUIDO.R && GUIDO.R.tail), localStorage.getItem('aegis.guVoiceHim')];

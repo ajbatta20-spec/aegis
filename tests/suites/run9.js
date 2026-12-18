@@ -1,0 +1,16 @@
+const { chromium } = require('playwright');
+(async()=>{ const b=await chromium.launch(); const p=await b.newPage({ viewport:{ width:1400, height:900 } }); const errs=[];
+  await p.route(u=>!/^http:\/\/127\.0\.0\.1/.test(u.href), r=>r.abort());
+  await p.route(/unpkg\.com\/three@0\.160\.0\//, r=>{ const u=r.request().url().replace(/^.*three@0\.160\.0\//,''); r.fulfill({ path:process.env.T_THREE+'/'+u, contentType:'application/javascript' }); });
+  p.on('pageerror', e=>errs.push(String(e.stack).slice(0,300)));
+  await p.goto('http://127.0.0.1:8765/al.html'); await p.waitForFunction(()=>window.__al, null, { timeout:90000 }); await p.waitForTimeout(3000);
+  await p.evaluate(()=>{ const x=document.getElementById('boot'); x && x.classList.add('done'); });
+  console.log('n', await p.evaluate(()=>window.__al())); await p.waitForTimeout(1500);
+  console.log('SHOWN', JSON.stringify(await p.evaluate(()=>window.__alInfo()))); await p.screenshot({ path:'al1.png' });
+  await p.evaluate(()=>document.getElementById('alHd').click()); await p.waitForTimeout(300); await p.evaluate(()=>window.__al()); await p.waitForTimeout(500);
+  console.log('FOLDED', JSON.stringify(await p.evaluate(()=>window.__alInfo()))); await p.screenshot({ path:'al2.png' });
+  await p.evaluate(()=>{ document.getElementById('keyTg').click(); }); await p.waitForTimeout(1200);
+  console.log('KEY HIDDEN', JSON.stringify(await p.evaluate(()=>window.__alInfo())));
+  await p.evaluate(()=>document.getElementById('alHd').click()); await p.waitForTimeout(300);
+  console.log('UNFOLDED', JSON.stringify(await p.evaluate(()=>window.__alInfo()))); await p.screenshot({ path:'al3.png' });
+  console.log('ERRORS', errs); await b.close(); })();

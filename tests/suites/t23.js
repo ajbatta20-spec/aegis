@@ -1,0 +1,12 @@
+window.__G = {};
+__G.setup = () => { setHome(35.72, -79.18, 'Pittsboro, North Carolina'); liveAir=true; const nowS=Date.now()/1000;
+  ingestAir({ ac:[{ hex:'abc123', flight:'N55PD', lat:35.73, lon:-79.17, ts:nowS-1, gs:90, track:120, alt:1400, ground:false, vr:0, squawk:'1200', emergency:'none', cat:'A7', flags:0, t:'EC35', r:'N55PD', desc:'EUROCOPTER EC135', src:'area' }], now:nowS });
+  const o=airs.find(a=>a.hex==='abc123'), n=Date.now(), pts=[]; for (let k=0; k<60; k++){ const a=k*15*DEG; pts.push({ t:n-(60-k)*9000, hd:(90+k*15)%360, lat:35.75+Math.sin(a)*0.004, lon:-79.2+Math.cos(a)*0.005, alt:1400 }); } GCIR.m.set('abc123', { pts, o });
+  SD.calls=[{ id:1, t:n-4*60e3, tg:'CHATHAM SHERIFF OPS', tx:'units hold traffic, suspect running toward the creek behind the school', text:'' }, { id:2, t:n-6*60e3, tg:'CHATHAM FIRE DISPATCH', tx:'respond to a tree down on power lines at 100 main street', text:'' }];
+  FLY.log=[{ t:n-3*60e3, n:'N55PD', ty:'EC35', c:'A7', m:false, hl:true, d:0.4, a:900, db:78, p:[35.7,-79.2,35.72,-79.18,35.74,-79.16] }, { t:n-8*60e3, n:'DAL88', ty:'B712', c:'A3', m:false, hl:false, d:2.5, a:15000, db:58, p:[35.7,-79.2,35.72,-79.18,35.74,-79.16] }];
+  SC.list=[{ radar:'KRAX', lat:35.9, lon:-79.6, tvs:'', meso:'1', hail:1.5, dbz:64, top:48, to:60, kt:30, eta:40, t:n }]; SC.t=n;
+  HSI.out={ spc1:'ENH', spc2:'SLGT', spc3:'NONE', ero1:'SLIGHT' };
+  flyTo(35.72, -79.18, 0.05); return 'ok'; };
+__G.ask = async (q) => { GUIDO.said=''; await guAsk(q); for (let k=0; k<200 && (GUIDO.state!=='idle' || GUIDO.busy); k++) await new Promise(r=>setTimeout(r, 100)); return { said:GUIDO.said, wall:!document.getElementById('guWall').hidden && document.getElementById('guWallT').textContent }; };
+__G.wall = () => document.getElementById('guWallG').innerText.replace(/\s+/g, ' ').slice(0, 2600);
+__G.wind = () => { const M=[]; drawWind(M); return [GST.wind.list.length, M.length, M[0] && M[0].title]; };
