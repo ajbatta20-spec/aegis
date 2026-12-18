@@ -516,7 +516,7 @@ body.vBasic #left .sec.xp:not(.xpShow){display:none!important}
 #left .tabIntro .xpN:empty{display:none}
 #left .tabIntro .xpN button{margin-left:8px;padding:3px 10px!important;border:1px solid rgba(255,210,122,.6)!important;background:rgba(255,179,71,.1);color:#ffe2a8;cursor:pointer}
 #left .tabIntro.on{display:flex}
-#left .sec.xp>.sec-t:first-child::after{content:'MORE';font:600 11px/1 var(--ui);letter-spacing:.08em;color:#ffd27a;border:1px solid rgba(255,210,122,.55);border-radius:4px;padding:3px 6px;margin-left:auto}
+#left .sec.xp>.sec-t:first-child::after{content:'MORE';font:600 13px/1 var(--ui);letter-spacing:.08em;color:#ffd27a;border:1px solid rgba(255,210,122,.55);border-radius:4px;padding:3px 6px;margin-left:auto}
 /* 5. menu bar and top bar: one size, a narrower bold face so every tab fits on one line */
 #menu .mnB{font-family:var(--head)!important;font-weight:700!important;letter-spacing:.05em!important;font-size:clamp(16px,1.12vw,26px)!important}
 #menu .mnB .mnC,#menu .mnB .mnC *{font-family:var(--ui)!important;font-size:.8em!important}
@@ -536,19 +536,26 @@ body.vBasic #left .sec.xp:not(.xpShow){display:none!important}
 #guBody input,#guBody select{font-size:15px!important;padding:5px 7px!important}
 /* 7. the bottom edge: the keyboard hint becomes a button, the map key and status lines use readable sizes */
 #hint{display:none!important}
+#left .rcsG{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:5px;margin:6px 0}
+#left .rcs{display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 2px!important;border-radius:6px;font-weight:600;cursor:pointer;background:rgba(255,255,255,.03);color:#7d8f86;border:1px solid rgba(125,143,134,.35)!important}
+#left .rcs small{font-size:13px!important;font-weight:400;opacity:.9}
+#left .rcs-live{color:#0d2417;background:#7dffb0;border-color:#7dffb0!important} #left .rcs-ready{color:#9fe3ff;border-color:rgba(63,208,255,.6)!important;background:rgba(63,208,255,.08)}
+#left .rcs-key{color:#ffd27a;border-color:rgba(255,179,71,.6)!important;background:rgba(255,179,71,.08)} #left .rcs-bad{color:#ff9aa6;border-color:rgba(255,90,110,.7)!important;background:rgba(255,43,78,.1)}
+#left .rcs-load{color:#fff;border-color:#3fd0ff!important;animation:iwPulse 1.2s ease-in-out infinite} #left .rcs.on{outline:2px solid #fff;outline-offset:1px}
+#left .rcsB{border-top:1px solid rgba(157,255,196,.2);padding-top:8px;margin-top:4px} #left .rcsH{margin-bottom:4px} #left .rcsH b{color:#f2fff7}
 #keysBtn{position:fixed;right:12px;bottom:6px;z-index:6;font:600 var(--uM)/1 var(--ui);letter-spacing:.04em;color:#9dffc4;background:rgba(2,14,9,.9);border:1px solid rgba(157,255,196,.45);border-radius:6px;padding:5px 9px;cursor:pointer}
 #keysPop{position:fixed;right:12px;bottom:36px;z-index:20;width:min(440px,92vw);padding:12px 14px;background:rgb(2,14,9);border:1px solid rgba(157,255,196,.5);border-radius:10px;box-shadow:0 8px 30px rgba(0,0,0,.6);font:var(--uC)/1.5 var(--ui);color:#d8f5e2}
 #keysPop[hidden]{display:none} #keysPop b{display:block;font:700 var(--uS) var(--head);letter-spacing:.08em;color:#9dffc4;margin-bottom:6px} #keysPop kbd{display:inline-block;min-width:26px;text-align:center;font:600 13px var(--ui);padding:2px 6px;margin-right:8px;border:1px solid rgba(157,255,196,.5);border-radius:4px;background:rgba(56,255,139,.08)} #keysPop div{padding:2px 0}
 body.chase #keysBtn,body.cine #keysBtn,body.ops #keysBtn{display:none}
 #keyBox{bottom:36px!important;border-radius:10px!important} #keyBox,#keyBox *{font-family:var(--ui)!important;letter-spacing:.02em!important}
 #keyBox #legend,#keyBox #shipLegend,#keyBox #intelLegend,#keyBox #wxLbl{font-size:var(--uC)!important} #keyBox .kL,#keyHd span{font-family:var(--head)!important;font-size:var(--uC)!important;letter-spacing:.1em!important}
-#imgCredit{font-family:var(--ui)!important;font-size:12px!important;letter-spacing:.02em!important}
+#imgCredit{font-family:var(--ui)!important;font-size:13px!important;letter-spacing:.02em!important}
 #topbar .stats{font:500 var(--uC)/1 var(--ui)!important;letter-spacing:.06em!important;align-items:center;gap:8px!important}
 #topbar .stats b{font:600 var(--uS)/1 var(--ui)!important;margin-right:8px}
 #topbar #iwBar{font:600 var(--uC)/1.2 var(--ui)!important;letter-spacing:.03em!important;border-radius:6px;padding:7px 10px}
-#topbar .clock span{font-family:var(--ui)!important;font-size:var(--uC)!important} #topbar .clock small{font-family:var(--ui)!important;font-size:12px!important}
+#topbar .clock span{font-family:var(--ui)!important;font-size:var(--uC)!important} #topbar .clock small{font-family:var(--ui)!important;font-size:13px!important}
 /* the status lines sit in one column under Nova, clear of the TOUR / ORBIT buttons in the middle */
-#ltLbl,#elevLbl{left:12px!important;max-width:min(500px,calc(50vw - 200px));overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:500 12px/1.3 var(--ui)!important;letter-spacing:.02em!important;border-radius:4px}
+#ltLbl,#elevLbl{left:12px!important;max-width:min(500px,calc(50vw - 200px));overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:500 13px/1.3 var(--ui)!important;letter-spacing:.02em!important;border-radius:4px}
 #ltLbl{bottom:28px!important} #elevLbl{bottom:6px!important}
 #replay button{font:600 var(--uM)/1 var(--ui)!important;letter-spacing:.03em!important;padding:6px 10px!important;border-radius:6px}
 /* while the control panel is open, Nova keeps to her talk row so she covers less of it */
@@ -559,7 +566,7 @@ body:has(#left:not(.lpClosed):not(.lpMin)) #guChips{display:none!important}
 #clPanel #clX{font:600 var(--uM)/1 var(--ui)!important;letter-spacing:.04em!important;padding:6px 11px!important;border-radius:6px}
 #clOut{font-family:var(--ui)} .clCard{border:1px solid rgba(157,255,196,.28);border-radius:10px;background:rgba(2,16,10,.86);margin-bottom:12px;overflow:hidden}
 .clCard>h4{display:flex;align-items:center;gap:10px;margin:0;padding:9px 14px;font:700 var(--uS)/1.2 var(--head);letter-spacing:.08em;color:#f2fff7;background:linear-gradient(90deg,rgba(223,174,107,.2),transparent);border-left:6px solid #dfae6b}
-.clCard>h4 small{font:400 var(--uM) var(--ui);color:#a9cdb8;letter-spacing:.02em} .clCard>h4 em{font:600 11px var(--ui);font-style:normal;letter-spacing:.08em;color:#1b1206;background:#ffd27a;border-radius:4px;padding:3px 6px}
+.clCard>h4 small{font:400 var(--uM) var(--ui);color:#a9cdb8;letter-spacing:.02em} .clCard>h4 em{font:600 13px var(--ui);font-style:normal;letter-spacing:.08em;color:#1b1206;background:#ffd27a;border-radius:4px;padding:3px 6px}
 .clCard ul{margin:0;padding:8px 14px 10px 32px} .clCard li{font:var(--uC)/1.5 var(--ui);color:#d8f5e2;padding:3px 0}
 </style>
 <script>
@@ -709,7 +716,7 @@ body:has(#left:not(.lpClosed):not(.lpMin)) #guChips{display:none!important}
       <div class="tog" data-i="aq" title="Air quality index on a grid around the view (model estimate, Open-Meteo / Copernicus)">AIR QUALITY</div><div class="tog on" data-i="cams" title="Public webcams near the view (Windy.com, needs a free key below)">WEBCAMS</div>
       <div class="tog on" data-i="news" title="Defence and conflict headlines from the last day (Google News), pinned at the first place each headline names">CONFLICT NEWS</div>
       <div class="tog on" data-i="cells" title="Thunderstorm cells tracked by every NWS radar: hail size, rotation, tornado signatures and where each is heading in the next hour, with a time to your home">STORM CELLS</div>
-      <div class="tog" data-i="road" title="NC crashes, closures and police activity on roads (NCDOT DriveNC, needs a free key in the LAW ENFORCEMENT section)">NC ROAD INCIDENTS</div><div class="tog on" data-i="rcam" title="NC DOT traffic cameras on the map (same free DriveNC key). Click one for its picture; vehicles are counted on this Mac">ROAD CAMERAS (NC DOT)</div><div class="tog on" data-i="crime" title="Police reports near home from city open data (Raleigh, Charlotte)">POLICE REPORTS</div>
+      <div class="tog" data-i="road" title="NC crashes, closures and police activity on roads (NCDOT DriveNC, needs a free key in the LAW ENFORCEMENT section)">NC ROAD INCIDENTS</div><div class="tog" data-i="surv" title="States and counties shaded by how many surveillance devices are mapped per area (OpenStreetMap). Green = fewest. Rank them in LEAST-WATCHED PLACES">LEAST-WATCHED MAP</div><div class="tog on" data-i="rcam" title="NC DOT traffic cameras on the map (same free DriveNC key). Click one for its picture; vehicles are counted on this Mac">ROAD CAMERAS (NC DOT)</div><div class="tog on" data-i="crime" title="Police reports near home from city open data (Raleigh, Charlotte)">POLICE REPORTS</div>
     </div></div>
   <div class="sec" data-tab="intel"><div class="sec-t">SATELLITE EYES <span id="eyeStat"></span></div><div class="luh"><button id="eyeHereB" title="Before / after images of the place in the middle of the globe">🛰 WHERE I'M LOOKING</button><button id="eyeHomeB">🛰 HOME</button></div><div id="eyeOut" class="drO"></div><div class="catN">EVERY INDICATOR, HOTSPOT AND CHOKEPOINT WITH A PLACE HAS A 🛰 BUTTON TOO.</div></div>
   <div class="sec" data-tab="intel"><div class="sec-t">HOME IMAGERY WATCH</div>
@@ -720,6 +727,10 @@ body:has(#left:not(.lpClosed):not(.lpMin)) #guChips{display:none!important}
     <div class="luh"><input id="uaKey" type="password" autocomplete="off" placeholder="ALERTS.IN.UA TOKEN ↵" spellcheck="false" style="flex:1;min-width:0"><button id="uaSave">SAVE</button></div>
     <div class="warp" style="margin-top:3px"><button id="uaSay" title="Guido speaks up when new regions go under alert (at most every 3 minutes)">◉ GUIDO ANNOUNCES NEW ALERTS</button></div>
     <div class="catN">OFFICIAL ALERTS BY REGION, CHECKED EVERY 30 S: RED = AIR RAID (MISSILES, DRONES OR AIRCRAFT EXPECTED). AN ALERT IS A WARNING, NOT PROOF OF A LAUNCH OR A HIT. RED = AIR RAID NOW, AMBER = YELLOW LEVEL. EACH REGION SHOWS THE THREATS BEHIND IT (BALLISTIC OR CRUISE MISSILES, DRONES, GUIDED BOMBS, MIG-31K TAKE-OFF…) AND THE LATEST REPORT, TRANSLATED. FREE TOKEN: FILL IN THE <a href="https://alerts.in.ua/api-request" target="_blank" rel="noopener noreferrer">ALERTS.IN.UA API REQUEST FORM</a> (APPROVED BY HAND). IT STAYS ON THIS COMPUTER.</div></div>
+  <div class="sec" data-tab="intel"><div class="sec-t">🕶 LEAST-WATCHED PLACES <span id="svStat"></span></div>
+    <div class="catN">WHERE THE FEWEST SURVEILLANCE DEVICES ARE MAPPED: CCTV CAMERAS, LICENCE-PLATE READERS AND GUNSHOT DETECTORS IN OPENSTREETMAP, THE OPEN DATA PRIVACY PROJECTS SUCH AS DEFLOCK ADD TO. COUNTED PER 1,000 KM², BY STATE AND BY COUNTY. A LOW NUMBER CAN MEAN NOBODY HAS MAPPED THERE YET. PHONES, CELL TOWERS AND PRIVATE INDOOR OR DOORBELL CAMERAS ARE NOT COUNTED. ASK NOVA: "WHERE IS THE LEAST SURVEILLANCE?" OR "LEAST WATCHED COUNTIES IN NORTH CAROLINA".</div>
+    <div class="warp"><button id="svRank" type="button">▶ RANK THE STATES</button><select id="svSt" title="A state to rank county by county"></select><button id="svCo" type="button">▶ RANK ITS COUNTIES</button></div>
+    <div id="svOut" class="drO" style="margin-top:4px;max-height:360px;overflow:auto"></div></div>
   <div class="sec" data-tab="intel"><div class="sec-t">WEBCAMS <span id="wcStat"></span></div>
     <div class="luh"><input id="wcKey" type="password" autocomplete="off" placeholder="WINDY WEBCAMS API KEY ↵" spellcheck="false" style="flex:1;min-width:0"><button id="wcSave">SAVE</button></div>
     <div class="catN" id="wcNote">FREE KEY: SIGN IN AT <a href="https://api.windy.com/keys" target="_blank" rel="noopener noreferrer">API.WINDY.COM/KEYS</a>, CREATE A WEBCAMS KEY AND PASTE IT HERE. IT STAYS ON THIS COMPUTER. THEN TURN ON WEBCAMS ABOVE AND ZOOM IN.</div></div>
@@ -747,7 +758,10 @@ body:has(#left:not(.lpClosed):not(.lpMin)) #guChips{display:none!important}
     <div class="warp"><select id="rcScope" title="Which cameras to count"><option value="near">NEAR ME (25 MI)</option><option value="state">WHOLE STATE</option></select><button id="rcNow" title="Count every camera in the chosen area once (up to 60)">▶ COUNT NOW</button><button id="rcLive" title="Keep counting in the background: one camera every 4 seconds, each at most every 10 minutes">◉ LIVE COUNTING</button></div>
     <div id="rcProg" class="catN" style="margin-top:3px"></div>
     <div id="rcTab" class="drO" style="margin-top:4px;max-height:320px;overflow:auto"></div>
-    <div class="catN">NC DOT TRAFFIC CAMERAS (DRIVENC), USING THE SAME FREE KEY AS NC ROAD INCIDENTS ABOVE. STILL PICTURES, REFRESHED EVERY FEW MINUTES. A SMALL AI MODEL (YOLOX) COUNTS VEHICLES AND PEOPLE ON THIS MAC: NOTHING IS SENT ANYWHERE. A COUNT IS WHAT THE CAMERAS SEE RIGHT NOW, NOT TRAFFIC VOLUME, AND "TRUCK" INCLUDES PICKUPS AND SEMIS. NEVER LICENSE PLATES, FACES, OR FOLLOWING A VEHICLE BETWEEN CAMERAS. CLICK A COUNTY TO COUNT JUST THAT COUNTY. ASK NOVA: "HOW MANY TRUCKS ON I-40 IN WAKE COUNTY RIGHT NOW?" OR "FIND A RED PICKUP ON I-85 ON THE CAMERAS".</div></div>
+    <div class="catN">NC DOT TRAFFIC CAMERAS (DRIVENC), USING THE SAME FREE KEY AS NC ROAD INCIDENTS ABOVE, PLUS ANY OTHER STATE YOU LOAD IN ROAD CAMERAS BY STATE BELOW. STILL PICTURES, REFRESHED EVERY FEW MINUTES. A SMALL AI MODEL (YOLOX) COUNTS VEHICLES AND PEOPLE ON THIS MAC: NOTHING IS SENT ANYWHERE. A COUNT IS WHAT THE CAMERAS SEE RIGHT NOW, NOT TRAFFIC VOLUME, AND "TRUCK" INCLUDES PICKUPS AND SEMIS. NEVER LICENSE PLATES, FACES, OR FOLLOWING A VEHICLE BETWEEN CAMERAS. CLICK A COUNTY TO COUNT JUST THAT COUNTY. ASK NOVA: "HOW MANY TRUCKS ON I-40 IN WAKE COUNTY RIGHT NOW?" OR "FIND A RED PICKUP ON I-85 ON THE CAMERAS".</div></div>
+  <div class="sec" data-tab="local"><div class="sec-t">📷 ROAD CAMERAS BY STATE <span id="rcsStat"></span></div>
+    <div class="catN">EVERY STATE AT A GLANCE: GREEN = CAMERAS LOADED (THE NUMBER ONLINE), BLUE = READY TO LOAD, AMBER = NEEDS A FREE KEY FROM THAT STATE'S DOT, GREY = NO PUBLIC FEED AEGIS CAN READ YET. CLICK A STATE FOR ITS KEY AND SOURCE. A STATE'S CAMERAS ALSO LOAD BY THEMSELVES WHEN YOU ZOOM IN OVER IT OR ASK NOVA ABOUT IT ("HOW MANY TRUCKS ON I-5 IN CALIFORNIA?").</div>
+    <div id="rcsGrid" class="rcsG"></div><div id="rcsBox" class="rcsB"></div></div>
   <div class="sec" data-tab="local"><div class="sec-t">POLICE REPORTS NEAR HOME <span id="crStat"></span></div>
     <div class="warp" id="crPer"></div><div class="warp" id="crRad" style="margin-top:3px"></div>
     <div id="crOut" class="drO" style="margin-top:4px;max-height:300px;overflow:auto"></div></div>
@@ -2313,7 +2327,7 @@ const state = {
   layers:{ sat:1, air:1, sea:1, orbits:0, corridors:0, lanes:0, grid:1, clouds:0, imagery:1, labels:1, streets:0, roads:0, feedonly:0, atconly:1, wxradar:1, depth:0, relief:1, blackout:0 },
   threat:[1,1,1,1], crt:false, radar:true, rotate:true, audio:true,
   alerts:0, sweep:0, palette:0, zoom:2, lastSim:0, cam:0, tilt:false, replayOn:false,
-  intel:{ sanc:1, rcam:1, uf:1, cover:0, events:1, launches:1, conj:1, anom:0, aurora:1, jam:1, los:1, shadow:0, terrain:0, today:1, choke:0, loiter:0, spoof:1, tc:0, wx:1, tfr:1, lightning:1, fires:0, sw:1, ash:0, flood:0, tsu:0, aq:0, cams:1, news:1, cells:1, road:0, crime:1, jet:0, ocur:1, shoot:1 },
+  intel:{ surv:0, sanc:1, rcam:1, uf:1, cover:0, events:1, launches:1, conj:1, anom:0, aurora:1, jam:1, los:1, shadow:0, terrain:0, today:1, choke:0, loiter:0, spoof:1, tc:0, wx:1, tfr:1, lightning:1, fires:0, sw:1, ash:0, flood:0, tsu:0, aq:0, cams:1, news:1, cells:1, road:0, crime:1, jet:0, ocur:1, shoot:1 },
   flags:true, paths:true, declutter:true,
   perf:(()=>{ try { return localStorage.getItem('aegis.perf')==='1'; } catch(e){ return false; } })(),
   cats:(()=>{ const d=()=>({mil:1,gov:1,civ:1,pax:1,com:1}); let c=null; try { c=JSON.parse(localStorage.getItem('aegis.cats')); } catch(e){}
@@ -3813,7 +3827,7 @@ function renderCard(){
     row('ZONE', `${it.km} KM RADIUS · ${fmtLat(it.lat)} ${fmtLon(it.lon)} · ${esc(regionOf(it.lat,it.lon))}`);
     row('INSIDE NOW', `${it.nAir??0} AIRCRAFT · ${it.nSea??0} VESSELS`);
   }
-  cardExtra(m, row, L2); cardSix(m, row, L2); cardNew(m, row, L2); if (typeof cardRcam==='function') cardRcam(m, row, L2);
+  cardExtra(m, row, L2); cardSix(m, row, L2); cardNew(m, row, L2); if (typeof cardRcam==='function') cardRcam(m, row, L2); if (typeof cardSurv==='function') cardSurv(m, row, L2);
   try { if (typeof cardDQ==='function') cardDQ(m, row); } catch(e){ console.warn('accuracy block', e); }
   const url = safeUrl(it.url);
   if (url) L2.push(`<div><a href="${esc(url)}" target="_blank" rel="noopener noreferrer">OPEN SOURCE REPORT ↗</a></div>`);
@@ -7142,7 +7156,7 @@ function drawFlyover(){
 /* ---- one layer failing must never take the others with it: each draw runs fenced, and its error is kept for the self-check ---- */
 function aeErr(name, e){ const r=AE_ERR.get(name) || { n:0, msg:'', t:0 }; r.n++; r.msg=String(e && (e.message || e) || 'error').slice(0, 160); const first=!r.t || Date.now()-r.t>60e3; r.t=Date.now(); AE_ERR.set(name, r); if (first) console.warn('AEGIS: '+name+' failed', e); }
 function sd(name, fn){ try { fn(); } catch(e){ aeErr(name, e); try { octx.setLineDash([]); octx.globalAlpha=1; octx.shadowBlur=0; } catch(_){} } }
-function drawX(M){ sd('storm cells', ()=>drawCells(M)); sd('transits', ()=>drawTransits(M)); sd('launch path', ()=>drawLaunchPath(M)); sd('flyover', ()=>drawFlyover()); if (typeof STX!=='undefined' && STX) sd('scanner pins', ()=>drawScanPins(M)); if (typeof RID!=='undefined' && RID) sd('drones', ()=>drawDrones(M)); if (typeof GROUTE!=='undefined' && GROUTE) sd('guide route', ()=>drawGuRoute(M)); if (typeof GUHL!=='undefined' && GUHL) sd('guide highlights', ()=>drawGuHL(M)); if (typeof UAA!=='undefined' && UAA) sd('Ukraine alerts', ()=>drawUAA(M)); if (typeof GFOL!=='undefined' && typeof guSil==='function') sd('silhouette', ()=>drawGuSil()); if (typeof GST!=='undefined' && GST) sd('wind arrows', ()=>drawWind(M)); if (typeof drawGuPlaces==='function') sd('saved places', ()=>drawGuPlaces(M)); if (typeof DUKE!=='undefined' && DUKE) sd('Duke outages', ()=>drawDuke(M)); if (typeof RC!=='undefined' && RC) sd('road cameras', ()=>drawRcam(M)); }
+function drawX(M){ sd('storm cells', ()=>drawCells(M)); sd('transits', ()=>drawTransits(M)); sd('launch path', ()=>drawLaunchPath(M)); sd('flyover', ()=>drawFlyover()); if (typeof STX!=='undefined' && STX) sd('scanner pins', ()=>drawScanPins(M)); if (typeof RID!=='undefined' && RID) sd('drones', ()=>drawDrones(M)); if (typeof GROUTE!=='undefined' && GROUTE) sd('guide route', ()=>drawGuRoute(M)); if (typeof GUHL!=='undefined' && GUHL) sd('guide highlights', ()=>drawGuHL(M)); if (typeof UAA!=='undefined' && UAA) sd('Ukraine alerts', ()=>drawUAA(M)); if (typeof GFOL!=='undefined' && typeof guSil==='function') sd('silhouette', ()=>drawGuSil()); if (typeof GST!=='undefined' && GST) sd('wind arrows', ()=>drawWind(M)); if (typeof drawGuPlaces==='function') sd('saved places', ()=>drawGuPlaces(M)); if (typeof DUKE!=='undefined' && DUKE) sd('Duke outages', ()=>drawDuke(M)); if (typeof RC!=='undefined' && RC) sd('road cameras', ()=>drawRcam(M)); sd('least watched', ()=>drawSurv(M)); }
 function cardX(m, row, L2){
   const it=m.item;
   if (m.type==='launch'){
@@ -10061,7 +10075,7 @@ const SW_DESC = {
   'i:road':'NC crashes, closures and police activity (free key)', 'i:rcam':'NC DOT traffic cameras and vehicle counts (free key)', 'i:crime':'Police reports near home (Raleigh, Charlotte)',
   'dr:grid':'Heights the FAA approves instantly near airports', 'dr:nofly':'National-security no-drone zones and stadium rings', 'dr:cls':'Controlled airspace around airports',
   'dr:sua':'Military operations and restricted areas', 'dr:rc':'FAA-recognised model aircraft fields',
-  'i:ocearch':'Tagged sharks, whales and turtles (OCEARCH)', 'i:buoy':'Wind, waves and water temperature at sea buoys', 'i:tide':'Where NOAA tide stations are',
+  'i:surv':'States and counties by mapped surveillance devices; green = fewest', 'i:ocearch':'Tagged sharks, whales and turtles (OCEARCH)', 'i:buoy':'Wind, waves and water temperature at sea buoys', 'i:tide':'Where NOAA tide stations are',
   'i:moonsites':'Where missions landed on the Moon', 'i:moonfeat':'Named seas, craters and mountains on the Moon', 'i:nfl':'Where the next 49ers game is played',
   '#txOn':'Text messages for the alerts you pick below', '#aiAuto':'Writes the daily brief by itself each morning',
   '#ovOn':'Pop-up when an aircraft passes over home', '#ovSpeak':'Nova also says the alert out loud', '#lfOn':'Pop-up when a medical helicopter is nearby', '#lfSpeak':'Nova also says the alert out loud' };
@@ -12411,7 +12425,7 @@ async function guAsk(q){ try { return await guAsk0(q); } catch(e){ aeErr('guide'
 async function guAsk0(q){
   q=String(q||'').trim(); if (!q) return; GUIDO.heard=q; q=guStripName(q); guStopDict(); guUI(); gmNote(gmTopic(q));
   GUIDO.lastAct=Date.now();
-  const loc2=(typeof guLocal13==='function' && guLocal13(q)) || (typeof guLocal12==='function' && guLocal12(q)) || (typeof guLocal11==='function' && guLocal11(q)) || (typeof guLocal10==='function' && guLocal10(q)) || (typeof guLocal9==='function' && guLocal9(q)) || (typeof guLocal8==='function' && guLocal8(q)) || (typeof guLocal7==='function' && guLocal7(q)) || (typeof guLocal6==='function' && guLocal6(q)) || (typeof guLocal5==='function' && guLocal5(q)) || (typeof guLocal4==='function' && guLocal4(q)) || (typeof guLocal2==='function' && guLocal2(q)) || (typeof guLocal3==='function' && guLocal3(q)); if (loc2) return loc2();
+  const loc2=(typeof guLocal14==='function' && guLocal14(q)) || (typeof guLocal13==='function' && guLocal13(q)) || (typeof guLocal12==='function' && guLocal12(q)) || (typeof guLocal11==='function' && guLocal11(q)) || (typeof guLocal10==='function' && guLocal10(q)) || (typeof guLocal9==='function' && guLocal9(q)) || (typeof guLocal8==='function' && guLocal8(q)) || (typeof guLocal7==='function' && guLocal7(q)) || (typeof guLocal6==='function' && guLocal6(q)) || (typeof guLocal5==='function' && guLocal5(q)) || (typeof guLocal4==='function' && guLocal4(q)) || (typeof guLocal2==='function' && guLocal2(q)) || (typeof guLocal3==='function' && guLocal3(q)); if (loc2) return loc2();
   // what-ifs and "when will…" questions go to Claude when it is there, even if they mention storms or planes
   if (/\b(what if|if (it|the|that|a|this)|when (will|does|would|is|could)|how long until|how soon|compare|why)\b/i.test(q) && await aiS()) return guClaude(q);
   const loc=guLocal(q); if (loc) return loc();
@@ -14184,8 +14198,8 @@ function guDukeSay(r){ if (r.error) return r.error; if (!r.outages_within_20mi) 
   const n=r.nearest; return `Duke shows ${r.outages_within_20mi} outage${r.outages_within_20mi>1 ? 's' : ''} within 20 miles of home${r.customers_out ? ', '+r.customers_out.toLocaleString()+' customers out' : ''}. The nearest is ${n.miles} miles ${n.direction}${n.customers ? ', '+n.customers.toLocaleString()+' customers' : ''}${n.cause ? ', cause: '+n.cause.toLowerCase() : ''}${n.restore_by ? ', estimated back by '+n.restore_by : ', no restoration estimate yet'}. They're on the map.`; }
 
 // ---------- webcams along a road ("webcams on I-85 north") ----------
-function guRoadRef(t){ const m=/\b(i|interstate|us|u\.s\.|nc|sc|va|ga|sr|state route|route|highway|hwy)[\s-]*(\d{1,3})\b(?:\s*(north|south|east|west|nb|sb|eb|wb|northbound|southbound|eastbound|westbound))?/i.exec(String(t||'')); if (!m) return null;
-  const k=m[1].toLowerCase().replace(/\./g, ''), sys=/^(i|interstate)$/.test(k) ? 'I' : k==='us' ? 'US' : /^(nc|sc|va|ga)$/.test(k) ? k.toUpperCase() : 'SR', dir=(m[3]||'').toLowerCase().replace(/^(nb|northbound)$/, 'north').replace(/^(sb|southbound)$/, 'south').replace(/^(eb|eastbound)$/, 'east').replace(/^(wb|westbound)$/, 'west');
+function guRoadRef(t){ const m=/\b(i|interstate|us|u\.s\.|nc|sc|va|ga|ca|fl|ny|tx|az|ut|nv|wa|wi|ct|ak|ky|tn|al|ms|ar|mo|ks|nj|md|wv|vt|nh|ri|nm|co|mn|ia|ne|nd|sd|mt|wy|pa|sr|state route|route|highway|hwy)[\s-]*(\d{1,3})\b(?:\s*(north|south|east|west|nb|sb|eb|wb|northbound|southbound|eastbound|westbound))?/i.exec(String(t||'')); if (!m) return null;
+  const k=m[1].toLowerCase().replace(/\./g, ''), sys=/^(i|interstate)$/.test(k) ? 'I' : k==='us' ? 'US' : /^[a-z]{2}$/.test(k) && k!=='sr' ? k.toUpperCase() : 'SR', dir=(m[3]||'').toLowerCase().replace(/^(nb|northbound)$/, 'north').replace(/^(sb|southbound)$/, 'south').replace(/^(eb|eastbound)$/, 'east').replace(/^(wb|westbound)$/, 'west');
   return { sys, num:m[2], dir, label:`${sys==='I' ? 'I-' : sys+' '}${m[2]}${dir ? ' '+dir : ''}` }; }
 async function guCamsRoad(i){
   if (!CAM.key) return { error:'Webcams need a free Windy key, in the Intel tab under Webcams.' };
@@ -14414,10 +14428,155 @@ const RC_F = ['car', 'truck', 'bus', 'motorcycle', 'person', 'bicycle', 'veh'];
 const rcUrl = u=>safeUrl(String(u||'')) || safeUrl(String(u||'').replace(/^http:\/\//i, 'https://'));   // plain http picture addresses are asked for over https
 const rcPick = (o, ...ks)=>{ for (const k of ks) if (o && o[k]!=null && o[k]!=='') return o[k]; return null; };
 // a road written any way ("I-40", "I 40 EB", "Interstate 40") as one token: I40, US1, NC54
-const rcRoadKey = s=>String(s||'').toUpperCase().replace(/\bINTERSTATE\s*/g, 'I-').replace(/\b(HWY|HIGHWAY)\s*/g, 'SR-').replace(/\b(I|US|NC|SR)[\s-]*(\d{1,3})\b/g, '$1$2');
+const rcRoadKey = s=>String(s||'').toUpperCase().replace(/\bINTERSTATE\s*/g, 'I-').replace(/\b(HWY|HIGHWAY)\s*/g, 'SR-').replace(/\b(I|US|SR|AL|AK|AZ|AR|CA|CO|CT|DE|FL|GA|IA|ID|IL|KS|KY|LA|MD|MI|MN|MO|MS|MT|NC|ND|NE|NH|NJ|NM|NV|NY|PA|RI|SC|SD|TN|TX|UT|VA|VT|WA|WI|WV|WY)[\s-]*(\d{1,3})\b/g, '$1$2');
+
+// ---- Phase 5: cameras from other states. Each source is one state DOT's own public feed; NC stays exactly as it was ----
+// Addresses outside NC follow each DOT's published developer documents. They had not been tried from the Mac when this was written:
+// the first load of each one says what came back (received / usable / field names), and the STATES card shows it.
+const RC_FIPS = { AL:'01', AK:'02', AZ:'04', AR:'05', CA:'06', CO:'08', CT:'09', DE:'10', DC:'11', FL:'12', GA:'13', HI:'15', ID:'16', IL:'17', IN:'18', IA:'19', KS:'20', KY:'21', LA:'22', ME:'23', MD:'24', MA:'25', MI:'26', MN:'27', MS:'28', MO:'29', MT:'30', NE:'31', NV:'32', NH:'33', NJ:'34', NM:'35', NY:'36', NC:'37', ND:'38', OH:'39', OK:'40', OR:'41', PA:'42', RI:'44', SC:'45', SD:'46', TN:'47', TX:'48', UT:'49', VT:'50', VA:'51', WA:'53', WV:'54', WI:'55', WY:'56' };
+const RC_STN = { AL:'Alabama', AK:'Alaska', AZ:'Arizona', AR:'Arkansas', CA:'California', CO:'Colorado', CT:'Connecticut', DE:'Delaware', DC:'District of Columbia', FL:'Florida', GA:'Georgia', HI:'Hawaii', ID:'Idaho', IL:'Illinois', IN:'Indiana', IA:'Iowa', KS:'Kansas', KY:'Kentucky', LA:'Louisiana', ME:'Maine', MD:'Maryland', MA:'Massachusetts', MI:'Michigan', MN:'Minnesota', MS:'Mississippi', MO:'Missouri', MT:'Montana', NE:'Nebraska', NV:'Nevada', NH:'New Hampshire', NJ:'New Jersey', NM:'New Mexico', NY:'New York', NC:'North Carolina', ND:'North Dakota', OH:'Ohio', OK:'Oklahoma', OR:'Oregon', PA:'Pennsylvania', RI:'Rhode Island', SC:'South Carolina', SD:'South Dakota', TN:'Tennessee', TX:'Texas', UT:'Utah', VT:'Vermont', VA:'Virginia', WA:'Washington', WV:'West Virginia', WI:'Wisconsin', WY:'Wyoming' };
+const RC_STB = Object.fromEntries(Object.entries(RC_STN).map(([a, n])=>[n.toLowerCase(), a]));
+const RC_FIPS_ST = Object.fromEntries(Object.entries(RC_FIPS).map(([s, f])=>[f, s]));
+// the 511 platform DriveNC runs on is used by many DOTs, with the same camera API (v2, and the older v1 as a fallback)
+const RC_IBI = (k, st, name, host, bb)=>({ k, st:[st], name, host, kind:'ibi', key:true, bb, signup:`https://${host}/developers/doc`, site:`https://${host}/`,
+  url:key=>`https://${host}/api/v2/get/cameras?key=${encodeURIComponent(key)}&format=json`, url1:key=>`https://${host}/api/getcameras?key=${encodeURIComponent(key)}&format=json` });
+const RC_SRC = [
+  { k:'nc', st:['NC'], name:'NC DOT (DriveNC)', host:'www.drivenc.gov', kind:'ibi', key:true, nc:true, bb:[-84.4, 33.8, -75.4, 36.6], url:k=>RC_URL(k), signup:'https://www.drivenc.gov/developers/doc', site:'https://www.drivenc.gov/' },
+  { k:'ca', st:['CA'], name:'Caltrans', host:'cwwp2.dot.ca.gov', kind:'caltrans', key:false, bb:[-124.5, 32.5, -114.1, 42.0], site:'https://quickmap.dot.ca.gov/' },
+  { k:'wa', st:['WA'], name:'WSDOT', host:'wsdot.wa.gov', kind:'wsdot', key:true, bb:[-124.8, 45.5, -116.9, 49.0], signup:'https://wsdot.wa.gov/traffic/api/', site:'https://wsdot.com/travel/real-time/map/',
+    url:k=>`https://wsdot.wa.gov/Traffic/api/HighwayCameras/HighwayCamerasREST.svc/GetCamerasAsJson?AccessCode=${encodeURIComponent(k)}` },
+  { k:'oh', st:['OH'], name:'Ohio DOT (OHGO)', host:'publicapi.ohgo.com', kind:'ohgo', key:true, bb:[-84.9, 38.4, -80.5, 42.0], signup:'https://publicapi.ohgo.com/', site:'https://www.ohgo.com/',
+    url:k=>`https://publicapi.ohgo.com/api/v1/cameras?api-key=${encodeURIComponent(k)}&page-all=true` },
+  RC_IBI('az', 'AZ', 'Arizona DOT (AZ511)', 'az511.gov', [-114.9, 31.3, -109.0, 37.0]),
+  RC_IBI('ga', 'GA', 'Georgia DOT (511GA)', '511ga.org', [-85.7, 30.3, -80.8, 35.0]),
+  RC_IBI('fl', 'FL', 'Florida DOT (FL511)', 'fl511.com', [-87.7, 24.4, -80.0, 31.0]),
+  RC_IBI('la', 'LA', 'Louisiana DOTD (511LA)', '511la.org', [-94.1, 28.9, -88.8, 33.0]),
+  RC_IBI('nv', 'NV', 'Nevada DOT (NVroads)', 'nvroads.com', [-120.0, 35.0, -114.0, 42.0]),
+  RC_IBI('ut', 'UT', 'Utah DOT (UDOT Traffic)', 'udottraffic.utah.gov', [-114.1, 37.0, -109.0, 42.0]),
+  RC_IBI('id', 'ID', 'Idaho ITD (511 Idaho)', '511.idaho.gov', [-117.3, 42.0, -111.0, 49.0]),
+  RC_IBI('ak', 'AK', 'Alaska DOT&PF (511 Alaska)', '511.alaska.gov', [-170, 51, -129.9, 71.5]),
+  RC_IBI('ct', 'CT', 'Connecticut DOT (CTroads)', 'ctroads.org', [-73.8, 40.9, -71.7, 42.1]),
+  RC_IBI('wi', 'WI', 'Wisconsin DOT (511 Wisconsin)', '511wi.gov', [-92.9, 42.4, -86.2, 47.3]),
+  RC_IBI('ny', 'NY', 'New York (511NY)', '511ny.org', [-79.8, 40.4, -71.8, 45.1]),
+  Object.assign(RC_IBI('ne', 'ME', 'New England 511 (Maine, New Hampshire, Vermont)', 'newengland511.org', [-73.5, 42.7, -66.9, 47.5]), { st:['ME', 'NH', 'VT'] }) ];
+RC.src={}; RC.want=new Set(lsJ('aegis.rcWant', null) || []); RC.keys=lsJ('aegis.rcKeys', null) || {}; RC.sel=lsG('aegis.rcSel', '');
+const rcSrcOf = c=>RC_SRC.find(S=>S.k===(c && c.src || 'nc'));
+const rcSrcFor = st=>RC_SRC.find(S=>S.st.includes(st));
+const rcKeyOf = S=>S.nc ? RD.key : (RC.keys[S.k] || '');
+const rcStName = ab=>RC_STN[ab] || ab;
+function rcWant(k){ if (k==='nc' || RC.want.has(k)) return; RC.want.add(k); lsS('aegis.rcWant', [...RC.want]); }
+// a state named in what was said ("in California", "on I-5 in Oregon"); "Washington County" is a county, not the state
+function rcStateIn(low){ const ns=RC._stn ||= Object.keys(RC_STB).sort((a, b)=>b.length-a.length);
+  for (const n of ns){ const m=new RegExp(`\\b${guEsc(n)}\\b(?!\\s+(county|parish|borough|avenue|street|st\\b|road|rd\\b))`).exec(low); if (m) return RC_STB[n]; } return null; }
+const rcStRe = ()=>RC._stre ||= new RegExp(`\\bin (?:${Object.keys(RC_STB).sort((a, b)=>b.length-a.length).map(guEsc).join('|')})\\b`);
+function rcStAt(lat, lon){   // which state a point is in: by county outline once loaded, else the smallest source box around it
+  if (RC.counties && RC.counties.length){ const k=RC.counties.find(k=>lon>=k.bb[0] && lon<=k.bb[2] && lat>=k.bb[1] && lat<=k.bb[3] && inCountry(k, lon, lat)); if (k) return RC_FIPS_ST[k.id.padStart(5, '0').slice(0, 2)] || null; }
+  const S=RC_SRC.filter(S=>lon>=S.bb[0] && lon<=S.bb[2] && lat>=S.bb[1] && lat<=S.bb[3]).sort((a, b)=>(a.bb[2]-a.bb[0])*(a.bb[3]-a.bb[1])-(b.bb[2]-b.bb[0])*(b.bb[3]-b.bb[1]))[0];
+  return S ? S.st[0] : null; }
+function rcTargetSt(t){ const H=LU.home, rr=guRoadRef(t), rs=rr && RC_STN[rr.sys] ? rr.sys : null; return rcStateIn(String(t||'').toLowerCase()) || rs || (H && rcStAt(H.lat, H.lon)) || 'NC'; }   // "CA 99" means California
+// each feed's own shape, turned into the flat one rcParse reads
+function rcNormCaltrans(d){ return ((d && d.data) || []).map(x=>x && x.cctv).filter(Boolean).map(c=>{ const L=c.location || {}, I=c.imageData || {};
+  return { Id:`d${L.district || ''}-${c.index}`, Latitude:L.latitude, Longitude:L.longitude, Location:[L.locationName, L.nearbyPlace].filter(Boolean).join(' · '), Roadway:L.route, Direction:L.direction, County:L.county,
+    Url:I.static && I.static.currentImageURL, VideoUrl:I.streamingVideoURL, Disabled:String(c.inService)==='false' }; }); }
+function rcNormWsdot(d){ return (Array.isArray(d) ? d : []).map(c=>{ const L=c.CameraLocation || {};
+  return { Id:c.CameraID, Latitude:L.Latitude || c.DisplayLatitude, Longitude:L.Longitude || c.DisplayLongitude, Location:c.Title || L.Description, Roadway:L.RoadName, Direction:L.Direction, Url:c.ImageURL, Disabled:c.IsActive===false }; }); }
+function rcNormOhgo(d){ return ((d && (d.results || d.Results)) || []).map(c=>{ const V=c.cameraViews || c.CameraViews || [];
+  return { Id:c.id, Latitude:c.latitude, Longitude:c.longitude, Location:c.location || c.description, Roadway:V[0] && V[0].mainRoute, Views:V.map(v=>({ Url:v.largeUrl || v.smallUrl, Description:v.direction })) }; }); }
+async function rcFetchSrc(S, key){
+  const msg=d=>d && !Array.isArray(d) && (d.Message || d.message) && !(d.cameras || d.Cameras || d.features || d.data || d.results) ? String(d.Message || d.message) : '';
+  let d, raw;
+  if (S.kind==='caltrans'){
+    const R=await Promise.allSettled(Array.from({ length:12 }, (_, i)=>getJx(`https://cwwp2.dot.ca.gov/data/d${i+1}/cctv/cctvStatusD${String(i+1).padStart(2, '0')}.json`, 45)));
+    const ok=R.filter(r=>r.status==='fulfilled'); if (!ok.length) throw (R[0] && R[0].reason) || new Error('no district answered');
+    raw=ok.map(r=>r.value); d=raw.flatMap(rcNormCaltrans);
+  } else {
+    try { raw=d=await getJx(S.url(key), 45); } catch(e){ if (S.url1 && /\b404\b|not found/i.test(String(e && e.message || e))) raw=d=await getJx(S.url1(key), 45); else throw e; }
+    const m=msg(d); if (m) throw new Error(m);
+    if (S.kind==='wsdot') d=rcNormWsdot(d); else if (S.kind==='ohgo') d=rcNormOhgo(d);
+  }
+  const L=rcParse(d, S.k, S.st.length===1 ? S.st[0] : ''), first=Array.isArray(raw) ? raw[0] : null;
+  const diag={ received:S.kind==='caltrans' ? raw.length+' DISTRICTS, '+d.length+' CAMERAS' : Array.isArray(raw) ? raw.length : (raw && typeof raw==='object' ? 'object' : typeof raw), usable:L.length,
+    fields:first && typeof first==='object' ? Object.keys(first).slice(0, 20) : Object.keys((S.kind==='caltrans' ? raw[0] : raw) || {}).slice(0, 12) };
+  return { L, diag };
+}
+async function rcPollSrc(S, force){
+  const P=RC.src[S.k] ||= { t:0, st:'', busy:null, n:0, on:0, diag:null };
+  if (P.busy) return P.busy;
+  const key=rcKeyOf(S);
+  if (S.key && !key){ P.st = S.nc ? 'NEEDS YOUR FREE DRIVENC KEY (THE SAME ONE AS NC ROAD INCIDENTS)' : 'NEEDS A FREE KEY'; return; }
+  if (!force && P.n && Date.now()-P.t<6*3600e3) return;
+  if (!force && !P.n && P.t && Date.now()-P.t<5*60e3) return;
+  P.t=Date.now(); P.st='LOADING THE CAMERA LIST…'; if (S.nc) RC.st=P.st; rcUI(); rcStatesUI();
+  P.busy=(async()=>{
+    try { const { L, diag }=await rcFetchSrc(S, key); P.diag=diag; if (S.nc) RC.diag=diag;
+      if (!L.length) throw new Error('the reply had no cameras AEGIS could read');
+      const keep=RC.list.filter(c=>(c.src || 'nc')!==S.k), ids=new Set(L.map(c=>c.id));
+      for (const [k] of RC.res) if (k.startsWith(S.k+':') && !ids.has(k)) RC.res.delete(k);
+      RC.list=keep.concat(L); RC.byId=new Map(RC.list.map(c=>[c.id, c]));
+      await rcCounties(); (self.DQF ||= {}).rcam=Date.now();
+      P.n=L.length; P.on=L.filter(c=>!c.off).length;
+      P.st=`${P.on} CAMERAS ONLINE${L.some(c=>c.off) ? ' · '+(L.length-P.on)+' OFFLINE' : ''}`; rcScopeUI();
+    } catch(e){ const m=String(e && e.message || e);
+      P.st=/invalid key|unauthori[sz]ed|forbidden|401|403/i.test(m) ? (S.nc ? 'DRIVENC REFUSED THE KEY' : 'THE DOT REFUSED THE KEY') : 'CAMERA LIST UNAVAILABLE: '+m.toUpperCase().slice(0, 70);
+      aeErr(S.nc ? 'road cameras' : 'road cameras '+S.st[0], e); }
+    P.busy=null; rcSt(); rcUI(); rcStatesUI(); })();
+  return P.busy;
+}
+function rcSt(){
+  const A=RC_SRC.filter(S=>RC.src[S.k] && (S.nc || RC.want.has(S.k)));
+  if (A.length<=1){ if (A.length) RC.st=RC.src[A[0].k].st; return; }
+  const on=RC.list.filter(c=>!c.off).length, sts=new Set(RC.list.map(c=>c.st).filter(Boolean)).size, bad=A.filter(S=>!RC.src[S.k].n && !RC.src[S.k].busy);
+  RC.st=`${on} CAMERAS ONLINE IN ${sts} STATE${sts===1 ? '' : 'S'}`+(bad.length ? ' · '+bad.map(S=>S.st[0]+': '+RC.src[S.k].st).join(' · ') : '');
+}
+async function rcEnsure(st){
+  const S=rcSrcFor(st); if (!S) return { error:`AEGIS has no public camera feed it can read for ${rcStName(st)} yet.` };
+  if (S.key && !rcKeyOf(S)) return { error:S.nc ? 'The road cameras need your free DriveNC key, the same one NC road incidents use. It goes in the Local tab.'
+    : `${rcStName(st)}'s cameras need a free key from ${S.name}. Get one at ${S.host} and paste it in the Local tab, under Road cameras by state.` };
+  if (!state.intel.rcam){ const el=document.querySelector('.tog[data-i="rcam"]'); if (el) el.click(); if (!state.intel.rcam) state.intel.rcam=1; }
+  rcWant(S.k); const P=RC.src[S.k];
+  if (!P || !P.n || Date.now()-P.t>6*3600e3) await rcPollSrc(S, true);
+  if (!RC.list.some(c=>(c.src || 'nc')===S.k)) return { error:'I could not load the camera list: '+String((RC.src[S.k] || {}).st || 'no reply').toLowerCase()+'.' };
+  return { ok:true, S };
+}
+function rcAuto(){   // a state's cameras load by themselves once you zoom in over it with the camera layer on
+  if (!state.intel.rcam) return; let v; try { v=flowView(); } catch(e){ return; } if (!v || v.alt>0.35) return;
+  for (const S of RC_SRC){ if (S.nc || RC.want.has(S.k)) continue; const b=S.bb;
+    if (v.lon>=b[0] && v.lon<=b[2] && v.lat>=b[1] && v.lat<=b[3] && (!S.key || rcKeyOf(S))) rcWant(S.k); }
+}
+// ---- the STATES card: what every state offers, its key, and loading it ----
+function rcStatus(st){ const S=rcSrcFor(st); if (!S) return { k:'none' }; const P=RC.src[S.k], n=RC.list.filter(c=>c.st===st && !c.off).length;
+  if (n) return { k:'live', S, n }; if (P && P.busy) return { k:'load', S }; if (S.key && !rcKeyOf(S)) return { k:'key', S };
+  if (P && P.t && !P.n && P.st && !/LOADING|NEEDS/.test(P.st)) return { k:'bad', S, msg:P.st }; return { k:'ready', S }; }
+const RC_STK = { live:'CAMERAS LOADED', ready:'READY TO LOAD', key:'NEEDS A FREE KEY', bad:'FAILED: SEE BELOW', load:'LOADING…', none:'NO FEED AEGIS CAN READ YET' };
+function rcStatesUI(){
+  const g=$('rcsGrid'), bx=$('rcsBox'), stt=$('rcsStat'); if (!g || !bx) return;
+  const all=Object.keys(RC_STN).sort(), S0=all.map(s=>[s, rcStatus(s)]);
+  const H=LU.home; if (!RC.sel) RC.sel=(H && rcStAt(H.lat, H.lon)) || 'NC';
+  const hg=S0.map(([s, r])=>`<button type="button" class="rcs rcs-${r.k}${s===RC.sel ? ' on' : ''}" data-rcs="${s}" title="${esc(rcStName(s))}: ${RC_STK[r.k]}">${s}<small>${r.k==='live' ? r.n : r.k==='key' ? 'KEY' : r.k==='none' ? '—' : r.k==='bad' ? '!' : r.k==='load' ? '…' : 'GO'}</small></button>`).join('');
+  if (g._h!==hg){ g._h=hg; g.innerHTML=hg; }
+  const has=S0.filter(([, r])=>r.k!=='none').length, kl=RC_SRC.filter(S=>!S.key).reduce((n, S)=>n+S.st.length, 0), live=S0.filter(([, r])=>r.k==='live').length;
+  if (stt) stt.textContent=`${live} LOADED · ${has} OF ${all.length} HAVE A FEED`;
+  const st=RC.sel, r=rcStatus(st), S=r.S, P=S && RC.src[S.k];
+  let h=`<div class="rcsH"><b>${esc(rcStName(st))}</b> · ${esc(RC_STK[r.k])}${r.k==='live' ? ` · ${r.n} CAMERAS ONLINE` : ''}</div>`;
+  if (!S) h+=`<div class="catN">No public camera feed AEGIS can read for ${esc(rcStName(st))} yet. Its own 511 or DOT website may still show cameras in a browser.</div>`;
+  else {
+    h+=`<div class="catN">SOURCE: ${esc(S.name)}${S.st.length>1 ? ' (one feed for '+S.st.map(rcStName).join(', ')+')' : ''}. ${S.key ? (S.nc ? 'Uses the DriveNC key in NC ROAD INCIDENTS.' : 'Needs a free key from the DOT, which stays on this computer.') : 'No key needed.'}</div>`;
+    if (S.key && !S.nc) h+=`<div class="luh"><input id="rcsKey" type="password" autocomplete="off" spellcheck="false" placeholder="${rcKeyOf(S) ? 'KEY SAVED ····'+esc(rcKeyOf(S).slice(-4))+' (EMPTY + SAVE TO REMOVE)' : 'FREE KEY FROM '+esc(S.host.toUpperCase())+' ↵'}"><button id="rcsSave" type="button">SAVE</button></div><div class="catN"><a href="${esc(S.signup)}" target="_blank" rel="noopener noreferrer">GET A FREE KEY FROM ${esc(S.name.toUpperCase())} ↗</a></div>`;
+    h+=`<div class="warp">${!S.key || rcKeyOf(S) ? `<button id="rcsLoad" type="button">${r.k==='live' ? '↻ RELOAD THE LIST' : '▶ LOAD THE CAMERAS'}</button>` : ''}<button id="rcsFly" type="button">SHOW ON THE MAP</button><a href="${esc(S.site)}" target="_blank" rel="noopener noreferrer">THE DOT'S OWN SITE ↗</a></div>`;
+    if (P && P.st) h+=`<div class="catN">LAST LOAD: ${esc(P.st)}${P.diag ? ` · RECEIVED ${esc(String(P.diag.received))}, USABLE ${P.diag.usable}` : ''}${P.diag && !P.diag.usable && P.diag.fields ? ' · FIELDS: '+esc(P.diag.fields.join(', ')) : ''}</div>`;
+  }
+  if (bx._h!==h){ const a=document.activeElement, keep=a && a.id==='rcsKey' ? a.value : null; bx._h=h; bx.innerHTML=h; if (keep!=null){ const k=$('rcsKey'); if (k){ k.value=keep; k.focus(); } } }
+}
+$('rcsGrid') && $('rcsGrid').addEventListener('click', e=>{ const b=e.target.closest('[data-rcs]'); if (!b) return; RC.sel=b.dataset.rcs; lsS('aegis.rcSel', RC.sel); rcStatesUI(); });
+$('rcsBox') && $('rcsBox').addEventListener('keydown', e=>{ e.stopPropagation(); if (e.key==='Enter' && e.target.id==='rcsKey') $('rcsSave') && $('rcsSave').click(); });
+$('rcsBox') && $('rcsBox').addEventListener('click', e=>{ const S=rcSrcFor(RC.sel); if (!S) return; const id=e.target.id;
+  if (id==='rcsSave'){ const v=String($('rcsKey').value||'').trim(); if (v) RC.keys[S.k]=v; else delete RC.keys[S.k]; lsS('aegis.rcKeys', RC.keys); $('rcsKey').value=''; rcStatesUI(); if (v){ rcWant(S.k); state.intel.rcam && rcPollSrc(S, true); } }
+  if (id==='rcsLoad'){ rcEnsure(RC.sel).then(()=>rcStatesUI()); }
+  if (id==='rcsFly'){ const b=S.bb; flyTo((b[1]+b[3])/2, (b[0]+b[2])/2, 0.15); } });
+setInterval(()=>{ if ($('left') && $('left').dataset.tab==='local') rcStatesUI(); }, 3000);
 
 // ---- the camera list: both shapes the 511 platform uses (v2 "Views" and the older flat one) ----
-function rcParse(d){
+function rcParse(d, pre, st0){ pre=pre||'nc';
   const arr = Array.isArray(d) ? d : (d && (d.cameras || d.Cameras || d.data || d.items || d.features)) || [];
   const out = [];
   for (const c0 of arr){
@@ -14430,7 +14589,7 @@ function rcParse(d){
     else { const u=rcUrl(rcPick(c, 'Url', 'url', 'ImageUrl', 'imageUrl', 'image', 'Image', 'SnapshotUrl', 'snapshotUrl')); if (u) views=[{ url:u, on:true, desc:'' }]; }
     if (!views.length) continue;
     const id=String(rcPick(c, 'Id', 'ID', 'id', 'SourceId', 'CameraId')||'');
-    out.push({ id:'nc:'+(id || out.length), lat, lon, name:String(rcPick(c, 'Location', 'Name', 'name', 'Description', 'title')||'').trim(), road:String(rcPick(c, 'Roadway', 'RoadwayName', 'roadway', 'road')||'').trim(),
+    out.push({ id:pre+':'+(id || out.length), src:pre, st:st0===undefined ? (pre==='nc' ? 'NC' : '') : st0, lat, lon, name:String(rcPick(c, 'Location', 'Name', 'name', 'Description', 'title')||'').trim(), road:String(rcPick(c, 'Roadway', 'RoadwayName', 'roadway', 'road')||'').trim(),
       dir:String(rcPick(c, 'Direction', 'DirectionOfTravel', 'direction')||'').trim(), county:String(rcPick(c, 'County', 'county')||'').replace(/\s+county$/i, '').trim(), views,
       off:c.Disabled===true || c.Blocked===true || c.disabled===true || !views.some(v=>v.on), video:rcUrl(rcPick(c, 'VideoUrl', 'videoUrl')) || null });
   }
@@ -14447,49 +14606,40 @@ function rcTopo(t, name){   // TopoJSON counties -> rings with a bounding box, l
   return out;
 }
 async function rcCounties(){
-  if (!RC.list.some(c=>!c.county)) return;
+  if (!RC.list.some(c=>!c.county || !c.st)) return;
   if (!RC.counties){ try { const r=await fetch('data/us-counties-10m.json', { signal:AbortSignal.timeout(30000) }); RC.counties=rcTopo(await r.json(), 'counties'); } catch(e){ RC.counties=[]; aeErr('county outlines', e); } }
-  for (const c of RC.list) if (!c.county){ const k=RC.counties.find(k=>c.lon>=k.bb[0] && c.lon<=k.bb[2] && c.lat>=k.bb[1] && c.lat<=k.bb[3] && inCountry(k, c.lon, c.lat)); if (k) c.county=k.name; }
+  for (const c of RC.list) if (!c.county || !c.st){ const S=rcSrcOf(c), pre=S && S.st.length===1 ? RC_FIPS[S.st[0]] : null;
+    const k=RC.counties.find(k=>(!pre || k.id.padStart(5, '0').startsWith(pre)) && c.lon>=k.bb[0] && c.lon<=k.bb[2] && c.lat>=k.bb[1] && c.lat<=k.bb[3] && inCountry(k, c.lon, c.lat));
+    if (k){ if (!c.county) c.county=k.name; if (!c.st) c.st=RC_FIPS_ST[k.id.padStart(5, '0').slice(0, 2)] || ''; } if (!c.st && S) c.st=S.st[0]; }
 }
 async function rcPoll(force){
-  if (!state.intel.rcam || RC.busy) return;
-  if (!RD.key){ RC.st='NEEDS YOUR FREE DRIVENC KEY (THE SAME ONE AS NC ROAD INCIDENTS)'; rcUI(); return; }
-  if (!force && RC.list.length && Date.now()-RC.t<6*3600e3) return;
-  if (!force && !RC.list.length && Date.now()-RC.t<5*60e3) return;
-  RC.busy=true; RC.t=Date.now(); RC.st='LOADING THE CAMERA LIST…'; rcUI();
-  try { const d=await getJx(RC_URL(RD.key), 45);
-    if (d && !Array.isArray(d) && (d.Message || d.message) && !(d.cameras || d.Cameras || d.features)) throw new Error(String(d.Message || d.message));
-    const L=rcParse(d), first=Array.isArray(d) ? d[0] : null;
-    RC.diag={ received:Array.isArray(d) ? d.length : (d && typeof d==='object' ? 'object' : typeof d), usable:L.length, fields:first && typeof first==='object' ? Object.keys(first).slice(0, 20) : Object.keys(d||{}).slice(0, 12) };
-    if (!L.length) throw new Error('the reply had no cameras AEGIS could read');
-    const old=RC.byId; RC.list=L; RC.byId=new Map(L.map(c=>[c.id, c])); for (const [k, r] of RC.res) if (!RC.byId.has(k)) RC.res.delete(k);
-    await rcCounties(); (self.DQF ||= {}).rcam=Date.now();
-    RC.st=`${L.filter(c=>!c.off).length} CAMERAS ONLINE${L.some(c=>c.off) ? ' · '+L.filter(c=>c.off).length+' OFFLINE' : ''}`; if (!old.size) rcScopeUI();
-  } catch(e){ const m=String(e && e.message || e); RC.st=/invalid key|unauthori[sz]ed|forbidden|401|403/i.test(m) ? 'DRIVENC REFUSED THE KEY' : 'CAMERA LIST UNAVAILABLE: '+m.toUpperCase().slice(0, 70); aeErr('road cameras', e); }
-  RC.busy=false; rcUI();
+  if (!state.intel.rcam) return;
+  RC.busy=true; try { await Promise.all(RC_SRC.filter(S=>S.nc || RC.want.has(S.k)).map(S=>rcPollSrc(S, force))); } finally { RC.busy=RC_SRC.some(S=>RC.src[S.k] && RC.src[S.k].busy); }
+  rcSt(); rcUI(); rcStatesUI();
 }
-setInterval(()=>rcPoll(), 60e3); setTimeout(()=>rcPoll(), 9000);
+setInterval(()=>{ rcAuto(); rcPoll(); }, 60e3); setTimeout(()=>rcPoll(), 9000);
+setInterval(()=>{ const n=RC.want.size; rcAuto(); if (RC.want.size>n) rcPoll(); }, 15e3);   // a state just zoomed into loads within 15 s
 
 // ---- the map ----
 const rcHeat = v=>v>=12 ? '#ff7a45' : v>=5 ? '#ffd84a' : '#7dffb0';
 function rcFresh(r){ return r && r.veh!=null && Date.now()-r.t<30*60e3; }
 function drawRcam(M){
-  if (!state.intel.rcam || !RC.list.length) return; const alt=camera.position.length()-1; if (alt>0.35) return;
-  for (const c of RC.list){ const q=scr(c.lat, c.lon, 1.0008); if (!q) continue; const r=RC.res.get(c.id), col=c.off ? '#5b6b63' : rcFresh(r) ? rcHeat(r.veh) : '#7ad7ff';
+  if (!state.intel.rcam || !RC.list.length) return; const alt=camera.position.length()-1; if (alt>0.35) return; const fv=flowView();
+  for (const c of RC.list){ if (Math.abs(c.lat-fv.lat)>35 || Math.abs((((c.lon-fv.lon)%360)+540)%360-180)>50) continue; const q=scr(c.lat, c.lon, 1.0008); if (!q) continue; const r=RC.res.get(c.id), col=c.off ? '#5b6b63' : rcFresh(r) ? rcHeat(r.veh) : '#7ad7ff';
     octx.fillStyle=col; octx.fillRect(q[0]-4, q[1]-3, 7, 6); octx.fillRect(q[0]+3, q[1]-1.5, 2.5, 3);
     if (alt<0.02) octx.fillText(cut((c.road ? c.road+' · ' : '')+c.name, 34)+(rcFresh(r) ? ` · ${r.veh} VEH` : ''), q[0]+9, q[1]);
-    M.push({ type:'rcam', item:c, col, icon:'📷', title:`${c.road || 'ROAD'} CAMERA · ${String(c.name || '').toUpperCase()}`, sub:`${c.county ? c.county.toUpperCase()+' COUNTY · ' : ''}${c.off ? 'OFFLINE' : rcFresh(r) ? r.veh+' VEHICLES · '+agoShort(r.t) : 'CLICK FOR THE PICTURE'}`, x:q[0], y:q[1] }); }
+    M.push({ type:'rcam', item:c, col, icon:'📷', title:`${c.road || 'ROAD'} CAMERA · ${String(c.name || '').toUpperCase()}`, sub:`${c.county ? c.county.toUpperCase()+' COUNTY'+(c.st && c.st!=='NC' ? ', '+c.st : '')+' · ' : ''}${c.off ? 'OFFLINE' : rcFresh(r) ? r.veh+' VEHICLES · '+agoShort(r.t) : 'CLICK FOR THE PICTURE'}`, x:q[0], y:q[1] }); }
 }
 function rcSumTxt(r){ const p=[[r.car, 'CAR'], [r.truck, 'TRUCK'], [r.bus, 'BUS'], [r.motorcycle, 'MOTORCYCLE'], [r.person, 'PERSON'], [r.bicycle, 'BICYCLE']].filter(([n])=>n).map(([n, w])=>`${n} ${w}${n>1 ? (w==='BUS' ? 'ES' : w==='PERSON' ? '' : 'S') : ''}`.replace('PERSON', n>1 ? 'PEOPLE' : 'PERSON'));
   return `${r.veh} VEHICLE${r.veh===1 ? '' : 'S'}${p.length ? ': '+p.join(' · ') : ''}`; }
 function cardRcam(m, row, L2){
   if (m.type!=='rcam') return; const c=m.item, r=RC.res.get(c.id);
   row('PICTURE', `<img data-rcimg="${esc(c.id)}" alt="" style="width:100%;max-width:440px;min-height:120px;border:1px solid #1d5a3c;border-radius:4px;background:#020a07;display:block">`, 1);
-  row('ROAD', esc([c.road, c.dir && !/unknown/i.test(c.dir) ? c.dir.toUpperCase() : '', c.county ? c.county.toUpperCase()+' COUNTY' : ''].filter(Boolean).join(' · ') || '—'));
+  row('ROAD', esc([c.road, c.dir && !/unknown/i.test(c.dir) ? c.dir.toUpperCase() : '', c.county ? c.county.toUpperCase()+' COUNTY' : '', c.st && c.st!=='NC' ? rcStName(c.st).toUpperCase() : ''].filter(Boolean).join(' · ') || '—'));
   if (c.name) row('WHERE', esc(c.name.toUpperCase()));
   row('COUNT', r ? (r.veh!=null ? `${esc(rcSumTxt(r))} · ${esc(agoShort(r.t))}` : esc(r.err || '')) : 'NOT COUNTED YET');
   L2.push(`<div class="warp" style="margin-top:4px"><button data-rccount="${esc(c.id)}">▶ COUNT VEHICLES NOW</button>${c.video ? ` <a href="${esc(c.video)}" target="_blank" rel="noopener noreferrer">LIVE VIDEO ↗</a>` : ''}</div>`);
-  row('SOURCE', 'NC DOT TRAFFIC CAMERAS (DRIVENC): STILL PICTURES, REFRESHED EVERY FEW MINUTES. COUNTED ON THIS MAC: VEHICLES AND PEOPLE ONLY, NEVER PLATES OR FACES.', 1);
+  const S=rcSrcOf(c); row('SOURCE', `${S && !S.nc ? esc(S.name.toUpperCase())+' TRAFFIC CAMERAS' : 'NC DOT TRAFFIC CAMERAS (DRIVENC)'}: STILL PICTURES, REFRESHED EVERY FEW MINUTES. COUNTED ON THIS MAC: VEHICLES AND PEOPLE ONLY, NEVER PLATES OR FACES.`, 1);
 }
 function rcCardHook(){
   const box=$('icB'); if (!box) return;
@@ -14597,17 +14747,20 @@ function rcScopeCams(scope){
   const L=RC.list.filter(c=>!c.off); scope=scope || RC.scope;
   if (scope==='state') return L;
   if (scope==='near'){ const H=LU.home; return H ? L.filter(c=>gcKm(H.lat, H.lon, c.lat, c.lon)<=40).sort((a, b)=>gcKm(H.lat, H.lon, a.lat, a.lon)-gcKm(H.lat, H.lon, b.lat, b.lon)) : L; }
-  if (scope.startsWith('county:')){ const n=scope.slice(7).toLowerCase(); return L.filter(c=>c.county.toLowerCase()===n); }
+  if (scope.startsWith('st:')){ const x=scope.slice(3); return L.filter(c=>c.st===x); }
+  if (scope.startsWith('county:')){ const [n, x]=scope.slice(7).toLowerCase().split('|'); return L.filter(c=>c.county.toLowerCase()===n && (!x || String(c.st).toLowerCase()===x)); }
   return L;
 }
 const rcCountyList = ()=>[...new Set(RC.list.map(c=>c.county).filter(Boolean))].sort();
+const rcCountyKeys = ()=>{ const m=new Map(); for (const c of RC.list) if (c.county) m.set(c.county+'|'+c.st, [c.county, c.st]); return [...m.values()].sort((a, b)=>a[1].localeCompare(b[1]) || a[0].localeCompare(b[0])); };
+const rcMulti = ()=>new Set(RC.list.map(c=>c.st).filter(Boolean)).size>1;
 function rcAgg(cams){
   const by=new Map();
-  for (const c of cams){ const k=c.county || 'UNKNOWN', a=by.get(k) || { county:k, cams:0, counted:0, t:0, car:0, truck:0, bus:0, motorcycle:0, person:0, bicycle:0, veh:0 }; a.cams++;
+  for (const c of cams){ const k=(c.county || 'UNKNOWN')+'|'+(c.st || ''), a=by.get(k) || { county:c.county || 'UNKNOWN', st:c.st || '', cams:0, counted:0, t:0, car:0, truck:0, bus:0, motorcycle:0, person:0, bicycle:0, veh:0 }; a.cams++;
     const r=RC.res.get(c.id); if (rcFresh(r)){ a.counted++; for (const f of RC_F) a[f]+=r[f]; a.t=Math.max(a.t, r.t); } by.set(k, a); }
   return [...by.values()].sort((a, b)=>b.veh-a.veh || b.cams-a.cams);
 }
-function rcHistAdd(c, r){ const k=c.county || 'UNKNOWN', h=Math.floor(r.t/3600e3), H=RC.hist[k] ||= {}, e=H[h] ||= { v:0, n:0 }; e.v+=r.veh; e.n++;
+function rcHistAdd(c, r){ const k=(c.county || 'UNKNOWN')+(c.st && c.st!=='NC' ? '|'+c.st : ''), h=Math.floor(r.t/3600e3), H=RC.hist[k] ||= {}, e=H[h] ||= { v:0, n:0 }; e.v+=r.veh; e.n++;
   if (Date.now()-RC.histT>60e3) rcHistSave(); }
 function rcHistSave(){ RC.histT=Date.now(); const cut0=Math.floor(Date.now()/3600e3)-24*7;
   for (const k of Object.keys(RC.hist)){ for (const h of Object.keys(RC.hist[k])) if (+h<cut0) delete RC.hist[k][h]; if (!Object.keys(RC.hist[k]).length) delete RC.hist[k]; }
@@ -14621,8 +14774,10 @@ setInterval(async()=>{
 
 // ---- the panel (LOCAL tab) ----
 function rcScopeUI(){ const s=$('rcScope'); if (!s) return; const cur=RC.scope;
-  s.innerHTML=`<option value="near">NEAR ME (25 MI)</option><option value="state">WHOLE STATE</option>`+rcCountyList().map(n=>`<option value="county:${esc(n)}">${esc(n.toUpperCase())} COUNTY</option>`).join('');
-  s.value=[...s.options].some(o=>o.value===cur) ? cur : 'near'; }
+  const sts=[...new Set(RC.list.map(c=>c.st).filter(Boolean))].sort(), multi=sts.length>1;
+  s.innerHTML=`<option value="near">NEAR ME (25 MI)</option><option value="state">${multi ? 'EVERY LOADED STATE' : 'WHOLE STATE'}</option>`+(multi ? sts.map(x=>`<option value="st:${x}">ALL OF ${esc(rcStName(x).toUpperCase())}</option>`).join('') : '')
+    +rcCountyKeys().map(([n, x])=>`<option value="county:${esc(n)}|${x}">${esc(n.toUpperCase())} COUNTY${multi ? ', '+x : ''}</option>`).join('');
+  const O=[...s.options].map(o=>o.value), lc=String(cur).toLowerCase(); s.value=O.includes(cur) ? cur : (lc.startsWith('county:') && O.find(v=>v.toLowerCase().startsWith(lc+'|'))) || 'near'; }
 function rcUI(){
   const st=$('rcStat'); if (!st) return; st.textContent=state.intel.rcam ? RC.st : 'OFF';
   const lv=$('rcLive'); if (lv){ lv.classList.toggle('on', RC.live); lv.textContent=RC.live ? '◉ LIVE COUNTING ON' : '◉ LIVE COUNTING'; }
@@ -14630,7 +14785,7 @@ function rcUI(){
   const tb=$('rcTab'); if (!tb) return; const cams=rcScopeCams(), A=rcAgg(cams);
   if (!RC.list.length){ const h=`<div style="color:#4f8a68">${esc(RC.st || 'NO CAMERAS LOADED YET')}</div>`; if (tb._h!==h){ tb._h=h; tb.innerHTML=h; } return; }
   const T=A.reduce((s, a)=>{ for (const f of [...RC_F, 'cams', 'counted']) s[f]+=a[f]; return s; }, { cams:0, counted:0, car:0, truck:0, bus:0, motorcycle:0, person:0, bicycle:0, veh:0 });
-  const tr=(a, b)=>`<tr${b ? ' style="font-weight:bold;border-top:1px solid #1d5a3c"' : ` data-rccounty="${esc(a.county)}" style="cursor:pointer"`}><td>${esc(String(a.county).toUpperCase())}</td><td>${a.counted}/${a.cams}</td><td>${a.veh}</td><td>${a.car}</td><td>${a.truck}</td><td>${a.bus}</td><td>${a.motorcycle}</td><td>${a.person}</td><td>${a.t ? esc(agoShort(a.t)) : '—'}</td></tr>`;
+  const multi=rcMulti(), tr=(a, b)=>`<tr${b ? ' style="font-weight:bold;border-top:1px solid #1d5a3c"' : ` data-rccounty="${esc(a.county+(a.st ? '|'+a.st : ''))}" style="cursor:pointer"`}><td>${esc(String(a.county).toUpperCase()+(multi && a.st ? ', '+a.st : ''))}</td><td>${a.counted}/${a.cams}</td><td>${a.veh}</td><td>${a.car}</td><td>${a.truck}</td><td>${a.bus}</td><td>${a.motorcycle}</td><td>${a.person}</td><td>${a.t ? esc(agoShort(a.t)) : '—'}</td></tr>`;
   const busy=cams.map(c=>({ c, r:RC.res.get(c.id) })).filter(x=>rcFresh(x.r)).sort((a, b)=>b.r.veh-a.r.veh).slice(0, 5);
   const h=`<table class="rcT" style="width:100%;border-collapse:collapse;font-size:12px"><tr style="color:#4f8a68"><td>COUNTY</td><td>CAMS</td><td>VEH</td><td>CARS</td><td>TRUCKS</td><td>BUSES</td><td>MOTO</td><td>PEOPLE</td><td>UPDATED</td></tr>${A.slice(0, 40).map(a=>tr(a)).join('')}${A.length>1 ? tr(Object.assign({ county:'TOTAL', t:Math.max(0, ...A.map(a=>a.t)) }, T), 1) : ''}</table>`
     + (busy.length ? `<div style="margin-top:6px;color:#4f8a68">BUSIEST CAMERAS NOW</div>${busy.map(x=>`<div data-rcfly="${esc(x.c.id)}" style="cursor:pointer">📷 ${esc(cut(((x.c.road ? x.c.road+' · ' : '')+x.c.name).toUpperCase(), 48))} · <b>${x.r.veh}</b></div>`).join('')}` : `<div style="margin-top:6px;color:#4f8a68">PRESS COUNT NOW, OR TURN ON LIVE COUNTING, TO COUNT THESE ${cams.length} CAMERAS.</div>`);
@@ -14640,7 +14795,7 @@ $('rcScope') && $('rcScope').addEventListener('change', e=>{ RC.scope=e.target.v
 $('rcNow') && ($('rcNow').onclick=()=>{ if (!RC.list.length) return rcPoll(true); const L=rcScopeCams().slice(0, 60); const o=$('rcScope'); rcBatch(L, o ? o.options[o.selectedIndex].text : 'THE CAMERAS'); });
 $('rcLive') && ($('rcLive').onclick=()=>{ RC.live=!RC.live; lsS('aegis.rcLive', RC.live ? '1' : '0'); rcUI(); });
 $('rcTab') && $('rcTab').addEventListener('click', e=>{ const r=e.target.closest('[data-rccounty]'), f=e.target.closest('[data-rcfly]');
-  if (r){ const k=r.dataset.rccounty; if (k==='UNKNOWN') return; RC.scope='county:'+k; lsS('aegis.rcScope', RC.scope); rcScopeUI(); rcUI(); const L=rcScopeCams(); if (L.length){ const la=L.reduce((s, c)=>s+c.lat, 0)/L.length, lo=L.reduce((s, c)=>s+c.lon, 0)/L.length; flyTo(la, lo, 0.03); } }
+  if (r){ const k=r.dataset.rccounty; if (/^UNKNOWN\b/.test(k)) return; RC.scope='county:'+k; lsS('aegis.rcScope', RC.scope); rcScopeUI(); rcUI(); const L=rcScopeCams(); if (L.length){ const la=L.reduce((s, c)=>s+c.lat, 0)/L.length, lo=L.reduce((s, c)=>s+c.lon, 0)/L.length; flyTo(la, lo, 0.03); } }
   if (f){ const c=RC.byId.get(f.dataset.rcfly); if (c){ flyTo(c.lat, c.lon, 0.004); setTimeout(()=>openIntel({ type:'rcam', item:c, col:'#7ad7ff', icon:'📷', title:`${c.road || 'ROAD'} CAMERA · ${String(c.name).toUpperCase()}`, sub:'' }), 600); } } });
 setInterval(()=>{ if ($('left') && $('left').dataset.tab==='local') rcUI(); }, 3000);
 
@@ -14649,30 +14804,35 @@ const RC_WHAT = [[/\b(semis?|tractor[- ]trailers?|18[- ]wheelers?|big rigs?|lorr
   [/\b(bicycles?|bikes?|cyclists?)\b/, 'bicycle'], [/\b(people|persons?|pedestrians?|walkers?|someone|anyone)\b/, 'person'], [/\b(cars?|suvs?|sedans?|vans?)\b/, 'car'], [/\b(vehicles?|traffic)\b/, 'veh']];
 const rcWhat = t=>{ for (const [re, k] of RC_WHAT) if (re.test(t)) return k; return null; };
 function rcPickCams(t, max){
-  const rr=guRoadRef(t), key=rr ? `${rr.sys==='SR' ? 'SR' : rr.sys}${rr.num}` : null, low=String(t).toLowerCase();
+  const rr=guRoadRef(t), low=String(t).toLowerCase(), st=rcStateIn(low), H=LU.home, hs=H ? rcStAt(H.lat, H.lon) : null;
+  const re=rr ? new RegExp(rr.sys==='I' ? `\\bI${rr.num}\\b` : rr.sys==='US' ? `\\bUS${rr.num}\\b` : `\\b(?:SR|(?!US)[A-Z]{2})${rr.num}\\b`) : null;
   let L=RC.list.filter(c=>!c.off);
-  const county=rcCountyList().sort((a, b)=>b.length-a.length).find(n=>new RegExp(`\\b${guEsc(n.toLowerCase())}\\b`).test(low));
-  const road=key ? rr.label.replace(/ (north|south|east|west)$/, '') : '';
-  if (county) L=L.filter(c=>c.county.toLowerCase()===county.toLowerCase());
-  if (key) L=L.filter(c=>new RegExp(`\\b${key}\\b`).test(rcRoadKey(c.road+' '+c.name)));
-  const H=LU.home; if (!county && !key && H) L=L.filter(c=>gcKm(H.lat, H.lon, c.lat, c.lon)<=40);
+  // a county name alone counts in the home state; anywhere else it needs the word "county" after it
+  const hit=rcCountyKeys().filter(([n, x])=>!st || x===st).sort((a, b)=>b[0].length-a[0].length)
+    .filter(([n, x])=>new RegExp(`\\b${guEsc(n.toLowerCase())}\\b${x===(hs || 'NC') ? '' : '\\s+(county|parish|borough)'}`).test(low));
+  let county=null; if (hit.length){ const same=hit.filter(h=>h[0]===hit[0][0]); county=same.find(h=>h[1]===st) || same.find(h=>h[1]===hs) || same[0]; }
+  const road=rr ? rr.label.replace(/ (north|south|east|west)$/, '') : '';
+  if (county) L=L.filter(c=>c.county.toLowerCase()===county[0].toLowerCase() && c.st===county[1]);
+  else if (st) L=L.filter(c=>c.st===st);
+  if (re) L=L.filter(c=>re.test(rcRoadKey(c.road+' '+c.name)));
+  if (re && !county && !st && hs && L.some(c=>c.st===hs)) L=L.filter(c=>c.st===hs);   // "on I-40" means the home state's I-40
+  if (!county && !st && !re && H) L=L.filter(c=>gcKm(H.lat, H.lon, c.lat, c.lon)<=40);
   if (H) L.sort((a, b)=>gcKm(H.lat, H.lon, a.lat, a.lon)-gcKm(H.lat, H.lon, b.lat, b.lon));
-  const place = road && county ? `on ${road} in ${county} County` : road ? `on ${road}` : county ? `in ${county} County` : H ? 'near you' : 'statewide';   // how it reads aloud: "on 12 cameras on I-40 in Wake County"
-  return { cams:L.slice(0, max), total:L.length, where:place };
+  const away=x=>x && x!==(hs || 'NC') ? ', '+rcStName(x) : '';
+  const place = road && county ? `on ${road} in ${county[0]} County${away(county[1])}` : road && st ? `on ${road} in ${rcStName(st)}` : county ? `in ${county[0]} County${away(county[1])}` : st ? `in ${rcStName(st)}` : road ? `on ${road}` : H ? 'near you' : 'statewide';   // how it reads aloud: "on 12 cameras on I-40 in Wake County"
+  return { cams:L.slice(0, max), total:L.length, where:place, st:county ? county[1] : st || hs || 'NC' };
 }
 const rcNoun = (k, n)=>({ truck:n===1 ? 'truck' : 'trucks', bus:n===1 ? 'bus' : 'buses', motorcycle:n===1 ? 'motorcycle' : 'motorcycles', bicycle:n===1 ? 'bicycle' : 'bicycles', person:n===1 ? 'person' : 'people', car:n===1 ? 'car' : 'cars', veh:n===1 ? 'vehicle' : 'vehicles' }[k]);
 function rcGallery(title, cams, note){
   guGallery(title, cams.map(c=>{ const r=RC.res.get(c.id); return { img:r && r.annot ? r.annot : rcSnapUrl(c), title:`${c.road ? c.road+' · ' : ''}${c.name}`, sub:r ? (r.veh!=null ? rcSumTxt(r) : r.err) : '', links:c.video ? [['LIVE VIDEO', c.video]] : [] }; }), note);
 }
 async function rcAskCount(t){
-  if (!RD.key) return { error:'The road cameras need your free DriveNC key, the same one NC road incidents use. It goes in the Local tab.' };
-  if (!state.intel.rcam){ const el=document.querySelector('.tog[data-i="rcam"]'); if (el) el.click(); if (!state.intel.rcam) state.intel.rcam=1; }
-  if (!RC.list.length) await rcPoll(true); if (!RC.list.length) return { error:'I could not load the camera list: '+RC.st.toLowerCase()+'.' };
+  const E=await rcEnsure(rcTargetSt(t)); if (E.error) return { error:E.error };
   const what=rcWhat(t) || 'veh', P=rcPickCams(t, 15); if (!P.cams.length) return { error:`I don't see any working DOT cameras ${P.where}.` };
   await rcBatch(P.cams, P.where.toUpperCase()); const got=P.cams.map(c=>RC.res.get(c.id)).filter(rcFresh);
   if (!got.length) return { error:'None of those cameras sent a picture I could count just now.', where:P.where };
   const S=got.reduce((s, r)=>{ for (const f of RC_F) s[f]+=r[f]; return s; }, { car:0, truck:0, bus:0, motorcycle:0, person:0, bicycle:0, veh:0 });
-  rcGallery(`📷 ${P.where.toUpperCase()} · ${S.veh} VEHICLES ON ${got.length} CAMERAS`, P.cams.filter(c=>RC.res.get(c.id)).sort((a, b)=>((RC.res.get(b.id)||{}).veh||0)-((RC.res.get(a.id)||{}).veh||0)).slice(0, 12), 'COUNTED ON THIS MAC FROM NC DOT STILL PICTURES. A COUNT IS WHAT THE CAMERAS SEE RIGHT NOW, NOT TRAFFIC VOLUME. "TRUCK" INCLUDES PICKUPS AND SEMIS.');
+  rcGallery(`📷 ${P.where.toUpperCase()} · ${S.veh} VEHICLES ON ${got.length} CAMERAS`, P.cams.filter(c=>RC.res.get(c.id)).sort((a, b)=>((RC.res.get(b.id)||{}).veh||0)-((RC.res.get(a.id)||{}).veh||0)).slice(0, 12), 'COUNTED ON THIS MAC FROM DOT STILL PICTURES. A COUNT IS WHAT THE CAMERAS SEE RIGHT NOW, NOT TRAFFIC VOLUME. "TRUCK" INCLUDES PICKUPS AND SEMIS.');
   return Object.assign({ what, where:P.where, cameras_counted:got.length, cameras_there:P.total }, S);
 }
 function rcAskSay(r){ if (r.error) return r.error;
@@ -14681,8 +14841,7 @@ function rcAskSay(r){ if (r.error) return r.error;
   return `On ${r.cameras_counted} camera${r.cameras_counted===1 ? '' : 's'} ${r.where}, I count ${main} right now${r.what==='veh' && parts.length>1 ? ': '+parts.join(', ') : ''}${r.what!=='person' && r.person ? `, plus ${r.person} ${rcNoun('person', r.person)}` : ''}. That's what the cameras see, not total traffic${r.what==='truck' ? '. Pickups can show up as cars or trucks' : ''}.`; }
 const RC_COLOURS = /\b(red|white|black|blue|silver|grey|gray|green|yellow|orange|brown|tan|gold|purple|maroon|dark|light)\b/;
 async function rcFind(t){
-  if (!RD.key) return { error:'The road cameras need your free DriveNC key, in the Local tab.' };
-  if (!RC.list.length) await rcPoll(true); if (!RC.list.length) return { error:'I could not load the camera list.' };
+  const E=await rcEnsure(rcTargetSt(t)); if (E.error) return { error:E.error };
   const what=rcWhat(t); if (!what || what==='veh') return { error:'Tell me what to look for: a car, truck, pickup, semi, bus, motorcycle, bicycle or person.' };
   const desc=(String(t).match(/\b(?:a|an|any|the)\s+((?:[a-z-]+\s+){0,3}?(?:semi|tractor[- ]trailer|18[- ]wheeler|pickup(?: truck)?|truck|bus|motorcycle|motorbike|bicycle|bike|car|suv|van|person|pedestrian))\b/i)||[])[1] || what;
   const P=rcPickCams(t, 12); if (!P.cams.length) return { error:`I don't see any working DOT cameras ${P.where}.` };
@@ -14711,23 +14870,142 @@ function rcFindSay(r){ if (r.error) return r.error;
   return `I spotted ${guA(w)} ${w} on ${r.found} camera${r.found===1 ? '' : 's'}${r.cameras[0] ? ', including '+r.cameras[0] : ''}. They're on screen.${r.colour_unchecked ? ' I could only match the type, not the colour, without Claude.' : ''}`; }
 const rcSpoken = c=>{ const n=String(c.name||'').replace(/\s+/g, ' ').trim(); return (n && c.road && n.toUpperCase().startsWith(c.road.toUpperCase()) ? n : [c.road, n].filter(Boolean).join(' at ')).replace(/\bAT\b/g, 'at').replace(/\s+at\s+at\s+/g, ' at '); };   // "I-40 at Exit 301", read aloud
 function rcCamsSay(t){ const P=rcPickCams(t, 12); if (!P.cams.length) return `I don't see any working DOT cameras ${P.where}.`;
-  rcGallery(`📷 NC DOT CAMERAS · ${P.where.toUpperCase()}`, P.cams, 'STILL PICTURES FROM NC DOT, REFRESHED EVERY FEW MINUTES. SAY "COUNT THE TRUCKS" TO COUNT THEM.'); return P.cams.length===1 ? `Here's the DOT camera ${P.where}: ${rcSpoken(P.cams[0])}.` : `Here are ${P.cams.length} DOT cameras ${P.where}.`; }
+  rcGallery(`📷 DOT CAMERAS · ${P.where.toUpperCase()}`, P.cams, 'STILL PICTURES FROM THE STATE DOT, REFRESHED EVERY FEW MINUTES. SAY "COUNT THE TRUCKS" TO COUNT THEM.'); return P.cams.length===1 ? `Here's the DOT camera ${P.where}: ${rcSpoken(P.cams[0])}.` : `Here are ${P.cams.length} DOT cameras ${P.where}.`; }
 function guLocal12(q){
   const t=String(q||'').toLowerCase().replace(/[?!.]+$/, '').trim(); if (!/\b(camera|cameras|cams?|on the road|right now|how many|count|spot|find|look for|traffic)\b/.test(t)) return null;
-  const roadish=/\b(cameras?|cams?|dot|on the road|roads?|highway|interstate|i-?\d|us ?\d|nc ?\d|in \w+ county|county)\b/.test(t) || !!guRoadRef(t);
-  if (/^(how many|count|number of|what'?s the count of|give me a count of)\b/.test(t) && rcWhat(t) && roadish && !/\b(plane|aircraft|flight|ship|boat|satellite|drone|shark)/.test(t))
+  const roadish=/\b(cameras?|cams?|dot|on the road|roads?|highway|interstate|i-?\d|us ?\d|nc ?\d|in \w+ county|county)\b/.test(t) || !!guRoadRef(t) || rcStRe().test(t);
+  if (/^(how many|count|number of|what'?s the count of|give me a count of)\b/.test(t) && rcWhat(t) && roadish && !/\b(plane|aircraft|flight|ship|boat|satellite|drone|shark)/.test(t) && !/\b(live|lives|living|population|residents?|registered|own|owned|sold|died|killed)\b/.test(t))
     return async()=>{ GUIDO.busy=true; guSet('thinking'); guSay('Counting on the cameras now.'); const r=await rcAskCount(t); GUIDO.busy=false; await guSay(rcAskSay(r)); };
   if (/^(find|spot|look for|search for|is there|are there|any|show me)\b/.test(t) && rcWhat(t) && rcWhat(t)!=='veh' && /\b(cameras?|cams?|on the road|on i-?\d|on (us|nc) ?\d|on the highway|on the interstate)\b/.test(t))
     return async()=>{ GUIDO.busy=true; guSet('thinking'); guSay('Looking.'); const r=await rcFind(t); GUIDO.busy=false; await guSay(rcFindSay(r)); };
-  if (/^(show|open|pull up|bring up)( me)?( the)? (nc ?dot |dot |traffic |road |highway )?cameras?\b/.test(t) && RD.key)
-    return async()=>{ GUIDO.busy=true; if (!RC.list.length) await rcPoll(true); GUIDO.busy=false; await guSay(RC.list.length ? rcCamsSay(t) : 'I could not load the DOT camera list. For public webcams, say webcams on, and the road.'); };
+  if (/^(show|open|pull up|bring up)( me)?( the)? (nc ?dot |dot |traffic |road |highway )?cameras?\b/.test(t) && (RD.key || rcStateIn(t)))
+    return async()=>{ GUIDO.busy=true; const E=await rcEnsure(rcTargetSt(t)); GUIDO.busy=false; await guSay(E.error ? E.error+' For public webcams, say webcams on, and the road.' : rcCamsSay(t)); };
   return null;
 }
 GU_TOOLS2.push(
-  { name:'road_camera_counts', description:'Counts vehicles (cars, trucks incl. pickups and semis, buses, motorcycles) and people seen right now on NC DOT traffic cameras, on this Mac. Optional road (e.g. "I-40") and county (e.g. "Wake"); with neither, cameras near the user. Shows the marked-up pictures. A count is what the cameras see, not traffic volume.', inputSchema:{ type:'object', properties:{ road:{ type:'string' }, county:{ type:'string' }, vehicle:{ type:'string' } } },
-    execute:async i=>rcAskCount([i && i.vehicle || 'vehicles', i && i.road ? 'on '+i.road : '', i && i.county ? 'in '+i.county+' county' : ''].join(' ')) },
-  { name:'find_on_road_cameras', description:'Looks for a kind of vehicle or a person on NC DOT traffic cameras (e.g. "a red pickup", "a bus", "a semi", "a pedestrian"), optionally on a road or in a county. Type is found on this Mac; colour is checked by looking at the crops. Never plates or faces.', inputSchema:{ type:'object', properties:{ what:{ type:'string' }, road:{ type:'string' }, county:{ type:'string' } }, required:['what'] },
-    execute:async i=>rcFind(['find a', i.what, i.road ? 'on '+i.road : '', i.county ? 'in '+i.county+' county' : '', 'on the cameras'].join(' ')) });
+  { name:'road_camera_counts', description:'Counts vehicles (cars, trucks incl. pickups and semis, buses, motorcycles) and people seen right now on state DOT traffic cameras, on this Mac. Cameras: NC, and other states with a public feed (CA with no key; WA, OH, AZ, GA, FL, LA, NV, UT, ID, AK, CT, WI, NY, ME, NH, VT once their free key is saved). Optional road (e.g. "I-40"), county (e.g. "Wake") and state; with none, cameras near the user. Shows the marked-up pictures. A count is what the cameras see, not traffic volume.', inputSchema:{ type:'object', properties:{ road:{ type:'string' }, county:{ type:'string' }, state:{ type:'string', description:'US state name or code, e.g. "California" or "CA". Leave out for the home state' }, vehicle:{ type:'string' } } },
+    execute:async i=>rcAskCount([i && i.vehicle || 'vehicles', i && i.road ? 'on '+i.road : '', i && i.county ? 'in '+i.county+' county' : '', i && i.state ? 'in '+rcStSay(i.state) : ''].join(' ')) },
+  { name:'find_on_road_cameras', description:'Looks for a kind of vehicle or a person on state DOT traffic cameras (NC and other states with a feed; optional state) (e.g. "a red pickup", "a bus", "a semi", "a pedestrian"), optionally on a road or in a county. Type is found on this Mac; colour is checked by looking at the crops. Never plates or faces.', inputSchema:{ type:'object', properties:{ what:{ type:'string' }, road:{ type:'string' }, county:{ type:'string' }, state:{ type:'string', description:'US state name or code; leave out for the home state' } }, required:['what'] },
+    execute:async i=>rcFind(['find a', i.what, i.road ? 'on '+i.road : '', i.county ? 'in '+i.county+' county' : '', i.state ? 'in '+rcStSay(i.state) : '', 'on the cameras'].join(' ')) });
+function rcStSay(x){ x=String(x||'').trim(); return RC_STN[x.toUpperCase()] || x; }
+
+/* ==================== LEAST-WATCHED PLACES: where the fewest surveillance devices are mapped, per state and county ====================
+   Counts what people have mapped in OpenStreetMap as man_made=surveillance (CCTV cameras, licence-plate readers, gunshot
+   detectors: the open data privacy projects such as DeFlock add to), per 1,000 km². Asked of Overpass from the Mac, kept 7 days.
+   A low number can mean nobody has mapped there yet, not that nothing is there. Phones, cell towers and private indoor or
+   doorbell cameras are not in it. Places only, never people. */
+var SV = { states:lsJ('aegis.svStates', null), co:{}, busy:'', st:'', sel:lsG('aegis.svSel', '') };
+const SV_OP = 'https://overpass-api.de/api/interpreter?data=';
+const SV_COUNT = `node(area.X)["man_made"="surveillance"]->.all;.all out count;node.all["surveillance:type"="ALPR"]->.a;.a out count;node.all["surveillance:type"="gunshot_detector"]->.g;.g out count;`;
+const SV_Q_STATES = `[out:json][timeout:300];area["ISO3166-2"~"^US-[A-Z][A-Z]$"]["admin_level"="4"]->.st;foreach.st->.s(.s out tags;${SV_COUNT.replace('area.X', 'area.s')});`;
+const SV_Q_CO = st=>`[out:json][timeout:300];area["ISO3166-2"="US-${st}"]["admin_level"="4"]->.s;rel(area.s)["boundary"="administrative"]["admin_level"="6"]->.cr;.cr map_to_area->.cs;foreach.cs->.c(.c out tags;${SV_COUNT.replace('area.X', 'area.c')});`;
+async function svShapes(){
+  if (!RC.counties){ try { const r=await fetch('data/us-counties-10m.json', { signal:AbortSignal.timeout(30000) }); RC.counties=rcTopo(await r.json(), 'counties'); } catch(e){ RC.counties=[]; aeErr('county outlines', e); } }
+  return RC.counties; }
+const svFips = k=>String(k.id).padStart(5, '0');
+function svArea(k){   // km², from the county outline (a local flat projection per ring is plenty at county size)
+  if (k._km2!=null) return k._km2; let a=0;
+  for (const f of k.rings){ const n=f.length/2; if (n<3) continue; let la=0; for (let i=0; i<n; i++) la+=f[2*i+1]; const cx=111.32*Math.cos(la/n*Math.PI/180), cy=110.57; let s=0;
+    for (let i=0, j=n-1; i<n; j=i++) s+=(f[2*j]*cx)*(f[2*i+1]*cy)-(f[2*i]*cx)*(f[2*j+1]*cy); a+=s/2; }
+  return k._km2=Math.abs(a); }
+function svParse(els){   // Overpass answers each place as: its tags, then three counts (all, plate readers, gunshot detectors)
+  const rows=[]; let r=null; const N=e=>+((e.tags||{}).nodes || (e.tags||{}).total || 0) || 0;
+  for (const e of els||[]){ if (e.type==='area'){ r={ tags:e.tags||{}, all:0, alpr:0, gun:0, k:0 }; rows.push(r); }
+    else if (e.type==='count' && r){ const v=N(e); if (r.k===0) r.all=v; else if (r.k===1) r.alpr=v; else if (r.k===2) r.gun=v; r.k++; } }
+  return rows; }
+const svDen = (n, km2)=>km2 ? n/km2*1000 : null;
+const svNum = d=>d==null ? '—' : d<10 ? d.toFixed(2) : Math.round(d).toLocaleString('en-US');
+async function svStates(force){
+  if (!force && SV.states && Date.now()-SV.states.t<7*86400e3) return SV.states;
+  if (SV.busy) return SV.states; SV.busy='states'; SV.st='COUNTING THE MAPPED DEVICES IN EVERY STATE (A MINUTE OR TWO)…'; svUI();
+  try { const j=await getJx(SV_OP+encodeURIComponent(SV_Q_STATES), 320), K=await svShapes(), area={}, cen={};
+    for (const k of K){ const s=RC_FIPS_ST[svFips(k).slice(0, 2)]; if (!s) continue; const a=svArea(k); area[s]=(area[s]||0)+a; const c=cen[s] ||= [0, 0, 0]; c[0]+=a*(k.bb[1]+k.bb[3])/2; c[1]+=a*(k.bb[0]+k.bb[2])/2; c[2]+=a; }
+    const rows=[], seen=new Set();
+    for (const r of svParse(j && j.elements)){ const st=String(r.tags['ISO3166-2']||'').slice(3); if (!RC_STN[st] || seen.has(st)) continue; seen.add(st);
+      const c=cen[st]; rows.push({ st, name:RC_STN[st], all:r.all, alpr:r.alpr, gun:r.gun, km2:Math.round(area[st]||0), d:svDen(r.all, area[st]), lat:c ? c[0]/c[2] : null, lon:c ? c[1]/c[2] : null }); }
+    if (!rows.length) throw new Error('the reply had no states in it');
+    SV.states={ t:Date.now(), rows }; lsS('aegis.svStates', SV.states); SV.st='';
+  } catch(e){ SV.st='UNAVAILABLE: '+String(e && e.message || e).toUpperCase().slice(0, 80); aeErr('least-watched states', e); }
+  SV.busy=''; svUI(); return SV.states; }
+async function svCounties(st, force){
+  const c=SV.co[st] || lsJ('aegis.svCo.'+st, null); if (!force && c && Date.now()-c.t<7*86400e3){ SV.co[st]=c; return c; }
+  if (SV.busy) return c || null; SV.busy=st; SV.st=`COUNTING ${RC_STN[st].toUpperCase()} COUNTY BY COUNTY…`; svUI();
+  try { const j=await getJx(SV_OP+encodeURIComponent(SV_Q_CO(st)), 320), pre=RC_FIPS[st], K=(await svShapes()).filter(k=>svFips(k).startsWith(pre));
+    const norm=s=>String(s||'').toLowerCase().replace(/\s+(county|parish|borough|census area|city and borough|municipality|planning region)$/, '').replace(/[^a-z0-9]/g, '');
+    const rows=[], seen=new Set();
+    for (const r of svParse(j && j.elements)){ const T=r.tags, f=String(T['nist:fips_code'] || T['county:fips'] || '').replace(/\D/g, ''), fips=f.length===5 ? f : f.length===3 ? pre+f : '';
+      if (fips && !fips.startsWith(pre)) continue;   // a county of the next state that touches the border
+      const k=(fips && K.find(k=>svFips(k)===fips)) || K.find(k=>norm(k.name)===norm(T.name)); if (!k || seen.has(k.id)) continue; seen.add(k.id);
+      const km2=svArea(k); rows.push({ name:k.name, st, all:r.all, alpr:r.alpr, gun:r.gun, km2:Math.round(km2), d:svDen(r.all, km2), lat:(k.bb[1]+k.bb[3])/2, lon:(k.bb[0]+k.bb[2])/2 }); }
+    if (!rows.length) throw new Error('no counties came back');
+    const o={ t:Date.now(), rows, missing:Math.max(0, K.length-rows.length) }; SV.co[st]=o; lsS('aegis.svCo.'+st, o); SV.st='';
+  } catch(e){ SV.st='UNAVAILABLE: '+String(e && e.message || e).toUpperCase().slice(0, 80); aeErr('least-watched counties', e); }
+  SV.busy=''; svUI(); return SV.co[st] || null; }
+const svSort = rows=>rows.filter(r=>r.d!=null).sort((a, b)=>a.d-b.d || a.all-b.all);
+function svUI(){
+  const o=$('svOut'), stt=$('svStat'), sel=$('svSt'); if (!o) return;
+  if (stt) stt.textContent = SV.busy ? 'COUNTING…' : SV.st ? SV.st.slice(0, 40) : SV.states ? `AS OF ${new Date(SV.states.t).toLocaleDateString('en-US', { month:'short', day:'numeric' }).toUpperCase()}` : '';
+  if (sel && !sel.options.length){ sel.innerHTML=Object.keys(RC_STN).sort().map(s=>`<option value="${s}">${esc(RC_STN[s].toUpperCase())}</option>`).join(''); const H=LU.home; sel.value=SV.sel || (H && rcStAt(H.lat, H.lon)) || 'NC'; }
+  const tbl=(rows, lab, fly)=>`<table style="width:100%;border-collapse:collapse"><tr style="color:#4f8a68"><td>#</td><td>${lab}</td><td>DEVICES</td><td>PLATE READERS</td><td>GUNSHOT</td><td>PER 1,000 KM²</td></tr>`
+    +rows.map((r, i)=>`<tr ${fly(r)} style="cursor:pointer"><td>${i+1}</td><td>${esc(r.name.toUpperCase())}</td><td>${r.all}</td><td>${r.alpr}</td><td>${r.gun}</td><td>${svNum(r.d)}</td></tr>`).join('')+'</table>';
+  let h=SV.st ? `<div style="color:${/UNAVAILABLE/.test(SV.st) ? '#ff9aa6' : '#ffd27a'}">${esc(SV.st)}</div>` : '';
+  const selSt=SV.sel || (sel && sel.value) || '', cs=selSt && SV.co[selSt];
+  if (cs){ const R=svSort(cs.rows); h+=`<div style="margin:6px 0 2px;color:#9dffc4">${esc(RC_STN[selSt].toUpperCase())}: FEWEST MAPPED DEVICES FIRST${cs.missing ? ` · ${cs.missing} COUNTIES NOT MATCHED` : ''}</div>`+tbl(R, 'COUNTY', r=>`data-svfly="${r.lat},${r.lon},0.05"`); }
+  if (SV.states){ const R=svSort(SV.states.rows); h+=`<div style="margin:8px 0 2px;color:#9dffc4">STATES: FEWEST MAPPED DEVICES FIRST · CLICK ONE FOR ITS COUNTIES</div>`+tbl(R, 'STATE', r=>`data-svst="${r.st}"`); }
+  else if (!SV.busy && !SV.st) h+='<div style="color:#4f8a68">PRESS RANK THE STATES. THE ANSWER IS KEPT FOR 7 DAYS.</div>';
+  if (o._h!==h){ o._h=h; o.innerHTML=h; }
+}
+async function svPickState(st){ SV.sel=st; lsS('aegis.svSel', st); const s=$('svSt'); if (s) s.value=st; svUI(); await svCounties(st); svLayerOn(); svUI(); }
+function svLayerOn(){ if (state.intel.surv) return; const el=document.querySelector('.tog[data-i="surv"]'); if (el) el.click(); if (!state.intel.surv) state.intel.surv=1; }
+$('svRank') && ($('svRank').onclick=async()=>{ await svStates(true); svLayerOn(); });
+$('svCo') && ($('svCo').onclick=()=>svPickState($('svSt').value));
+$('svOut') && $('svOut').addEventListener('click', e=>{ const a=e.target.closest('[data-svst]'), f=e.target.closest('[data-svfly]');
+  if (a) svPickState(a.dataset.svst);
+  if (f){ const [la, lo, al]=f.dataset.svfly.split(',').map(Number); flyTo(la, lo, al); } });
+setInterval(()=>{ if ($('left') && $('left').dataset.tab==='intel') svUI(); }, 3000);
+// ---- the map: states when zoomed out, counties of the states you ranked when zoomed in; green = fewest per area ----
+function svCol(rows, r){ const R=svSort(rows), i=R.indexOf(r); if (i<0) return '#7d8f86'; const q=i/Math.max(1, R.length-1); return q<1/3 ? '#7dffb0' : q<2/3 ? '#ffd84a' : '#ff6b6b'; }
+function drawSurv(M){
+  if (!state.intel.surv || !SV) return; const alt=camera.position.length()-1;
+  const draw=(r, rows, lvl)=>{ if (r.lat==null) return; const q=scr(r.lat, r.lon, 1.001); if (!q) return; const col=svCol(rows, r);
+    octx.strokeStyle=col; octx.lineWidth=2; octx.beginPath(); octx.arc(q[0], q[1], lvl==='state' ? 9 : 6, 0, 7); octx.stroke(); octx.fillStyle=col;
+    octx.fillText(`${lvl==='state' ? r.st : cut(r.name.toUpperCase(), 16)} ${svNum(r.d)}`, q[0]+11, q[1]+4);
+    M.push({ type:'surv', item:Object.assign({ lvl, rows }, r), col, icon:'🕶', title:`${lvl==='state' ? r.name.toUpperCase() : r.name.toUpperCase()+' COUNTY, '+r.st} · LEAST-WATCHED MAP`, sub:`${r.all} MAPPED DEVICES · ${svNum(r.d)} PER 1,000 KM²`, x:q[0], y:q[1] }); };
+  if (alt>0.25 || !Object.keys(SV.co).length){ if (SV.states) for (const r of SV.states.rows) draw(r, SV.states.rows, 'state'); }
+  else for (const st of Object.keys(SV.co)) for (const r of SV.co[st].rows) draw(r, SV.co[st].rows, 'county');
+}
+function cardSurv(m, row, L2){
+  if (m.type!=='surv') return; const r=m.item, R=svSort(r.rows), i=R.findIndex(x=>x.name===r.name);
+  row('PLACE', esc(r.lvl==='state' ? r.name.toUpperCase() : `${r.name.toUpperCase()} COUNTY, ${RC_STN[r.st].toUpperCase()}`));
+  row('MAPPED DEVICES', `${r.all} · ${r.alpr} LICENCE-PLATE READER${r.alpr===1 ? '' : 'S'} · ${r.gun} GUNSHOT DETECTOR${r.gun===1 ? '' : 'S'}`);
+  row('PER 1,000 KM²', `${svNum(r.d)} · AREA ${Number(r.km2).toLocaleString('en-US')} KM²`);
+  if (i>=0) row('RANK', `${i+1} OF ${R.length} ${r.lvl==='state' ? 'STATES' : 'COUNTIES'}, FEWEST FIRST`);
+  row('WHAT IT MEANS', 'WHAT PEOPLE HAVE MAPPED IN OPENSTREETMAP: CCTV CAMERAS, LICENCE-PLATE READERS AND GUNSHOT DETECTORS. A LOW NUMBER CAN MEAN NOBODY HAS MAPPED THERE YET. PHONES, CELL TOWERS AND PRIVATE INDOOR OR DOORBELL CAMERAS ARE NOT COUNTED.', 1);
+  if (r.lvl==='state') L2.push(`<div class="warp" style="margin-top:4px"><button data-svco="${esc(r.st)}">▶ RANK ITS COUNTIES</button></div>`);
+  row('SOURCE', 'OPENSTREETMAP CONTRIBUTORS (MAN_MADE=SURVEILLANCE), VIA OVERPASS', 1);
+}
+document.addEventListener('click', e=>{ const b=e.target.closest && e.target.closest('[data-svco]'); if (!b) return; b.disabled=true; b.textContent='COUNTING…'; svPickState(b.dataset.svco).then(()=>{ b.disabled=false; b.textContent='▶ RANK ITS COUNTIES'; }); });
+// ---- Nova and Claude ----
+async function svAnswer(stIn){
+  const st=stIn ? (usSt(stIn) || [])[0] || (RC_STN[String(stIn).toUpperCase()] ? String(stIn).toUpperCase() : null) : null;
+  if (stIn && !st) return { error:`I don't know the state "${stIn}".` };
+  if (st){ SV.sel=st; lsS('aegis.svSel', st); const se=$('svSt'); if (se) se.value=st; const c=await svCounties(st); if (!c) return { error:'I could not get the county counts: '+(SV.st || 'no answer').toLowerCase()+'.' }; svLayerOn(); const R=svSort(c.rows);
+    return { state:RC_STN[st], fewest:R.slice(0, 5).map(r=>({ county:r.name, devices:r.all, per_1000_km2:+svNum(r.d).replace(/,/g, '') })), most:R.slice(-3).reverse().map(r=>({ county:r.name, devices:r.all })), counties:R.length, note:'Mapped devices only (OpenStreetMap): a low number can mean unmapped.' }; }
+  const s=await svStates(); if (!s) return { error:'I could not get the state counts: '+(SV.st || 'no answer').toLowerCase()+'.' }; svLayerOn(); const R=svSort(s.rows);
+  return { fewest:R.slice(0, 5).map(r=>({ state:r.name, devices:r.all, per_1000_km2:+svNum(r.d).replace(/,/g, '') })), most:R.slice(-3).reverse().map(r=>({ state:r.name, devices:r.all })), states:R.length, note:'Mapped devices only (OpenStreetMap): a low number can mean unmapped.' };
+}
+function svSay(r){ if (r.error) return r.error;
+  const L=(r.fewest||[]).map(x=>x.county ? `${x.county} County` : x.state), M=(r.most||[]).map(x=>x.county ? `${x.county} County` : x.state);
+  return `${r.state ? `In ${r.state}, the` : 'The'} ${r.state ? 'counties' : 'states'} with the fewest mapped surveillance devices for their size are ${L.slice(0, -1).join(', ')}${L.length>1 ? ' and ' : ''}${L.slice(-1)}. The most: ${M.join(', ')}. That counts the cameras, plate readers and gunshot detectors people have mapped, so a quiet area may just be unmapped. It's on the map in green.`; }
+function guLocal14(q){
+  const t=String(q||'').toLowerCase();
+  if (!/\b(surveill\w*|watched|cctv|plate readers?|alpr|flock cameras?|security cameras?)\b/.test(t) || !/\b(least|fewest|lowest|less|minimum|no|without|most)\b/.test(t)) return null;
+  if (/\b(watched (ship|vessel|aircraft|flight|track|zone)s?|my watch)/.test(t)) return null;
+  const st=rcStateIn(t);
+  return async()=>{ GUIDO.busy=true; guSet('thinking'); guSay(st ? 'Counting county by county.' : 'Counting across the states. This takes a minute the first time.'); const r=await svAnswer(st || ''); GUIDO.busy=false; await guSay(svSay(r)); };
+}
+GU_TOOLS2.push({ name:'least_surveillance', description:'Ranks US states, or the counties of one state, by how many surveillance devices are mapped per 1,000 km² in OpenStreetMap (CCTV cameras, licence-plate readers, gunshot detectors), fewest first, and shows them on the map. A low number can mean nobody has mapped there yet. Places only, never people.',
+  inputSchema:{ type:'object', properties:{ state:{ type:'string', description:'A US state name or code for its counties; leave out to rank the states' } } }, execute:async i=>svAnswer(i && i.state || '') });
 
 // ---------- one Nova across AEGIS and The People of Aegis: a small shared folder on the Mac (~/.aegis-work/nova) ----------
 // AEGIS writes who you are to Nova (nickname, persona, what she has learned); The People of Aegis writes its case list,
@@ -14782,7 +15060,10 @@ $('guBack') && ($('guBack').onclick=()=>{ GUIDO.on=!GUIDO.on; GUIDO.min=false; l
    group to the top of CHANGELOG the next time something ships. */
 const CHANGELOG = [
   { date:'2026-12-18', items:[
-    'Easier to read and use: one clear typeface in five sizes everywhere (nothing smaller than 13 px), each section in its own card, and a short line under every switch saying what it does.',
+    'LEAST-WATCHED PLACES (Intel tab): ranks the states, then the counties of any state, by how many surveillance devices are mapped per 1,000 km² (CCTV cameras, licence-plate readers and gunshot detectors in OpenStreetMap), fewest first, with a LEAST-WATCHED MAP layer (green = fewest). Ask Nova: "where is the least surveillance?" A low number can mean nobody has mapped there yet.',
+    'ROAD CAMERAS NATIONWIDE: besides NC, AEGIS now reads the public camera feeds of California (Caltrans, no key) and, each with its own free key, Washington, Ohio, Arizona, Georgia, Florida, Louisiana, Nevada, Utah, Idaho, Alaska, Connecticut, Wisconsin, New York and New England 511 (Maine, New Hampshire, Vermont). A state loads by itself when you zoom in over it or ask Nova about it. Vehicle counts, the county table and Nova work the same everywhere ("how many trucks on I-5 in California?", "find a bus in Fulton County, Georgia").',
+    'ROAD CAMERAS BY STATE (Local tab): all 50 states and DC at a glance, green loaded, blue ready, amber needs a free key, grey no feed AEGIS can read yet. Click one for its source, key box, sign-up link and what the last load returned.',
+    'Easier to read and use: one clear typeface in five sizes in the control panel, Nova, the map key and the top bar (nothing there smaller than 13 px), each section in its own card, and a short line under every switch saying what it does.',
     'Each tab now opens with a line saying what it is for, and an ESSENTIALS / EVERYTHING switch. ESSENTIALS folds the less-used tools away and lists them, with a SHOW THEM button. Anything you open from a menu still shows.',
     'The keyboard hint moved off the map into a KEYS button (bottom right). The status lines at the bottom no longer sit on top of the TOUR / ORBIT buttons, and WHAT\'S NEW shows one card per day.',
     'SANCTIONED SHIPS (Settings › Sea map layers): ships on sanctions and port-detention lists (OpenSanctions maritime list) are ringed in red on the globe, alert when they come into view, and their card says which lists name them.',

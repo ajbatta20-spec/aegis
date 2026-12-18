@@ -111,5 +111,13 @@
  "33": {
   "test": "t33.js",
   "page": "ui.html"
+ },
+ "34": {
+  "test": "t34.js",
+  "page": "rc5.html"
+ },
+ "35": {
+  "test": "t35.js",
+  "page": "sv.html"
  }
 }

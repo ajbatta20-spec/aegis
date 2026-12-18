@@ -3,7 +3,7 @@
 Every change to `index.html` must pass this before it goes live.
 
 ```bash
-./run_all.sh          # every suite (about 20 minutes)
+./run_all.sh          # every suite (about 30 minutes)
 ./run_all.sh 29 30    # just those suites
 ```
 
@@ -28,4 +28,10 @@ Rules for test data: synthetic only. Never a real home address, phone number, em
 Notable suites: `run29` breaks map layers on purpose and checks the rest keep drawing; `run30` covers the Mac
 lock, safe mode, the start-up error screen and the link guard; `run31` covers the NC DOT road cameras: three feed
 formats, county lookup, the real YOLOX detector on `fixtures/dog.jpg` (from the YOLOX repository, Apache-2.0), blank and
-missing pictures, the county dashboard, live counting and Nova's camera questions; `runperf` times 2,000 aircraft.
+missing pictures, the county dashboard, live counting and Nova's camera questions;
+`run32` covers the shared Nova with The People of Aegis; `run33` the readable control panel (no text under 13 px, every
+switch described, ESSENTIALS / EVERYTHING, KEYS, WHAT'S NEW cards, no overlap at the bottom); `run34` the road cameras in
+other states (Caltrans, WSDOT, OHGO and the 511 platform's v2 and v1 formats, a refused key, counties per state, the
+STATES card, loading by view, Nova and the Claude tool); `run35` LEAST-WATCHED PLACES (states and counties from mocked
+Overpass answers, areas from the county outlines, a border county left out, Nova, the map and the card);
+`runperf` times 2,000 aircraft. The whole gate takes about 30 minutes.

@@ -1,0 +1,14 @@
+window.__G = {};
+__G.setup = () => { setHome(35.78, -78.64, 'Raleigh, North Carolina'); TRV.on=null; AI.s=null; aiS=async()=>null; return 'ok'; };
+__G.states = async (f) => { const s=await svStates(f); return s ? svSort(s.rows).map(r=>[r.st, r.all, r.km2, +r.d.toFixed(3)]) : null; };
+__G.co = async (st, f) => { const c=await svCounties(st, f); return c ? { rows:svSort(c.rows).map(r=>[r.name, r.all, r.km2, +r.d.toFixed(2)]), missing:c.missing } : null; };
+__G.st = () => SV.st;
+__G.ask = async (q) => { GUIDO.said=''; await guAsk(q); for (let k=0; k<300 && (GUIDO.state!=='idle' || GUIDO.busy); k++) await new Promise(r=>setTimeout(r, 100)); return GUIDO.said; };
+__G.tool = async (i) => GU_TOOLS2.find(t=>t.name==='least_surveillance').execute(i);
+__G.layer = () => state.intel.surv;
+__G.fly = (la, lo, a) => { flyTo(la, lo, a); return 1; };
+__G.marks = () => intel.markers.filter(m=>m.type==='surv').map(m=>m.item.lvl+':'+(m.item.st)+':'+m.item.name);
+__G.card = async () => { const m=intel.markers.find(m=>m.type==='surv' && m.item.st==='WY' && m.item.lvl==='state'); if (!m) return 'no marker'; openIntel(m); await new Promise(r=>setTimeout(r, 300)); return document.getElementById('icB').innerText.replace(/\s+/g, ' '); };
+__G.ui = () => { menuGo('intel'); svUI(); return document.getElementById('svOut').innerText.replace(/\s+/g, ' '); };
+__G.trig = (q) => !!guLocal14(q);
+__G.sel = () => document.getElementById('svSt').value;
