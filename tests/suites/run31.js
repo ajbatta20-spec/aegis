@@ -1,5 +1,5 @@
 const { chromium } = require('playwright');
-(async()=>{ const b=await chromium.launch(); const ctx=await b.newContext({ viewport:{ width:1400, height:900 }, timezoneId:'America/New_York' }); const p=await ctx.newPage(); const errs=[]; let camHits=0, imgHits={};
+(async()=>{ const b=await chromium.launch(); const ctx=await b.newContext({ viewport:{ width:1400, height:900 }, timezoneId:'America/New_York' }); const p=await ctx.newPage(); const errs=[]; let camHits=0, imgHits={}, wasmDirect=0;
   await p.addInitScript(()=>{ window.__forceLive=true; try { localStorage.clear(); } catch(e){} try { window.speechSynthesis.speak=u=>{ setTimeout(()=>{ u.onend && u.onend(); }, 20); }; } catch(e){} });
   const F=process.env.T_FIX, IMG='https://eapps.ncdot.gov/services/traffic-prod/v1/cameras/images?filename=';
   // synthetic camera list in the 511 platform's v2 shape (no County field: AEGIS works it out from the county outlines)
@@ -10,6 +10,7 @@ const { chromium } = require('playwright');
   await ctx.route(u=>!/^http:\/\/127\.0\.0\.1/.test(u.href), r=>{ const u=r.request().url(), H={ 'access-control-allow-origin':'*' };
     if (/drivenc\.gov\/api\/v2\/get\/cameras/.test(u)){ camHits++; return /key=testkey12345/.test(u) ? r.fulfill({ contentType:'application/json', headers:H, body:JSON.stringify(body) }) : r.fulfill({ status:401, contentType:'application/json', headers:H, body:'{"Message":"Invalid key"}' }); }
     if (u.startsWith(IMG)){ const f=decodeURIComponent(u.slice(IMG.length)).split('&')[0]; imgHits[f]=(imgHits[f]||0)+1; if (/^busy/.test(f)) return r.fulfill({ path:F+'/dog.jpg', contentType:'image/jpeg', headers:H }); if (f==='flat.png') return r.fulfill({ path:F+'/flat.png', contentType:'image/png', headers:H }); return r.fulfill({ status:404, headers:H, body:'' }); }
+    if (/cdn\.jsdelivr\.net\/npm\/onnxruntime-web@1\.20\.1\/dist\/[^?]*\.wasm(\?(?!aegis=1)|$)/.test(u)){ wasmDirect++; return r.abort(); }   // the viewer's CSP blocks fetches to other hosts: only the app's own handed-over bytes may work
     if (/cdn\.jsdelivr\.net\/npm\/onnxruntime-web@1\.20\.1\/dist\//.test(u)){ const n=u.split('/dist/')[1].split('?')[0]; return r.fulfill({ path:process.env.T_ORT+'/'+n, contentType:/\.wasm$/.test(n) ? 'application/wasm' : 'application/javascript', headers:H }); }
     if (/github\.com\/Megvii-BaseDetection\/YOLOX\/releases\/download\/0\.1\.1rc0\/yolox_tiny\.onnx/.test(u)) return r.fulfill({ path:process.env.T_MODEL, contentType:'application/octet-stream', headers:H });
     if (/MapServer\/tile/.test(u)) return r.fulfill({ path:F+'/tiles/img.png', contentType:'image/png', headers:H });
@@ -51,6 +52,7 @@ const { chromium } = require('playwright');
   const lv=await E(()=>__G.live()); ok('live counting works through cameras in the background', lv.length>=1 && lv.every(k=>/^nc:20/.test(k)), lv);
   const sc=await E(()=>__G.self()); ok('self-check reports the cameras and the detector', sc[0] && /CAMERAS ONLINE/.test(sc[0].status) && sc[0].detector==='READY' && /Road cameras/.test(sc[1]), sc);
   const nk=await E(()=>__G.nokey()); ok('without a key: a clear message, no crash', /NEEDS YOUR FREE DRIVENC KEY/.test(nk[0]) && /DriveNC key/.test(nk[1]), nk);
+  ok('the engine never fetched its WebAssembly by itself (blocked in the viewer)', wasmDirect===0, wasmDirect);
   const er=await E(()=>__G.err()); ok('no recorded errors', Object.keys(er).length===0, er);
   ok('no uncaught page errors', errs.length===0, errs);
   console.log(`RESULT ${pass} PASS, ${fail} FAIL`); await b.close(); })();

@@ -103,5 +103,9 @@
  "31": {
   "test": "t31.js",
   "page": "rc.html"
+ },
+ "32": {
+  "test": "t32.js",
+  "page": "poa.html"
  }
 }

@@ -648,6 +648,9 @@ body.trk #keyBox{right:374px} @media (max-width:1180px){body.trk #keyBox{display
   <div class="sec" data-tab="local"><div class="sec-t">NC ROAD INCIDENTS <span id="rdStat"></span></div>
     <div class="luh"><input id="rdKey" type="password" autocomplete="off" placeholder="DRIVENC DEVELOPER KEY ↵" spellcheck="false" style="flex:1;min-width:0"><button id="rdSave">SAVE</button></div>
     <div id="rdList" class="drO" style="margin-top:4px;max-height:260px;overflow:auto"></div></div>
+  <div class="sec" data-tab="local"><div class="sec-t">🔎 THE PEOPLE OF AEGIS <span id="poaStat"></span></div>
+    <div class="warp"><a href="https://claude.ai/artifact/R4oWR6iLWREm7mmGq6FCR6" target="_blank" rel="noopener noreferrer">OPEN THE PEOPLE OF AEGIS ↗</a></div>
+    <div class="catN">YOUR PRIVATE RESEARCH APP, LOCKED BEHIND ITS OWN PASSPHRASE. NOVA HERE SEES ONLY CASE TITLES, HOW SURE SHE IS, WHAT CAN BE SEARCHED IN EACH STATE AND WHAT SHE HAS LEARNED. ASK HER "HOW ARE MY CASES?" OR "WHAT CAN WE SEARCH IN OHIO?".</div></div>
   <div class="sec" data-tab="local"><div class="sec-t">📷 ROAD CAMERAS · VEHICLE COUNTS <span id="rcStat"></span></div>
     <div class="warp"><select id="rcScope" title="Which cameras to count"><option value="near">NEAR ME (25 MI)</option><option value="state">WHOLE STATE</option></select><button id="rcNow" title="Count every camera in the chosen area once (up to 60)">▶ COUNT NOW</button><button id="rcLive" title="Keep counting in the background: one camera every 4 seconds, each at most every 10 minutes">◉ LIVE COUNTING</button></div>
     <div id="rcProg" class="catN" style="margin-top:3px"></div>
@@ -12205,7 +12208,7 @@ async function guAsk(q){ try { return await guAsk0(q); } catch(e){ aeErr('guide'
 async function guAsk0(q){
   q=String(q||'').trim(); if (!q) return; GUIDO.heard=q; q=guStripName(q); guStopDict(); guUI(); gmNote(gmTopic(q));
   GUIDO.lastAct=Date.now();
-  const loc2=(typeof guLocal12==='function' && guLocal12(q)) || (typeof guLocal11==='function' && guLocal11(q)) || (typeof guLocal10==='function' && guLocal10(q)) || (typeof guLocal9==='function' && guLocal9(q)) || (typeof guLocal8==='function' && guLocal8(q)) || (typeof guLocal7==='function' && guLocal7(q)) || (typeof guLocal6==='function' && guLocal6(q)) || (typeof guLocal5==='function' && guLocal5(q)) || (typeof guLocal4==='function' && guLocal4(q)) || (typeof guLocal2==='function' && guLocal2(q)) || (typeof guLocal3==='function' && guLocal3(q)); if (loc2) return loc2();
+  const loc2=(typeof guLocal13==='function' && guLocal13(q)) || (typeof guLocal12==='function' && guLocal12(q)) || (typeof guLocal11==='function' && guLocal11(q)) || (typeof guLocal10==='function' && guLocal10(q)) || (typeof guLocal9==='function' && guLocal9(q)) || (typeof guLocal8==='function' && guLocal8(q)) || (typeof guLocal7==='function' && guLocal7(q)) || (typeof guLocal6==='function' && guLocal6(q)) || (typeof guLocal5==='function' && guLocal5(q)) || (typeof guLocal4==='function' && guLocal4(q)) || (typeof guLocal2==='function' && guLocal2(q)) || (typeof guLocal3==='function' && guLocal3(q)); if (loc2) return loc2();
   // what-ifs and "when will…" questions go to Claude when it is there, even if they mention storms or planes
   if (/\b(what if|if (it|the|that|a|this)|when (will|does|would|is|could)|how long until|how soon|compare|why)\b/i.test(q) && await aiS()) return guClaude(q);
   const loc=guLocal(q); if (loc) return loc();
@@ -14323,12 +14326,25 @@ async function rcdModelBytes(){
   const r=await fetch(RCD_URL, { signal:AbortSignal.timeout(300000) }); if (!r.ok) throw new Error('the detector model did not download');
   const b=new Uint8Array(await r.arrayBuffer()); if (await rcdSha(b)!==RCD_SHA) throw new Error(bad); return b;
 }
+// the engine's WebAssembly part: pages in the Claude viewer cannot fetch from other sites, so the desktop app downloads it
+// (once, checked like the model) and hands the bytes over; ONNX Runtime then never fetches it itself
+const RCD_WASM = 'ort-wasm-simd-threaded.wasm', RCD_WASM_SHA = '207d02be4591c156b0a98f024f3d58005b5b04c92274d759fb390338c63559ea';
+async function rcdWasmBytes(){
+  if (DESK && DESKAPI && DESKAPI.fs){
+    let dir=''; try { dir=await lxPath('~/.aegis-work/models'); } catch(e){} if (!dir || dir.startsWith('~')) dir=desk.tmp; try { await DESKAPI.fs.mkdir(dir, { recursive:true }); } catch(e){}
+    const f=dir+'/ort-1.20.1-'+RCD_WASM;
+    try { if (await DESKAPI.fs.exists(f)){ const b=await DESKAPI.fs.readFile(f); if (b && await rcdSha(b)===RCD_WASM_SHA) return b; } } catch(e){}
+    const r=await deskSpawn(['-s', '-L', '--fail', '--max-time', '180', '-A', DESK_UA, '-o', f, RCD_ORT+RCD_WASM]); if (r.code!==0) throw new Error('the detector engine did not download');
+    const b=await DESKAPI.fs.readFile(f); if (!b || await rcdSha(b)!==RCD_WASM_SHA){ DESKAPI.fs.rm(f, { force:true }).catch(()=>{}); throw new Error('the detector engine failed its integrity check, so it was not used'); } return b; }
+  const r=await fetch(RCD_ORT+RCD_WASM+'?aegis=1', { signal:AbortSignal.timeout(180000) }); if (!r.ok) throw new Error('the detector engine did not download');
+  const b=new Uint8Array(await r.arrayBuffer()); if (await rcdSha(b)!==RCD_WASM_SHA) throw new Error('the detector engine failed its integrity check, so it was not used'); return b;
+}
 async function rcdLoad(){
   if (RC.det.sess) return RC.det.sess; if (RC.det.loading) return RC.det.loading;
   RC.det.st='LOADING THE DETECTOR…';
   RC.det.loading=(async()=>{
     if (!window.ort) await new Promise((res, rej)=>{ const s=document.createElement('script'); s.src=RCD_ORT+'ort.wasm.min.js'; s.onload=res; s.onerror=()=>rej(new Error('the detector engine did not download')); document.head.appendChild(s); });
-    ort.env.wasm.numThreads=1; ort.env.wasm.wasmPaths=RCD_ORT;
+    ort.env.wasm.numThreads=1; ort.env.wasm.wasmPaths=RCD_ORT; ort.env.wasm.wasmBinary=await rcdWasmBytes();
     const sess=await ort.InferenceSession.create(await rcdModelBytes(), { executionProviders:['wasm'] });
     RC.det.sess=sess; RC.det.st='READY'; return sess; })().catch(e=>{ RC.det.loading=null; RC.det.st='DETECTOR FAILED: '+String(e && e.message || e).toUpperCase().slice(0, 80); aeErr('vehicle detector', e); throw e; });
   return RC.det.loading;
@@ -14510,7 +14526,46 @@ GU_TOOLS2.push(
   { name:'find_on_road_cameras', description:'Looks for a kind of vehicle or a person on NC DOT traffic cameras (e.g. "a red pickup", "a bus", "a semi", "a pedestrian"), optionally on a road or in a county. Type is found on this Mac; colour is checked by looking at the crops. Never plates or faces.', inputSchema:{ type:'object', properties:{ what:{ type:'string' }, road:{ type:'string' }, county:{ type:'string' } }, required:['what'] },
     execute:async i=>rcFind(['find a', i.what, i.road ? 'on '+i.road : '', i.county ? 'in '+i.county+' county' : '', 'on the cameras'].join(' ')) });
 
-gmUI(); guRouteUI(); guChips(); gwUI(); gflUI(); guNameUI(); dukeUI(); rcScopeUI(); rcUI(); try { speechSynthesis.addEventListener('voiceschanged', ()=>{ if (GUIDO.persona==='nova' && GUIDO.voice==='claude:airy' && lsG('aegis.guVoiceSet', '')!=='1'){ const v=guPickFemale(); if (v!=='claude:airy'){ GUIDO.voice=v; lsS('aegis.guVoice', v); guVoices(); } } }); } catch(e){} if (GFL.f) setTimeout(()=>gflTick(true), 8000);
+// ---------- one Nova across AEGIS and The People of Aegis: a small shared folder on the Mac (~/.aegis-work/nova) ----------
+// AEGIS writes who you are to Nova (nickname, persona, what she has learned); The People of Aegis writes its case list,
+// what can be searched in each state and its lessons (never addresses or phone numbers). Each reads the other's.
+const POA_URL = 'https://claude.ai/artifact/R4oWR6iLWREm7mmGq6FCR6';
+var NOVA_SH = { last:'', people:null, t:0, err:'' };
+const POA_ST = { alabama:'AL', alaska:'AK', arizona:'AZ', arkansas:'AR', california:'CA', colorado:'CO', connecticut:'CT', delaware:'DE', 'district of columbia':'DC', florida:'FL', georgia:'GA', hawaii:'HI', idaho:'ID', illinois:'IL', indiana:'IN', iowa:'IA', kansas:'KS', kentucky:'KY', louisiana:'LA', maine:'ME', maryland:'MD', massachusetts:'MA', michigan:'MI', minnesota:'MN', mississippi:'MS', missouri:'MO', montana:'MT', nebraska:'NE', nevada:'NV', 'new hampshire':'NH', 'new jersey':'NJ', 'new mexico':'NM', 'new york':'NY', 'north carolina':'NC', 'north dakota':'ND', ohio:'OH', oklahoma:'OK', oregon:'OR', pennsylvania:'PA', 'rhode island':'RI', 'south carolina':'SC', 'south dakota':'SD', tennessee:'TN', texas:'TX', utah:'UT', vermont:'VT', virginia:'VA', washington:'WA', 'west virginia':'WV', wisconsin:'WI', wyoming:'WY' };
+const usSt = s=>{ s=String(s||'').trim().toLowerCase().replace(/[?.!]+$/, ''); if (POA_ST[s]) return [POA_ST[s], s.replace(/\b\w/g, c=>c.toUpperCase())]; const ab=s.toUpperCase(); const n=Object.keys(POA_ST).find(k=>POA_ST[k]===ab); return n ? [ab, n.replace(/\b\w/g, c=>c.toUpperCase())] : null; };
+async function novaShare(){
+  if (!DESK || !DESKAPI || !DESKAPI.fs) return;
+  try { const dir=await lxPath('~/.aegis-work/nova'); if (!dir || dir.startsWith('~')) return;
+    const body=JSON.stringify({ app:'AEGIS', you:GUIDO.you || '', persona:GUIDO.persona, name:guN(), mood:GUIDO.mood, facts:(GMEM.facts || []).slice(-30).map(f=>f.text) });
+    if (body!==NOVA_SH.last){ try { await DESKAPI.fs.mkdir(dir, { recursive:true }); } catch(e){} await DESKAPI.fs.writeFile(dir+'/aegis.json', body.replace(/^\{/, `{"updated":${Date.now()},`), 'utf8'); NOVA_SH.last=body; }
+    const f=dir+'/people.json'; if (await DESKAPI.fs.exists(f)){ const b=await DESKAPI.fs.readFile(f); NOVA_SH.people=JSON.parse(typeof b==='string' ? b : new TextDecoder().decode(b)); NOVA_SH.t=Date.now(); }
+    NOVA_SH.err=''; } catch(e){ NOVA_SH.err=String(e && e.message || e).slice(0, 80); aeErr('shared Nova memory', e); }
+  poaUI();
+}
+setInterval(novaShare, 120e3); setTimeout(novaShare, 12000);
+function poaUI(){ const el=$('poaStat'); if (!el) return; const P=NOVA_SH.people;
+  el.textContent = !DESK ? 'NEEDS THE DESKTOP APP' : P ? `${P.cases.filter(c=>c.open).length} OPEN CASE${P.cases.filter(c=>c.open).length===1 ? '' : 'S'} · UPDATED ${agoShort(P.updated)}` : 'NOT OPENED YET'; }
+function poaCasesSay(){ const P=NOVA_SH.people;
+  if (!P) return DESK ? "The People of Aegis hasn't shared anything with me yet. Open it once on this Mac and I'll see your cases." : 'I can only see your cases in the desktop app.';
+  const L=P.cases.filter(c=>c.open).sort((a, b)=>b.updated-a.updated);
+  if (!L.length) return 'You have no open cases in The People of Aegis.';
+  const top=L.slice(0, 3).map(c=>`${c.title}${c.identity ? `, ${c.identity} percent sure` : ', not searched yet'}`).join('; ');
+  return `You have ${L.length} open case${L.length===1 ? '' : 's'}: ${top}.${L.length>3 ? ` And ${L.length-3} more.` : ''} The details stay locked in The People of Aegis.`; }
+function poaCoverSay(st){ const P=NOVA_SH.people, s=usSt(st); if (!s) return null;
+  const c=P && P.coverage && P.coverage[s[0]]; if (!c) return `Open The People of Aegis once and I'll know what can be searched in ${s[1]}.`;
+  return `In ${s[1]}, about ${c.reach} percent of what matters for finding someone can be reached, and ${c.auto} percent is searched automatically. I'm ${c.conf==='high' ? 'fairly sure of' : c.conf==='medium' ? 'reasonably sure of' : 'not yet sure of'} that list. The full breakdown, county by county, is in The People of Aegis.`; }
+function guLocal13(q){
+  const t=String(q||'').toLowerCase().replace(/[?!.]+$/, '').trim(); let m;
+  if (/\b(people of aegis|my cases|open cases|case board|my investigations?|background (search|check)s?)\b/.test(t) && !/\b(open|launch|go to|take me to)\b/.test(t)) return ()=>guSay(poaCasesSay());
+  if (/^(open|launch|go to|take me to|bring up)( the)? (people of aegis|people app|case board|investigations?)$/.test(t)) return ()=>{ intelToast('#ff7a5c', '🔎', 'THE PEOPLE OF AEGIS', 'Open it from the Local tab (THE PEOPLE OF AEGIS ↗), or from your Claude artifacts.'); guSay("It's linked in the Local tab. Your cases stay locked behind your passphrase there."); };
+  if ((m=/^(?:what|which) (?:records|data|information|things) can (?:we|you|i|nova) (?:search|get|find|look up) in ([a-z .]{2,24})$|^what can (?:we|you|i) search in ([a-z .]{2,24})$|^(?:search )?coverage (?:for|in) ([a-z .]{2,24})$/.exec(t))){ const r=poaCoverSay(m[1] || m[2] || m[3]); if (r) return ()=>guSay(r); }
+  return null;
+}
+GU_TOOLS2.push({ name:'people_of_aegis', description:'The owner\'s private research app "The People of Aegis": the open case titles with how sure Nova is of each, what can be searched in each US state (reach and automatic percentages), and what Nova has learned there. Details of cases stay in that app.', inputSchema:{ type:'object', properties:{ state:{ type:'string' } } },
+  execute:i=>{ const P=NOVA_SH.people; if (!P) return { note:'Not shared yet: the owner opens The People of Aegis once on this Mac.' }; const s=i && i.state ? usSt(i.state) : null;
+    return { open_cases:P.cases.filter(c=>c.open).map(c=>({ title:c.title, states:c.states, sure_percent:c.identity, findings:c.findings })), coverage:s ? Object.assign({ state:s[1] }, P.coverage[s[0]]) : undefined, lessons:(P.lessons || []).slice(-10), link:POA_URL }; } });
+
+gmUI(); guRouteUI(); guChips(); gwUI(); gflUI(); guNameUI(); dukeUI(); rcScopeUI(); rcUI(); poaUI(); try { speechSynthesis.addEventListener('voiceschanged', ()=>{ if (GUIDO.persona==='nova' && GUIDO.voice==='claude:airy' && lsG('aegis.guVoiceSet', '')!=='1'){ const v=guPickFemale(); if (v!=='claude:airy'){ GUIDO.voice=v; lsS('aegis.guVoice', v); guVoices(); } } }); } catch(e){} if (GFL.f) setTimeout(()=>gflTick(true), 8000);
 $('guCv') && $('guCv').addEventListener('click', ()=>guPoke());
 { const c=$('guChat'), ui=()=>{ if (c){ c.classList.toggle('on', GUIDO.chatty); c.textContent = GUIDO.chatty ? '◉ HEADS-UP: ON' : '○ HEADS-UP: OFF'; } }; ui(); c && (c.onclick=()=>{ GUIDO.chatty=!GUIDO.chatty; lsS('aegis.guChatty', GUIDO.chatty ? '1' : '0'); ui(); }); }
 
@@ -14524,6 +14579,8 @@ $('guBack') && ($('guBack').onclick=()=>{ GUIDO.on=!GUIDO.on; GUIDO.min=false; l
    group to the top of CHANGELOG the next time something ships. */
 const CHANGELOG = [
   { date:'2026-12-18', items:[
+    'The People of Aegis: your new private research app, linked from the Local tab. One Nova across both apps: AEGIS shares your nickname, her persona and what she has learned; she can tell you your open cases and what can be searched in any state ("how are my cases?", "what can we search in Ohio?"). Case details never leave that app.',
+    'Vehicle counts: the detector now hands its engine to ONNX Runtime itself (downloaded once on the Mac and checked), because the Claude viewer blocks the engine fetching it.',
     'ROAD CAMERAS (NC DOT): every DriveNC traffic camera on the map (same free key as NC road incidents). Click one for its picture and ▶ COUNT VEHICLES NOW. A small AI model (YOLOX) counts cars, trucks, buses, motorcycles, bicycles and people on this Mac; nothing is uploaded, and it never reads plates or faces or follows a vehicle.',
     'Vehicle counts by county (Local tab): COUNT NOW for near me, the whole state or one county, or LIVE COUNTING in the background, with totals, the busiest cameras and a week of hourly history.',
     'Ask Nova: "how many trucks on I-40 in Wake County right now?", "find a red pickup on I-85 on the cameras" (type found on this Mac, colour checked by Claude), "show the traffic cameras on US 1".',
