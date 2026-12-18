@@ -16,3 +16,11 @@ __G.trig = (q) => [!!guLocal14(q), !!guLocal15(q), !!guLocal16(q)];
 __G.sstPlace = (q) => sstPlace(q.toLowerCase());
 __G.target = (t) => rcTargetSt(t);
 __G.svRank = () => { const rows=[{ name:'A', d:3, all:3 }, { name:'B', d:1, all:1 }, { name:'C', d:2, all:2 }]; const c=rows.map(r=>svCol(rows, r)); const t=performance.now(); for (let i=0; i<20000; i++) svCol(rows, rows[i%3]); return { c, ms:performance.now()-t }; };
+__G.zt = (la, lo, a) => { flyTo(la, lo, a); return +((zoomTarget-1)*RE/1.609344).toFixed(2); };   // miles above the ground the flight is headed for
+__G.place = (bb) => { goPlace({ lat:35.78, lon:-78.64, name:'Raleigh, North Carolina', kind:'CITY', bbox:bb }); return +((zoomTarget-1)*RE/1.609344).toFixed(2); };
+__G.home = () => { setHome(35.78, -78.64, 'Raleigh, North Carolina'); TRV.on=null; goHome(); return +((zoomTarget-1)*RE/1.609344).toFixed(2); };
+__G.miles = () => +((camera.position.length()-1)*RE/1.609344).toFixed(2);
+__G.btn = () => { const b=document.getElementById('poaBtn'), s=document.getElementById('setBtn'), r=b.getBoundingClientRect(), q=s.getBoundingClientRect(), t=document.getElementById('topbar').getBoundingClientRect();
+  return { href:b.getAttribute('href'), target:b.target, txt:b.textContent, inBar:r.top>=t.top && r.bottom<=t.bottom && r.right<=innerWidth, overlap:r.left<q.right && q.left<r.right && r.top<q.bottom && q.top<r.bottom, w:r.width }; };
+__G.openSpy = async (q) => { const o=window.open; let got=null; window.open=(u)=>{ got=u; return {}; }; try { const s=await __G.ask(q); return { got, s }; } finally { window.open=o; } };
+__G.focused = () => [document.activeElement && document.activeElement.id, document.getElementById('left').dataset.tab];

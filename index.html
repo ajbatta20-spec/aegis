@@ -432,6 +432,7 @@ body.ops #left,body.ops #tele,body.ops #legend,body.ops #shipLegend,body.ops #in
 #left .ntA{display:inline-block;font:var(--fsC) var(--mono);padding:7px 12px;border-radius:5px;border:1px solid rgba(63,208,255,.6);color:#bfefff;background:rgba(63,208,255,.1);text-decoration:none;letter-spacing:.05em}
 #left .ntA:hover{background:rgba(63,208,255,.22);color:#fff}
 #setBtn{background:#ff2d2d;color:#38ff8b;border-color:#ff2d2d;font-weight:700;white-space:nowrap}
+#poaBtn{flex:none;display:inline-flex;align-items:center;padding:6px 10px;border:1px solid #ff7a5c;border-radius:6px;background:rgba(255,122,92,.14);color:#ffd2c4;font:600 var(--uC,15px)/1 var(--ui,sans-serif);letter-spacing:.03em;text-decoration:none;white-space:nowrap} #poaBtn:hover{background:rgba(255,122,92,.3);color:#fff} @media (max-width:1700px){ #poaBtn .pbF{display:none} } @media (max-width:1600px){ #topbar .brand small{max-width:9vw!important} #topbar .brand{letter-spacing:.07em!important} }
 #setBtn:hover{background:#ff5555;border-color:#ff5555;color:#38ff8b}
 #topbar>button,#topbar .clock,#topbar .stats{flex:none;white-space:nowrap}
 #topbar #iwBar{flex:0 1 auto;min-width:140px}
@@ -652,7 +653,7 @@ body:has(#left:not(.lpClosed):not(.lpMin)) #guChips{display:none!important}
 <div id="hovertag"></div>
 
 <header id="topbar">
-  <div class="brand"><span class="dot"></span>AEGIS <b>//</b> <span class="bsub">GLOBAL INTELLIGENCE GRID</span><small id="feedSrc">CONNECTING…</small></div><button id="liveBtn" hidden></button><button id="setBtn" type="button" title="Every on/off switch, in one place. Click again to close">⚙ SETTINGS</button>
+  <div class="brand"><span class="dot"></span>AEGIS <b>//</b> <span class="bsub">GLOBAL INTELLIGENCE GRID</span><small id="feedSrc">CONNECTING…</small></div><button id="liveBtn" hidden></button><a id="poaBtn" href="https://claude.ai/artifact/R4oWR6iLWREm7mmGq6FCR6" target="_blank" rel="noopener noreferrer" title="Open The People of Aegis, your private people-search app (its own passphrase)">🔎 PEOPLE<span class="pbF"> OF AEGIS</span></a><button id="setBtn" type="button" title="Every on/off switch, in one place. Click again to close">⚙ SETTINGS</button>
   <div class="stats"><span hidden><b id="cSat">0</b><b id="cAir">0</b><b id="cSea">0</b></span>ALERTS <b id="cAlerts">0</b> KP <b id="cKp">–</b></div>
   <div id="iwBar" title="Indicators and warnings. Click for the full analysis"></div>
   <div class="clock"><span id="utc">--:--:--Z</span><small id="warpLabel">REAL TIME</small></div>
@@ -3597,7 +3598,8 @@ function renderEO(now){
 
 /* ---- fly-to and 3D tilt ---- */
 let fly=null; const _fv=new THREE.Vector3();
-function flyTo(lat, lon, alt=0.45){ if (state.selected) deselect(); fly={ lat, lon }; zoomTarget=1+alt; controls.autoRotate=false; }
+const FLY_POINT = 10*1.609344/RE, FLY_AREA = 0.0105;   // going to a point (home, a saved spot, a camera, an incident: callers ask 0.01 or less) lands 10 miles above it; overviews (a storm, a county, a state) keep their framing
+function flyTo(lat, lon, alt=0.45){ if (state.selected) deselect(); if (alt < FLY_AREA) alt = FLY_POINT; fly={ lat, lon }; zoomTarget=1+alt; controls.autoRotate=false; }
 function flyToMoon(){ if (state.selected) deselect(); fly={ moon:true }; zoomTarget=moon.position.length()+1.3; controls.autoRotate=false; }   // camera parks just BEYOND the Moon (same direction, farther out) so looking back toward Earth's center puts the Moon in front of the camera, not behind it
 function flyStep(dt){
   if (!fly) return;
@@ -4013,7 +4015,7 @@ function spanAlt(bb){   // bbox [s, n, w, e] -> a camera height that frames it
 let pin=null, sRes=[];
 function goPlace(r){
   pin={ lat:r.lat, lon:r.lon, name:r.name, kind:r.kind||'PLACE' };
-  flyTo(r.lat, r.lon, r.alt ?? spanAlt(r.bbox));
+  const a0=r.alt ?? spanAlt(r.bbox); flyTo(r.lat, r.lon, a0<0.06 ? FLY_POINT : a0);   // an address, a town or a city: 10 miles up; a state or a country keeps its framing
   openIntel(pinMarker());
 }
 const pinMarker = () => ({ type:'pin', item:pin, col:'#3fd0ff', icon:'⌖', title:pin.name.split(',')[0], sub:pin.name });
@@ -7430,7 +7432,7 @@ function rdUI(){
 function rdSave(){ const v=$('rdKey').value.trim(); if (v && !/^[A-Za-z0-9_-]{8,100}$/.test(v)){ $('rdStat').textContent='THAT DOES NOT LOOK LIKE A KEY'; return; }
   RD.key=v; $('rdKey').value=''; try { if (v) localStorage.setItem('aegis.driveNcKey', v); else localStorage.removeItem('aegis.driveNcKey'); } catch(e){} RD.list=[]; RD.st=v?'…':'NO KEY'; RD.html=''; rdUI(); pollRoad(true); }
 $('rdSave').onclick=rdSave; $('rdKey').addEventListener('keydown', e=>{ if (e.key==='Enter') rdSave(); });
-$('rdList').addEventListener('click', e=>{ const d=e.target.closest('[data-rd]'); if (!d) return; const r=RD.list.find(x=>x.id===d.dataset.rd); if (r){ flyTo(r.lat, r.lon, 0.02); openIntel(rdMarker(r)); } });
+$('rdList').addEventListener('click', e=>{ const d=e.target.closest('[data-rd]'); if (!d) return; const r=RD.list.find(x=>x.id===d.dataset.rd); if (r){ flyTo(r.lat, r.lon, 0.01); openIntel(rdMarker(r)); } });
 function drawRoad(M){
   if (!state.intel.road || !RD.list.length) return; const alt=camera.position.length()-1;
   for (const r of RD.list){ if (rdPlanned(r) && alt>0.08) continue; if (alt>1.2) continue; const q=scr(r.lat, r.lon, 1.0009); if (!q) continue;
@@ -15160,7 +15162,8 @@ setInterval(novaShare, 120e3); setTimeout(novaShare, 12000);
 function poaUI(){ const el=$('poaStat'); if (!el) return; const P=NOVA_SH.people;
   el.textContent = !DESK ? 'NEEDS THE DESKTOP APP' : P ? `${P.cases.filter(c=>c.open).length} OPEN CASE${P.cases.filter(c=>c.open).length===1 ? '' : 'S'} · UPDATED ${agoShort(P.updated)}` : 'NOT OPENED YET'; }
 function poaCasesSay(){ const P=NOVA_SH.people;
-  if (!P) return DESK ? "The People of Aegis hasn't shared anything with me yet. Open it once on this Mac and I'll see your cases." : 'I can only see your cases in the desktop app.';
+  if (!P) return !DESK ? 'I can only see your cases in the desktop app.' : NOVA_SH.err ? `I couldn't read what The People of Aegis shared: ${NOVA_SH.err}.`
+    : "The People of Aegis hasn't shared anything with me yet. Open it on this Mac and unlock it once (the first time, that means setting its passphrase), and I'll see your case titles.";
   const L=P.cases.filter(c=>c.open).sort((a, b)=>b.updated-a.updated);
   if (!L.length) return 'You have no open cases in The People of Aegis.';
   const top=L.slice(0, 3).map(c=>`${c.title}${c.identity ? `, ${c.identity} percent sure` : ', not searched yet'}`).join('; ');
@@ -15192,14 +15195,22 @@ $('poaName') && $('poaName').addEventListener('keydown', e=>{ e.stopPropagation(
 function guLocal16(q){
   const t=String(q||'').toLowerCase().replace(/[?!.]+$/, '').trim(); let m;
   if (!(m=/^(?:please\s+)?(?:look up|search for|search|find|run|check|investigate|start a (?:case|search) (?:on|for))\s+(.+?)\s+(?:in|with|on|using)\s+(?:the\s+)?people(?: of aegis| app)$/.exec(t)
-    || /^(?:send|pass|give)\s+(.+?)\s+to\s+(?:the\s+)?people(?: of aegis| app)$/.exec(t) || /^people search(?: for)?\s+(.+)$/.exec(t))) return null;
+    || /^(?:send|pass|give)\s+(.+?)\s+to\s+(?:the\s+)?people(?: of aegis| app)$/.exec(t) || /^people search(?: for)?\s+(.+)$/.exec(t)
+    || /^(?:search|look in|check|use)\s+(?:in\s+)?(?:the\s+)?people(?: of aegis| app)\s+for\s+(.+)$/.exec(t))){
+    // "search people of aegis" with no name: ask who, and show the box on its card
+    if (/^(?:please\s+)?(?:search|search in|search with|look up|run|use|start|do)\s+(?:a\s+)?(?:the\s+)?(?:people of aegis|people app|people search)(?: search)?$/.test(t))
+      return async()=>{ try { menuGo('local', [...document.querySelectorAll('#left .sec[data-tab="local"]')].find(x=>/THE PEOPLE OF AEGIS/.test(secTitle(x)))); setTimeout(()=>{ const i=$('poaName'); if (i) i.focus(); }, 400); } catch(e){}
+        await guSay('Who should I look up? Say "look up Jane Doe in the People of Aegis", or type the name in the box on its card in the Local tab. Only the name is sent.'); };
+    return null; }
   const who=m[1].replace(/^(?:a person (?:named|called)|someone (?:named|called)|the person)\s+/, '');
   return async()=>{ const r=await poaHandoff(who); await guSay(r.error || `I've sent ${r.name} to The People of Aegis. Open it from the Local tab and unlock it: the name is waiting as a new search. Only the name went across.`); };
 }
 function guLocal13(q){
   const t=String(q||'').toLowerCase().replace(/[?!.]+$/, '').trim(); let m;
-  if (/\b(people of aegis|my cases|open cases|case board|my investigations?|background (search|check)s?)\b/.test(t) && !/\b(open|launch|go to|take me to)\b/.test(t)) return ()=>guSay(poaCasesSay());
-  if (/^(open|launch|go to|take me to|bring up)( the)? (people of aegis|people app|case board|investigations?)$/.test(t)) return ()=>{ intelToast('#ff7a5c', '🔎', 'THE PEOPLE OF AEGIS', 'Open it from the Local tab (THE PEOPLE OF AEGIS ↗), or from your Claude artifacts.'); guSay("It's linked in the Local tab. Your cases stay locked behind your passphrase there."); };
+  if (/\b(people of aegis|my cases|open cases|case board|my investigations?|background (search|check)s?)\b/.test(t) && !/\b(open|launch|go to|take me to)\b/.test(t)) return async()=>{ try { await novaShare(); } catch(e){} await guSay(poaCasesSay()); };   // read the shared file now, not up to 2 minutes later
+  if (/^(open|launch|go to|take me to|bring up|show)( me)?( the)? (people of aegis|people app|case board|investigations?)$/.test(t)) return ()=>{ let w=null; try { w=window.open(POA_URL, '_blank', 'noopener'); } catch(e){}
+    if (!w) intelToast('#ff7a5c', '🔎', 'THE PEOPLE OF AEGIS', 'Press 🔎 PEOPLE OF AEGIS at the top of the screen to open it.');
+    guSay(w ? 'Opening The People of Aegis. Your cases stay locked behind its passphrase.' : 'Press the People of Aegis button at the top of the screen. Your cases stay locked behind its passphrase there.'); };
   if ((m=/^(?:what|which) (?:records|data|information|things) can (?:we|you|i|nova) (?:search|get|find|look up) in ([a-z .]{2,24})$|^what can (?:we|you|i) search in ([a-z .]{2,24})$|^(?:search )?coverage (?:for|in) ([a-z .]{2,24})$/.exec(t))){ const r=poaCoverSay(m[1] || m[2] || m[3]); if (r) return ()=>guSay(r); }
   return null;
 }
@@ -15221,6 +15232,8 @@ $('guBack') && ($('guBack').onclick=()=>{ GUIDO.on=!GUIDO.on; GUIDO.min=false; l
    group to the top of CHANGELOG the next time something ships. */
 const CHANGELOG = [
   { date:'2026-12-18', items:[
+    '🔎 PEOPLE OF AEGIS button in the top bar opens it straight away; "Nova, open the People of Aegis" does too. "Search people of aegis" with no name asks who to look up, and "search people of aegis for Jane Doe" sends the name.',
+    'Going to a place now lands 10 miles above it: a search result, home (⌂), a camera, an incident, a saved spot. Wider views keep their framing: a state, a country, a storm, the USA, Ukraine and Iran buttons.',
     'SEARCH HAND-OFF to The People of Aegis: type a person\'s name in the new box on THE PEOPLE OF AEGIS card (Local tab), or tell Nova "look up Jane Doe in the People of Aegis". Not from the globe\'s search box, which asks the map services. Only the name crosses, through the shared folder on your Mac; several names wait in line; it waits there as a new search behind the passphrase and the purpose check. Nothing from a case is ever sent to the cameras or trackers.',
     'SEA TEMPERATURE (Globe tab): colours the sea by its surface temperature from the daily satellite analysis (NOAA CoastWatch: NASA JPL MUR, or NOAA OISST). Red is 80°F and up, warm enough to feed a hurricane; then orange 70s, yellow 60s, green 50s, light blue 40s, blue 32–39°F and violet below freezing. Point at the sea to read it in the map key; hurricane cards say whether the sea under the storm can feed it. Ask Nova: "how warm is the water off Wilmington?" or "how much of the ocean is over 80?"',
     'LEAST-WATCHED PLACES (Intel tab): ranks the states, then the counties of any state, by how many surveillance devices are mapped per 1,000 km² (CCTV cameras, licence-plate readers and gunshot detectors in OpenStreetMap), fewest first, with a LEAST-WATCHED MAP layer (green = fewest). Ask Nova: "where is the least surveillance?" A low number can mean nobody has mapped there yet.',

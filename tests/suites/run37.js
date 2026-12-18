@@ -37,5 +37,18 @@ const { chromium } = require('playwright');
   ok('the sea named anywhere is the place asked about', sp[0].name==='the Gulf of Mexico' && sp[1].name==='Gulf Of Mexico' && sp[2].name==='Red Sea' && sp[3]===null, sp);
   ok('"over 100" is read as 100', (await T('how much of the ocean is over 100 degrees'))[1]===true);
   const sv=await E(()=>__G.svRank()); ok('least-watched colours: ranked once, fewest green, and cheap per frame', J(sv.c)==='["#ff6b6b","#7dffb0","#ffd84a"]' && sv.ms<60, sv);
+  // going to a place: 10 miles above it; wider views keep their framing
+  ok('going to a point is 10 miles up, whatever close-up the caller asked for', (await E(()=>__G.zt(35.8, -78.7, 0.004)))===10 && (await E(()=>__G.zt(35.8, -78.7, 0.01)))===10 && (await E(()=>__G.zt(35.8, -78.7, 0.0016)))===10);
+  ok('a regional overview (storm cells, the flights-over-home map) keeps its framing', Math.round(await E(()=>__G.zt(35.8, -78.7, 0.018)))===Math.round(0.018*6371/1.609344));
+  ok('a wider view keeps its framing (a state, a storm, the USA)', Math.round(await E(()=>__G.zt(39.5, -98.35, 0.75)))===Math.round(0.75*6371/1.609344) && Math.round(await E(()=>__G.zt(25, -80, 0.3)))===Math.round(0.3*6371/1.609344));
+  ok('a searched city or address lands 10 miles up', (await E(()=>__G.place([35.7, 35.9, -78.8, -78.5])))===10 && (await E(()=>__G.place([35.7799, 35.7801, -78.6401, -78.6399])))===10);
+  ok('…and a searched state keeps its framing', (await E(()=>__G.place([33.8, 36.6, -84.4, -75.4])))>100);
+  ok('home (⌂) is 10 miles up', (await E(()=>__G.home()))===10);
+  await p.waitForTimeout(9000); const mi=await E(()=>__G.miles()); ok('…and the camera really arrives about 10 miles above it', mi>9 && mi<11, mi);
+  // the button and Nova's ways in
+  const bt=await E(()=>__G.btn()); ok('a PEOPLE OF AEGIS button in the top bar opens it in a new window, clear of SETTINGS', /R4oWR6iLWREm7mmGq6FCR6$/.test(bt.href) && bt.target==='_blank' && /PEOPLE OF AEGIS/.test(bt.txt) && bt.inBar && !bt.overlap && bt.w>60, bt);
+  const op=await E(q=>__G.openSpy(q), 'open the people of aegis'); ok('"open the People of Aegis" opens it', /R4oWR6iLWREm7mmGq6FCR6$/.test(op.got || '') && /^Opening The People of Aegis/.test(op.s), op);
+  a=await E(()=>__G.ask('search people of aegis')); await p.waitForTimeout(700); ok('"search people of aegis" with no name asks who, and opens the box', /^Who should I look up\?/.test(a) && J(await E(()=>__G.focused()))==='["poaName","local"]', [a, await E(()=>__G.focused())]);
+  await E(()=>__G.clear()); a=await E(()=>__G.ask('search people of aegis for jane doe')); ok('"search people of aegis for Jane Doe" sends the name', /^I've sent Jane Doe/.test(a) && J(await E(()=>__G.items()))==='["Jane Doe"]', a);
   ok('no uncaught errors', errs.length===0, errs);
   console.log(`RESULT ${pass} PASS, ${fail} FAIL`); await b.close(); })();

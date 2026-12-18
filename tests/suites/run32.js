@@ -12,7 +12,7 @@ const { chromium } = require('playwright');
   let a=await E(()=>__G.ask('Nova, how are my cases?')); ok('Nova: open cases, newest first, how sure', /^You have 2 open cases: Robert J\. Testperson, 98 percent sure; Old Case, not searched yet\. The details stay locked/.test(a), a);
   a=await E(()=>__G.ask('what can we search in Ohio?')); ok('Nova: coverage for a state from the shared file', /^In Ohio, about 56 percent .* 37 percent is searched automatically\. I'm reasonably sure of that list/.test(a), a);
   a=await E(()=>__G.ask('coverage for NC')); ok('Nova: a state by its abbreviation', /^In North Carolina, about 66 percent/.test(a), a);
-  a=await E(()=>__G.ask('open the people of aegis')); ok('Nova: says where to open it', /linked in the Local tab/.test(a), a);
+  a=await E(()=>__G.ask('open the people of aegis')); ok('Nova: opens it, or points to the button at the top', /^Opening The People of Aegis|People of Aegis button at the top of the screen/.test(a), a);
   const t=await E(()=>__G.tool('ohio')); ok('Claude tool: open cases only, coverage, lessons, link', t.open_cases.length===2 && t.coverage.reach===56 && t.lessons.length===1 && /R4oWR6/.test(t.link), t);
   ok('the tool carries no addresses or phone numbers (none are shared)', !/address|phone/i.test(J(t)));
   a=await E(()=>__G.ask('how many trucks on I-40 in Wake County right now')); ok('camera questions still go to the cameras', /DriveNC key/.test(a), a);

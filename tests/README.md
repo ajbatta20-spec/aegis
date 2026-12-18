@@ -36,5 +36,5 @@ STATES card, loading by view, Nova and the Claude tool); `run35` LEAST-WATCHED P
 Overpass answers, areas from the county outlines, a border county left out, Nova, the map and the card);
 `run36` SEA TEMPERATURE (both NOAA formats, the land mask, colours, the pointer readout, the hurricane card, falling back,
 no retry loop); `run37` the search hand-off to The People of Aegis (only the name, a queue, the home-folder guard, Nova,
-the Local card, not from the globe's search box) and the fixes from the final review;
+the Local card, not from the globe's search box), the fixes from the final review, the 10-mile landing height and the PEOPLE OF AEGIS button;
 `runperf` times 2,000 aircraft. The whole gate takes about 35 minutes.
