@@ -44,4 +44,9 @@ taught spellings and its no-dropped-audio queue;
 `run40` camera cards that say why a picture is missing, the fly-to height (30 miles, a setting, by voice), NC DOT incidents
 along a planned drive, flirting and the salty-language switch, and camera search by what a vehicle carries (never by dents,
 damage, plates or stickers);
+`run41` Nova's follow-ups and undo, several commands at once, "only show", saved views, searching the whole app (sections and
+Settings cards), asking Claude which control was meant (only the request and control names go), the WHAT I MISSED list, and
+listening for a reply after she asks a question;
+`run42` the ocean depth at your location (or the middle of the map), buoys by their readings (wind, gusts, waves, water and air
+temperature, near you), and storms that could reach you wherever you are (hurricane cones and tracks, radar cells, warnings);
 `runperf` times 2,000 aircraft. The whole gate takes about 35 minutes.

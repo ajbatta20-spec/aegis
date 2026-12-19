@@ -953,6 +953,7 @@ body:has(#left:not(.lpClosed):not(.lpMin)) #guChips{display:none!important}
       <label class="guL">PERSONALITY <select id="guMood"><option value="friendly">FRIENDLY</option><option value="witty">DRY WIT</option><option value="sarcastic">SARCASTIC</option><option value="flirty">FLIRTY</option></select></label>
       <div class="guRow"><button id="guSalty" title="Lets her swear now and then, casually, the way a friend does. Never slurs, never at anyone, and never in warnings or emergencies">SALTY LANGUAGE: OFF</button></div>
       <details id="guWatchD"><summary id="guWatchS">WATCHES</summary><div id="guWatchL"></div></details>
+      <details id="guMissD"><summary id="guMissS">WHAT I MISSED (0)</summary><div class="guNote">REQUESTS I COULD NOT WORK OUT. TAP A GUESS, OR PICK THE RIGHT SWITCH, AND I REMEMBER IT. KEPT ON THIS COMPUTER ONLY.</div><div id="guMissL"></div></details>
       <details id="guMemD"><summary id="guMemS">MEMORY</summary><div class="guNote">WHAT GUIDO HAS LEARNED: THINGS YOU TOLD HIM, SAVED PLACES, WHAT YOU ASK MOST AND THE LAST FEW EXCHANGES (3 DAYS). KEPT ON THIS COMPUTER ONLY, AND SENT ALONG WITH QUESTIONS THAT GO TO CLAUDE.</div><div id="guMemL"></div>
         <div class="guRow"><button id="guLearn" title="Keep the recent conversation and what you ask most between sessions">◉ LEARNING: ON</button><button id="guForgetAll">FORGET EVERYTHING</button></div></details>
       <div class="guRow"><button id="guWake" title="Listen through this Mac's microphone for &quot;Hey Guido&quot;, transcribed on the Mac with whisper.cpp; nothing is sent anywhere">"HEY GUIDO": OFF</button><button id="guHide" title="Hide Guido. Bring him back in Settings › Display, sound and units">HIDE GUIDO</button><button id="guChat" title="Guido speaks up (at most every 4 minutes) for emergencies, storms with rotation, police activity, drones and big quakes">◉ HEADS-UP: ON</button></div>
@@ -12358,6 +12359,7 @@ async function guSay(text){
     const vo=vs.find(x=>x.name===name) || vs.find(x=>/^en[-_]US/i.test(x.lang) && /premium|enhanced|siri/i.test(x.name)) || vs.find(x=>/^en[-_]US/i.test(x.lang)) || vs.find(x=>/^en/i.test(x.lang)); if (vo) u.voice=vo;
     u.rate=clamp(GUIDO.rate, 0.5, 2); u.onend=u.onerror=()=>res(); speechSynthesis.cancel(); speechSynthesis.speak(u); setTimeout(res, 4000+text.length*90); } catch(e){ res(); } });
   if (GUIDO.state==='speaking') guSet('idle');
+  if (/\?/.test(text.slice(-220)) && !GUIDO.after) setTimeout(()=>{ if (GUIDO.state==='idle') gwFollow(); }, 250);   // she asked something: listen for the answer without her name
   const f=GUIDO.after; GUIDO.after=null; if (f) setTimeout(f, 200);
 }
 function guHush(){ try { aiT().then(t=>{ try { t && t.stop(); } catch(e){} }); } catch(e){} try { speechSynthesis.cancel(); } catch(e){} if (GUIDO.tour) GUIDO.tour.c=true; GUIDO.tour=null; if (GUIDO.state==='speaking') guSet('idle'); }
@@ -12436,16 +12438,20 @@ function gwTeach(){ const x=GWAKE.last; if (!x) return null; const W=(x.t.toLowe
 const gwNote = m=>{ const L=$('guWakeLast'); if (L) L.textContent=m; };
 $('guWakeMine') && ($('guWakeMine').onclick=()=>{ const w=gwTeach(); gwNote(w ? `LEARNED: “${w.toUpperCase()}” NOW WAKES ${guN().toUpperCase()}` : 'NOTHING TO LEARN FROM THAT: SAY HER NAME, THEN PRESS THIS'); });
 $('guWakeForget') && ($('guWakeForget').onclick=()=>{ GWAKE.mine=[]; lsS('aegis.wakeMine', '[]'); gwHeardUI(); gwNote('FORGOT THE TAUGHT SPELLINGS'); });
+// listening for a reply after she asks a question, without her name: about 6 seconds of quiet ends it silently
+function gwFollow(){ if (!GWAKE.proc || GUIDO.ptt || GUIDO.busy || GWAKE.cap) return false; GWAKE.prev=null; GWAKE.pend=[];
+  GWAKE.cap={ rest:'', files:[], n:0, quiet:0, any:false, live:'', follow:true, skip:1 }; GUIDO.heard=''; guChime('hear'); guSet('listening'); GUIDO.lastAct=Date.now(); guUI(); return true; }
 async function gwSeg(file){ const t0=performance.now();
   if (GUIDO.state==='speaking' || GUIDO.ptt || GUIDO.busy){ GWAKE.prev=null; GWAKE.cap=null; GWAKE.pend=[]; return; }   // never hear himself, or talk over a hold-to-talk
   if (GWAKE.busy){ if (GWAKE.cap) GWAKE.cap.files.push(file); else { GWAKE.pend.push(file); if (GWAKE.pend.length>3) GWAKE.pend.shift(); } return; } GWAKE.busy=true; GWAKE.bt=Date.now();   // while busy, slices queue up instead of overwriting each other
   try {
-    if (GWAKE.cap){ const C=GWAKE.cap; C.files.push(file); C.n++; const t=await gwTx([file]);
+    if (GWAKE.cap){ const C=GWAKE.cap; if (C.skip>0){ C.skip--; return; }   // the slice that may hold the end of her own voice
+      C.files.push(file); C.n++; const t=await gwTx([file]);
       if (t){ C.any=true; C.quiet=0; C.live=(C.live+' '+t).trim(); GUIDO.heard=C.live; guUI(); } else C.quiet++;
-      if ((C.quiet>=1 && (C.any || C.rest.split(' ').length>=2)) || C.quiet>=3 || C.n>=12){ GWAKE.cap=null;
+      if (C.follow ? ((C.any && C.quiet>=1) || (!C.any && C.quiet>=6) || C.n>=14) : ((C.quiet>=1 && (C.any || C.rest.split(' ').length>=2)) || C.quiet>=3 || C.n>=12)){ GWAKE.cap=null;
         let q=C.rest; if (C.any){ const full=GWAKE.srvOk ? await gwTx(C.files) : ''; q=(C.rest+' '+(full || C.live.slice(C.rest.length))).trim(); }
         GUIDO.tm=Object.assign(GUIDO.tm||{}, { asked:performance.now()-t0, askT:performance.now(), spoke:null });
-        if (q){ GUIDO.heard=q; guAsk(q); } else { GUIDO.said='I did not catch that.'; guSet('idle'); } }
+        if (q){ GUIDO.heard=q; guAsk(q); } else if (C.follow){ guSet('idle'); } else { GUIDO.said='I did not catch that.'; guSet('idle'); } }
       return; }
     const files=[...(GWAKE.prev ? [GWAKE.prev] : []), ...GWAKE.pend.splice(0), file].slice(-4); GWAKE.prev=file; const t=await gwTx(files);
     if (t){ GWAKE.last={ t, at:Date.now() }; gwHeardUI(); }
@@ -12580,7 +12586,7 @@ async function guAsk(q){ try { return await guAsk0(q); } catch(e){ aeErr('guide'
 async function guAsk0(q){
   q=String(q||'').trim(); if (!q) return; GUIDO.heard=q; q=guStripName(q); guStopDict(); guUI(); gmNote(gmTopic(q));
   GUIDO.lastAct=Date.now();
-  const loc2=(typeof guLocal17==='function' && guLocal17(q)) || (typeof guLocal16==='function' && guLocal16(q)) || (typeof guLocal15==='function' && guLocal15(q)) || (typeof guLocal14==='function' && guLocal14(q)) || (typeof guLocal13==='function' && guLocal13(q)) || (typeof guLocal12==='function' && guLocal12(q)) || (typeof guLocal11==='function' && guLocal11(q)) || (typeof guLocal10==='function' && guLocal10(q)) || (typeof guLocal9==='function' && guLocal9(q)) || (typeof guLocal8==='function' && guLocal8(q)) || (typeof guLocal7==='function' && guLocal7(q)) || (typeof guLocal6==='function' && guLocal6(q)) || (typeof guLocal5==='function' && guLocal5(q)) || (typeof guLocal4==='function' && guLocal4(q)) || (typeof guLocal2==='function' && guLocal2(q)) || (typeof guLocal3==='function' && guLocal3(q)); if (loc2) return loc2();
+  const loc2=(typeof guLocal18==='function' && guLocal18(q)) || (typeof guLocal17==='function' && guLocal17(q)) || (typeof guLocal16==='function' && guLocal16(q)) || (typeof guLocal15==='function' && guLocal15(q)) || (typeof guLocal14==='function' && guLocal14(q)) || (typeof guLocal13==='function' && guLocal13(q)) || (typeof guLocal12==='function' && guLocal12(q)) || (typeof guLocal11==='function' && guLocal11(q)) || (typeof guLocal10==='function' && guLocal10(q)) || (typeof guLocal9==='function' && guLocal9(q)) || (typeof guLocal8==='function' && guLocal8(q)) || (typeof guLocal7==='function' && guLocal7(q)) || (typeof guLocal6==='function' && guLocal6(q)) || (typeof guLocal5==='function' && guLocal5(q)) || (typeof guLocal4==='function' && guLocal4(q)) || (typeof guLocal2==='function' && guLocal2(q)) || (typeof guLocal3==='function' && guLocal3(q)); if (loc2) return loc2();
   // what-ifs and "when will…" questions go to Claude when it is there, even if they mention storms or planes
   if (/\b(what if|if (it|the|that|a|this)|when (will|does|would|is|could)|how long until|how soon|compare|why)\b/i.test(q) && await aiS()) return guClaude(q);
   const loc=guLocal(q); if (loc) return loc();
@@ -12993,6 +12999,7 @@ function guTools(q){
     ['select_aircraft', /plane|aircraft|flight|jet|helicopter|callsign|follow|select/], ['distance_between', /distance|far|miles|km|kilomet|between/], ['start_home_tour', /tour|show me around/],
     ['play_scanner_call', /scanner|radio|call|police|sheriff|fire|dispatch/], ['get_home_briefing', /home|house|brief|around|near me|local|weather|storm|safe/], ['listen_for_drones', /drone/],
     ['remember_place', /remember|save|my |is at|lives|work|office|school/], ['forget', /forget|delete|erase|remove/], ['clear_route', /clear|remove|hide|route/], ['fly_home', /home/]];
+  rel.unshift(['ocean_depth', /\b(deep|depth|bottom|sea floor|seafloor)\b/], ['buoys_by_reading', /\bbuoys?\b/], ['storms_that_could_hit_me', /\b(storms?|hurricanes?|tropical|cyclones?)\b.*\b(hit|reach|coming|heading|threat|me|my)\b/]);
   rel.unshift(['app_control', /\b(close|shut|dismiss|exit|open|tab|panel|menu|settings|card|window|popup)\b/], ['set_map_layer', /\b(turn|switch|toggle|enable|disable|hide|show|on|off|layer|outages?)\b/]);
   rel.unshift(['set_home', /home (address|location)|set (my )?home|make .* home/], ['power_outages', /outage|power|electric|duke|lights out/], ['road_webcams', /\b(i|us|nc|sc|interstate|highway|hwy|route)[ -]?\d/]);
   rel.unshift(['selected_info', /\b(it|its|this|that|selected|status)\b/], ['read_open_card', /screen|card|panel|this mean|explain|what does/], ['search_anything', /find|where|search|look|locate|show|[a-z]{2,3}-?\d{2,4}/], ['save_place', /save|mark|pin|bookmark|remember|my \w+ is/], ['list_places', /my places|saved/], ['traffic_in_view', /wreck|accident|crash|traffic|jam|delay|closure/]);
@@ -14558,6 +14565,7 @@ setInterval(()=>{ try { const idle=Date.now()-(GUIDO.lastAct||0);
   if (GUIDO.busy && idle>90e3){ GUIDO.busy=false; if (GUIDO.state==='thinking') guSet('idle'); aeErr('guide stuck busy', 'cleared after 90 s'); }
   if (GUIDO.state==='speaking' && idle>120e3){ guSet('idle'); aeErr('guide stuck speaking', 'cleared after 2 min'); }
   if (GUIDO.state==='thinking' && !GUIDO.busy && idle>90e3) guSet('idle');
+  if (GUIDO.state==='listening' && !GUIDO.ptt && idle>30e3){ GWAKE.cap=null; guSet('idle'); }
   if (GWAKE.busy && GWAKE.bt && Date.now()-GWAKE.bt>45e3){ GWAKE.busy=false; aeErr('wake listener stuck', 'cleared after 45 s'); }
   if (GWAKE.busy && !GWAKE.bt) GWAKE.bt=Date.now(); if (!GWAKE.busy) GWAKE.bt=0; } catch(e){} }, 5000);
 
@@ -15416,15 +15424,95 @@ function nvAsk(phrase, on, opts){ NV.pick={ phrase:layerNorm(phrase), on, opts:o
   const list=opts.map(c=>c.name); return `Did you mean ${list.length>1 ? list.slice(0, -1).join(', ')+' or '+list[list.length-1] : list[0]}? Tap one or say it, and I'll remember what you call it.`; }
 function nvPickDone(){ NV.pick=null; const el=$('guChips'); if (el){ el.classList.remove('pick'); try { guChips(); } catch(e){} } }
 const nvSaid = (r, how)=>r.ok ? (r.changed ? `Done: ${r.name} is ${r.now ? 'on' : 'off'}.${how||''}${how || !(GUIDO.mood==='flirty' || GUIDO.salty) ? '' : guQuip('done')}` : `${r.name.charAt(0).toUpperCase()+r.name.slice(1)} was already ${r.now ? 'on' : 'off'}.${how||''}`) : `I pressed ${r.name}, but it stayed ${r.now ? 'on' : 'off'}. It may need a key or the desktop app.`;
+// ---- Nova, part 2: she remembers what she just did (undo, "turn it back on", "the same for ships"), does several things at once,
+// keeps views you save, searches the whole app before giving up, asks Claude what you meant when she can't tell, and keeps a list of
+// what she missed so one tap teaches her ----
+NV.hist=[]; NV.last=null; NV.lastOpts=null; NV.grp=0;
+NV.views=(()=>{ try { return JSON.parse(lsG('aegis.novaViews', '{}')) || {}; } catch(e){ return {}; } })();
+NV.miss=(()=>{ try { return JSON.parse(lsG('aegis.novaMiss', '[]')) || []; } catch(e){ return []; } })();
+const nvViewsSave = ()=>lsS('aegis.novaViews', JSON.stringify(NV.views)), nvMissSave = ()=>{ lsS('aegis.novaMiss', JSON.stringify(NV.miss.slice(-30))); try { nvMissUI(); } catch(e){} };
+const nvByKey = k=>nvControls().find(c=>c.key===k);
+// every switch she flips goes through here, so it can be undone
+function nvDo(c, on, grp){ const r=nvSet(c, on); if (r.changed){ NV.hist.push({ key:c.key, was:r.was, grp:grp ?? ++NV.grp }); if (NV.hist.length>40) NV.hist.shift(); } NV.last={ key:c.key, name:c.name, on:r.now, t:Date.now() }; return r; }
+function nvUndo(){ if (!NV.hist.length) return null; const g=NV.hist[NV.hist.length-1].grp, done=[];
+  while (NV.hist.length && NV.hist[NV.hist.length-1].grp===g){ const h=NV.hist.pop(), c=nvByKey(h.key); if (c){ const r=nvSet(c, h.was); done.push(`${c.name} ${r.now ? 'on' : 'off'}`); } } return done; }
+const nvList = L=>L.length<2 ? L.join('') : L.slice(0, -1).join(', ')+' and '+L[L.length-1];
+// several at once: "turn off planes and ships and turn on the radar"
+// (a switch whose own name has "and" in it is never split)
+function nvMulti(t){ if (!/\b(?:and|then|also)\b|,/.test(t)) return null; { const R=nvRead(t), f=R && nvFind(R.name); if (f && f.c && f.sure>=0.97) return null; } const parts=t.split(/\s*(?:,\s*(?:and\s+)?|\s+and then\s+|\s+then\s+|\s+and also\s+|\s+also\s+|\s+and\s+)\s*/).filter(Boolean); if (parts.length<2) return null;
+  const R0=nvRead(parts[0]); if (!R0 || R0.mode!=='explicit' && R0.mode!=='onoff') return null; let on=R0.on; const acts=[];
+  for (const p of parts){ let R=nvRead(p); if (!R){ const n=p.replace(/\s+(?:too|as well)$/, '').replace(/^(?:the|my)\s+/, ''); R={ on, name:n, mode:'inherit' }; } on=R.on; const f=nvFind(R.name); if (!f || !f.c) return null; acts.push({ c:f.c, on:R.on }); }
+  return acts; }
+// "only show the radar": everything else drawn on the map goes off (the base map stays)
+const NV_BASE = /imagery|place names|street map|roads on imagery|3d terrain|graticule|land relief|ocean depth|audio|sweep|crt|auto orbit|test /;
+function nvSolo(c){ const grp=++NV.grp, off=[]; for (const x of nvControls()){ if (x.kind!=='switch' || x.key===c.key || !x.el.closest('#left') || !(x.el.dataset.l || x.el.dataset.i) || NV_BASE.test(x.name) || !nvOn(x)) continue; const r=nvDo(x, false, grp); if (r.changed) off.push(x.name); }
+  const r=nvDo(c, true, grp); return { r, off }; }
+// views you save: which switches are on, and where the camera is
+function nvViewSnap(){ const sw={}; for (const c of nvControls()) if (c.el.closest('#left') || /^btn:gu/.test(c.key)) sw[c.key]=nvOn(c); const p=camera.position, r=p.length(), la=Math.asin(p.y/r)/DEG; let lo=Math.atan2(-p.z, p.x)/DEG;
+  try { const g=groundAt(W/2, H/2); if (g) return { sw, lat:g[0], lon:g[1], alt:r-1, t:Date.now() }; } catch(e){} return { sw, lat:la, lon:lo, alt:r-1, t:Date.now() }; }
+function nvViewApply(v){ const grp=++NV.grp; let n=0; for (const c of nvControls()){ if (!(c.key in v.sw) || /^tog:test /.test(c.key)) continue; if (nvOn(c)!==v.sw[c.key]){ const r=nvDo(c, v.sw[c.key], grp); if (r.changed) n++; } }
+  if (isFinite(v.lat) && isFinite(v.lon)) flyTo(v.lat, v.lon, Math.max(FLY_AREA, v.alt)); return n; }
+// the whole app, not only switches: every section and its help text, so "where's the tide stations setting" opens it
+// open wherever a control lives: a tab's section, or a card on the Settings page (switches moved there have no tab of their own)
+function nvReveal(el){ const card=el.closest('#setPanel .setCard'); if (card){ menuGo('admin', card); return 'admin'; } const sec=el.closest('#left .sec[data-tab]'); const tab=sec ? sec.dataset.tab : 'view'; menuGo(tab, sec || undefined); return tab; }
+function nvSections(){ return [...document.querySelectorAll('#left .sec[data-tab], #setPanel .setCard')].map(el=>{ const st=el.querySelector('.sec-t'); let title=''; if (st){ const c=st.cloneNode(true); c.querySelectorAll('span,small,button').forEach(x=>x.remove()); title=layerNorm(c.textContent); }
+  const help=layerNorm([...el.querySelectorAll('.catN, .tog, button[title], [title]')].slice(0, 30).map(x=>(x.textContent||'')+' '+(x.title||'')).join(' ')).slice(0, 1500); return { el, tab:el.closest('#setPanel') ? 'admin' : el.dataset.tab, title, help }; }).filter(s=>s.title); }
+function nvSecFind(q){ const A=nvToks(q).filter(w=>!/^(?:setting|settings|section|option|options|control|controls|where|find|show|open|thing|page|tab)$/.test(w)); if (!A.length) return null;
+  const R=nvSections().map(s=>{ const T=nvToks(s.title), H=new Set(nvToks(s.help)); let hit=0; for (const a of A){ if (T.includes(a)) hit+=1; else if (a.length>=4 && T.some(b=>b.length>=4 && (b.startsWith(a) || a.startsWith(b) || guLev(a, b)<=1))) hit+=0.8; else if (H.has(a)) hit+=0.4; } return { s, sc:hit/A.length*0.8 + Math.min(1, hit/Math.max(1, T.length))*0.2 }; })
+    .filter(x=>x.sc>0).sort((a, b)=>b.sc-a.sc); return R.length && R[0].sc>=0.5 ? R : null; }
+const nvTabName = tab=>{ const mi=MENU.find(x=>x[0]===tab); return (mi ? mi[1] : tab).replace(/^[^A-Za-z]+/, '').toLowerCase(); };
+function nvGoSec(x){ menuGo(x.tab, x.el); return `Here's ${x.title} in the ${nvTabName(x.tab)} tab.`; }
+// what she could not do, so one tap teaches her (kept on this Mac)
+function nvMiss(q, name, guesses){ NV.miss=NV.miss.filter(m=>m.name!==name); NV.miss.push({ q:String(q).slice(0, 120), name:layerNorm(name).slice(0, 60), guesses:(guesses||[]).slice(0, 3).map(c=>({ key:c.key, name:c.name })), t:Date.now() }); nvMissSave(); }
+function nvMissUI(){ const L=$('guMissL'), S=$('guMissS'); if (S) S.textContent=`WHAT I MISSED (${NV.miss.length})`; if (!L) return;
+  L.innerHTML=NV.miss.length ? NV.miss.slice().reverse().map((m, i)=>`<div class="guMiss" data-mi="${NV.miss.length-1-i}">“${esc(m.q)}”${m.guesses.map(g=>` <button type="button" data-mk="${esc(g.key)}">${esc(g.name.toUpperCase())}</button>`).join('')} <select data-ms><option value="">TEACH: PICK THE SWITCH…</option>${nvControls().filter(c=>!/^tog:test /.test(c.key)).map(c=>`<option value="${esc(c.key)}">${esc(c.name.toUpperCase())}</option>`).join('')}</select> <button type="button" data-mx title="Remove">✕</button></div>`).join('') : '<div class="guNote">NOTHING MISSED YET. WHEN I CAN\'T WORK OUT A REQUEST, IT SHOWS HERE AND ONE TAP TEACHES ME.</div>'; }
+function nvTeach(i, key){ const m=NV.miss[i], c=nvByKey(key); if (!m || !c) return null; NV.learned[m.name]=c.key; nvSave(); NV.miss.splice(i, 1); nvMissSave(); return `Got it: "${m.name}" means ${c.name}.`; }
+// when her own matching fails: ask Claude which control was meant (only the request and the control names go), then learn it
+async function nvAskClaude(q, name, on){ let s=null; try { s=await aiS(); } catch(e){} if (!s) return null;
+  const C=nvControls().filter(c=>!/^tog:test /.test(c.key)), list=C.map((c, i)=>`${i+1}. ${c.name}`).join('\n');
+  try { const r=await s(`A user of a map app said: "${String(q).slice(0, 200)}". Which ONE of these on/off controls do they mean, and should it be on or off? Controls:\n${list}\nReply with only JSON like {"n": 12, "on": false}, or {"n": 0} if none fits.`, { cache:false, modelTier:'quick' });
+    const j=JSON.parse((String(r.text||'').match(/\{[^}]*\}/)||['{}'])[0]); const c=C[(+j.n||0)-1]; if (!c) return { none:true };
+    return { c, on:typeof j.on==='boolean' ? j.on : on }; } catch(e){ aeErr('nova claude match', e); return null; } }
+// the reply when nothing fits: the closest section if there is one, Claude's reading, or the honest "I couldn't find it" (and it is noted)
+function nvNotFound(q, name, on, opts){ return async()=>{
+  const sec=nvSecFind(name); if (sec && sec[0].sc>=0.75){ const msg=nvGoSec(sec[0].s); return guSay(`There's no switch called "${name}", but ${msg.charAt(0).toLowerCase()+msg.slice(1)}`); }
+  const ai=await nvAskClaude(q, name, on); if (ai && ai.c){ NV.learned[layerNorm(name)]=ai.c.key; nvSave(); const r=nvDo(ai.c, ai.on===null ? 'flip' : ai.on); return guSay(nvSaid(r, ` I'll remember that "${layerNorm(name)}" means ${ai.c.name}.`)); }
+  nvMiss(q, name, opts || (sec ? [] : []));
+  if (sec) return guSay(`I couldn't find a switch called "${name}". The closest section is ${sec[0].s.title} in the ${nvTabName(sec[0].s.tab)} tab: say "where is ${sec[0].s.title}" to open it. I've added it to what I missed, so you can teach me in one tap.`);
+  return guSay(`I couldn't find a switch called "${name}". Say its name as it's written in the panel, or teach me: "when I say ${name}, I mean" and the switch's name. It's in my list of what I missed, in my settings.`); }; }
+function guLocal17b(q, t){ let m;
+  // undo, and "it" / "that" for what she just did
+  if (/^(?:undo(?: that| it| this)?|put it back|put that back|change it back|go back|revert(?: that)?|never ?mind that)$/.test(t)) return ()=>{ const d=nvUndo(); guSay(d ? `Undone: ${nvList(d)}.` : 'There is nothing to undo.'); };
+  if (!NV.last && /^(?:turn|switch|flip|put)\s+(?:it|that|them|this|those)\s+(?:back\s+)?(?:on|off)$/.test(t)) return ()=>guSay("I haven't switched anything yet. Tell me which one.");
+  if (NV.last && (m=/^(?:turn|switch|flip|put)\s+(?:it|that|them|this|those)\s+(?:back\s+)?(on|off)(?:\s+again)?$|^(?:turn|switch|flip|put)\s+(?:back\s+)?(on|off)\s+(?:it|that|them|this)$|^(?:it|that)\s+(on|off)$|^(?:turn|switch)\s+(?:it|that)\s+back$/.exec(t))){ const c=nvByKey(NV.last.key); if (c){ const on=(m[1]||m[2]||m[3]) ? (m[1]||m[2]||m[3])==='on' : !nvOn(c); return ()=>guSay(nvSaid(nvDo(c, on))); } }
+  if (NV.lastOpts && Date.now()-NV.lastOpts.t<5*60e3 && /^(?:no,?\s+)?(?:the other one|the other|not that one|wrong one|i meant the other one)$/.test(t)){ const L=NV.lastOpts, c=nvByKey(L.opts.find(k=>k!==L.chose)); if (c) return ()=>{ const was=nvByKey(L.chose); const grp=++NV.grp; if (was) nvDo(was, !L.on, grp); NV.learned[L.phrase]=c.key; nvSave(); NV.lastOpts=Object.assign(L, { chose:c.key }); guSay(nvSaid(nvDo(c, L.on, grp), ` Switched to ${c.name}, and I'll remember that.`)); }; }
+  if (NV.last && (m=/^(?:(?:and\s+)?(?:do\s+)?the same (?:for|with|to)\s+|(?:and\s+)?(?:also\s+)?)(?:the\s+)?(.+?)(?:\s+too|\s+as well)$|^(?:do\s+)?the same (?:for|with|to)\s+(?:the\s+)?(.+)$/.exec(t))){ const f=nvFind(m[1] || m[2]); if (f && f.c) return ()=>guSay(nvSaid(nvDo(f.c, NV.last.on))); }
+  // views you keep
+  if ((m=/^(?:save|remember|keep|store)\s+(?:this|the current|my current|this current)?\s*(?:view|layout|setup|screen|map)?\s*(?:as|called|named)\s+(?:my\s+|the\s+|a\s+)?(.+?)(?:\s+(?:view|layout|setup))?$/.exec(t))){ const nm=layerNorm(m[1]); if (nm) return ()=>{ NV.views[nm]=nvViewSnap(); nvViewsSave(); guSay(`Saved as your ${nm} view. Say "${nm} view" to come back to it.`); }; }
+  if ((m=/^(?:delete|forget|remove)\s+(?:my\s+|the\s+)?(.+?)\s+(?:view|layout|setup)$/.exec(t)) && NV.views[layerNorm(m[1])]) return ()=>{ delete NV.views[layerNorm(m[1])]; nvViewsSave(); guSay(`Deleted your ${layerNorm(m[1])} view.`); };
+  if (/^(?:what|which) (?:views|layouts) (?:do i have|have i saved|are saved)$|^(?:list|show)(?: me)? my views$/.test(t)) return ()=>{ const k=Object.keys(NV.views); guSay(k.length ? `You have ${k.length===1 ? 'one view' : k.length+' views'}: ${nvList(k)}.` : 'No saved views yet. Set things up how you like, then say "save this as my morning view".'); };
+  if ((m=/^(?:(?:show|open|load|go to|switch to|bring up|use|give me)\s+)?(?:my\s+|the\s+)?(.+?)\s+(?:view|layout|setup)$/.exec(t)) && NV.views[layerNorm(m[1])]){ const nm=layerNorm(m[1]); return ()=>{ const n=nvViewApply(NV.views[nm]); guSay(`Your ${nm} view${n ? `: ${n} switch${n>1 ? 'es' : ''} changed` : ''}.`); }; }
+  // "only show the radar", "just the radar"
+  if ((m=/^(?:only show|show only|just show|show just|nothing but|just|only)\s+(?:me\s+)?(?:the\s+)?(.+?)(?:\s+on the map)?$/.exec(t))){ const f=nvFind(m[1]); if (f && f.c && f.c.kind==='switch' && f.sure>=0.66) return ()=>{ const { r, off }=nvSolo(f.c); guSay(`Only ${f.c.name} now${off.length ? `: I turned off ${nvList(off.slice(0, 6))}${off.length>6 ? ' and '+(off.length-6)+' more' : ''}` : ''}. Say "undo" to bring them back.`); }; }
+  // several at once
+  const acts=nvMulti(t); if (acts) return ()=>{ const grp=++NV.grp, on=[], off=[]; for (const a of acts){ const r=nvDo(a.c, a.on, grp); (r.now ? on : off).push(a.c.name); } guSay(`Done: ${[off.length ? nvList(off)+(off.length>1 ? ' are' : ' is')+' off' : '', on.length ? nvList(on)+(on.length>1 ? ' are' : ' is')+' on' : ''].filter(Boolean).join(', ')}.`); };
+  // what a switch does, and where something is
+  if ((m=/^what (?:does|is)\s+(?:the\s+)?(.+?)(?:\s+(?:switch|button|layer|setting))?\s+(?:do|for|mean)$|^what(?:'s| is) the (.+?) (?:switch|button|layer|setting)(?: for)?$/.exec(t))){ const f=nvFind(m[1] || m[2]); if (f && f.c){ const d=f.c.el.title || f.c.el.dataset.desc || ''; if (d) return ()=>guSay(`${f.c.name.charAt(0).toUpperCase()+f.c.name.slice(1)}: ${d.replace(/\s+/g, ' ').slice(0, 300)}${/[.!?]$/.test(d.trim()) ? '' : '.'} It's ${nvOn(f.c) ? 'on' : 'off'} right now.`); } }
+  if ((m=/^(?:where(?:'s| is| are| can i find| do i find| do i change| do i set)|how do i (?:find|change|set|use|get to|turn on|turn off|switch on|switch off)|find|take me to|open|show me|go to)\s+(?:the\s+|my\s+)?(.+?)(?:\s+(?:setting|settings|section|options?|controls?|page|switch|button))?$/.exec(t))){
+    const appish=/^(?:how do i (?:turn|switch) (?:on|off))/.test(t) || /\b(?:setting|settings|switch|button|layer)\b/.test(t) || /^how do i (?:find|change|set|use|get to)\b/.test(t), f0=appish ? nvFind(m[1]) : null, f=f0 && f0.c && f0.sure>=0.66 ? f0 : null;
+    if (f && f.c) return ()=>{ const tab=nvReveal(f.c.el); guSay(`${f.c.name.charAt(0).toUpperCase()+f.c.name.slice(1)} is in the ${nvTabName(tab)} tab, and it's ${nvOn(f.c) ? 'on' : 'off'}. Just say "turn ${nvOn(f.c) ? 'off' : 'on'} ${f.c.name}" and I'll do it.`); };
+    // only about the app itself: "where is the ISS" or "take me to the beach" belong to the search and the map
+    if (/\b(?:setting|settings|section|sections|options?|controls?|switch|button|panel)\b/.test(t) || /^how do i (?:find|change|set|use|get to)\b/.test(t)){ const sec=nvSecFind(m[1]); if (sec && sec[0].sc>=0.66) return ()=>guSay(nvGoSec(sec[0].s)); } }
+  return null; }
 function guLocal17(q){
   const t=String(q||'').toLowerCase().replace(/[?!.]+$/, '').replace(/^(?:hey\s+)?nova[, ]+/, '').replace(/^(?:please|can you|could you|would you|will you)\s+/, '').replace(/\s+please$/, '').trim(); let m;
   // the answer to "did you mean…?"
   if (NV.pick && Date.now()-NV.pick.t<90e3){ const P=NV.pick, C=nvControls(), byKey=k=>C.find(c=>c.key===k);
-    if (/^(?:no|nope|neither|none|none of (?:them|those)|never ?mind|cancel|forget it)$/.test(t)) return ()=>{ nvPickDone(); guSay("Okay. Tell me the switch's name as it's written in the panel, and I'll remember what you call it."); };
+    if (/^(?:no|nope|neither|none|none of (?:them|those)|never ?mind|cancel|forget it)$/.test(t)) return ()=>{ nvMiss(P.phrase, P.phrase, P.opts.map(k=>byKey(k)).filter(Boolean)); nvPickDone(); guSay("Okay. Tell me the switch's name as it's written in the panel, and I'll remember what you call it."); };
     const ord=/^(?:the\s+)?(first|1st|one|top|second|2nd|two|third|3rd|three|last)(?:\s+one)?$|^(yes|yeah|yep|that one|correct|right)$/.exec(t);
     let k=ord ? P.opts[ord[2] ? 0 : /^(first|1st|one|top)$/.test(ord[1]) ? 0 : /^(second|2nd|two)$/.test(ord[1]) ? 1 : /^(third|3rd|three)$/.test(ord[1]) ? 2 : P.opts.length-1] : null;
     if (!k){ const best=P.opts.map(key=>({ key, s:byKey(key) ? nvScore(t.replace(/^(?:the\s+)/, ''), byKey(key)) : 0 })).sort((a, b)=>b.s-a.s)[0]; if (best && best.s>=0.6) k=best.key; }
-    if (k && byKey(k)){ const c=byKey(k); return ()=>{ NV.learned[P.phrase]=c.key; nvSave(); nvPickDone(); const r=nvSet(c, P.on); guSay(nvSaid(r, ` I'll remember that "${P.phrase}" means ${c.name}.`)); }; }
+    if (k && byKey(k)){ const c=byKey(k); return ()=>{ NV.learned[P.phrase]=c.key; nvSave(); nvPickDone(); NV.lastOpts={ phrase:P.phrase, on:P.on, opts:P.opts, chose:c.key, t:Date.now() }; const r=P.on==='teach' ? null : nvDo(c, P.on); guSay(r ? nvSaid(r, ` I'll remember that "${P.phrase}" means ${c.name}.`) : `Got it: "${P.phrase}" means ${c.name}.`); }; }
     if (!nvRead(q)) { NV.pick=null; nvPickDone(); } }
   // teaching: "when I say lights out I mean Duke Energy outages", "planes means aircraft"
   if ((m=/^(?:when|if) i say\s+"?(.+?)"?,?\s+(?:i mean|that means|it means|i'?m talking about|use|turn on|switch)\s+(?:the\s+)?(.+)$|^"?(.+?)"?\s+(?:means|is the same as|is what i call)\s+(?:the\s+)?(.+)$/.exec(t))){ const ph=layerNorm(m[1] || m[3]).replace(/^(?:the|my|a)\s+/, ''), tg=m[2] || m[4], f=nvFind(tg);
@@ -15432,6 +15520,7 @@ function guLocal17(q){
     if (ph && f && f.opts) return ()=>{ NV.pick={ phrase:ph, on:'teach', opts:f.opts.map(c=>c.key), names:f.opts.map(c=>c.name), t:Date.now() }; guSay(nvAsk(ph, 'teach', f.opts).replace("and I'll remember what you call it.", 'and I\'ll learn it.')); };
     if (ph) return ()=>guSay(`I couldn't find a switch called "${tg}". Say its name as it's written in the panel.`); }
   if (/^(?:forget|unlearn)\s+(?:what\s+)?"?(.+?)"?(?:\s+means)?$/.test(t)){ const ph=layerNorm(/^(?:forget|unlearn)\s+(?:what\s+)?"?(.+?)"?(?:\s+means)?$/.exec(t)[1]).replace(/^(?:the|my|a)\s+/, ''); if (NV.learned[ph]) return ()=>{ delete NV.learned[ph]; nvSave(); guSay(`Forgotten: "${ph}".`); }; }
+  { const p2=guLocal17b(q, t); if (p2) return p2; }
   // closing: "close the settings menu", "hide the panel", "get rid of that card", "close everything"
   if ((m=/^(?:close|shut(?!\s+(?:off|down))|dismiss|exit|collapse|put away|hide|get rid of)(?:\s+(?:the|this|that|my|all|all the|out of))*\s*(.*)$/.exec(t)) && (m[1]==='' || !nvFind(m[1]) || /\b(settings?|menus?|panels?|tabs?|cards?|windows?|popups?|side ?bar|what'?s new|brief)\b/.test(m[1]))){
     const done=nvClose(m[1]); if (done) return ()=>guSay(done.length ? `Closed ${[...new Set(done)].join(' and ')}.` : /^(?:|it|that|this|everything|all)$/.test(m[1]) ? 'Nothing is open right now.' : `The ${m[1].replace(/^(?:the|my)\s+/, '')} isn't open right now.`); }
@@ -15450,10 +15539,82 @@ function guLocal17(q){
   if (mode==='show' && (!f || !f.c || f.sure<0.9 || f.c.kind!=='switch')) return null;
   if (mode==='loose' && (!f || !f.c || f.sure<0.8 || /^(?:weather|news)$/.test(name))) return null;
   if (mode==='onoff' && (!f || (f.c && f.sure<0.66))) return null;
-  if (!f) return ()=>guSay(`I couldn't find a switch called "${name}". Say its name as it's written in the panel, or teach me: "when I say ${name}, I mean" and the switch's name.`);
+  if (!f) return nvNotFound(q, name, on);
   if (f.opts) return ()=>guSay(nvAsk(name, on, f.opts));
-  return ()=>guSay(nvSaid(nvSet(f.c, on)));
+  return ()=>guSay(nvSaid(nvDo(f.c, on)));
 }
+// ==================== what is under you, buoys by their readings, storms that could reach you (wherever you are) ====================
+// "My location" is home, which travel mode moves with you; "here" is the middle of the map.
+const guMe = ()=>LU.home ? { lat:LU.home.lat, lon:LU.home.lon, name:TRV && TRV.on ? 'where you are' : 'home' } : null;
+const gsleep = ms=>new Promise(r=>setTimeout(r, ms));
+const gFt = m=>Math.round(m*3.28084), gMi = km=>Math.round(km*0.621371);
+function gWhere(t){ if (/\b(here|this spot|this place|where i'?m looking|the (?:middle|centre|center) of the (?:map|screen)|on the map|in view|under the cross)\b/.test(t)){ let g=null; try { g=groundAt(W/2, H/2); } catch(e){} return g ? { lat:g[0], lon:g[1], name:'the middle of the map' } : null; } return guMe(); }
+async function guDepth(i){ const P=i && isFinite(i.lat) ? { lat:+i.lat, lon:+i.lon, name:i.name || 'there' } : gWhere(String(i && i.where || '').toLowerCase());
+  if (!P) return { error:'Set home first, or put the spot in the middle of the map and say "the depth here".' };
+  let e=null; for (let k=0; k<50; k++){ e=elevAt(P.lat, P.lon, 12); if (e && (e.exact || e.failed)) break; await gsleep(150); }
+  if (!e || e.h==null) return { error:'The depth map did not answer. Try again in a minute.', place:P.name };
+  return { place:P.name, lat:+P.lat.toFixed(4), lon:+P.lon.toFixed(4), under_water:e.h<0, depth_m:e.h<0 ? Math.round(-e.h) : 0, height_m:e.h>=0 ? Math.round(e.h) : 0, rough:!e.exact, source:'Terrarium terrain tiles: GEBCO and ETOPO under the sea, SRTM on land' }; }
+function guDepthSay(r){ if (r.error) return r.error; const m=isMetric(), here=r.place==='home' ? 'At home' : r.place==='where you are' ? 'Where you are' : 'At '+r.place;
+  if (r.under_water) return `${here} the water is about ${m ? r.depth_m.toLocaleString()+' metres' : gFt(r.depth_m).toLocaleString()+' feet'} deep${m ? '' : ', '+r.depth_m.toLocaleString()+' metres'}${r.rough ? ', roughly' : ''}.`;
+  return `${here} you're on land, about ${m ? r.height_m+' metres' : gFt(r.height_m)+' feet'} above sea level. For the ocean, put the spot in the middle of the map and say "the depth here".`; }
+// buoys by what they read: "buoys with wind over 25 knots", "water temperature above 80", "waves over 10 feet near me"
+const G_CMP = '(above|over|greater than|more than|higher than|at least|exceeding|warmer than|hotter than|below|under|less than|lower than|colder than|cooler than)';
+function gBuoyAsk(t){ t=String(t||'').toLowerCase(); const C=[]; const re=new RegExp(`([a-z ]{0,40}?)\\b${G_CMP}\\s*(-?\\d+(?:\\.\\d+)?)\\s*(knots?|kts?|kt|mph|miles an hour|m/s|metres per second|km/h|kph|feet|ft|foot|meters?|metres?|m\\b|degrees?|°|f\\b|c\\b|fahrenheit|celsius)?(?:\\s*(f|c|fahrenheit|celsius)\\b)?`, 'g');
+  let m, last=''; while ((m=re.exec(t))){ const before=(m[1]||'')+' ', op=m[2], n=+m[3], u=((m[4]||'')+' '+(m[5]||'')).trim();
+    let what=/gust/.test(before) ? 'gust' : /wind/.test(before) ? 'wind' : /wave|seas?\b|swell/.test(before) ? 'wave' : /water|sea temp|ocean temp/.test(before) ? 'wtmp' : /air/.test(before) ? 'atmp' : /temp|warm|cold|hot|cool/.test(before+op) ? 'wtmp' : /knot|kt|mph|m\/s|km\/h|kph/.test(u) ? 'wind' : /feet|ft|foot|met/.test(u) ? 'wave' : /deg|°|\bf\b|\bc\b|fahr|cels/.test(u) ? 'wtmp' : last;
+    if (!what) continue; last=what; const up=!/below|under|less|lower|colder|cooler/.test(op);
+    let v=n; if (what==='wind' || what==='gust') v = /mph|miles/.test(u) ? n*0.44704 : /m\/s|metres per/.test(u) ? n : /km\/h|kph/.test(u) ? n/3.6 : n*0.514444;   // knots unless you say otherwise
+    else if (what==='wave') v = /met|\bm\b/.test(u) ? n : n*0.3048; else v = /\bc\b|cels/.test(u) || (isMetric() && !/\bf\b|fahr/.test(u)) ? n : (n-32)*5/9;
+    C.push({ what, up, v, said:`${n}${u ? ' '+u : ''}` }); }
+  if (!C.length) return null; const near=/\b(near|around|close to|by|off)\s+(me|home|here|my location|the coast)\b/.test(t) || /\bwithin\s+\d+/.test(t), mi=(/\bwithin\s+(\d+)\s*(miles?|mi|km)/.exec(t)||[]);
+  return { C, near, km:mi[1] ? (/km/.test(mi[2]) ? +mi[1] : +mi[1]*1.609344) : near ? 480 : null }; }
+const G_BF = { wind:'wspd', gust:'gst', wave:'wvht', wtmp:'wtmp', atmp:'atmp' }, G_BN = { wind:'wind', gust:'gusts', wave:'waves', wtmp:'water temperature', atmp:'air temperature' };
+function gBuoyVal(b, what){ const x=b[G_BF[what]]; if (x==null) return null; const m=isMetric(); return what==='wind' || what==='gust' ? `${Math.round(x*1.94384)} knots` : what==='wave' ? (m ? `${x.toFixed(1)} metres` : `${gFt(x)} feet`) : (m ? `${Math.round(x)} degrees C` : `${Math.round(x*9/5+32)} degrees`); }
+async function guBuoys(q){ const Q=typeof q==='string' ? gBuoyAsk(q) : q; if (!Q || !Q.C.length) return { error:'Tell me what to look for, like buoys with wind over 25 knots, or water temperature above 80.' };
+  if (!state.intel.buoy){ const tg=document.querySelector('.tog[data-i="buoy"]'); if (tg) tg.click(); else state.intel.buoy=1; }
+  try { await buoyPoll(); } catch(e){} for (let k=0; k<120 && !BUOY.list.length; k++) await gsleep(200);
+  if (!BUOY.list.length) return { error:"NOAA's buoy feed did not answer. Try again in a few minutes." };
+  const P=guMe(); let L=BUOY.list.filter(b=>Q.C.every(c=>{ const x=b[G_BF[c.what]]; return x!=null && (c.up ? x>c.v : x<c.v); }));
+  if (Q.km && P) L=L.filter(b=>gcKm(P.lat, P.lon, b.lat, b.lon)<=Q.km);
+  const c0=Q.C[0]; L.sort((a, b)=>(c0.up ? b[G_BF[c0.what]]-a[G_BF[c0.what]] : a[G_BF[c0.what]]-b[G_BF[c0.what]]));
+  if (L.length){ guHilite(L.slice(0, 12).map(b=>({ lat:b.lat, lon:b.lon, label:`⚓ ${b.id} · ${Q.C.map(c=>gBuoyVal(b, c.what)).join(' · ').toUpperCase()}`, sub:'NOAA BUOY' }))); try { guRouteFit(L.slice(0, 12).map(b=>[b.lat, b.lon]).concat(L.length===1 && P ? [[P.lat, P.lon]] : [])); } catch(e){} }
+  const desc=Q.C.map(c=>`${G_BN[c.what]} ${c.up ? 'over' : 'under'} ${c.said}`).join(' and ');
+  return { found:L.length, looked_at:BUOY.list.length, asked:desc, near_km:Q.km || null, buoys:L.slice(0, 6).map(b=>({ id:b.id, readings:Object.fromEntries(Q.C.map(c=>[G_BN[c.what], gBuoyVal(b, c.what)])), miles_from_you:P ? gMi(gcKm(P.lat, P.lon, b.lat, b.lon)) : null, direction:P ? guCompass(bearing(P.lat, P.lon, b.lat, b.lon)) : null })), source:'NOAA National Data Buoy Center, latest reading per buoy' }; }
+function guBuoysSay(r){ if (r.error) return r.error; if (!r.found) return `None of the ${r.looked_at.toLocaleString()} buoys reporting has ${r.asked}${r.near_km ? ' near you' : ''} right now.`;
+  const b=r.buoys[0], v=Object.values(b.readings).join(' and '); return `${r.found===1 ? 'One buoy has' : r.found+' buoys have'} ${r.asked}${r.near_km ? ' near you' : ''}. The ${r.found===1 ? 'one' : 'top one'} is buoy ${b.id}${b.miles_from_you!=null ? `, ${b.miles_from_you.toLocaleString()} miles ${b.direction} of ${guMe() ? guMe().name : 'home'}` : ''}, with ${v}. They're ringed on the map.`; }
+// storms that could reach you: hurricanes whose forecast passes near (or whose cone covers) you, radar cells heading your way,
+// weather warnings and lightning around you
+function gInRing(ring, la, lo){ let ins=false; for (let i=0, j=ring.length-1; i<ring.length; j=i++){ const [ya, xa]=ring[i], [yb, xb]=ring[j]; if (((ya>la)!==(yb>la)) && (lo < (xb-xa)*(la-ya)/((yb-ya)||1e-12)+xa)) ins=!ins; } return ins; }
+async function guStormsMe(){ const P=guMe(); if (!P) return { error:'Set home first, or turn on travel mode so I know where you are.' };
+  const turnOn=k=>{ if (!state.intel[k]){ const tg=document.querySelector(`.tog[data-i="${k}"]`); if (tg) tg.click(); } };
+  turnOn('tc'); turnOn('cells'); try { await pollCells(true); } catch(e){}
+  const out={ place:P.name, hurricanes:[], cells:[], warnings:[], lightning_15min_within_20mi:0 }, now=Date.now(), H=[];
+  for (const e of intel.tc || []){ let best=1e9, bt=null, bp=null; for (const p of [{ lat:e.lat, lon:e.lon, t:null }, ...(e.pts || [])]){ if (!isFinite(p.lat)) continue; const d=gcKm(P.lat, P.lon, p.lat, p.lon); if (d<best){ best=d; bt=p.t; bp=p; } }
+    const cone=Array.isArray(e.cone) && e.cone.length>2 && gInRing(e.cone, P.lat, P.lon);
+    if (cone || best<500){ const c=ssCat(e.wind||0); out.hurricanes.push({ name:e.name, kind:c>=1 ? 'hurricane, category '+c : c===0 ? 'tropical storm' : 'tropical depression', closest_miles:gMi(best), when:bt && bt>now ? guClock(bt) : null, in_forecast_cone:cone, now_miles:gMi(gcKm(P.lat, P.lon, e.lat, e.lon)) }); H.push({ lat:e.lat, lon:e.lon, label:`🌀 ${String(e.name).toUpperCase()}`, sub:cone ? 'YOU ARE IN ITS CONE' : `CLOSEST ${gMi(best)} MI` }); } }
+  for (const c of SC.list || []){ const d=gcKm(P.lat, P.lon, c.lat, c.lon); if (d>160) continue; let eta=null, cpa=1e9; if (c.kt) for (let mn=0; mn<=90; mn+=2){ const [la, lo]=destPt(c.lat, c.lon, c.to, c.kt*1.852*mn/60), dd=gcKm(P.lat, P.lon, la, lo); cpa=Math.min(cpa, dd); if (eta==null && dd<=12) eta=mn; }
+    if (eta!=null || d<40){ out.cells.push({ miles:gMi(d), direction:guCompass(bearing(P.lat, P.lon, c.lat, c.lon)), reaches_you_in_minutes:eta, rotating:!!(c.meso || c.tvs), tornado_signature:!!c.tvs, hail_inches:c.hail || 0 }); H.push({ lat:c.lat, lon:c.lon, label:`${c.tvs ? '🌪' : '⛈'} ${eta!=null ? eta+' MIN' : gMi(d)+' MI'}`, sub:scTags(c) }); } }
+  out.cells.sort((a, b)=>(a.reaches_you_in_minutes ?? 999)-(b.reaches_you_in_minutes ?? 999) || a.miles-b.miles); out.cells=out.cells.slice(0, 6);
+  out.warnings=[...new Set((intel.wx || []).filter(a=>isFinite(a.lat) && gcKm(P.lat, P.lon, a.lat, a.lon)<=60).map(a=>a.event))].slice(0, 5);
+  out.lightning_15min_within_20mi=((typeof LT!=='undefined' && LT.strikes) || []).filter(s=>gcKm(P.lat, P.lon, s.lat, s.lon)<=32 && performance.now()-s.t<15*60e3).length;
+  if (H.length){ guHilite(H.slice(0, 12)); try { guRouteFit(H.map(h=>[h.lat, h.lon]).concat([[P.lat, P.lon]])); } catch(e){} }
+  return out; }
+function guStormsMeSay(r){ if (r.error) return r.error; const S=[], you=r.place==='home' ? 'home' : 'you';
+  for (const h of r.hurricanes.slice(0, 2)) S.push(`${h.name}, a ${h.kind}, ${h.in_forecast_cone ? `has ${you} inside its forecast cone` : `is forecast to pass about ${h.closest_miles} miles from ${you}`}${h.when ? ', closest around '+h.when : ''}.`);
+  const c=r.cells.find(x=>x.reaches_you_in_minutes!=null) || r.cells[0]; if (c) S.push(`${c.reaches_you_in_minutes!=null ? `A storm cell ${c.miles} miles ${c.direction} could reach ${you} in about ${c.reaches_you_in_minutes} minutes` : `There's a storm cell ${c.miles} miles ${c.direction}`}${c.tornado_signature ? ', with a tornado signature' : c.rotating ? ', and it is rotating' : ''}${c.hail_inches>=1 ? `, with hail up to ${c.hail_inches} inches` : ''}.${r.cells.length>1 ? ` ${r.cells.length-1} more nearby.` : ''}`);
+  if (r.warnings.length) S.push(`The Weather Service has ${nvList(r.warnings.map(w=>guA(w.toLowerCase())+' '+w.toLowerCase()))} out around ${you}.`);
+  if (r.lightning_15min_within_20mi) S.push(`${r.lightning_15min_within_20mi===1 ? 'One lightning strike' : r.lightning_15min_within_20mi+' lightning strikes'} within 20 miles in the last 15 minutes.`);
+  return S.length ? S.join(' ')+' They are on the map.' : `Nothing looks able to reach ${you} right now: no hurricane forecast to pass near, no storm cells heading your way, and no weather warnings.`+guQuip('calm'); }
+function guLocal18(q){ const t=String(q||'').toLowerCase().replace(/[?!.]+$/, '').replace(/^(?:hey\s+)?nova[, ]+/, '').trim();
+  if (/\b(how deep|depth of|depth at|depth here|depth under|the depth|ocean depth|water depth|sea depth|deep is (?:the )?(?:ocean|water|sea))\b/.test(t) && !/^(?:turn|switch|toggle|flip|enable|disable|activate|deactivate|hide|show the ocean depth|kill)\b|\s(?:on|off)$|layer/.test(t)) return async()=>{ GUIDO.busy=true; const r=await guDepth({ where:t }); GUIDO.busy=false; await guSay(guDepthSay(r)); };
+  if (/\bbuoys?\b/.test(t) && gBuoyAsk(t)) return async()=>{ GUIDO.busy=true; guSet('thinking'); const r=await guBuoys(t); GUIDO.busy=false; await guSay(guBuoysSay(r)); };
+  if (/\b(storms?|hurricanes?|tropical|cyclones?|typhoons?|weather)\b/.test(t) && /\b(hit|hitting|reach|reaching|coming|headed|heading|threat|threaten|affect|near me|my way|toward me|towards me|my location|where i am|could get me|possibility)\b/.test(t) && !/\b(what if|history|last year|ever)\b/.test(t))
+    return async()=>{ GUIDO.busy=true; guSet('thinking'); const r=await guStormsMe(); GUIDO.busy=false; await guSay(guStormsMeSay(r)); };
+  return null; }
+GU_TOOLS2.push(
+  { name:'ocean_depth', description:'Depth of the ocean (or height of the land) at the user\'s location (home, which travel mode moves with them), at the middle of the map (where:"here"), or at given coordinates.', inputSchema:{ type:'object', properties:{ where:{ type:'string', description:'"home", "my location" or "here" (middle of the map)' }, lat:{ type:'number' }, lon:{ type:'number' } } }, execute:i=>guDepth(i || {}) },
+  { name:'buoys_by_reading', description:'Finds and rings NOAA buoys by their latest readings: wind or gusts over/under a speed (knots), waves over/under a height (feet), water or air temperature above/below a value (°F), optionally near the user. Write the request in words, e.g. "buoys with wind over 25 knots near me" or "water temperature above 80".', inputSchema:{ type:'object', properties:{ request:{ type:'string' } }, required:['request'] }, execute:i=>guBuoys(String(i && i.request || '')) },
+  { name:'storms_that_could_hit_me', description:'Storms that could reach the user where they are now (home, or wherever travel mode puts them): hurricanes and tropical storms forecast to pass within about 300 miles or whose cone covers them, radar storm cells heading their way with an arrival time, weather warnings and lightning around them. Rings them on the map.', inputSchema:AI_NO, execute:()=>guStormsMe() });
 function guLocal13(q){
   const t=String(q||'').toLowerCase().replace(/[?!.]+$/, '').trim(); let m;
   if (/\b(people of aegis|my cases|open cases|case board|my investigations?|background (search|check)s?)\b/.test(t) && !/\b(open|launch|go to|take me to)\b/.test(t)) return async()=>{ try { await novaShare(); } catch(e){} await guSay(poaCasesSay()); };   // read the shared file now, not up to 2 minutes later
@@ -15467,6 +15628,10 @@ GU_TOOLS2.push({ name:'people_of_aegis', description:'The owner\'s private resea
     return { open_cases:P.cases.filter(c=>c.open).map(c=>({ title:c.title, states:c.states, sure_percent:c.identity, findings:c.findings })), coverage:s ? Object.assign({ state:s[1] }, P.coverage[s[0]]) : undefined, lessons:(P.lessons || []).slice(-10), link:POA_URL }; } });
 
 $('flyMi') && $('flyMi').addEventListener('click', e=>{ const b=e.target.closest('[data-fmi]'); if (b) flySetMi(b.dataset.fmi); }); flyMiUI();
+$('guMissL') && $('guMissL').addEventListener('click', e=>{ const row=e.target.closest('[data-mi]'); if (!row) return; const i=+row.dataset.mi, k=e.target.closest('[data-mk]');
+  if (k){ const m=nvTeach(i, k.dataset.mk); if (m) guSay(m); } else if (e.target.closest('[data-mx]')){ NV.miss.splice(i, 1); nvMissSave(); } });
+$('guMissL') && $('guMissL').addEventListener('change', e=>{ const sel=e.target.closest('[data-ms]'), row=e.target.closest('[data-mi]'); if (sel && row && sel.value){ const m=nvTeach(+row.dataset.mi, sel.value); if (m) guSay(m); } });
+$('guMissD') && $('guMissD').addEventListener('toggle', ()=>{ if ($('guMissD').open) nvMissUI(); }); try { nvMissUI(); } catch(e){}
 gmUI(); guRouteUI(); guChips(); gwUI(); gflUI(); guNameUI(); dukeUI(); rcScopeUI(); rcUI(); poaUI(); try { speechSynthesis.addEventListener('voiceschanged', ()=>{ if (GUIDO.persona==='nova' && GUIDO.voice==='claude:airy' && lsG('aegis.guVoiceSet', '')!=='1'){ const v=guPickFemale(); if (v!=='claude:airy'){ GUIDO.voice=v; lsS('aegis.guVoice', v); guVoices(); } } }); } catch(e){} if (GFL.f) setTimeout(()=>gflTick(true), 8000);
 $('guCv') && $('guCv').addEventListener('click', ()=>guPoke());
 { const c=$('guChat'), ui=()=>{ if (c){ c.classList.toggle('on', GUIDO.chatty); c.textContent = GUIDO.chatty ? '◉ HEADS-UP: ON' : '○ HEADS-UP: OFF'; } }; ui(); c && (c.onclick=()=>{ GUIDO.chatty=!GUIDO.chatty; lsS('aegis.guChatty', GUIDO.chatty ? '1' : '0'); ui(); }); }
@@ -15480,6 +15645,16 @@ $('guBack') && ($('guBack').onclick=()=>{ GUIDO.on=!GUIDO.on; GUIDO.min=false; l
    topbar button, and a small unseen-update dot driven by one localStorage key. Add a new { date, items }
    group to the top of CHANGELOG the next time something ships. */
 const CHANGELOG = [
+  { date:'2026-12-19 (evening)', items:[
+    'Ask Nova "how deep is the ocean at my location" (home, which travel mode moves with you) or "what is the depth here" (the middle of the map). On land she gives the height above sea level.',
+    'Buoys by their readings: "show me buoys with wind over 25 knots", "water temperature above 80", "waves over 10 feet near me", "air temperature below 40". She rings them on the map and names the top one with its distance from you.',
+    '"What storms could hit my location?": hurricanes forecast to pass within about 300 miles or whose cone covers you, radar storm cells heading your way with an arrival time, weather warnings and lightning around you, wherever travel mode says you are.',
+    'After Nova asks you something ("Did you mean…?"), hands-free listening stays open for a few seconds, so you answer without saying her name again. Quiet ends it.',
+    'She remembers what she just did: "undo", "turn it back on", "the other one", "do the same for ships", "ships too".',
+    'Several at once: "turn off the planes and ships and turn on the radar". "Only show the radar" turns the other map layers off ("undo" brings them back). Saved views: "save this as my morning view", then "morning view"; "what views do I have"; "delete my morning view".',
+    'She searches the whole app before giving up: "where is the tide stations setting", "how do I turn off Duke outages", "what does the jet stream switch do". When a switch name fails she tries the closest section, then (with Claude) asks Claude which control you meant and learns it.',
+    'WHAT I MISSED in her settings: every request she could not work out, with her guesses. Tap one, or pick the right switch, and she remembers it. Kept on this Mac only.',
+  ] },
   { date:'2026-12-19 (later)', items:[
     'Road camera cards say why a picture did not come (the agency refused it, sent a web page, the camera is offline, no answer), with OPEN THE PICTURE and the DOT map to look by hand, instead of a black box. Picture addresses with spaces or brackets are now asked for the way servers expect.',
     'Going to a place now lands 30 miles up, so you see where it sits among roads and terrain. Change it in the Globe tab (10, 20, 30 or 50 miles), or tell Nova "land 20 miles up" or "zoom out more by default".',

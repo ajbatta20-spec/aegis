@@ -132,6 +132,14 @@
   "test": "t40.js",
   "page": "look.html"
  },
+ "41": {
+  "test": "t41.js",
+  "page": "up.html"
+ },
+ "42": {
+  "test": "t42.js",
+  "page": "deep.html"
+ },
  "reg": {
   "test": null,
   "page": "reg.html"
