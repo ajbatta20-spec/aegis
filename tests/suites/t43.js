@@ -1,0 +1,36 @@
+window.__G = {};
+__G.setup = () => { AI.s=null; aiS=async()=>null; GUIDO.mood='friendly'; GUIDO.salty=false; setHome(35.78, -78.64, 'Raleigh, North Carolina'); TRV.on=null; return 'ok'; };
+__G.ask = async (q) => { GUIDO.said=''; await guAsk(q); for (let k=0; k<150 && (GUIDO.state!=='idle' || GUIDO.busy); k++) await new Promise(r=>setTimeout(r, 100)); return GUIDO.said; };
+__G.handled = (q) => !!(guLocal19(q) || guLocal18(q));
+__G.h19 = (q) => !!guLocal19(q);
+__G.units = (L) => L.map(guUnitQ);
+// pictures stood in for: a small canvas, flat (no pass) or with detail
+const pic = (flat) => { const c=document.createElement('canvas'); c.width=64; c.height=48; const x=c.getContext('2d'); x.fillStyle='#234'; x.fillRect(0, 0, 64, 48); if (!flat) for (let i=0; i<200; i++){ x.fillStyle=`hsl(${i*47%360},60%,${20+i%60}%)`; x.fillRect((i*13)%64, (i*7)%48, 5, 4); } return c.toDataURL('image/png'); };
+__G.stub = () => { window.__urls=[]; window.__blankUntil=0; const flat=pic(true), busy=pic(false);
+  svImg=async u=>{ __urls.push(u); if (/gibs\.earthdata|terrascope|copernicus/.test(u)){ const m=/TIME=(\d{4}-\d{2}-\d{2})|time=(\d{4}-\d{2}-\d{2})/.exec(u); const d=m && (m[1]||m[2]); return d && d>window.__clearOn ? flat : busy; } return busy; };
+  window.__clearOn='2026-12-12'; wvBase=async()=>{ WV.base=Date.parse('2026-12-18T18:00:00Z'); return WV.base; };
+  bigText=async (u)=>{ __urls.push(u); if (/oceanexplorer/.test(u)) return '<html><body><h2>Status: In Port</h2> NOAA Ship Okeanos Explorer is in port in Honolulu, Hawaii, having completed the 2026 Technology Demonstration (EX2701) expedition. What Are You Seeing?</body></html>';
+    const fr=[]; for (let k=0; k<30; k++){ const t=new Date(Date.UTC(2026, 11, 19, 0, 1)+k*5*60e3); const doy=Math.floor((t-Date.UTC(2026, 0, 0))/864e5); const s=`2026${String(doy).padStart(3, '0')}${String(t.getUTCHours()).padStart(2, '0')}${String(t.getUTCMinutes()).padStart(2, '0')}`; for (const z of ['600x600', '1200x1200', '1250x750', '1808x1808']) fr.push(`<a href="${s}_GOES19-ABI-se-GEOCOLOR-${z}.jpg">x</a>`); }
+    return fr.join('\n'); };
+  const gj=getJx; getJx=async (u, s)=>{ __urls.push(u); if (/aviationweather/.test(u)) return [{ icaoId:'KRDU', name:'Raleigh-Durham Intl, NC, US', lat:35.87, lon:-78.78, temp:2.0, dewp:-1, wdir:270, wspd:12, wgst:22, fltCat:'VFR', rawOb:'METAR KRDU 191451Z 27012G22KT 10SM CLR 02/M01 A3012', obsTime:1797650000 }, { icaoId:'KGSO', name:'Greensboro, NC, US', lat:36.1, lon:-79.94, temp:-3.0, wdir:300, wspd:6, fltCat:'IFR', rawOb:'METAR KGSO' }, { icaoId:'KILM', name:'Wilmington Intl, NC, US', lat:34.27, lon:-77.9, temp:9.0, wdir:200, wspd:8, fltCat:'VFR', rawOb:'METAR KILM' }];
+    if (/vantor-opendata.*catalog\.json/.test(u)) return { links:[{ rel:'child', href:'https://vantor-opendata.s3.amazonaws.com/events/NC-Flooding-Test/collection.json' }, { rel:'child', href:'https://vantor-opendata.s3.amazonaws.com/events/Far-Away-Quake/collection.json' }] };
+    if (/NC-Flooding-Test\/collection/.test(u)) return { title:'NC-Flooding-Test', extent:{ spatial:{ bbox:[[-79.5, 35.2, -78.0, 36.4], [-79.0, 35.6, -78.6, 35.9], [-78.9, 35.7, -78.5, 36.0]] }, temporal:{ interval:[['2026-09-01T00:00:00Z', '2026-09-05T00:00:00Z']] } }, links:[{ rel:'item', href:'https://vantor-opendata.s3.amazonaws.com/events/NC-Flooding-Test/A1.json' }, { rel:'item', href:'https://vantor-opendata.s3.amazonaws.com/events/NC-Flooding-Test/A2.json' }] };
+    if (/Far-Away-Quake\/collection/.test(u)) return { title:'Far-Away-Quake', extent:{ spatial:{ bbox:[[100, 10, 101, 11]] }, temporal:{ interval:[['2026-08-01T00:00:00Z', null]] } }, links:[] };
+    return gj(u, s); };
+  svBBox=()=>[35.6, -78.9, 36.0, -78.4]; return 'ok'; };
+__G.urls = () => (window.__urls||[]).slice(-40);
+__G.depth = async (q, h) => { const keep=elevAt; elevAt=()=>({ h, exact:true }); try { GUIDO.said=''; return await __G.ask(q); } finally { elevAt=keep; } };
+__G.wv = () => ({ on:wvKey(), step:WV.step, vis:!!(WV.mesh && WV.mesh.visible), tex:WV.tex.size, togs:Object.keys(WV_L).filter(k=>state.layers[k]), when:$('wvWhen').textContent, legend:!$('wvLeg').hidden });
+__G.wvClick = (k) => { document.querySelector(`.tog[data-l="${k}"]`).click(); };
+__G.wvStep = (n) => wvStep(n);
+__G.goes = async (o) => { const r=await svGoes(o); return { r, frames:SVW.frames.length, i:SVW.i, img:SVW.img && SVW.img.name, play:!!SVW.play, dir:svDir(), cap:$('svCap').textContent }; };
+__G.stop = () => { svStop(); return !SVW.play; };
+__G.view = (o) => svView(o);
+__G.lapse = async () => { const r=await svLapse(4); const n=SVW.lapse ? SVW.lapse.frames.length : 0; svStop(); return { r, n }; };
+__G.vantor = async () => { const r=await svVantorHere(); const s=r.events[0] ? await svShowEvent(r.events[0].id) : null; return { r, s, thumbs:document.querySelectorAll('#svVg img').length, links:[...document.querySelectorAll('#svVg a')].map(a=>a.href) }; };
+__G.more = () => { svOpen('more'); return [...document.querySelectorAll('#svCtl a')].map(a=>a.href); };
+__G.save = async () => { let saved=null; const c=window.claude; window.claude={ use:async k=>k==='downloads' ? { save:async o=>{ saved={ name:o.filename, type:o.data && o.data.type, size:o.data && o.data.size }; } } : null }; await new Promise(r=>setTimeout(r, 300)); const r=await svSave(); window.claude=c; return { r, saved }; };
+__G.sfc = async () => { camera.position.setLength(1.05); state.layers.sfc=1; await sfcPoll(true); return { n:SFC.list.length, sum:sfcSum(), say:sfcSay(sfcSum()), st:SFC.st }; };
+__G.dsl = async () => { const fake={ name:'OKEANOS EXPLORER', live:true, lat:21.3, lon:-157.9 }; ships.push(fake); const st=await dslStatus(true); const sh=dslShips(); ships.splice(ships.indexOf(fake), 1); GUHL.list=[]; return { st, sh, say:dslSay(st, sh), card:$('dslOut').innerText }; };
+__G.playing = () => !!SVW.play;
+__G.load = () => { loadNote('https://cdn.star.nesdis.noaa.gov/x', 2048); loadNote('https://cdn.star.nesdis.noaa.gov/y', 2048); loadNote('https://aviationweather.gov/z', 1024); return loadSum(); };

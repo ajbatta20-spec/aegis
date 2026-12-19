@@ -49,4 +49,7 @@ Settings cards), asking Claude which control was meant (only the request and con
 listening for a reply after she asks a question;
 `run42` the ocean depth at your location (or the middle of the map), buoys by their readings (wind, gusts, waves, water and air
 temperature, near you), and storms that could reach you wherever you are (hurricane cones and tracks, radar cells, warnings);
+`run43` units in questions (imperial / standard / metric), the ocean depth by the view, NOAA weatherView GFS layers, the
+satellite viewer (GOES sectors, loops and past frames; Landsat / Sentinel-2 / VIIRS / Terrascope pictures of the view, latest clear
+picture and time-lapse; Vantor open data; save to the Mac), hourly surface observations, deep-sea live and the data load;
 `runperf` times 2,000 aircraft. The whole gate takes about 35 minutes.

@@ -15,8 +15,9 @@ const { chromium } = require('playwright');
   const N=[]; for (const q of ['what is the weather', 'show me the buoys', 'turn on the radar', 'tell me about hurricane katrina in 2005', 'turn on the ocean depth', 'ocean depth off']) N.push([q, await E(x=>__G.handled(x), q)]);
   ok('…and other questions do not', N.every(h=>!h[1]), N);
   // depth
-  let d=await E(()=>__G.depth(-3200)); ok('depth at home (under water): feet and metres', /^At home the water is about 10,499 feet deep, 3,200 metres\.$/.test(d.say) && d.r.under_water && d.r.depth_m===3200, d);
-  d=await E(()=>__G.depth(120)); ok('on land: the height above sea level, and how to ask about the ocean', /^At home you're on land, about 394 feet above sea level\. For the ocean, put the spot in the middle of the map and say "the depth here"\.$/.test(d.say), d.say);
+  let d=await E(()=>__G.depth(-3200, { where:'at home' })); ok('depth at home (when asked about home): feet and metres', /^At home the water is about 10,499 feet deep, 3,200 metres\.$/.test(d.say) && d.r.under_water && d.r.depth_m===3200, d);
+  d=await E(()=>__G.depth(-3200)); ok('by default the depth is read in the middle of the view', /^In the middle of the map the water is about 10,499 feet deep/.test(d.say), d.say);
+  d=await E(()=>__G.depth(120, { where:'home' })); ok('on land: the height above sea level, and how to ask about the ocean', /^At home it's land, about 394 feet above sea level\. Move the map so the middle is over the water and ask again\.$/.test(d.say), d.say);
   d=await E(()=>__G.depth(-50, { lat:34, lon:-76, name:'Cape Lookout' })); ok('depth at given coordinates (Claude\'s tool)', d.r.depth_m===50 && /At Cape Lookout the water is about 164 feet deep/.test(d.say), d.say);
   // buoys: reading the request
   const P=[]; for (const t of ['show me buoys with wind over 25 knots', 'buoys with water temperature above 80', 'buoys with waves over 10 feet near me', 'buoys where the air temperature is below 40 and the wind is above 20 mph', 'buoys with gusts over 15 m/s']) P.push(await E(x=>__G.parse(x), t));

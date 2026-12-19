@@ -140,6 +140,10 @@
   "test": "t42.js",
   "page": "deep.html"
  },
+ "43": {
+  "test": "t43.js",
+  "page": "noaa.html"
+ },
  "reg": {
   "test": null,
   "page": "reg.html"
