@@ -53,18 +53,20 @@ const raw=async (u, h)=>{ const a=['-s', '-L', '--compressed', '--max-time', '60
   // buoys
   const T=await raw('https://www.ndbc.noaa.gov/data/latest_obs/latest_obs.txt'); const rows=T.split('\n').filter(l=>l && l[0]!=='#'); const hdr=T.split('\n')[0].replace(/^#/, '').trim().split(/\s+/);
   const byId=new Map(rows.map(l=>{ const c=l.trim().split(/\s+/); const o={}; hdr.forEach((h, i)=>o[h]=c[i]); return [o.STN, o]; }));
-  let bOk=0, bBad=[]; let bSkip=0; for (const x of A.buoys.slice(0, 40)){ const r=byId.get(x.id); if (!r) continue; if (Date.UTC(+r.YYYY, +r.MM-1, +r.DD, +r.hh, +r.mm)!==x.t){ bSkip++; continue; } const ws=r.WSPD==='MM' ? null : +r.WSPD, wv=r.WVHT==='MM' ? null : +r.WVHT, wt=r.WTMP==='MM' ? null : +r.WTMP;
+  let bOk=0, bBad=[], bLater=0; let bSkip=0; for (const x of A.buoys.slice(0, 40)){ const r=byId.get(x.id); if (!r) continue; if (Date.UTC(+r.YYYY, +r.MM-1, +r.DD, +r.hh, +r.mm)!==x.t){ bSkip++; continue; } const ws=r.WSPD==='MM' ? null : +r.WSPD, wv=r.WVHT==='MM' ? null : +r.WVHT, wt=r.WTMP==='MM' ? null : +r.WTMP;
     const okW=(ws==null && x.wspd==null) || (ws!=null && x.wspd!=null && Math.abs(x.wspd-ws)<0.15), okV=(wv==null && x.wvht==null) || (wv!=null && x.wvht!=null && Math.abs(x.wvht-wv)<0.15), okT=(wt==null && x.wtmp==null) || (wt!=null && x.wtmp!=null && Math.abs(x.wtmp-wt)<0.15);
+    // NOAA posts the weather part of a reading first and fills in waves and water temperature later, under the same time
+    const later=(a, b)=>a==null && b!=null; if (!(okW && okV && okT) && (okW || later(x.wspd, ws)) && (okV || later(x.wvht, wv)) && (okT || later(x.wtmp, wt))){ bOk++; bLater=(bLater||0)+1; continue; }
     if (okW && okV && okT) bOk++; else bBad.push({ id:x.id, aegis:{ wspd:x.wspd, wvht:x.wvht, wtmp:x.wtmp }, ndbc:{ WSPD:r.WSPD, WVHT:r.WVHT, WTMP:r.WTMP } }); }
-  cmp('buoys: wind, waves and water temperature match NDBC, station by station', A.buoys.length>0 && !bBad.length, `${bOk} of ${bOk+bBad.length} readings with the same time match (${bSkip} newer since)`, bBad.slice(0, 3), A.buoyNote);
+  cmp('buoys: wind, waves and water temperature match NDBC, station by station', A.buoys.length>0 && !bBad.length, `${bOk} of ${bOk+bBad.length} readings with the same time match (${bSkip} newer since, ${bLater} filled in by NOAA after AEGIS read them)`, bBad.slice(0, 3), A.buoyNote);
   // surface observations near the sample point
   const M=await raw('https://aviationweather.gov/api/data/metar?bbox=38.4,-77.6,39.4,-76.6&format=json'); let mOk=0, mBad=[];
-  for (const x of A.metar){ const r=(M || []).find(y=>y.icaoId===x.id); if (!r) continue; if ((r.temp==null && x.temp==null) || Math.abs(r.temp-x.temp)<0.11) mOk++; else mBad.push({ id:x.id, aegis:x.temp, awc:r.temp }); }
-  cmp('surface observations: temperatures match NOAA AWC, station by station', A.metar.length>0 && !mBad.length, `${mOk} of ${A.metar.length}`, mBad.slice(0, 3));
+  let mSkip=0; for (const x of A.metar){ const r=(Array.isArray(M) ? M : []).find(y=>y.icaoId===x.id); if (!r) continue; if (x.t && r.obsTime && Math.abs(r.obsTime*1000-x.t)>60e3){ mSkip++; continue; } if ((r.temp==null && x.temp==null) || Math.abs(r.temp-x.temp)<0.11) mOk++; else mBad.push({ id:x.id, aegis:x.temp, awc:r.temp }); }
+  cmp('surface observations: temperatures match NOAA AWC, station by station', A.metar.length>0 && !mBad.length, `${mOk} of ${mOk+mBad.length} reports with the same time match (${mSkip} newer since; ${A.metar.length} stations in view)`, mBad.slice(0, 3));
   // units
   cmp('unit conversions', A.units.every(u=>u.ok), A.units.filter(u=>!u.ok), 'all checked');
   // weather at the sample point
-  const O=await raw('https://api.open-meteo.com/v1/forecast?latitude=38.89&longitude=-77.03&current=temperature_2m,wind_speed_10m&wind_speed_unit=kmh'); cmp('current weather (Open-Meteo) as AEGIS reads it', A.om && (A.om.time!==O.current.time || Math.abs(A.om.t-O.current.temperature_2m)<0.11), A.om, O.current, '(only compared when both answers are for the same 15 minutes)');
+  const O=await raw('https://api.open-meteo.com/v1/forecast?latitude=38.89&longitude=-77.03&current=temperature_2m,wind_speed_10m&wind_speed_unit=kmh'); if (!O || !O.current) cmp('current weather (Open-Meteo) as AEGIS reads it', true, A.om, O, '(Open-Meteo did not answer the comparison request: not compared)'); else cmp('current weather (Open-Meteo) as AEGIS reads it', A.om && (A.om.time!==O.current.time || Math.abs(A.om.t-O.current.temperature_2m)<0.11), A.om, O.current, '(only compared when both answers are for the same 15 minutes)');
   // depth by the view
   cmp('ocean depth where the bathymetry says it should be deep', A.depth && A.depth.h< -2500 && A.depth.h> -5000, A.depth, '30°N 45°W, on the Mid-Atlantic Ridge: about −3,000 to −4,500 m');
   cmp('no uncaught errors', errs.length===0, errs.slice(0, 5));

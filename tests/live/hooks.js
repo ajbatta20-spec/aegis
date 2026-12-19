@@ -6,7 +6,7 @@ __G.snap = async () => { const o={};
   o.quakes=(intel.events || []).filter(e=>e.kind==='quake' && e.src==='USGS').map(e=>({ mag:e.mag, t:e.t, place:e.place }));
   o.kp=intel.kp ? intel.kp.kp : null; o.storms=(intel.tc || []).length; o.nws=(intel.wx || []).length; o.nwsZones={ zoneOnly:NWSZ.zoneOnly, drawn:NWSZ.drawn, marine:NWSZ.marine };
   o.buoys=(BUOY.list || []).map(b=>({ id:b.id, wspd:b.wspd, wvht:b.wvht, wtmp:b.wtmp, t:b.t })); o.buoyNote=`buoy reading times: newest ${o.buoys.length ? Math.round((Date.now()-Math.max(...o.buoys.map(b=>b.t)))/60e3) : '?'} min old`;
-  if (!SFC.list.length){ await sfcPoll(true); } o.metar=(SFC.list || []).map(x=>({ id:x.id, temp:x.temp }));
+  if (!SFC.list.length){ await sfcPoll(true); } o.metar=(SFC.list || []).map(x=>({ id:x.id, temp:x.temp, t:x.t }));
   const um=isMetric(); o.units=[];
   const U=(name, got, want)=>o.units.push({ name, got, want, ok:got===want });
   const bm=buoyMarker({ id:'T', wdir:0, wspd:10, gst:15, wvht:2, wtmp:20 }).sub; U('buoy wind 10 m/s → 19 kt', /WIND N 19 KT/.test(bm), true); U('buoy gust 15 m/s → 29 kt', /GUST 29 KT/.test(bm), true); U('buoy waves 2 m → 6.6 ft', /WAVES 6\.6 FT/.test(bm), true); U('buoy water 20 °C → 68 °F', /WATER 68°F/.test(bm), true);
