@@ -87,14 +87,6 @@
   "test": "t29.js",
   "page": "fx.html"
  },
- "reg": {
-  "test": null,
-  "page": "reg.html"
- },
- "perf": {
-  "test": "t8.js",
-  "page": "f.html"
- },
  "30": {
   "test": "t30.js",
   "page": "lk.html",
@@ -131,5 +123,17 @@
  "38": {
   "test": "t38.js",
   "page": "sw.html"
+ },
+ "39": {
+  "test": "t39.js",
+  "page": "vocab.html"
+ },
+ "reg": {
+  "test": null,
+  "page": "reg.html"
+ },
+ "perf": {
+  "test": "t8.js",
+  "page": "f.html"
  }
 }

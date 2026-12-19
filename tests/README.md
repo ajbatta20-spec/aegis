@@ -38,4 +38,7 @@ Overpass answers, areas from the county outlines, a border county left out, Nova
 no retry loop); `run37` the search hand-off to The People of Aegis (only the name, a queue, the home-folder guard, Nova,
 the Local card, not from the globe's search box), the fixes from the final review, the 10-mile landing height and the PEOPLE OF AEGIS button;
 `run38` Nova switching things on and off and opening tabs by name or nickname (not left to Claude), and Claude's switch tool;
+`run39` Nova's vocabulary (many ways to say a command, ON/OFF buttons such as Duke Energy outages, asking when unsure and
+remembering, words you teach her), closing that really closes, the app_control tool, and the hands-free listener's soundalikes,
+taught spellings and its no-dropped-audio queue;
 `runperf` times 2,000 aircraft. The whole gate takes about 35 minutes.
