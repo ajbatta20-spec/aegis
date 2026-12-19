@@ -3,7 +3,8 @@
 Every change to `index.html` must pass this before it goes live.
 
 ```bash
-./run_all.sh          # every suite (about 35 minutes)
+./run_all.sh          # every suite (about 40 minutes)
+./run_all.sh quick    # the quick check, about 5 minutes: start-up and console errors, speed and the newest suites
 ./run_all.sh 29 30    # just those suites
 ```
 
@@ -54,4 +55,8 @@ satellite viewer (GOES sectors, loops and past frames; Landsat / Sentinel-2 / VI
 picture and time-lapse; Vantor open data; save to the Mac), hourly surface observations, deep-sea live and the data load;
 `run44` shipwrecks you can see from above: NOAA chart wrecks in the view (above water, drying, awash or shallow; one per wreck
 across charts), famous wrecks worldwide, looking close on the satellite photos, dive videos, and Nova's routing (not road wrecks);
+`run45` the ten upgrades: quiet failures counted by part, the timer scheduler (hidden = paused / slowed, staggered starts), the
+network layer (shared requests, saved copies, last good copy, adsb.fi backup, pausing failing sites), GDACS for USGS, HEALTH & SPEED,
+the self-check, data age on cards, sources on tool answers, Nova's router and "which do you mean", replay and what changed, the
+detector's own thread, the star catalogue file and AEGIS's own week;
 `runperf` times 2,000 aircraft. The whole gate takes about 40 minutes.

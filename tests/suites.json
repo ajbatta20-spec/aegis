@@ -148,6 +148,10 @@
   "test": "t44.js",
   "page": "wreck.html"
  },
+ "45": {
+  "test": "t45.js",
+  "page": "up10.html"
+ },
  "reg": {
   "test": null,
   "page": "reg.html"

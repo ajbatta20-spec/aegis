@@ -4,6 +4,7 @@
 # internet during the tests: every feed is either mocked or refused.
 #   ./run_all.sh            all suites
 #   ./run_all.sh 29 30      only those suites
+#   ./run_all.sh quick      the quick check (about 5 minutes): start-up and console errors, speed, the newest suites
 set -u
 HERE=$(cd "$(dirname "$0")" && pwd); ROOT=$(dirname "$HERE"); W="$HERE/.work"; SITE="$W/site"
 mkdir -p "$SITE" "$W/out" "$W/deps"
@@ -30,11 +31,12 @@ cp "$HERE"/suites/*.js "$W/"
 # serve
 (cd "$SITE" && exec python3 -m http.server 8765 --bind 127.0.0.1 >/dev/null 2>&1) & SRV=$!; trap 'kill $SRV 2>/dev/null' EXIT; sleep 1
 LIST=${*:-$(python3 -c "import json;print(' '.join(json.load(open('$HERE/suites.json'))))")}
-bad=0; printf "%-8s %-6s %s\n" SUITE RESULT DETAIL
+[ "${1:-}" = quick ] && LIST="reg perf 18 25 32 39 42 44 45"
+bad=0; printf "%-8s %-6s %5s  %s\n" SUITE RESULT TIME DETAIL
 for n in $LIST; do f="$W/run$n.js"; [ -f "$f" ] || { echo "run$n: missing"; bad=1; continue; }
-  log="$W/out/run$n.log"; (cd "$W" && timeout 480 node "$f" >"$log" 2>&1); code=$?
+  log="$W/out/run$n.log"; t0=$SECONDS; (cd "$W" && timeout 480 node "$f" >"$log" 2>&1); code=$?; dt=$((SECONDS-t0))
   if [ $code -ne 0 ] || grep -qE '^FAIL |RESULT [0-9]+ PASS, [1-9]|ERRORS \[.+\]|PAGEERRORS [1-9]|CONSOLE ERRORS [1-9]' "$log"; then res=FAIL; bad=1; else res=pass; fi
-  printf "%-8s %-6s %s\n" "run$n" "$res" "$(grep -E 'RESULT|ERRORS' "$log" | tail -1 | cut -c1-80)"
+  printf "%-8s %-6s %4ss  %s\n" "run$n" "$res" "$dt" "$(grep -E 'RESULT|ERRORS' "$log" | tail -1 | cut -c1-80)"
 done
 [ $bad -eq 0 ] && echo "ALL SUITES PASSED" || echo "SOMETHING FAILED: logs in $W/out"
 exit $bad
