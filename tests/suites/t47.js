@@ -42,3 +42,14 @@ __G.mapAsk = async (q, layers) => { const keep={ w:state.layers.wrecks, o:state.
   try { return await __G.ask(q); } finally { state.layers.wrecks=keep.w; state.intel.ocur=keep.o; state.intel.jet=keep.j; state.intel.buoy=keep.b; state.intel.ocearch=keep.oc; state.layers.sfc=keep.s; state.intel.sanc=keep.sa; state.layers.replay=keep.r; state.intel.cells=keep.c; } };
 __G.wreckXY = () => { const was=state.layers.wrecks, s0=scr; state.layers.wrecks=true; scr=()=>[120, 140]; const M=[]; try { drawWrecks(M); } finally { scr=s0; state.layers.wrecks=was; } return M.slice(0, 2).map(m=>[m.x, m.y]); };
 __G.colNames = () => ['#3fd0ff', '#ffd84a', '#ff9a3c', '#ff2b4e', '#7dffb0', '#c78bff', '#ffffff'].map(colName);
+// warning colours in the map key and for Nova (markers injected right before reading them)
+__G.areas = () => { const fake=[['WINTER STORM WARNING', 300, 300], ['WINTER STORM WATCH', 320, 310], ['HIGH WIND WARNING', 400, 300], ['FIRE WEATHER WATCH', 500, 400], ['COASTAL FLOOD ADVISORY', 520, 420]].map(([ev, x, y])=>({ type:'nws', item:{ event:ev, area:'Test', sev:'Severe' }, col:wxCol(ev), x, y, title:ev }));
+  const keep=intel.markers.slice(); intel.markers.length=0; intel.markers.push(...fake, { type:'tfr', item:{}, col:'#d96bff', x:600, y:300, title:'TFR' });
+  try { const A=wxAreasNow(); const blue=mapNowSay('what are the blue areas'), red=mapNowSay('what are the red highlighted areas'), all=mapNowSay('what are the shaded areas');
+    const d=document.createElement('div'); d.innerHTML=legNowHTML(); const key=d.textContent;
+    return { A, blue, red, all, key }; } finally { intel.markers.length=0; intel.markers.push(...keep); } };
+// the home marker flashes red, green, blue
+__G.homeCols = () => { const pn=performance.now, cols=[]; const fs=Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype, 'fillStyle');
+  setHome(35.78, -78.64, 'Raleigh, North Carolina'); const s0=scr; scr=()=>[400, 300];
+  try { for (const t of [100, 600, 1100]){ performance.now=()=>t; const seen=new Set(); Object.defineProperty(octx, 'fillStyle', { configurable:true, get(){ return fs.get.call(this); }, set(v){ seen.add(String(v).toLowerCase()); fs.set.call(this, v); } }); drawHome(); delete octx.fillStyle; cols.push(['#ff2b4e', '#38ff8b', '#3fa9ff'].find(c=>seen.has(c)) || [...seen].join(',')); } }
+  finally { performance.now=pn; scr=s0; delete octx.fillStyle; } return cols; };

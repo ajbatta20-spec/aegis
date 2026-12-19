@@ -4171,25 +4171,27 @@ const _hv=new THREE.Vector3(), _hp=new THREE.Vector3();
 function drawHome(){
   if (TRV.on && TRV.on.real && LU.home){ const t=scr(LU.home.lat, LU.home.lon, 1.0009); if (t){ octx.save(); octx.fillStyle='#7ad7ff'; octx.strokeStyle='rgba(0,0,0,.85)'; octx.lineWidth=3; octx.font='bold 11px ui-monospace,Consolas,monospace'; octx.textBaseline='middle'; octx.beginPath(); octx.arc(t[0], t[1], 5, 0, 7); octx.fill(); octx.strokeText('YOU (TRIP)', t[0]+10, t[1]); octx.fillText('YOU (TRIP)', t[0]+10, t[1]); octx.restore(); } }
   // the house: while travelling, LU.home is the trip location, so the house is the home saved before the trip
-  const h=(TRV.on && TRV.on.real) || LU.home; if (!h) return; const p=scr(h.lat, h.lon, 1.0009), ph=(performance.now()/1000)%2/2;
+  const h=(TRV.on && TRV.on.real) || LU.home; if (!h) return;
+  // your home flashes red, green and blue (half a second each), so it stands out from every layer
+  const HC=['#ff2b4e', '#38ff8b', '#3fa9ff'][Math.floor(performance.now()/500)%3], HR=HC==='#ff2b4e' ? '255,43,78' : HC==='#38ff8b' ? '56,255,139' : '63,169,255'; const p=scr(h.lat, h.lon, 1.0009), ph=(performance.now()/1000)%2/2;
   octx.save(); octx.font='bold 11px ui-monospace,Consolas,monospace'; octx.textBaseline='middle';
   const lab=(x, y, txt, col)=>{ octx.lineWidth=3; octx.strokeStyle='rgba(0,0,0,.85)'; octx.strokeText(txt, x, y); octx.fillStyle=col; octx.fillText(txt, x, y); };
   const house=(x, y, s, fill)=>{ octx.beginPath(); octx.moveTo(x, y-s); octx.lineTo(x+s, y); octx.lineTo(x+s*.7, y); octx.lineTo(x+s*.7, y+s*.8); octx.lineTo(x-s*.7, y+s*.8); octx.lineTo(x-s*.7, y); octx.lineTo(x-s, y); octx.closePath(); if (fill){ octx.fillStyle=fill; octx.fill(); } octx.stroke(); };
   if (p && p[0]>-10 && p[0]<W+10 && p[1]>-10 && p[1]<H+10){
-    octx.strokeStyle=`rgba(255,225,77,${(1-ph).toFixed(2)})`; octx.lineWidth=2; octx.beginPath(); octx.arc(p[0], p[1], 9+20*ph, 0, 7); octx.stroke();
-    octx.fillStyle='rgba(0,0,0,.65)'; octx.beginPath(); octx.arc(p[0], p[1], 11, 0, 7); octx.fill(); octx.strokeStyle='#ffe14d'; octx.lineWidth=2; octx.stroke();
-    octx.lineWidth=1.5; octx.strokeStyle='#1a1400'; house(p[0], p[1]-1, 7, '#ffe14d'); lab(p[0]+15, p[1], 'HOME', '#ffe14d');
+    octx.strokeStyle=`rgba(${HR},${(1-ph).toFixed(2)})`; octx.lineWidth=2; octx.beginPath(); octx.arc(p[0], p[1], 9+20*ph, 0, 7); octx.stroke();
+    octx.fillStyle='rgba(0,0,0,.65)'; octx.beginPath(); octx.arc(p[0], p[1], 11, 0, 7); octx.fill(); octx.strokeStyle=HC; octx.lineWidth=2; octx.stroke();
+    octx.lineWidth=1.5; octx.strokeStyle='#1a1400'; house(p[0], p[1]-1, 7, HC); lab(p[0]+15, p[1], 'HOME', HC);
   } else {
     latLonToVec(h.lat, h.lon, 1.0009, _hv); rotY(_hv, state.gmst||0, _hv); _hp.copy(_hv).project(camera);
     let x=(_hp.x+1)/2*W, y=(1-_hp.y)/2*H; if (_hp.z>1){ x=W-x; y=H-y; }
     if (x>0 && x<W && y>0 && y<H){   // behind the globe: a dashed outline where it is
-      octx.setLineDash([3,3]); octx.strokeStyle='rgba(255,225,77,.75)'; octx.lineWidth=1.5; house(x, y, 7, null); octx.setLineDash([]); lab(x+12, y, 'HOME (FAR SIDE)', 'rgba(255,225,77,.85)');
+      octx.setLineDash([3,3]); octx.strokeStyle=`rgba(${HR},.75)`; octx.lineWidth=1.5; house(x, y, 7, null); octx.setLineDash([]); lab(x+12, y, 'HOME (FAR SIDE)', `rgba(${HR},.85)`);
     } else {   // off screen: a badge on the edge pointing toward it
       const cx=W/2, cy=H/2, dx=x-cx, dy=y-cy, m=40, k=Math.min((W/2-m)/Math.max(Math.abs(dx), 1e-6), (H/2-m-30)/Math.max(Math.abs(dy), 1e-6)), ex=cx+dx*k, ey=cy+dy*k, a=Math.atan2(dy, dx);
-      octx.fillStyle='rgba(0,0,0,.7)'; octx.strokeStyle='#ffe14d'; octx.lineWidth=1.5; octx.beginPath(); octx.arc(ex, ey, 13, 0, 7); octx.fill(); octx.stroke();
-      octx.strokeStyle='#1a1400'; house(ex, ey-1, 6, '#ffe14d');
-      octx.fillStyle='#ffe14d'; octx.beginPath(); octx.moveTo(ex+Math.cos(a)*24, ey+Math.sin(a)*24); octx.lineTo(ex+Math.cos(a+0.4)*15, ey+Math.sin(a+0.4)*15); octx.lineTo(ex+Math.cos(a-0.4)*15, ey+Math.sin(a-0.4)*15); octx.closePath(); octx.fill();
-      lab(Math.max(4, Math.min(W-70, dx>0 ? ex-76 : ex+18)), ey+(dy>0 ? -21 : 21), 'HOME [H]', '#ffe14d'); }
+      octx.fillStyle='rgba(0,0,0,.7)'; octx.strokeStyle=HC; octx.lineWidth=1.5; octx.beginPath(); octx.arc(ex, ey, 13, 0, 7); octx.fill(); octx.stroke();
+      octx.strokeStyle='#1a1400'; house(ex, ey-1, 6, HC);
+      octx.fillStyle=HC; octx.beginPath(); octx.moveTo(ex+Math.cos(a)*24, ey+Math.sin(a)*24); octx.lineTo(ex+Math.cos(a+0.4)*15, ey+Math.sin(a+0.4)*15); octx.lineTo(ex+Math.cos(a-0.4)*15, ey+Math.sin(a-0.4)*15); octx.closePath(); octx.fill();
+      lab(Math.max(4, Math.min(W-70, dx>0 ? ex-76 : ex+18)), ey+(dy>0 ? -21 : 21), 'HOME [H]', HC); }
   }
   octx.restore();
 }
@@ -4718,6 +4720,10 @@ function drawCyclones(M){
 }
 
 /* ---- US warnings: NWS severe / extreme alerts, FAA temporary flight restrictions, DHS NTAS ---- */
+// what each warning colour means (the same order as wxCol), for the map key and for Nova
+const WX_KEY = [[/TORNADO/, '#ff2b4e', 'Tornado'], [/HURRICANE|TYPHOON|TROPICAL/, '#ff5ad1', 'Hurricane or tropical storm'], [/SEVERE THUNDER/, '#ff8c2e', 'Severe thunderstorm'], [/FLOOD/, '#38ff8b', 'Flood or coastal flood'],
+  [/FIRE|RED FLAG/, '#ff6a2e', 'Fire weather or red flag'], [/WINTER|BLIZZARD|ICE|SNOW|FREEZE|COLD|CHILL/, '#7ad7ff', 'Winter storm, ice, freeze or cold'], [/WIND/, '#d9b36c', 'High wind'], [/HEAT/, '#ffb347', 'Heat'], [/./, '#ffd84a', 'Other warning']];
+const wxKind = ev => WX_KEY.findIndex(k=>k[0].test(String(ev||'').toUpperCase()));
 const wxCol = ev => /TORNADO/.test(ev) ? '#ff2b4e' : /HURRICANE|TYPHOON|TROPICAL/.test(ev) ? '#ff5ad1' : /SEVERE THUNDER/.test(ev) ? '#ff8c2e' : /FLOOD/.test(ev) ? '#38ff8b'
   : /FIRE|RED FLAG/.test(ev) ? '#ff6a2e' : /WINTER|BLIZZARD|ICE|SNOW|FREEZE|COLD|CHILL/.test(ev) ? '#7ad7ff' : /WIND/.test(ev) ? '#d9b36c' : /HEAT/.test(ev) ? '#ffb347' : '#ffd84a';
 const wxMarker = a => ({ type:'nws', item:a, col:wxCol(a.event), icon:'⚠', title:a.event, sub:`${cut(a.area,60)} · ${a.sev}${a.ends?' · UNTIL '+utcTxt(a.ends):''}` });
@@ -16201,7 +16207,7 @@ function nvRouteList(){ const F={ guLocal18:typeof guLocal18==='function' && guL
     ['guLocal20', 'shipwrecks', /\b(ship ?wrecks?|sunken|wreck dives?|dive videos?)\b/],
     ['guLocal19', 'NOAA satellites, forecast maps and surface reports', /\b(goes(?:[- ]?(?:east|west|1[89]))?|weatherview|gfs|metars?|surface (?:obs|observations|reports?)|okeanos|nautilus|falkor|deep[- ]sea (?:live|feeds?|video)|landsat|sentinel|copernicus|terrascope|vantor|data load)\b/],
     ['guLocal21', 'what changed here and the replay', /\b(what(?:'s| has| is)? changed|changed here|different (?:here|from)|replay|play back|rewind|how are you running|health (?:and|&) speed|what can you do|night lights|how many buoys|buoys (?:are you )?(?:tracking|reading)|verify|source check|sources? (?:working|ok)|feeds? (?:working|ok))\b/],
-    ['guLocal22', 'animals near the shore and what the marks on the map are', /\b(shore|coast(?:line)?|beach|markers?|arrows?|dots?|icons?|symbols?|what are (?:the|these|those))\b/],
+    ['guLocal22', 'animals near the shore and what the marks on the map are', /\b(shore|coast(?:line)?|beach|markers?|arrows?|dots?|icons?|symbols?|areas?|shaded|highlighted|what are (?:the|these|those))\b/],
     ['guLocal17'], ['guLocal16'], ['guLocal15'], ['guLocal14'], ['guLocal13'], ['guLocal12'], ['guLocal11'], ['guLocal10'], ['guLocal9'], ['guLocal8'], ['guLocal7'], ['guLocal6'], ['guLocal5'], ['guLocal4'], ['guLocal2'], ['guLocal3']]
     .map(([n, label, dom])=>({ n, label:label || '', dom:dom || null, f:F[n] })).filter(x=>typeof x.f==='function'); }
 function nvRoute(q){ const L=nvRouteList(), t=String(q||'').toLowerCase(), hits=[];
@@ -16403,22 +16409,34 @@ const GLYPH_TYPE = { wreck:'charted and famous shipwrecks', sfc:'weather station
 function colName(hex){ const m=/^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})/i.exec(String(hex||'')); if (!m) return ''; const [r, g, b]=[m[1], m[2], m[3]].map(x=>parseInt(x, 16)/255), mx=Math.max(r, g, b), mn=Math.min(r, g, b), d=mx-mn;
   if (d<0.12) return mx>0.75 ? 'white' : 'grey'; let h=mx===r ? ((g-b)/d)%6 : mx===g ? (b-r)/d+2 : (r-g)/d+4; h=(h*60+360)%360;
   return h<15 || h>=340 ? 'red' : h<40 ? 'orange' : h<70 ? 'yellow' : h<160 ? 'green' : h<200 ? 'blue' : h<255 ? 'blue' : h<300 ? 'purple' : 'pink'; }
-const COL_WORDS = { blue:'blue', cyan:'blue', teal:'blue', 'light blue':'blue', green:'green', yellow:'yellow', gold:'yellow', amber:'orange', orange:'orange', red:'red', pink:'pink', purple:'purple', violet:'purple', white:'white', grey:'grey', gray:'grey' };
+const COL_WORDS = { tan:'orange', brown:'orange', beige:'orange', khaki:'orange', blue:'blue', cyan:'blue', teal:'blue', 'light blue':'blue', green:'green', yellow:'yellow', gold:'yellow', amber:'orange', orange:'orange', red:'red', pink:'pink', purple:'purple', violet:'purple', white:'white', grey:'grey', gray:'grey' };
+// the shaded warning areas in view, by what their colour means (NWS warnings and watches, FAA flight restrictions)
+function wxAreasNow(){ const inView=m=>m.x>=0 && m.y>=60 && m.x<=W && m.y<=H, by=new Map();
+  for (const m of intel.markers || []){ if (!inView(m)) continue; if (m.type==='nws'){ const k=wxKind(m.item && m.item.event), K=WX_KEY[k]; const e=by.get(K[2]) || { label:K[2], col:K[1], n:0, events:new Set() }; e.n++; e.events.add(String(m.item.event||'').toUpperCase()); by.set(K[2], e); }
+    else if (m.type==='tfr'){ const e=by.get('Flight restriction (TFR)') || { label:'Flight restriction (TFR)', col:'#d96bff', n:0, events:new Set(['TFR']) }; e.n++; by.set(e.label, e); } }
+  return [...by.values()].map(e=>({ means:e.label, colour:colName(e.col), hex:e.col, count:e.n, kinds:[...e.events].slice(0, 4) })).sort((a, b)=>b.count-a.count); }
 // what is drawn in the view right now, by kind, with the colours it uses
 function mapNow(){ const out=new Map(), inView=m=>m.x>=0 && m.y>=60 && m.x<=W && m.y<=H;
-  for (const m of intel.markers || []){ if (!inView(m)) continue; const label=(typeof GU_MTYPE!=='undefined' && GU_MTYPE[m.type]) || GLYPH_TYPE[m.type] || m.type; const e=out.get(label) || { label, n:0, cols:new Set(), type:m.type }; e.n++; e.cols.add(colName(m.col)); out.set(label, e); }
+  for (const m of intel.markers || []){ if (!inView(m) || m.type==='nws' || m.type==='tfr') continue; const label=(typeof GU_MTYPE!=='undefined' && GU_MTYPE[m.type]) || GLYPH_TYPE[m.type] || m.type; const e=out.get(label) || { label, n:0, cols:new Set(), hex:new Set(), type:m.type }; e.n++; e.cols.add(colName(m.col)); if (e.hex.size<3) e.hex.add(m.col); out.set(label, e); }
   const glyphs=MAP_GLYPHS.filter(g=>{ try { return g.on(); } catch(e){ return false; } });
-  return { markers:[...out.values()].map(e=>({ what:e.label, type:e.type, count:e.n, colours:[...e.cols].filter(Boolean) })).sort((a, b)=>b.count-a.count), layers:glyphs.map(g=>({ shape:g.what, means:g.means, colours:g.cols.map(colName) })) }; }
+  return { areas:wxAreasNow(), markers:[...out.values()].map(e=>({ what:e.label, type:e.type, count:e.n, colours:[...e.cols].filter(Boolean), hex:[...e.hex] })).sort((a, b)=>b.count-a.count), layers:glyphs.map(g=>({ shape:g.what, means:g.means, colours:g.cols.map(colName) })) }; }
+const COL_NEAR = { red:['red', 'orange', 'pink'], orange:['orange', 'red', 'yellow'], yellow:['yellow', 'orange'], blue:['blue', 'purple'], green:['green'], pink:['pink', 'purple', 'red'], purple:['purple', 'pink', 'blue'], white:['white', 'grey'], grey:['grey', 'white'] };
 function mapNowSay(t){ const N=mapNow(); let cw=null; for (const [w, c] of Object.entries(COL_WORDS)) if (new RegExp('\\b'+w+'\\b').test(t)){ cw=c; break; }
+  // "what are the blue areas / the red highlighted parts": the shaded warning areas, by colour (nearest colour if none is exact)
+  if (N.areas.length && (/\b(areas?|shad(?:ed|ing)|highlight(?:ed|s)?|zones?|regions?|polygons?|patches|counties|outlined?|filled)\b/.test(t) || cw && !N.markers.some(m=>m.colours.includes(cw)) && !N.layers.some(g=>g.colours.includes(cw)))){
+    let A=cw ? N.areas.filter(a=>a.colour===cw) : N.areas; if (cw && !A.length) A=N.areas.filter(a=>(COL_NEAR[cw] || []).includes(a.colour));
+    if (A.length) return `${cw ? `The ${cw} shaded areas` : 'The shaded areas'} ${A.length===1 ? 'are' : 'are'} ${nvList(A.slice(0, 3).map(a=>`${a.means.toLowerCase()} alerts${a.count>1 ? ` (${a.count} in view)` : ''}`))}, from the National Weather Service${A.some(a=>/TFR/.test(a.means)) ? ' and the FAA' : ''}. A watch means it could happen, a warning means it's happening or about to. Tap an area for its details.`; }
   const shapeW=(/\b(arrows?|streaks?|lines?)\b/.test(t) && 'arrow') || (/\b(dots?|circles?)\b/.test(t) && 'dot') || (/\b(squares?|boxes?)\b/.test(t) && 'square') || (/\b(rings?)\b/.test(t) && 'ring') || null;
   const L=N.layers.filter(g=>(!cw || g.colours.includes(cw)) && (!shapeW || new RegExp(shapeW).test(g.shape))), K=N.markers.filter(m=>!cw || m.colours.includes(cw));
   if (L.length) return `${L.length>1 ? 'Probably one of these. ' : ''}${L.slice(0, 2).map(g=>`The ${g.shape} are ${g.means}.`).join(' ')}${K.length && !shapeW ? ` In view there ${K[0].count===1 ? 'is' : 'are'} ${K[0].count} ${K[0].what}.` : ''} Tap one to open its card.`;
   if (K.length) return `The ${cw ? cw+' ' : ''}marks in view are ${nvList(K.slice(0, 3).map(m=>`${m.count} ${m.what}`))}. Tap one to open its card, or open the map key at the bottom right.`;
   return `I can't see ${cw ? 'any '+cw+' marks' : 'anything I recognise'} in this view. The map key at the bottom right lists what's on screen now${N.layers.length ? ', and the layers drawing right now are '+nvList(N.layers.slice(0, 3).map(g=>g.means.split(':')[0])) : ''}.`; }
-function legNowUI(){ const el=$('legNow'); if (!el || el.offsetParent===null) return; const N=mapNow();
-  const html=(N.layers.length || N.markers.length) ? '<span class="kL">ON THE MAP NOW</span>'+N.layers.map(g=>{ const c=MAP_GLYPHS.find(x=>x.means===g.means); return `<span>${(c ? c.cols : []).map(h=>`<i style="background:${h}"></i>`).join('')} ${esc(g.shape.toUpperCase())} = ${esc(g.means.split(':')[0].toUpperCase())}</span>`; }).join('')
-    +N.markers.filter(m=>!N.layers.some(g=>g.means.split(':')[0].toLowerCase().includes(String(m.what).split(' ')[0]))).slice(0, 8).map(m=>`<span>${esc(String(m.what).toUpperCase())} · ${m.count}</span>`).join('') : '';
-  if (el.innerHTML!==html) el.innerHTML=html; }
+function legNowUI(){ const el=$('legNow'); if (!el || el.offsetParent===null) return; const html=legNowHTML(); if (el.innerHTML!==html) el.innerHTML=html; }
+function legNowHTML(){ const N=mapNow();
+  const areas=N.areas.length ? '<span class="kL">WARNING AREAS (SHADED) · WATCH = COULD HAPPEN · WARNING = HAPPENING OR ABOUT TO</span>'+N.areas.map(a=>`<span><i style="background:${a.hex}"></i>${esc(a.means.toUpperCase())} · ${a.count}</span>`).join('') : '';
+  const html=areas+((N.layers.length || N.markers.length) ? '<span class="kL">ON THE MAP NOW</span>'+N.layers.map(g=>{ const c=MAP_GLYPHS.find(x=>x.means===g.means); return `<span>${(c ? c.cols : []).map(h=>`<i style="background:${h}"></i>`).join('')} ${esc(g.shape.toUpperCase())} = ${esc(g.means.split(':')[0].toUpperCase())}</span>`; }).join('')
+    +N.markers.filter(m=>!N.layers.some(g=>g.means.split(':')[0].toLowerCase().includes(String(m.what).split(' ')[0]))).slice(0, 8).map(m=>`<span>${(m.hex || []).map(h=>`<i style="background:${h}"></i>`).join('')}${esc(String(m.what).toUpperCase())} · ${m.count}</span>`).join('') : '');
+  return html; }
 setInterval(legNowUI, 2000);
 
 // ---------- tagged animals near the shore ----------
@@ -16448,7 +16466,7 @@ GU_TOOLS2.push({ name:'whats_on_the_map', description:'What each kind of mark dr
   inputSchema:AI_NO, execute:()=>mapNow() });
 function guLocal22(q){ const t=String(q||'').toLowerCase().replace(/[?!.]+$/, '').replace(/^(?:hey\s+)?nova[, ]+/, '').trim();
   if (/\b(sharks?|whales?|turtles?|tagged animals?|seals?)\b/.test(t) && /\b(shore|coast|coastline|beach|land)\b/.test(t) && /\b(within|less than|under|closer than|near|close to|by the|off the|at the)\b/.test(t)) return ()=>guShore(t);
-  if (/^(?:what|whats|what's|what are|what is)\b.*\b(markers?|arrows?|dots?|icons?|symbols?|shapes?|triangles?|circles?|squares?|rings?|streaks?|lines?|marks?)\b/.test(t) && !/\b(route|flight path|orbit|ground track)\b/.test(t) || /\bwhat (?:are|is) (?:the|these|those|that) .{0,20}(?:pointing|showing)\b/.test(t)) return ()=>guSay(mapNowSay(t));
+  if (/^(?:what|whats|what's|what are|what is|what do)\b.*\b(markers?|arrows?|dots?|icons?|symbols?|shapes?|triangles?|circles?|squares?|rings?|streaks?|lines?|marks?|areas?|shaded|highlight(?:ed|s)?|zones?|colou?rs?)\b/.test(t) && !/\b(route|flight path|orbit|ground track)\b/.test(t) || /\bwhat (?:are|is) (?:the|these|those|that) .{0,20}(?:pointing|showing)\b/.test(t)) return ()=>guSay(mapNowSay(t));
   return null; }
 function guLocal13(q){
   const t=String(q||'').toLowerCase().replace(/[?!.]+$/, '').trim(); let m;
@@ -16499,6 +16517,7 @@ $('guBack') && ($('guBack').onclick=()=>{ GUIDO.on=!GUIDO.on; GUIDO.min=false; l
    group to the top of CHANGELOG the next time something ships. */
 const CHANGELOG = [
   { date:'2026-12-21', items:[
+    'MAP KEY: a WARNING AREAS section lists what each shaded colour in view means (light blue winter weather, tan high wind, orange-red fire weather, green flood, orange severe thunderstorm, red tornado, pink tropical, dashed purple flight restrictions) with how many are in view; markers in ON THE MAP NOW show their colours. Ask Nova "what are the blue areas". Your home now flashes red, green and blue.',
     'FIXED: "SANCTIONED SHIPS" ringed every ship on OpenSanctions\' maritime list, but three-quarters of those are not sanctioned: of 21,244 vessels, 5,521 are sanctioned, 7,724 were detained in a port safety inspection, 896 are a suspected shadow fleet, and 6,363 have no risk tag at all. Now red = sanctioned, orange = suspected shadow fleet, and port detentions (yellow) only with the new PORT-DETAINED SHIPS switch. Only real sanctions raise an alert, and every ship card says which list it is on.',
     'FIXED: "the biggest storm in the US" kept landing on Mauna Kea, Hawaii: the Kohala radar sees the mountain as a 51 dBZ "storm" with a false tornado signature that never moves. Strong but shallow, stationary, nearly waterless echoes, and echoes that sit on one spot poll after poll, are now treated as ground clutter and left out (the status line counts them).',
     'Nova can answer "what are the blue markers", "what are those arrows": she reads what is drawn in the view and what each colour means, and the map key has a new ON THE MAP NOW section for the layers that are on. Shipwreck and weather-station marks can now be clicked. Ocean-current arrows no longer drift onto land. "Sharks within 500 feet of the shore", "whales near the coast": tagged animals by distance to the nearest coastline (honest about the mile or so of uncertainty). "How many buoys are you tracking" gives the real count (about 770 stations: 250 moored buoys, the rest coastal stations). Card pictures that fail say why instead of showing a black box, and try Wikimedia\'s other picture address first.',
