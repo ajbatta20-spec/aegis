@@ -56,4 +56,16 @@ __G.homeCols = () => { const pn=performance.now, cols=[]; const fs=Object.getOwn
 // road-camera searches by type, colour and what a vehicle carries: routing and the tool offered to Claude
 __G.camAsk = () => { const Q=['find a white car with a dog on i-85', 'find a white car with a dog on I-85', 'look for a red pickup towing a boat on i-40', 'any white suv with a dog on the cameras in wake county', 'find a blue truck with a ladder on interstate 40', 'is there a black car with a bike rack on us 1'];
   const r={}; for (const q of Q){ r[q]={ part:__G.route(q.toLowerCase()), tool:guTools(q).slice(0, 8).map(x=>x.name).includes('find_on_road_cameras') }; }
-  let desc=null; const f0=rcFind; rcFind=async t=>{ desc=t; return { found:0, what:'white car with a dog visible on board', where:'on I-85', checked:12 }; }; return { r, f0:!!f0 }; };
+  return { r }; };
+// make and model
+__G.mm = () => ['find a gray ford explorer on i85', 'any white f-150 towing a boat on i-40', 'a red tesla model 3', 'look for a ram on i-85', 'find a blue car on i-40'].map(q=>{ const m=rcMM(q); return m ? [m.phrase, m.cls] : null; });
+__G.mmRoute = () => { const out={}; for (const q of ['find a gray ford explorer on i85', 'find a gray Ford Explorer on I-85', 'any white f-150 towing a boat on i-40']) out[q]={ part:__G.route(q.toLowerCase()), tool:guTools(q).slice(0, 8).map(x=>x.name).includes('find_on_road_cameras') }; return out; };
+__G.mmFind = async (withClaude) => { const k={ e:rcEnsure, p:rcPickCams, i:rcImage, d:rcdDetect, f:rcFlat, a:aiS, g:rcGallery }; let asked='';
+  const cv=document.createElement('canvas'); cv.width=320; cv.height=240; const im=new Image(); im.src=cv.toDataURL(); await im.decode();
+  rcEnsure=async()=>({}); rcPickCams=()=>({ cams:[{ id:'c1', name:'I-85 at Exit 1', road:'I-85', lat:35, lon:-80 }], where:'on I-85' }); rcImage=async()=>im; rcFlat=()=>false; rcdDetect=async()=>[{ cls:2, sc:0.9, x:40, y:40, w:80, h:50 }]; rcGallery=()=>{};
+  aiS=async()=>withClaude ? Object.assign(async (p)=>{ asked=p; return { text:'1' }; }, { limits:async()=>({ images:true }) }) : null;
+  try { const r=await rcFind('find a gray ford explorer on i85'); return { r, say:rcFindSay(r), asked }; } finally { rcEnsure=k.e; rcPickCams=k.p; rcImage=k.i; rcdDetect=k.d; rcFlat=k.f; aiS=k.a; rcGallery=k.g; } };
+// tagged animals by name, said honestly
+__G.oceName = async () => { const o0=OCE.list; OCE.list=[{ id:9, name:'Saltarina', species:'Blacktip Shark', lat:-0.49, lon:-90.3, t:Date.now()-4663*864e5, length:'5 ft' }, { id:10, name:'Breton', species:'White Shark', lat:43, lon:-66, t:Date.now()-3600e3 }]; OCE.t=Date.now();
+  try { const a=await guFree('saltarina', true), b=await guFree('saltarena', true), c=__G.route('show me saltarina'); return { a:a.kind, say:a.results && a.results[0].description, b:b.kind, c }; } finally { OCE.list=o0; } };
+__G.shoreRecent = async () => { OCE.list=[{ id:1, name:'Old Shark', species:'White Shark', lat:35.22, lon:-75.53, t:Date.now()-900*864e5 }, { id:2, name:'New Shark', species:'White Shark', lat:35.22, lon:-75.53, t:Date.now()-2*864e5 }]; await coastLoad(); return { recent:animalsNearShore({ kind:'shark', km:3 }).map(x=>x.name), ever:animalsNearShore({ kind:'shark', km:3, all_time:true }).map(x=>x.name) }; };
