@@ -53,3 +53,7 @@ __G.homeCols = () => { const pn=performance.now, cols=[]; const fs=Object.getOwn
   setHome(35.78, -78.64, 'Raleigh, North Carolina'); const s0=scr; scr=()=>[400, 300];
   try { for (const t of [100, 600, 1100]){ performance.now=()=>t; const seen=new Set(); Object.defineProperty(octx, 'fillStyle', { configurable:true, get(){ return fs.get.call(this); }, set(v){ seen.add(String(v).toLowerCase()); fs.set.call(this, v); } }); drawHome(); delete octx.fillStyle; cols.push(['#ff2b4e', '#38ff8b', '#3fa9ff'].find(c=>seen.has(c)) || [...seen].join(',')); } }
   finally { performance.now=pn; scr=s0; delete octx.fillStyle; } return cols; };
+// road-camera searches by type, colour and what a vehicle carries: routing and the tool offered to Claude
+__G.camAsk = () => { const Q=['find a white car with a dog on i-85', 'find a white car with a dog on I-85', 'look for a red pickup towing a boat on i-40', 'any white suv with a dog on the cameras in wake county', 'find a blue truck with a ladder on interstate 40', 'is there a black car with a bike rack on us 1'];
+  const r={}; for (const q of Q){ r[q]={ part:__G.route(q.toLowerCase()), tool:guTools(q).slice(0, 8).map(x=>x.name).includes('find_on_road_cameras') }; }
+  let desc=null; const f0=rcFind; rcFind=async t=>{ desc=t; return { found:0, what:'white car with a dog visible on board', where:'on I-85', checked:12 }; }; return { r, f0:!!f0 }; };

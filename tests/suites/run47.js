@@ -46,5 +46,7 @@ const { chromium } = require('playwright');
   ok('"what are the blue areas" / "the red highlighted areas"', /^The blue shaded areas are winter storm, ice, freeze or cold alerts \(2 in view\), from the National Weather Service\. A watch means it could happen/.test(ar.blue) && /fire weather or red flag alerts/.test(ar.red), [ar.blue, ar.red]);
   ok('the map key lists the warning colours in view', /WARNING AREAS \(SHADED\)/.test(ar.key) && /WINTER STORM, ICE, FREEZE OR COLD · 2/.test(ar.key) && /HIGH WIND · 1/.test(ar.key) && /FLIGHT RESTRICTION \(TFR\) · 1/.test(ar.key), ar.key.slice(0, 400));
   const hc=await E(()=>__G.homeCols()); ok('your home flashes red, green and blue', JSON.stringify(hc)===JSON.stringify(['#ff2b4e', '#38ff8b', '#3fa9ff']), hc);
+  const ca=await E(()=>__G.camAsk()); const okR=Object.values(ca.r).every(x=>x.part==='guLocal12' && x.tool);
+  ok('"find a white car with a dog on I-85" goes to the road-camera search (and Claude is offered the tool)', okR, ca.r);
   ok('no uncaught errors', errs.length===0, errs);
   console.log(`RESULT ${pass} PASS, ${fail} FAIL`); await b.close(); })();
