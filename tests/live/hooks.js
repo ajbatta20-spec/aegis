@@ -15,3 +15,6 @@ __G.snap = async () => { const o={};
   for (let k=0; k<40; k++){ const e=elevAt(30, -45, 6); if (e && e.h!=null && e.exact){ o.depth=e; break; } await new Promise(r=>setTimeout(r, 500)); } if (!o.depth) o.depth=elevAt(30, -45, 6);
   o.quiet=hsQuiet(10).slice(0, 15); o.failedSrc=hsSources().filter(x=>x.failed).slice(0, 20).map(x=>({ site:x.site, failed:x.failed, of:x.asked, why:x.why }));
   return o; };
+// one picture through the desktop downloader, and a shipwreck card
+__G.img = async u => { const x=await deskImg(u); const im=new Image(); let ok=false; if (x){ im.src=x; try { await im.decode(); ok=im.naturalWidth>0; } catch(e){} } return { got:x ? x.slice(0, 30) : x, decoded:ok, w:im.naturalWidth, why:imgWhy.get(u) || null }; };
+__G.wreck = async n => { const x=WRK_FAMOUS.find(w=>w.n===n); await wrkGo(x); await new Promise(r=>setTimeout(r, 6000)); const im=document.querySelector('#guWallG img'); return { src:im && im.src.slice(0, 40), w:im && im.naturalWidth, complete:im && im.complete, html:document.getElementById('guWallG').innerHTML.slice(0, 300), hidden:document.getElementById('guWall').hidden, quiet:hsQuiet(10).slice(0,5), wiki:hsSources().filter(x=>/wiki/.test(x.site)) }; };

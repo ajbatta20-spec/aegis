@@ -1,0 +1,45 @@
+// Suite 47: what the Mac's screens showed. Sanctions labels by what each list really is, radar ground clutter left out of
+// "the biggest storm", the buoy count, card pictures that fail, land and coastline, tagged animals near the shore, and Nova
+// explaining the marks and arrows on the map.
+const { chromium } = require('playwright');
+(async()=>{ const b=await chromium.launch(); const ctx=await b.newContext({ viewport:{ width:1400, height:900 } }); const p=await ctx.newPage(); const errs=[];
+  await p.addInitScript(()=>{ window.__forceLive=true; try { localStorage.clear(); } catch(e){} try { window.speechSynthesis.speak=u=>{ setTimeout(()=>{ u.onend && u.onend(); }, 20); }; } catch(e){} });
+  await ctx.route(u=>!/^http:\/\/127\.0\.0\.1/.test(u.href), r=>r.abort());
+  await ctx.route(/unpkg\.com\/three@0\.160\.0\//, r=>{ const u=r.request().url().replace(/^.*three@0\.160\.0\//,''); r.fulfill({ path:process.env.T_THREE+'/'+u, contentType:'application/javascript' }); });
+  p.on('pageerror', e=>errs.push(String(e.message).slice(0,200)));
+  await p.goto('http://127.0.0.1:8765/macfix.html'); await p.waitForFunction(()=>window.__G && window.__aegisStarted, null, { timeout:90000 }); await p.waitForTimeout(3000);
+  await p.evaluate(()=>{ const x=document.getElementById('boot'); x && x.classList.add('done'); });
+  const E=(f, a)=>p.evaluate(f, a), J=JSON.stringify; let pass=0, fail=0; const ok=(n, c, i)=>{ c ? pass++ : fail++; console.log(c ? 'PASS' : 'FAIL', n, i!==undefined ? J(i).slice(0, 900) : ''); };
+  await E(()=>__G.setup());
+  // sanctions
+  const s=await E(()=>__G.sanc());
+  ok('each OpenSanctions listing is read for what it is', J(s.kinds)===J(['sanction', 'linked', 'shadow', 'detained', 'detained', 'poi', 'none', 'warn']), s.kinds);
+  ok('ringed on the globe: sanctioned and shadow fleet; port detentions only with their own switch; untagged never', J(s.off)===J([true, false, true, false]) && J(s.on)===J([true, true, true, false]), [s.off, s.on]);
+  ok('ship cards say which list, and that a detention is not a sanction', /^⚠ SANCTIONED$/.test(s.heads[0]) && /DETAINED IN A PORT SAFETY INSPECTION \(NOT A SANCTION\)/.test(s.heads[1]) && /SUSPECTED SHADOW FLEET/.test(s.heads[2]) && /NO RISK TAG \(NOT A SANCTION\)/.test(s.heads[3]) && /^DETAINED IN PORT · BLACK SEA MOU DETENTION$/.test(s.txt), s);
+  // clutter
+  const c=await E(()=>__G.clutter());
+  ok('radar ground clutter (the Mauna Kea echo) is recognised; a real storm is not', c.a===true && c.b===false, c);
+  ok('…and an echo that sits on one spot poll after poll becomes clutter on the third look', J(c.c)===J([false, false, true]), c.c);
+  ok('"the biggest storm" is a real one, and the status says how many echoes were left out', J(c.list)===J(['TLXA1']) && c.top==='TLX' && /1 LIKELY GROUND CLUTTER LEFT OUT/.test(c.st), c);
+  let a=await E(x=>__G.ask(x), 'show me the biggest storm in the us'); ok('…and Nova goes to it, not Hawaii', !/Hawai/i.test(a) && /storm/i.test(a), a);
+  // buoys
+  const bs=await E(()=>__G.buoys()); ok('the buoy count, by kind', bs.total===3 && bs.moored_buoys===2 && bs.coastal_and_other_stations===1 && bs.with_waves===2 && bs.with_wind===2, bs);
+  a=await E(x=>__G.ask(x), 'how many buoys are you tracking'); ok('"How many buoys are you tracking?"', /^I'm reading all 3 stations in NOAA's latest buoy report: 2 moored buoys and 1 coastal and other stations\. 2 report wind, 2 report waves/.test(a), a);
+  // pictures
+  const im=await E(()=>__G.img()); ok('a card picture tries Wikimedia\'s other address, and one that fails says why (no black box)', /^data:image\/gif/.test(im.first.src) && im.first.asked.filter(u=>/wikimedia/.test(u)).length===2 && /thumb\.wikimedia\.org/.test(im.first.asked.filter(u=>/wikimedia/.test(u))[1]) && /^NO PICTURE: NO PICTURE AT THAT ADDRESS \(404\)$/.test(im.second), im);
+  // land and coast
+  const co=await E(()=>__G.coast()); ok('land and sea from the shipped outlines: Raleigh land, the Atlantic and Pacific sea, Hawaii land', co.ready && co.raleigh===true && co.atlantic===false && co.pacific===false && co.hawaii===true, co);
+  ok('distance to the nearest coast: next to Cape Hatteras a few km, out at sea tens of km', co.hatteras!=null && co.hatteras<7 && co.outer>15 && co.outer<60 && (co.mid===null || co.mid>200), co);
+  // animals near shore
+  const sl=await E(()=>__G.shoreList()); ok('sharks by distance from shore, closest first', sl.length===1 && sl[0].name==='Near Shark' && sl[0].km<3, sl);
+  a=await E(x=>__G.shore(x), 'show me sharks within 2 miles of the shore'); ok('"Sharks within 2 miles of the shore"', /^One shark is within 2 miles of the shore\. The closest is Near Shark, a white shark, about 1.6 miles out, off the United States of America/.test(a) && /last heard from 2 days ago/.test(a) && /ringed on the map/.test(a), a);
+  a=await E(x=>__G.shore(x), 'any whales within 500 feet of the coast'); ok('"Whales within 500 feet of the coast": none, the closest, and how sure', /^None of the whales/.test(a) && /The closest is Coast Whale/.test(a) && /only good to about a mile/.test(a), a);
+  // what's on the map
+  a=await E(([q, L])=>__G.mapAsk(q, L), ['what are the blue markers', ['wrecks']]); ok('"What are the blue markers?" with shipwrecks on', /boat-hull shapes are shipwrecks/.test(a) && /blue for shallow charted wrecks/.test(a), a);
+  a=await E(([q, L])=>__G.mapAsk(q, L), ['what are those arrows pointing at', ['ocur']]); ok('"What are those arrows pointing at?" with ocean currents on', /moving streaks with arrowheads are ocean surface currents: the arrow shows which way the water flows/.test(a), a);
+  const xy=await E(()=>__G.wreckXY()); ok('shipwreck marks can be clicked (they carry their place on screen)', xy.length===2 && xy.every(([x, y])=>x===120 && y===140), xy);
+  const cn=await E(()=>__G.colNames()); ok('colour names for the marks', J(cn)===J(['blue', 'yellow', 'orange', 'red', 'green', 'purple', 'white']), cn);
+  const R={}; for (const q of ['show me sharks within 500 feet of the shore', 'what are the blue markers', 'how many buoys are you tracking', 'whales near the coast']) R[q]=await E(x=>__G.route(x), q);
+  ok('Nova sends these to the right part', R['show me sharks within 500 feet of the shore']==='guLocal22' && R['what are the blue markers']==='guLocal22' && R['how many buoys are you tracking']==='guLocal21' && R['whales near the coast']==='guLocal22', R);
+  ok('no uncaught errors', errs.length===0, errs);
+  console.log(`RESULT ${pass} PASS, ${fail} FAIL`); await b.close(); })();

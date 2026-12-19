@@ -156,6 +156,10 @@
   "test": "t46.js",
   "page": "whole.html"
  },
+ "47": {
+  "test": "t47.js",
+  "page": "macfix.html"
+ },
  "reg": {
   "test": null,
   "page": "reg.html"

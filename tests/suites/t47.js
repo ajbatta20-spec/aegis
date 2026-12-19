@@ -1,0 +1,44 @@
+window.__G = {};
+__G.setup = () => { AI.s=null; aiS=async()=>null; GUIDO.mood='friendly'; setHome(35.78, -78.64, 'Raleigh, North Carolina'); TRV.on=null; window.open=()=>null; return 'ok'; };
+__G.ask = async (q) => { GUIDO.said=''; await guAsk(q); for (let k=0; k<200 && (GUIDO.state!=='idle' || GUIDO.busy); k++) await new Promise(r=>setTimeout(r, 100)); return GUIDO.said; };
+__G.route = q => { const L=nvRouteList(); for (const h of L){ let r=null; try { r=h.f(q); } catch(e){} if (r) return h.n; } return null; };
+// sanctions: what each listing really is
+__G.sanc = () => { const row=(risk, ds)=>['TEST SHIP', '9000001', '', risk, 'pa', ds, 'https://www.opensanctions.org/entities/x'];
+  const kinds=['sanction', 'sanction.linked', 'mare.shadow;poi', 'mare.detained', 'mare.detained;reg.warn', 'poi', '', 'reg.warn'].map(r=>sancKind(row(r)));
+  SANC.byImo.clear(); SANC.byMmsi.clear(); const rows={ '1':row('sanction', 'us_ofac_sdn'), '2':row('mare.detained', 'black_sea_mou_detention'), '3':row('mare.shadow;poi', 'ua_war_sanctions'), '4':row('', 'other') };
+  for (const [k, r] of Object.entries(rows)){ r[1]='900000'+k; SANC.byImo.set(r[1], r); }
+  const ship=k=>({ kind:'sea', imo:'900000'+k, mmsi:'1'+k });
+  const was=state.intel.sancdet; state.intel.sancdet=false; const off=['1', '2', '3', '4'].map(k=>!!sancOf(ship(k))); state.intel.sancdet=true; const on=['1', '2', '3', '4'].map(k=>!!sancOf(ship(k))); state.intel.sancdet=was;
+  const heads=['1', '2', '3', '4'].map(k=>{ const d=document.createElement('div'); d.innerHTML=sancHTML(ship(k)); return d.querySelector('b').textContent; });
+  return { kinds, off, on, heads, txt:sancTxt(rows['2']) }; };
+// radar ground clutter
+__G.clutter = async () => { const now=Date.now(); SC_FIX.length=0;
+  const hkm={ kt:2, top:8.5, vil:3, dbz:51, lat:19.586, lon:-155.54 }, real={ kt:28, top:42, vil:48, dbz:63, lat:35.2, lon:-97.5 }, slow={ kt:1, top:30, vil:25, dbz:55, lat:40, lon:-100 };
+  const a=scClutter(hkm, now), b=scClutter(real, now), c1=scClutter(slow, now), c2=scClutter(slow, now+3*60e3), c3=scClutter(slow, now+6*60e3);
+  SC_FIX.length=0; const g0=getJx, iso=new Date().toISOString(); getJx=async u=>{ if (/nexrad_attr/.test(u)) return { features:[
+    { properties:{ nexrad:'HKM', storm_id:'Q0', range:64, tvs:'TVS', meso:'9', posh:0, poh:0, max_size:0, vil:3, max_dbz:51, max_dbz_height:5, top:8.5, drct:290, sknt:2, valid:iso }, geometry:{ coordinates:[-155.54, 19.586] } },
+    { properties:{ nexrad:'TLX', storm_id:'A1', range:40, tvs:'NONE', meso:'3', posh:40, poh:80, max_size:1.5, vil:52, max_dbz:62, max_dbz_height:20, top:44, drct:240, sknt:30, valid:iso }, geometry:{ coordinates:[-97.4, 35.3] } } ] }; return g0(u); };
+  try { state.intel.cells=1; SC.t=0; SC.busy=false; await pollCells(true); return { a, b, c:[c1, c2, c3], list:SC.list.map(x=>x.radar+x.sid), st:SC.st, top:SC.list[0] && SC.list[0].radar }; } finally { getJx=g0; } };
+// buoys
+__G.buoys = async () => { BUOY.list=[{ id:'41025', lat:35, lon:-75.4, wspd:7, wvht:1.2, wtmp:22, t:Date.now()-20*60e3 }, { id:'BUZM3', lat:41.4, lon:-71, wspd:5, wvht:null, wtmp:null, t:Date.now()-40*60e3 }, { id:'44013', lat:42.3, lon:-70.6, wspd:null, wvht:0.8, wtmp:9, t:Date.now()-60*60e3 }]; BUOY.t=Date.now(); return buoyStats(); };
+// card pictures: the other Wikimedia address, then a clear "no picture"
+__G.img = async () => { const d0=DESK, di=deskImg, asked=[]; DESK=true; const PNG='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+  try { deskImg=async u=>{ if (!/wikimedia|example\.org/.test(u)) return null; asked.push(u); return /thumb\.wikimedia\.org/.test(u) ? PNG : null; };
+    const box=document.createElement('div'); const im=document.createElement('img'); box.appendChild(im); document.body.appendChild(box);
+    guImg(im, 'https://upload.wikimedia.org/wikipedia/commons/thumb/9/90/X.jpg/330px-X.jpg'); await new Promise(r=>setTimeout(r, 200)); const first={ src:im.src.slice(0, 20), asked:asked.slice() };
+    deskImg=async u=>{ if (/wikimedia|example\.org/.test(u)) asked.push(u); return null; }; imgWhy.set('https://example.org/none.jpg', 'NO PICTURE AT THAT ADDRESS (404)'); const im2=document.createElement('img'); box.appendChild(im2);
+    guImg(im2, 'https://example.org/none.jpg'); await new Promise(r=>setTimeout(r, 200)); const second=box.querySelector('.guNo') ? box.querySelector('.guNo').textContent : null; box.remove(); return { first, second }; }
+  finally { DESK=d0; deskImg=di; } };
+// land and coast
+__G.coast = async () => { await coastLoad(); return { ready:COAST.ready, raleigh:landAt(35.78, -78.64), atlantic:landAt(34, -70), pacific:landAt(0, -150), hatteras:coastKm(35.235, -75.48), outer:coastKm(35.0, -75.2), mid:coastKm(34, -60), hawaii:landAt(19.6, -155.5) }; };
+// tagged animals near the shore
+__G.shore = async (q) => { const o0=OCE.list; OCE.list=[{ id:1, name:'Near Shark', species:'White Shark', lat:35.22, lon:-75.53, t:Date.now()-2*864e5 }, { id:2, name:'Far Shark', species:'Tiger Shark', lat:33, lon:-74, t:Date.now()-864e5 }, { id:3, name:'Coast Whale', species:'North Atlantic Right Whale', lat:30.4, lon:-81.35, t:Date.now()-5*864e5 }];
+  OCE.t=Date.now(); state.intel.ocearch=1; try { return await __G.ask(q); } finally { setTimeout(()=>{ OCE.list=o0; }, 50); } };
+__G.shoreList = async () => { OCE.list=[{ id:1, name:'Near Shark', species:'White Shark', lat:35.22, lon:-75.53, t:Date.now()-2*864e5 }, { id:2, name:'Far Shark', species:'Tiger Shark', lat:33, lon:-74, t:Date.now()-864e5 }]; await coastLoad(); return animalsNearShore({ kind:'shark', km:3 }); };
+// what is on the map
+__G.mapAsk = async (q, layers) => { const keep={ w:state.layers.wrecks, o:state.intel.ocur, j:state.intel.jet, b:state.intel.buoy, oc:state.intel.ocearch, s:state.layers.sfc, sa:state.intel.sanc, r:state.layers.replay, c:state.intel.cells };
+  Object.assign(state.layers, { wrecks:false, sfc:false, replay:false }); Object.assign(state.intel, { ocur:false, jet:false, buoy:false, ocearch:false, sanc:false, cells:false });
+  for (const k of layers){ if (k in state.layers || k==='wrecks') state.layers[k]=true; else state.intel[k]=true; }
+  try { return await __G.ask(q); } finally { state.layers.wrecks=keep.w; state.intel.ocur=keep.o; state.intel.jet=keep.j; state.intel.buoy=keep.b; state.intel.ocearch=keep.oc; state.layers.sfc=keep.s; state.intel.sanc=keep.sa; state.layers.replay=keep.r; state.intel.cells=keep.c; } };
+__G.wreckXY = () => { const was=state.layers.wrecks, s0=scr; state.layers.wrecks=true; scr=()=>[120, 140]; const M=[]; try { drawWrecks(M); } finally { scr=s0; state.layers.wrecks=was; } return M.slice(0, 2).map(m=>[m.x, m.y]); };
+__G.colNames = () => ['#3fd0ff', '#ffd84a', '#ff9a3c', '#ff2b4e', '#7dffb0', '#c78bff', '#ffffff'].map(colName);
