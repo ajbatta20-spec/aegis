@@ -1116,6 +1116,12 @@ function deskSpawn(args){
 }
 // a site that keeps failing (no connection, refused, rate-limited, server errors) is left alone for a while: 1 min after 4 failures in a row, doubling to 30 min
 const DESK_BRK = new Map();
+// "too many requests" (429) pauses the site at once (1 min, doubling to 10); a site that refuses AEGIS (403) four times in a row
+// is left alone for up to 6 hours; anything else after 4 failures in a row, 1 min doubling to 30
+function brkFail(host, status){ const b=DESK_BRK.get(host) || { fails:0, until:0, r429:0 }; b.fails++; const now=Date.now();
+  if (status===429){ b.r429=(b.r429||0)+1; b.until=now+Math.min(10*60e3, 60e3*2**(b.r429-1)); }
+  else if (b.fails>=4) b.until=now+Math.min(status===403 ? 6*3600e3 : 30*60e3, 60e3*2**(b.fails-4));
+  DESK_BRK.set(host, b); }
 function deskWhy(code, status, err){
   if (code===0) return status===403 ? 'HTTP 403 · REFUSED' : status===429 ? 'HTTP 429 · TOO MANY REQUESTS' : status===404 ? 'HTTP 404 · NOT FOUND' : status>=500 ? 'HTTP '+status+' · SITE ERROR' : status ? 'HTTP '+status : 'NO STATUS';
   const m=/curl: \((\d+)\)\s*([^\n]*)/.exec(String(err||'')), n=m ? +m[1] : 0;
@@ -1129,7 +1135,7 @@ async function deskText(url, timeout=30, headers={}){
   const host=String(url).split('/')[2]||'?', brk=DESK_BRK.get(host);
   if (brk && brk.until>Date.now()){ try { const x=(self.DQNET ||= {})[host]; if (x) x.skip=(x.skip||0)+1; } catch(_){} return { ok:false, status:0, body:'', err:'PAUSED: THIS SITE KEPT FAILING' }; }
   const once = async alt=>{
-    const args = ['-s','-S','-L', ...(alt.plain ? [] : ['--compressed']), ...(alt.tls12 ? ['--tls-max','1.2','--http1.1'] : []), '--max-time',String(timeout),'-A',DESK_UA,'-w','\n__AEGIS_STATUS__%{http_code}'];
+    const args = ['-s','-S','-L', ...(alt.plain ? [] : ['--compressed']), ...(alt.tls12 ? ['--tls-max','1.2','--http1.1'] : alt.h1 ? ['--http1.1'] : []), '--max-time',String(timeout),'-A',DESK_UA,'-w','\n__AEGIS_STATUS__%{http_code}'];
     for (const k in headers) args.push('-H', k+': '+headers[k]);
     args.push(url);
     const r = await deskSpawn(args), m = r.out.lastIndexOf('\n__AEGIS_STATUS__');
@@ -1137,12 +1143,12 @@ async function deskText(url, timeout=30, headers={}){
   };
   const t0 = performance.now(), alt = Object.assign({}, DESK_ALT.get(host));
   let { r, m, status } = await once(alt);
-  const fix = (r.code===23 || r.code===61) && !alt.plain ? 'plain' : r.code===35 && !alt.tls12 ? 'tls12' : '';
+  const fix = (r.code===23 || r.code===61) && !alt.plain ? 'plain' : r.code===35 && !alt.tls12 ? 'tls12' : (r.code===16 || r.code===92) && !alt.h1 ? 'h1' : '';   // 16/92: the site's HTTP/2 is broken, HTTP/1.1 works
   if (fix){ const a2=Object.assign({}, alt, { [fix]:true }), x=await once(a2); if (x.r.code===0){ ({ r, m, status }=x); DESK_ALT.set(host, a2); } }
   const good=r.code===0 && status>=200 && status<300, why=good ? '' : deskWhy(r.code, status, r.err);
   dqNet(url, performance.now()-t0, good, why);
   if (good) DESK_BRK.delete(host);
-  else if (r.code!==0 || status===403 || status===429 || status>=500){ const b=DESK_BRK.get(host) || { fails:0, until:0 }; b.fails++; if (b.fails>=4) b.until=Date.now()+Math.min(30*60e3, 60e3*2**(b.fails-4)); DESK_BRK.set(host, b); }
+  else if (r.code!==0 || status===403 || status===429 || status>=500) brkFail(host, status);
   return { ok:good, status, body: m>=0 ? r.out.slice(0,m) : r.out, err: r.err };
 }
 async function deskJSON(url, timeout=30, headers){ const r = await deskText(url, timeout, headers);
@@ -1612,7 +1618,7 @@ function aisBoxes(){   // a free Open Waters token covers 400 square degrees: th
   for (const c of CHOKES){ const dl=c.km/111+.15, dn=c.km/(111*Math.max(.2,Math.cos(c.lat*Math.PI/180)))+.15; add(c.lat-dl, c.lon-dn, c.lat+dl, c.lon+dn); }
   const H = typeof LU!=='undefined' && LU && LU.home; if (H) add(H.lat-2, H.lon-2.5, H.lat+2, H.lon+2.5);
   const used = B.reduce((a,b)=>a+(b[1][0]-b[0][0])*(b[1][1]-b[0][1]),0), left = Math.max(0, 385-used);
-  let f = desk.focus || (H ? [H.lat, H.lon] : null); if (!f) try { f = seaFocus(); } catch(e){self.QF?.('aisBoxes',e)}
+  let f = desk.focus || (H ? [H.lat, H.lon] : null); if (!f && self.__aeState) try { f = seaFocus(); } catch(e){ QF('aisBoxes', e); }   // the view exists only once the globe's state does
   if (f && left>20){ const h=Math.min(14, Math.sqrt(left/1.6)), w=left/h; ais.focusBox=[f[0], f[1]]; add(f[0]-h/2, f[1]-w/2, f[0]+h/2, f[1]+w/2); }
   ais.boxes = B; return B;
 }
@@ -2435,6 +2441,7 @@ const state = {
   cats:(()=>{ const d=()=>({mil:1,gov:1,civ:1,pax:1,com:1}); let c=null; try { c=JSON.parse(localStorage.getItem('aegis.cats')); } catch(e){}
     return c && c.sat && c.air && c.sea ? c : { sat:d(), air:d(), sea:d() }; })(),
 };
+self.__aeState = true;
 /* ---- every switch is remembered between launches (RESET SWITCHES in Admin puts them back to the defaults) ---- */
 const SW_KEY = 'aegis.sw', SW_DISP = ['crt','radar','rotate','audio','paths','flags','declutter'];
 if (!window.__aegisSafe) try { const s = JSON.parse(localStorage.getItem(SW_KEY) || 'null');
@@ -4830,7 +4837,9 @@ function atcTick(){
     const d=gcKm(la,lo,o.lat,o.lon); if (d<=rad) cand.push([d,o]);
   }
   cand.sort((a,b)=>a[0]-b[0]); atcQ.left=cand.length;
-  for (const [,o] of cand){ if (atcQ.busy>=4) break; o._rtAsk=true; atcQ.busy++;
+  // at most 40 route look-ups a minute (nearest first): looking at the whole world used to ask for thousands, one download each
+  const now=Date.now(); atcQ.win=(atcQ.win||[]).filter(t=>now-t<60e3);
+  for (const [,o] of cand){ if (atcQ.busy>=4 || atcQ.win.length>=40) break; atcQ.win.push(now); o._rtAsk=true; atcQ.busy++;
     loadRoute(o).catch(()=>{}).finally(()=>{ atcQ.busy--; atcQ.dirty=true; }); }
   if (atcQ.dirty){ atcQ.dirty=false; refreshLayer('air'); }
   atcUI();
@@ -6116,7 +6125,7 @@ async function getJx0(u, sec, headers){
   let j; try { j=await r.json(); } catch(e){ dqNet(u, performance.now()-t0, false, 'NOT JSON'); throw e; }
   dqNet(u, performance.now()-t0, true); DESK_BRK.delete(host); return j; }
 function jxFail(host, u, t0, why, status){ dqNet(u, performance.now()-t0, false, why);
-  if (status===0 || status===403 || status===429 || status>=500){ const b=DESK_BRK.get(host) || { fails:0, until:0 }; b.fails++; if (b.fails>=4) b.until=Date.now()+Math.min(30*60e3, 60e3*2**(b.fails-4)); DESK_BRK.set(host, b); } }
+  if (status===0 || status===403 || status===429 || status>=500) brkFail(host, status); }
 var NXC = new Map();   // look-up cache: failures come back as null and are not retried until the entry ages out
 function nxCache(k, ttl, fn){ const c=NXC.get(k); if (c && Date.now()-c.t<ttl) return c.p;
   const p=Promise.resolve().then(fn).catch(()=>null); NXC.set(k, { t:Date.now(), p }); if (NXC.size>1500) NXC.delete(NXC.keys().next().value); return p; }
@@ -14770,7 +14779,7 @@ const RCD_URL = 'https://github.com/Megvii-BaseDetection/YOLOX/releases/download
 const RCD_CLS = { 0:'person', 1:'bicycle', 2:'car', 3:'motorcycle', 5:'bus', 7:'truck' }, RCD_VEH = new Set([2, 3, 5, 7]);
 const RCD_COL = { 0:'#ff5ad1', 1:'#c38bff', 2:'#3fd0ff', 3:'#ffd84a', 5:'#7dffb0', 7:'#ffb347' };
 const RC_F = ['car', 'truck', 'bus', 'motorcycle', 'person', 'bicycle', 'veh'];
-const rcUrl = u=>{ let x=String(u||'').trim(); try { x=new URL(x).href; } catch(e){self.QF?.('rcUrl',e)} return safeUrl(x) || safeUrl(x.replace(/^http:\/\//i, 'https://')); };   // spaces and the like written the way servers expect   // plain http picture addresses are asked for over https
+const rcUrl = u=>{ let x=String(u||'').trim(); if (!/^https?:\/\/\S/i.test(x)) return null; try { x=new URL(x).href; } catch(e){ QF('rcUrl', e); } return safeUrl(x) || safeUrl(x.replace(/^http:\/\//i, 'https://')); };   // spaces and the like written the way servers expect   // plain http picture addresses are asked for over https
 const rcPick = (o, ...ks)=>{ for (const k of ks) if (o && o[k]!=null && o[k]!=='') return o[k]; return null; };
 // a road written any way ("I-40", "I 40 EB", "Interstate 40") as one token: I40, US1, NC54
 const rcRoadKey = s=>String(s||'').toUpperCase().replace(/\bINTERSTATE\s*/g, 'I-').replace(/\b(HWY|HIGHWAY)\s*/g, 'SR-').replace(/\b(I|US|SR|AL|AK|AZ|AR|CA|CO|CT|DE|FL|GA|IA|ID|IL|KS|KY|LA|MD|MI|MN|MO|MS|MT|NC|ND|NE|NH|NJ|NM|NV|NY|PA|RI|SC|SD|TN|TX|UT|VA|VT|WA|WI|WV|WY)[\s-]*(\d{1,3})\b/g, '$1$2');
@@ -16369,6 +16378,7 @@ $('guBack') && ($('guBack').onclick=()=>{ GUIDO.on=!GUIDO.on; GUIDO.min=false; l
    group to the top of CHANGELOG the next time something ships. */
 const CHANGELOG = [
   { date:'2026-12-21', items:[
+    'FROM YOUR HEALTH & SPEED PANEL: with "airline flights only" on, AEGIS looked up the route of every airline flight in view (1,657 look-ups in 10 minutes, one download each): now at most 40 a minute, nearest first. A site that says "too many requests" is paused at once (1 minute, doubling), and one that refuses AEGIS is left alone longer each time (up to 6 hours). Sites whose HTTP/2 is broken (the FCC county look-up) are asked again over HTTP/1.1. Camera records with no picture address are skipped instead of counted as failures, and the ship feed waits for the view before choosing its box.',
     '♥ HEALTH & SPEED (Admin tab): frames per second, slow frames, long tasks, memory and start time, measured; every source with its requests, failures, typical response time and last good answer; sites paused after failing again and again; backups and saved copies used; the timers that cost the most; and the parts of AEGIS that failed without saying so (272 places that used to fail silently now report it). Ask "how are you running".',
     'FASTER AND LIGHTER: one scheduler runs every timer. While AEGIS is hidden or minimised, quick screen refreshes pause and feeds slow to at most every 30 seconds (a switch in Health & Speed keeps full speed). Slow timers start at staggered moments. The same request asked twice at once is fetched once. Heights, place names, NWS grid points and Wikipedia summaries are kept on your Mac and reused while fresh. The vehicle detector counts on its own thread, so the globe keeps moving. The star catalogue is its own file.',
     'MORE DEPENDABLE: aircraft look-ups fall back from adsb.lol to adsb.fi; GDACS\'s quakes stand in when USGS is down; a forecast that can\'t be fetched comes from the last good copy (up to 3 hours old), and Nova says how old it is. Every card with a report time shows its age and is greyed and marked STALE when older than usual for that feed. Claude\'s tool answers now list the sources used and whether a backup or saved copy was used.',

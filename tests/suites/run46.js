@@ -27,5 +27,10 @@ const PHRASES = ['turn on the aircraft', 'show me ships', 'hide the satellites',
   const nz=await E(()=>__G.nwsZones()); ok('NWS warnings issued for counties are drawn from the county outlines; marine ones are counted', nz.ids.join()==='a1,a2' && nz.wake && nz.wake.shapes.length>=1 && nz.wake.shapes[0].length>10 && Math.abs(nz.wake.lat-35.8)<0.5 && nz.z.drawn===1 && nz.z.marine===1, nz.z);
   const bt=await E(()=>__G.buoyT()); ok('buoy readings keep the time the buoy measured them', bt.t===bt.want, bt);
   const fl=await E(()=>__G.flood()); ok('river gauges are asked region by region; a region that fails keeps its last answer', fl.n===27 && fl.all && fl.list.join()==='TST1' && fl.st==='LIVE' && fl.again.join()==='TST1' && /LIVE · \d+ OF 27 REGIONS ANSWERED/.test(fl.st2), fl);
+  const e0=errs.length; const mc=await E(()=>__G.mac()); await p.waitForTimeout(300);
+  // the 300 fake planes in this check are bare (no track): the globe trips over them while they are in the list, which is the test's doing
+  errs.splice(e0, errs.length-e0, ...errs.slice(e0).filter(m=>!/reading 'ts'/.test(m))); ok('camera addresses: empty or relative ones are skipped quietly, real ones encoded', mc.url[0]===null && mc.url[1]===null && mc.url[2]==='https://example.org/cam%201.jpg' && /^https?:\/\/example\.org\/c\.jpg$/.test(mc.url[3]) && mc.urlFails===0, mc.url);
+  ok('"too many requests" pauses a site at once (1 min, then 2); a site that keeps refusing is left alone longer each time (an hour after 10 refusals, 6 hours at most)', mc.p429>=58 && mc.p429<=61 && mc.p429b>=118 && mc.p429b<=121 && mc.p403h>=1 && mc.p403h<=1.2 && mc.p403max===6, mc);
+  ok('route look-ups for "airline flights only": at most 40 a minute, however many flights are in view', mc.routes===40, mc.routes);
   ok('no uncaught errors', errs.length===0, errs);
   console.log(`RESULT ${pass} PASS, ${fail} FAIL`); await b.close(); })();

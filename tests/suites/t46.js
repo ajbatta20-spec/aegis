@@ -42,3 +42,13 @@ __G.buoyT = async () => { const b0=bigText; bigText=async()=>'#STN       LAT    
 __G.flood = async () => { const b0=bigText, asked=[]; let fail=false; bigText=async u=>{ asked.push(u); if (fail && /bbox\.xmin=-85&/.test(u)) throw new Error('HTTP 504'); if (/bbox\.xmin=-85&bbox\.ymin=30\.5/.test(u)) return JSON.stringify({ gauges:[{ lid:'TST1', name:'Test Creek', state:{ abbreviation:'NC' }, latitude:35.5, longitude:-80.1, status:{ observed:{ primary:12, primaryUnit:'ft', floodCategory:'minor', validTime:'2026-12-19T04:00:00Z' }, forecast:{ floodCategory:'no_flooding' } } }] }); return JSON.stringify({ gauges:[] }); };
   try { state.intel.flood=1; FLD.t=0; FLD.busy=false; await pollFlood(); const a={ n:asked.length, all:asked.every(u=>/nwps\/v1\/gauges\?bbox\.xmin=/.test(u)), list:FLD.list.map(g=>g.lid), st:FLD.st };
     fail=true; FLD.t=0; asked.length=0; await pollFlood(); return Object.assign(a, { again:FLD.list.map(g=>g.lid), st2:FLD.st }); } finally { bigText=b0; } };
+// what the Mac's HEALTH & SPEED panel showed: camera addresses, back-off, and the route look-up budget
+__G.mac = async () => { const o={};
+  window.__QF.delete('rcUrl'); o.url=[rcUrl(''), rcUrl('images/cam1.jpg'), rcUrl('https://example.org/cam 1.jpg'), rcUrl('http://example.org/c.jpg')]; o.urlFails=(window.__QF.get('rcUrl') || { n:0 }).n;
+  DESK_BRK.clear(); brkFail('t429.example', 429); const a=DESK_BRK.get('t429.example'); o.p429=Math.round((a.until-Date.now())/1000); brkFail('t429.example', 429); o.p429b=Math.round((DESK_BRK.get('t429.example').until-Date.now())/1000);
+  for (let k=0; k<10; k++) brkFail('t403.example', 403); for (let k=0; k<10; k++) brkFail('t403b.example', 403); brkFail('t403b.example', 403); brkFail('t403b.example', 403); brkFail('t403b.example', 403); o.p403max=Math.round((DESK_BRK.get('t403b.example').until-Date.now())/3600e3*10)/10; o.p403h=Math.round((DESK_BRK.get('t403.example').until-Date.now())/3600e3*10)/10; DESK_BRK.clear();
+  const lr=loadRoute, rl=refreshLayer, au=atcUI, wasA=state.layers.atconly, wasL=liveAir; let n=0; refreshLayer=()=>{}; atcUI=()=>{}; loadRoute=async o2=>{ n++; o2.routeInfo=null; };
+  const fake=[]; for (let k=0; k<300; k++) fake.push({ kind:'air', live:true, hex:'t'+k, name:'UAL'+(100+k), lat:35+k*0.001, lon:-78, routeInfo:undefined });
+  const keep=airs.splice(0, airs.length, ...fake); state.layers.atconly=true; liveAir=true; atcQ.win=[]; atcQ.busy=0;
+  try { for (let k=0; k<30; k++){ atcTick(); await new Promise(r=>setTimeout(r, 5)); } o.routes=n; } finally { loadRoute=lr; refreshLayer=rl; atcUI=au; airs.splice(0, airs.length, ...keep); state.layers.atconly=wasA; liveAir=wasL; atcQ.win=[]; }
+  o.aeState=!!self.__aeState; return o; };
