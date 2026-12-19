@@ -52,4 +52,6 @@ temperature, near you), and storms that could reach you wherever you are (hurric
 `run43` units in questions (imperial / standard / metric), the ocean depth by the view, NOAA weatherView GFS layers, the
 satellite viewer (GOES sectors, loops and past frames; Landsat / Sentinel-2 / VIIRS / Terrascope pictures of the view, latest clear
 picture and time-lapse; Vantor open data; save to the Mac), hourly surface observations, deep-sea live and the data load;
-`runperf` times 2,000 aircraft. The whole gate takes about 35 minutes.
+`run44` shipwrecks you can see from above: NOAA chart wrecks in the view (above water, drying, awash or shallow; one per wreck
+across charts), famous wrecks worldwide, looking close on the satellite photos, dive videos, and Nova's routing (not road wrecks);
+`runperf` times 2,000 aircraft. The whole gate takes about 40 minutes.

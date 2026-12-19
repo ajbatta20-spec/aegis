@@ -714,6 +714,10 @@ body:has(#left:not(.lpClosed):not(.lpMin)) #guChips{display:none!important}
     <div class="tg"><div class="tog on" data-l="sat">SATELLITES</div><div class="tog" data-l="orbits">ORBIT PATHS</div>
       <div class="tog" data-l="feedonly" title="Show only the satellites whose imagery you can watch live (click one to see it)">LIVE-FEED SATS ONLY</div></div>
     <div class="sec-t" style="margin-top:8px">CATEGORIES <span>CLICK TO SHOW / HIDE</span></div><div id="catR_sat"></div></div>
+  <div class="sec" data-tab="sea" id="wrkSec"><div class="sec-t">⛴ SHIPWRECKS FROM ABOVE <span id="wrkStat"></span></div>
+    <div class="tg"><div class="tog" data-l="wrecks" title="Wrecks on NOAA's charts that show above water, dry out, are awash or lie in 6 m or less (US waters), plus famous wrecks worldwide">SHIPWRECKS</div></div>
+    <div class="warp" id="wrkFam"></div>
+    <div class="catN">ORANGE: SHOWS ABOVE WATER · BLUE: SHALLOW · GOLD: FAMOUS. CHARTED WRECKS COME FROM NOAA'S NAUTICAL CHARTS FOR THE AREA IN VIEW (US WATERS; MOST ARE UNNAMED). CLICK ONE, THEN LOOK CLOSE: THE GLOBE FLIES ABOUT A MILE UP OVER THE HIGH-RESOLUTION SATELLITE PHOTOS. DIVE VIDEOS OPEN A SEARCH FOR THE WRECK'S NAME IN YOUR BROWSER.</div></div>
   <div class="sec" data-tab="sea" id="dslSec"><div class="sec-t">🌊 DEEP-SEA LIVE</div>
     <div id="dslOut" class="catN">PRESS CHECK NOW.</div>
     <div class="warp"><button type="button" id="dslNow">CHECK NOW</button><button type="button" id="dslShipsB">SHOW RESEARCH SHIPS</button></div>
@@ -3637,7 +3641,7 @@ let fly=null; const _fv=new THREE.Vector3();
 let FLY_MI = (()=>{ let v=30; try { v=+(localStorage.getItem('aegis.flyMi') || 30); } catch(e){} return [10, 20, 30, 50].includes(v) ? v : 30; })(), FLY_POINT = FLY_MI*1.609344/RE; const FLY_AREA = 0.0105;   // the height you chose (Globe tab), 30 miles unless you change it
 function flySetMi(mi){ if (![10, 20, 30, 50].includes(+mi)) return false; FLY_MI=+mi; FLY_POINT=FLY_MI*1.609344/RE; try { localStorage.setItem('aegis.flyMi', String(FLY_MI)); } catch(e){} flyMiUI(); return true; }
 function flyMiUI(){ const b=document.getElementById('flyMi'); if (b) b.querySelectorAll('[data-fmi]').forEach(x=>x.classList.toggle('on', +x.dataset.fmi===FLY_MI)); }   // going to a point (home, a saved spot, a camera, an incident: callers ask 0.01 or less) lands 10 miles above it; overviews (a storm, a county, a state) keep their framing
-function flyTo(lat, lon, alt=0.45){ if (state.selected) deselect(); if (alt < FLY_AREA) alt = FLY_POINT; fly={ lat, lon }; zoomTarget=1+alt; controls.autoRotate=false; }
+function flyTo(lat, lon, alt=0.45, exact){ if (state.selected) deselect(); if (alt < FLY_AREA && !exact) alt = FLY_POINT; fly={ lat, lon }; zoomTarget=1+alt; controls.autoRotate=false; }
 function flyToMoon(){ if (state.selected) deselect(); fly={ moon:true }; zoomTarget=moon.position.length()+1.3; controls.autoRotate=false; }   // camera parks just BEYOND the Moon (same direction, farther out) so looking back toward Earth's center puts the Moon in front of the camera, not behind it
 function flyStep(dt){
   if (!fly) return;
@@ -3870,7 +3874,7 @@ function renderCard(){
     row('ZONE', `${it.km} KM RADIUS · ${fmtLat(it.lat)} ${fmtLon(it.lon)} · ${esc(regionOf(it.lat,it.lon))}`);
     row('INSIDE NOW', `${it.nAir??0} AIRCRAFT · ${it.nSea??0} VESSELS`);
   }
-  cardExtra(m, row, L2); cardSix(m, row, L2); cardNew(m, row, L2); if (typeof cardRcam==='function') cardRcam(m, row, L2); if (typeof cardSurv==='function') cardSurv(m, row, L2);
+  cardExtra(m, row, L2); cardSix(m, row, L2); cardNew(m, row, L2); if (typeof cardRcam==='function') cardRcam(m, row, L2); if (typeof cardSurv==='function') cardSurv(m, row, L2); if (typeof cardWreck==='function') cardWreck(m, row, L2);
   try { if (typeof cardDQ==='function') cardDQ(m, row); } catch(e){ console.warn('accuracy block', e); }
   const url = safeUrl(it.url);
   if (url) L2.push(`<div><a href="${esc(url)}" target="_blank" rel="noopener noreferrer">OPEN SOURCE REPORT ↗</a></div>`);
@@ -12609,7 +12613,7 @@ async function guAsk(q){ try { return await guAsk0(q); } catch(e){ aeErr('guide'
 async function guAsk0(q){
   q=String(q||'').trim(); if (!q) return; GUIDO.heard=q; q=guStripName(q); guStopDict(); guUI(); gmNote(gmTopic(q)); GUIDO.qUnits=typeof guUnitQ==='function' ? guUnitQ(q) : null;
   GUIDO.lastAct=Date.now();
-  const loc2=(typeof guLocal18==='function' && guLocal18(q)) || (typeof guLocal19==='function' && guLocal19(q)) || (typeof guLocal17==='function' && guLocal17(q)) || (typeof guLocal16==='function' && guLocal16(q)) || (typeof guLocal15==='function' && guLocal15(q)) || (typeof guLocal14==='function' && guLocal14(q)) || (typeof guLocal13==='function' && guLocal13(q)) || (typeof guLocal12==='function' && guLocal12(q)) || (typeof guLocal11==='function' && guLocal11(q)) || (typeof guLocal10==='function' && guLocal10(q)) || (typeof guLocal9==='function' && guLocal9(q)) || (typeof guLocal8==='function' && guLocal8(q)) || (typeof guLocal7==='function' && guLocal7(q)) || (typeof guLocal6==='function' && guLocal6(q)) || (typeof guLocal5==='function' && guLocal5(q)) || (typeof guLocal4==='function' && guLocal4(q)) || (typeof guLocal2==='function' && guLocal2(q)) || (typeof guLocal3==='function' && guLocal3(q)); if (loc2) return loc2();
+  const loc2=(typeof guLocal18==='function' && guLocal18(q)) || (typeof guLocal20==='function' && guLocal20(q)) || (typeof guLocal19==='function' && guLocal19(q)) || (typeof guLocal17==='function' && guLocal17(q)) || (typeof guLocal16==='function' && guLocal16(q)) || (typeof guLocal15==='function' && guLocal15(q)) || (typeof guLocal14==='function' && guLocal14(q)) || (typeof guLocal13==='function' && guLocal13(q)) || (typeof guLocal12==='function' && guLocal12(q)) || (typeof guLocal11==='function' && guLocal11(q)) || (typeof guLocal10==='function' && guLocal10(q)) || (typeof guLocal9==='function' && guLocal9(q)) || (typeof guLocal8==='function' && guLocal8(q)) || (typeof guLocal7==='function' && guLocal7(q)) || (typeof guLocal6==='function' && guLocal6(q)) || (typeof guLocal5==='function' && guLocal5(q)) || (typeof guLocal4==='function' && guLocal4(q)) || (typeof guLocal2==='function' && guLocal2(q)) || (typeof guLocal3==='function' && guLocal3(q)); if (loc2) return loc2();
   // what-ifs and "when will…" questions go to Claude when it is there, even if they mention storms or planes
   if (/\b(what if|if (it|the|that|a|this)|when (will|does|would|is|could)|how long until|how soon|compare|why)\b/i.test(q) && await aiS()) return guClaude(q);
   const loc=guLocal(q); if (loc) return loc();
@@ -15358,7 +15362,7 @@ const LAYER_SYN = { 'radar':'weather radar', 'rain':'weather radar', 'rain radar
   'buoys':'noaa marine buoys', 'tides':'noaa tide stations', 'news':'conflict news', 'weather warnings':'us warnings', 'warnings':'us warnings', 'tfrs':'faa tfr airspace', 'tfr':'faa tfr airspace',
   'police':'police reports', 'crime':'police reports', 'air quality':'air quality', 'smoke':'air quality', 'auto rotate':'auto-orbit', 'spin':'auto-orbit', 'rotation':'auto-orbit', 'sweep':'sweep', 'crt':'crt',
   'power outages':'duke energy outages', 'outages':'duke energy outages', 'outage map':'duke energy outages', 'power outage':'duke energy outages', 'power':'duke energy outages', 'duke':'duke energy outages', 'duke energy':'duke energy outages',
-  'duke outages':'duke energy outages', 'temperature map':'gfs temperature', 'temperature forecast':'gfs temperature', 'precipitation map':'gfs precipitation', 'rain forecast':'gfs precipitation', 'precipitation forecast':'gfs precipitation', 'moisture map':'gfs moisture', 'pressure map':'gfs pressure', 'weatherview':'gfs temperature', 'metars':'surface observations', 'metar':'surface observations', 'surface obs':'surface observations', 'station reports':'surface observations', 'electric outages':'duke energy outages', 'electricity':'duke energy outages', 'blackouts':'duke energy outages', 'power map':'duke energy outages', 'lights out':'duke energy outages' };
+  'duke outages':'duke energy outages', 'temperature map':'gfs temperature', 'temperature forecast':'gfs temperature', 'precipitation map':'gfs precipitation', 'rain forecast':'gfs precipitation', 'precipitation forecast':'gfs precipitation', 'moisture map':'gfs moisture', 'pressure map':'gfs pressure', 'weatherview':'gfs temperature', 'metars':'surface observations', 'wrecks':'shipwrecks', 'ship wrecks':'shipwrecks', 'shipwreck':'shipwrecks', 'sunken ships':'shipwrecks', 'metar':'surface observations', 'surface obs':'surface observations', 'station reports':'surface observations', 'electric outages':'duke energy outages', 'electricity':'duke energy outages', 'blackouts':'duke energy outages', 'power map':'duke energy outages', 'lights out':'duke energy outages' };
 const layerNorm = s=>String(s||'').toLowerCase().replace(/\[[^\]]*\]/g, ' ').replace(/\([^)]*\)/g, ' ').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();   // "least-watched" and "least watched" are the same
 function layerFind(q, strict){   // the switch a spoken or typed name means: its own name first, then a known nickname, then a close match
   let n=layerNorm(q).replace(/^(?:the|my|all the|all)\s+/, '').replace(/\s+(?:layers?|switch|overlay|on the (?:map|globe)|map layer)$/, '').trim(); n=layerNorm(LAYER_SYN[n] || n); if (!n || n.length<3) return null;
@@ -15886,6 +15890,82 @@ GU_TOOLS2.push(
   { name:'surface_observations', description:'Hourly surface weather observations (NOAA Aviation Weather Center METARs) for the stations in the user\'s current view: switches the layer on and returns the coldest, warmest and windiest stations and how many report poor flying weather.', inputSchema:AI_NO,
     execute:async()=>{ const tg=document.querySelector('.tog[data-l="sfc"]'); if (tg && !state.layers.sfc) tg.click(); await sfcPoll(true); return sfcSum() || { note:'Zoom in to a region first.' }; } },
   { name:'deep_sea_live', description:'NOAA Ocean Exploration: whether NOAA Ship Okeanos Explorer is at sea and streaming its dives, with the stream links (also Nautilus and Falkor too), and research ships on the ship feed right now (ringed on the map).', inputSchema:AI_NO, execute:async()=>{ const st=await dslStatus(true); return Object.assign({}, st, { research_ships_on_feed:dslShips(), streams:{ okeanos:'https://oceanexplorer.noaa.gov/livestreams/', nautilus:'https://nautiluslive.org/', falkor_too:'https://www.youtube.com/@SchmidtOcean' } }); } });
+// ==================== shipwrecks you can see from above, with their dive videos ====================
+// Charted wrecks: NOAA's electronic navigational charts (ENC Direct: coastal, approach and harbour scales), US waters only, keeping the
+// ones that show a hull or masts, dry out, are awash, or lie in 6 m or less. Most are unnamed on the charts. Famous wrecks: a short list
+// whose positions were checked against Wikipedia; their summary and photo come from Wikipedia when you open one. Dive videos are a
+// YouTube search for the wreck's name, opened in the browser.
+var WRK = { list:[], t:0, key:'', busy:false, st:'OFF' };
+const WRK_LAYERS = ['enc_coastal/MapServer/33', 'enc_approach/MapServer/39', 'enc_harbour/MapServer/36'];
+const WRK_FAMOUS = [
+  { n:'SS Maheno', w:'SS Maheno', lat:-25.26709722, lon:153.23854167, v:'on the beach', where:'Fraser Island (K\'gari), Australia' },
+  { n:'Peter Iredale', w:'Peter Iredale', lat:46.178361, lon:-123.981003, v:'on the beach', where:'Fort Stevens, Oregon' },
+  { n:'MV Panagiotis', w:'MV Panagiotis', lat:37.85960278, lon:20.62486111, v:'on the beach', where:'Navagio Beach, Zakynthos, Greece' },
+  { n:'SS Ayrfield', w:'SS Ayrfield', lat:-33.83322222, lon:151.07666667, v:'above water (a floating forest)', where:'Homebush Bay, Sydney' },
+  { n:'MV Captayannis', w:'MV Captayannis', lat:55.97611111, lon:-4.74194444, v:'above water', where:'Firth of Clyde, Scotland' },
+  { n:'SS Richard Montgomery', w:'SS Richard Montgomery', lat:51.46583333, lon:0.78666667, v:'masts above water', where:'Thames Estuary, England' },
+  { n:'USS Arizona', w:'USS Arizona', lat:21.364775, lon:-157.950112, v:'shallow, under the memorial', where:'Pearl Harbor, Hawaii' },
+  { n:'USS Utah', w:'USS Utah (BB-31)', lat:21.369, lon:-157.9625, v:'partly above water', where:'Pearl Harbor, Hawaii' },
+  { n:'SS Sapona', w:'SS Sapona', lat:25.65066667, lon:-79.29321667, v:'above water in shallow water (a popular dive)', where:'off Bimini, Bahamas' },
+  { n:'SS Benwood', w:'SS Benwood', lat:25.0527, lon:-80.3337, v:'shallow (8 to 14 m, a popular dive)', where:'Key Largo, Florida' },
+  { n:'City of Washington', w:'City of Washington (ship)', lat:25.1465, lon:-80.2558, v:'shallow reef wreck (a popular dive)', where:'Key Largo, Florida' },
+  { n:'Sweepstakes', w:'Sweepstakes (schooner)', lat:45.25527778, lon:-81.68055556, v:'shallow, clear water (a popular dive)', where:'Tobermory, Ontario' },
+  { n:'SS America', w:'SS America (1939)', lat:28.346077, lon:-14.180442, v:'remains in the surf (most of it has broken up)', where:'Fuerteventura, Canary Islands' } ];
+const wrkVid = n=>`https://www.youtube.com/results?search_query=${encodeURIComponent(n+' wreck dive')}`;
+const wrkVis = a=>/showing/i.test(a.CATWRK||'') ? (/mast/i.test(a.CATWRK) ? 'masts show above water' : 'hull shows above water') : a.WATLEV===2 ? 'always dry' : a.WATLEV===4 ? 'covers and uncovers with the tide' : a.WATLEV===5 ? 'awash' : a.WATLEV===1 ? 'partly above water' : a.VALSOU!=null ? `${a.VALSOU} m down` : 'shallow';
+// a second ask while a load is running waits for that load, so Nova answers with what it found
+function wrkPoll(force){ if (WRK.busy && WRK.p) return WRK.p; return WRK.p=wrkPoll0(force); }
+async function wrkPoll0(force){ if (!state.layers.wrecks) return; const alt=camera.position.length()-1; if (alt>0.25){ WRK.list=[]; WRK.key=''; WRK.st='ZOOM IN TO A STRETCH OF COAST (UNDER ABOUT 600 MILES ACROSS)'; return wrkUI(); }
+  let B=svBBox(); if (!B) return; if (B[2]-B[0]>4){ const c=(B[0]+B[2])/2; B[0]=c-2; B[2]=c+2; } if (B[3]-B[1]>5){ const c=(B[1]+B[3])/2; B[1]=c-2.5; B[3]=c+2.5; }
+  const k=B.map(x=>Math.round(x*4)/4).join(','); if (!force && k===WRK.key && Date.now()-WRK.t<30*60e3) return; WRK.busy=true; WRK.st='LOADING…'; wrkUI();
+  const where=encodeURIComponent("CATWRK LIKE '%showing%' OR WATLEV IN (1,2,4,5) OR VALSOU <= 6"), geo=`${B[1].toFixed(3)},${B[0].toFixed(3)},${B[3].toFixed(3)},${B[2].toFixed(3)}`;
+  const R=await Promise.allSettled(WRK_LAYERS.map(L=>getJx(`https://gis.charttools.noaa.gov/arcgis/rest/services/encdirect/${L}/query?where=${where}&geometry=${geo}&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=OBJNAM,CATWRK,WATLEV,VALSOU,INFORM,SORDAT&returnGeometry=true&outSR=4326&f=json`, 40)));
+  const seen=new Map(), out=[]; let ok=0;
+  for (const r of R){ if (r.status!=='fulfilled' || !r.value || r.value.error) continue; ok++; for (const f of r.value.features || []){ const g=f.geometry || {}, a=f.attributes || {}; if (!isFinite(g.x) || !isFinite(g.y)) continue; const id=g.y.toFixed(4)+','+g.x.toFixed(4);
+    const o={ lat:g.y, lon:g.x, name:a.OBJNAM || null, vis:wrkVis(a), above:/showing/i.test(a.CATWRK||'') || [1, 2, 4, 5].includes(a.WATLEV), depth:a.VALSOU, info:a.INFORM || '', surveyed:a.SORDAT ? String(a.SORDAT).replace(/^(\d{4})(\d{2})?.*/, (m, y, mo)=>mo ? y+'-'+mo : y) : null };
+    const ex=seen.get(id);
+    // the same wreck on two charts: keep it once, with its name if either chart has one
+    if (ex){ if (!ex.name && o.name) Object.assign(ex, o); continue; } seen.set(id, o); out.push(o); } }
+  WRK.busy=false; if (!ok){ WRK.st='NOAA\'S CHART SERVICE DID NOT ANSWER'; return wrkUI(); } WRK.list=out; WRK.t=Date.now(); WRK.key=k; WRK.st=`${out.length} WRECKS IN VIEW YOU CAN SEE FROM ABOVE · NOAA CHARTS (US WATERS)`; wrkUI(); }
+setInterval(()=>wrkPoll(), 45e3);
+function wrkUI(){ const s=$('wrkStat'); if (s) s.textContent=state.layers.wrecks ? WRK.st : 'OFF'; }
+function drawWrecks(M){ if (!state.layers.wrecks) return; const alt=camera.position.length()-1;
+  const pts=WRK.list.map(x=>({ x, famous:false })).concat(WRK_FAMOUS.map(x=>({ x, famous:true })));
+  for (const { x, famous } of pts){ const q=scr(x.lat, x.lon, 1.0008); if (!q) continue; const col=famous ? '#ffd84a' : x.above ? '#ff9a3c' : '#3fd0ff';
+    octx.save(); octx.strokeStyle=col; octx.fillStyle=col+'33'; octx.lineWidth=1.6; octx.beginPath(); octx.moveTo(q[0]-6, q[1]-2); octx.lineTo(q[0]+6, q[1]-2); octx.lineTo(q[0]+3, q[1]+3); octx.lineTo(q[0]-3, q[1]+3); octx.closePath(); octx.fill(); octx.stroke();   // a little hull
+    if (famous || alt<0.03){ octx.font='bold 11px sans-serif'; octx.fillStyle=col; octx.textAlign='left'; octx.textBaseline='middle'; octx.fillText(String(famous ? x.n : x.name || '').toUpperCase(), q[0]+9, q[1]); } octx.restore();
+    M.push({ type:'wreck', item:x, col, icon:'⛴', title:famous ? `SHIPWRECK · ${x.n.toUpperCase()}` : `CHARTED WRECK · ${x.name ? x.name.toUpperCase() : 'UNNAMED'}`, sub:famous ? `${x.v.toUpperCase()} · ${x.where.toUpperCase()}` : [x.vis.toUpperCase(), x.info ? x.info.toUpperCase() : '', 'NOAA CHART'+(x.surveyed ? ', SURVEYED '+x.surveyed : '')].filter(Boolean).join(' · ') }); } }
+function cardWreck(m, row, L2){ if (m.type!=='wreck') return; const x=m.item, nm=x.n || x.name;
+  if (x.where) row('WHERE', esc(x.where.toUpperCase())); row('SEEN FROM ABOVE', esc(String(x.v || x.vis).toUpperCase()));
+  if (x.depth!=null) row('DEPTH OVER IT', esc(uLenM(x.depth)));
+  L2.push(`<div class="warp" style="margin-top:4px"><button type="button" data-wclose="${x.lat},${x.lon}">🔍 LOOK CLOSE (SATELLITE PHOTO)</button>${nm ? ` <a href="${esc(wrkVid(nm))}" target="_blank" rel="noopener noreferrer">▶ DIVE VIDEOS ↗</a>` : ''}${x.w ? ` <a href="https://en.wikipedia.org/wiki/${encodeURIComponent(x.w.replace(/ /g, '_'))}" target="_blank" rel="noopener noreferrer">WIKIPEDIA ↗</a>` : ''}</div>`);
+  if (!nm) row('DIVE VIDEOS', 'UNNAMED ON THE CHART: VIDEOS ARE FOUND BY A WRECK\'S NAME', 1); }
+document.addEventListener('click', e=>{ const b=e.target.closest && e.target.closest('[data-wclose]'); if (!b) return; const [a, o]=b.dataset.wclose.split(',').map(Number); wrkClose(a, o); });
+// close enough to see the wreck itself on the high-resolution photos (about a mile up), satellite photos on
+function wrkClose(lat, lon){ if (!state.layers.imagery){ const t=document.querySelector('.tog[data-l="imagery"]'); if (t) t.click(); } if (state.layers.streets){ const t=document.querySelector('.tog[data-l="streets"]'); if (t) t.click(); }
+  flyTo(lat, lon, 1.6/RE, true); }
+function wrkFind(q){ const t=String(q||'').toLowerCase().replace(/\b(the|wreck|of|shipwreck|ship)\b/g, ' ').replace(/\s+/g, ' ').trim(); if (!t) return null;
+  return WRK_FAMOUS.find(x=>t.includes(x.n.toLowerCase().replace(/^(ss|mv|uss|rms) /, ''))) || WRK_FAMOUS.find(x=>x.n.toLowerCase().replace(/^(ss|mv|uss|rms) /, '').split(' ').some(w=>w.length>4 && t.includes(w))) || null; }
+async function wrkGo(x){ wrkClose(x.lat, x.lon); let s=null; try { s=await getJx('https://en.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(x.w.replace(/ /g, '_')), 15); } catch(e){}
+  guGallery(`⛴ ${x.n.toUpperCase()}`, [{ img:s && s.thumbnail && s.thumbnail.source || null, title:`${x.n} · ${x.where}`, sub:`${x.v}. ${s && s.extract ? String(s.extract).slice(0, 320) : ''}`, links:[['▶ DIVE VIDEOS', wrkVid(x.n)], ['WIKIPEDIA', `https://en.wikipedia.org/wiki/${encodeURIComponent(x.w.replace(/ /g, '_'))}`]] }], 'SATELLITE PHOTO: ESRI WORLD IMAGERY ON THE GLOBE. SUMMARY AND PICTURE: WIKIPEDIA. DIVE VIDEOS: A YOUTUBE SEARCH, OPENED IN YOUR BROWSER.');
+  if (!state.layers.wrecks){ const t=document.querySelector('.tog[data-l="wrecks"]'); if (t) t.click(); }
+  return { ok:true, wreck:x.n, where:x.where, seen_from_above:x.v, summary:s && s.extract ? String(s.extract).slice(0, 400) : null, dive_videos:wrkVid(x.n) }; }
+function wrkSum(){ const P=guMe(), L=WRK.list; return { in_view:L.length, above_water:L.filter(x=>x.above).length, named:L.filter(x=>x.name).slice(0, 5).map(x=>x.name), famous_nearest:P ? WRK_FAMOUS.map(x=>({ name:x.n, where:x.where, km:gcKm(P.lat, P.lon, x.lat, x.lon) })).sort((a, b)=>a.km-b.km).slice(0, 3) : [], famous:WRK_FAMOUS.map(x=>x.n) }; }
+function guLocal20(q){ const t=String(q||'').toLowerCase().replace(/[?!.]+$/, '').replace(/^(?:hey\s+)?nova[, ]+/, '').replace(/^(?:please|can you|could you|would you)\s+/, '').trim();
+  if (/\b(car|cars|truck|train|plane|traffic|road|roads|highway|interstate|i-?\d+|us ?\d+|nc ?\d+|route|commute|accident|crash(?:es)?)\b/.test(t)) return null;   // road wrecks belong to traffic
+  if (/^(?:turn|switch|flip)\s+(?:off|it off)\b|\b(?:off|hide|disable|remove)\b/.test(t)) return null;   // switching the layer off is the switch's job
+  if (!(/\b(ship ?wrecks?|sunken ships?|wreck dives?|dive videos?|diving videos?)\b/.test(t) || /\bwrecks?\b/.test(t) && (/\b(sea|ocean|coast|beach|satellite|space|above|famous|dive|sunken|ship|harbou?r|bay|underwater)\b/.test(t) || wrkFind(t)) || WRK_FAMOUS.some(x=>t.includes(x.n.toLowerCase())))) return null;   // a famous wreck by its full name ("uss arizona", not "arizona")
+  const f=wrkFind(t);
+  if (/\b(dive videos?|diving videos?|videos? of)\b/.test(t)){ if (f) return ()=>{ window.open(wrkVid(f.n), '_blank', 'noopener'); guSay(`Opening dive videos of the ${f.n} in your browser.`); }; const nm=(/(?:of|for) (?:the )?(.+?)(?: wreck)?$/.exec(t)||[])[1];
+    if (nm) return ()=>{ window.open(wrkVid(nm), '_blank', 'noopener'); guSay(`Opening dive videos of the ${nm} in your browser.`); }; }
+  if (f && /\b(take me|go to|fly to|show me|show|where is|find|look at|zoom)\b/.test(t)) return async()=>{ GUIDO.busy=true; const r=await wrkGo(f); GUIDO.busy=false; guSay(`Here's the ${f.n}, ${f.where}: ${f.v}. ${r.summary ? r.summary.split('. ')[0]+'.' : ''} Dive videos are on the card.`); };
+  if (/\b(famous|best|which|what) (?:ship ?)?wrecks?\b|\bwrecks? (?:can i|you can) see from (?:space|satellite|above)\b/.test(t) && !/\b(here|near|in view|around)\b/.test(t)) return ()=>{ const s=wrkSum(); guSay(`Wrecks you can see from above include ${nvList(WRK_FAMOUS.slice(0, 6).map(x=>`the ${x.n} at ${x.where.split(',')[0]}`))}. ${s.famous_nearest[0] ? `The nearest to you is the ${s.famous_nearest[0].name}, ${guDist(s.famous_nearest[0].km)} away.` : ''} Say "take me to" and a name.`); };
+  return async()=>{ const tg=document.querySelector('.tog[data-l="wrecks"]'); if (tg && !state.layers.wrecks) tg.click(); GUIDO.busy=true; await wrkPoll(true); GUIDO.busy=false; const s=wrkSum();
+    guSay(WRK.list.length ? `NOAA's charts show ${s.in_view} wrecks in view that you can see from above, ${s.above_water} of them showing above water${s.named.length ? ', including the '+nvList(s.named) : ''}. They're marked on the map; zoom in and click one to look close.` : `${/ZOOM IN/.test(WRK.st) ? 'Zoom in to a stretch of coast first: ' : ''}No charted wrecks visible from above in this view${/ZOOM IN/.test(WRK.st) ? '' : ' (NOAA charts cover US waters)'}. ${s.famous_nearest[0] ? `The nearest famous one is the ${s.famous_nearest[0].name}, ${guDist(s.famous_nearest[0].km)} away: say "take me to the ${s.famous_nearest[0].name}".` : ''}`); }; }
+GU_TOOLS2.push({ name:'shipwrecks', description:'Shipwrecks you can see from above. action "in_view": NOAA-charted wrecks in the current view that show above water, dry out, are awash or lie in 6 m or less (US waters), marked on the map. action "famous": a list of famous wrecks visible from satellite worldwide (SS Maheno, Peter Iredale, Navagio Beach\'s Panagiotis, SS Ayrfield, USS Arizona, SS Sapona, Key Largo wrecks…). action "go": fly close to one by name and open its card (Wikipedia summary, dive videos). action "dive_video": open a dive-video search for a named wreck in the browser.',
+  inputSchema:{ type:'object', properties:{ action:{ type:'string', enum:['in_view', 'famous', 'go', 'dive_video'] }, name:{ type:'string' } }, required:['action'] },
+  execute:async i=>{ const a=i && i.action; if (a==='go'){ const f=wrkFind(i.name); return f ? wrkGo(f) : { error:'Not in the famous list: '+WRK_FAMOUS.map(x=>x.n).join(', ') }; } if (a==='dive_video'){ const f=wrkFind(i.name), n=f ? f.n : String(i.name||'').trim(); if (!n) return { error:'Which wreck?' }; window.open(wrkVid(n), '_blank', 'noopener'); return { ok:true, opened:wrkVid(n) }; }
+    if (a==='famous') return { famous:WRK_FAMOUS.map(x=>({ name:x.n, where:x.where, seen_from_above:x.v })) }; const tg=document.querySelector('.tog[data-l="wrecks"]'); if (tg && !state.layers.wrecks) tg.click(); await wrkPoll(true); return Object.assign(wrkSum(), { status:WRK.st }); } });
 function guLocal13(q){
   const t=String(q||'').toLowerCase().replace(/[?!.]+$/, '').trim(); let m;
   if (/\b(people of aegis|my cases|open cases|case board|my investigations?|background (search|check)s?)\b/.test(t) && !/\b(open|launch|go to|take me to)\b/.test(t)) return async()=>{ try { await novaShare(); } catch(e){} await guSay(poaCasesSay()); };   // read the shared file now, not up to 2 minutes later
@@ -15909,6 +15989,9 @@ $('wvPrev') && ($('wvPrev').onclick=()=>wvStep(WV.step-2)); $('wvNext') && ($('w
 { const d0=drawX; drawX=M=>{ d0(M); try { drawSfc(M); } catch(e){ aeErr('surface observations draw', e); } }; }
 $('svOpenG') && ($('svOpenG').onclick=()=>svGoes()); $('svOpenV') && ($('svOpenV').onclick=()=>svView()); $('svOpenL') && ($('svOpenL').onclick=()=>svLapse(10)); $('svOpenM') && ($('svOpenM').onclick=()=>{ svOpen('vantor'); });
 $('dslNow') && ($('dslNow').onclick=()=>dslStatus(true)); $('dslShipsB') && ($('dslShipsB').onclick=()=>{ const L=dslShips(); const o=$('dslOut'); if (o && !L.length) o.insertAdjacentHTML('beforeend', '<div class="catN">NO RESEARCH SHIPS ON THE SHIP FEED RIGHT NOW (OPEN-OCEAN SHIPS ARE OFTEN OUT OF RANGE).</div>'); });
+{ const t=document.querySelector('.tog[data-l="wrecks"]'); if (t) t.addEventListener('click', ()=>{ if (state.layers.wrecks) wrkPoll(true); wrkUI(); }); wrkUI();
+  const fb=$('wrkFam'); if (fb){ fb.innerHTML=WRK_FAMOUS.map((x, k)=>`<button type="button" data-wf="${k}" title="${esc(x.where)}: ${esc(x.v)}">${esc(x.n.toUpperCase())}</button>`).join(''); fb.addEventListener('click', e=>{ const b=e.target.closest('[data-wf]'); if (b) wrkGo(WRK_FAMOUS[+b.dataset.wf]); }); } }
+{ const d1=drawX; drawX=M=>{ d1(M); try { drawWrecks(M); } catch(e){ aeErr('shipwrecks draw', e); } }; }
 gmUI(); guRouteUI(); guChips(); gwUI(); gflUI(); guNameUI(); dukeUI(); rcScopeUI(); rcUI(); poaUI(); try { speechSynthesis.addEventListener('voiceschanged', ()=>{ if (GUIDO.persona==='nova' && GUIDO.voice==='claude:airy' && lsG('aegis.guVoiceSet', '')!=='1'){ const v=guPickFemale(); if (v!=='claude:airy'){ GUIDO.voice=v; lsS('aegis.guVoice', v); guVoices(); } } }); } catch(e){} if (GFL.f) setTimeout(()=>gflTick(true), 8000);
 $('guCv') && $('guCv').addEventListener('click', ()=>guPoke());
 { const c=$('guChat'), ui=()=>{ if (c){ c.classList.toggle('on', GUIDO.chatty); c.textContent = GUIDO.chatty ? '◉ HEADS-UP: ON' : '○ HEADS-UP: OFF'; } }; ui(); c && (c.onclick=()=>{ GUIDO.chatty=!GUIDO.chatty; lsS('aegis.guChatty', GUIDO.chatty ? '1' : '0'); ui(); }); }
@@ -15923,6 +16006,7 @@ $('guBack') && ($('guBack').onclick=()=>{ GUIDO.on=!GUIDO.on; GUIDO.min=false; l
    group to the top of CHANGELOG the next time something ships. */
 const CHANGELOG = [
   { date:'2026-12-20', items:[
+    '⛴ SHIPWRECKS FROM ABOVE (Sea tab): wrecks on NOAA\'s nautical charts in your view that show above water, dry out, are awash or lie in 6 m or less (US waters), plus 13 famous wrecks you can see from satellite worldwide (SS Maheno, Peter Iredale, Navagio Beach, SS Ayrfield, USS Arizona, SS Sapona, the Key Largo wrecks…). LOOK CLOSE flies a mile up over the high-resolution photos; DIVE VIDEOS opens a search for the wreck. Ask "take me to the SS Maheno" or "dive videos of the Sapona".',
     'NOAA weatherView on the globe (Globe tab): the GFS model\'s temperature, precipitation, moisture and pressure, now to 5 days ahead in 3-hour steps, one at a time. "Show the temperature forecast for tomorrow", "in 24 hours", "back 6 hours".',
     '🛰 SATELLITE VIEWER (Space tab): GOES-19 East and GOES-18 West in full disk, the US, mesoscale and regional sectors, 11 products, 2-hour loops and any picture from the last 10 days. Pictures of what you are looking at: Landsat 8/9 and Sentinel-2 at 30 m (NASA HLS), daily VIIRS and MODIS, Terrascope (Europe), Copernicus with your free instance; latest clear picture, day by day, and a time-lapse. Vantor (formerly Maxar) open-data disaster pictures. Save any picture to your Mac. Links to Copernicus Browser, Worldview, EOSDA LandViewer, SkyFi, Nimbo and more for this view.',
     'Hourly surface observations (Globe tab): every station\'s METAR in the area you are looking at, coloured by temperature with the wind. "Where is it coldest in view?"',
