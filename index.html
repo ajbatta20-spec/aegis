@@ -1996,9 +1996,9 @@ const earthGroup = new THREE.Group(); scene.add(earthGroup);
 
 /* starfield: the 5,070 real naked-eye stars (magnitude 6 and brighter) at their true sky positions, from the HYG database v4.1
    (astronexus, CC BY-SA 4.0): RA hours, Dec degrees, magnitude, B−V colour index. The scene's frame is inertial, so this is the real sky. */
+var HYG_STARS = [];   // the star catalogue, filled from data/stars.json once the page is up
 {
   const bv = c=>{ c=Math.max(-0.4, Math.min(2, c)); return c<0.4 ? [0.75+0.6*(c+0.4), 0.85+0.3*(c+0.4), 1] : c<1.2 ? [1, 1-0.35*(c-0.4), 1-0.75*(c-0.4)] : [1, 0.72-0.15*(c-1.2), 0.4-0.2*(c-1.2)]; };
-  let HYG_STARS=[];
   const mk = (bright, size)=>{ const pos=[], col=[];
     for (let i=0;i<HYG_STARS.length;i+=4){ const m=HYG_STARS[i+2]; if ((m<2.5)!==bright) continue;
       const a=HYG_STARS[i]*15*DEG, d=HYG_STARS[i+1]*DEG, r=150, cd=Math.cos(d);
