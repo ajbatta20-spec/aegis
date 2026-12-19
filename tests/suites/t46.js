@@ -1,0 +1,44 @@
+window.__G = {};
+const T46_BUG = /TypeError|ReferenceError|SyntaxError|RangeError|is not a function|is not defined|Cannot read prop|undefined is not/, T46_NET = /Failed to fetch|NetworkError|Load failed|aborted|ERR_|net::/;
+__G.setup = () => { AI.s=null; aiS=async()=>null; GUIDO.mood='friendly'; setHome(35.78, -78.64, 'Raleigh, North Carolina'); TRV.on=null; window.open=()=>null; return 'ok'; };
+__G.bugs = () => { const out=[]; for (const [k, r] of AE_ERR) if (T46_BUG.test(r.msg) && !T46_NET.test(r.msg)) out.push(k+': '+r.msg); for (const [k, r] of window.__QF) if (T46_BUG.test(r.msg) && !T46_NET.test(r.msg) && !/^test /.test(k)) out.push(k+': '+r.msg); return out; };
+__G.reset = () => { AE_ERR.clear(); window.__QF.clear(); };
+// every tab
+__G.tabs = async () => { const B=[...document.querySelectorAll('#left button[data-tab], #tabs button[data-tab], button[data-tab]')].filter(b=>!b.closest('.sec')); const seen=[];
+  for (const b of B){ b.click(); await new Promise(r=>setTimeout(r, 250)); seen.push(b.dataset.tab); } document.querySelector('button[data-tab="view"]') && document.querySelector('button[data-tab="view"]').click(); return seen; };
+// every switch, on and off
+__G.togs = async () => { const T=[...document.querySelectorAll('.tog')], done=[];
+  for (const t of T){ const was=t.classList.contains('on'); try { t.click(); await new Promise(r=>setTimeout(r, 120)); if (t.classList.contains('on')!==was) t.click(); else t.click(); await new Promise(r=>setTimeout(r, 60)); } catch(e){ done.push('THREW '+(t.dataset.l || t.textContent)+': '+e); }
+    done.push((t.dataset.l || t.dataset.i || t.textContent.trim()).slice(0, 30)); }
+  // leave every switch as it was
+  return { n:T.length, list:done }; };
+// every frame draws with all map layers on
+__G.drawAll = async () => { const was=[]; for (const t of document.querySelectorAll('.tog[data-l]')){ if (!t.classList.contains('on')){ t.click(); was.push(t); } } await new Promise(r=>setTimeout(r, 2500)); const M=[]; let err=null; try { drawX(M); } catch(e){ err=String(e); } for (const t of was) t.click(); return { on:was.length, err }; };
+// every spoken layer name reaches a control
+__G.syn = () => { const C=nvControls(), names=new Set(C.map(c=>c.name)), bad=[]; for (const [k, v] of Object.entries(LAYER_SYN)){ const n=layerNorm(v); if (!names.has(n) && !C.some(c=>c.name.includes(n) || n.includes(c.name))) bad.push(`${k} → ${v}`); } return { n:Object.keys(LAYER_SYN).length, controls:C.length, bad }; };
+// every tool, with no input: a deliberate error answer is fine, a code error is not
+__G.tools = async () => { const all=[...GU_TOOLS, ...GU_TOOLS2, ...(typeof AI_TOOLS!=='undefined' ? AI_TOOLS : [])], skip=/forget|erase|delete|remember|save|set_home|nickname|teach|add_watch|clear|send|text|notify|listen|follow|tour|play|start|stop|record|fly|select|plan_trip|set_|app_control|show_|open|verify_sources/;
+  const out={ ran:0, skipped:0, threw:[], names:new Set() };
+  for (const T of all){ if (!T || out.names.has(T.name)) continue; out.names.add(T.name); if (skip.test(T.name)){ out.skipped++; continue; }
+    try { await Promise.race([Promise.resolve(T.execute({})), new Promise(r=>setTimeout(r, 6000))]); out.ran++; } catch(e){ const m=String(e && e.message || e); if (T46_BUG.test(m) && !T46_NET.test(m)) out.threw.push(T.name+': '+m.slice(0, 120)); else out.ran++; } }
+  out.names=out.names.size; return out; };
+// Nova: everyday phrasings, each should be answered on the spot (not "I couldn't find it")
+__G.nova = async (L) => { const res=[]; for (const q of L){ let r=null; try { r=nvRoute(q) || guLocal(q); } catch(e){ r=null; res.push({ q, local:false, err:String(e) }); continue; } res.push({ q, local:!!r }); } return res; };
+// the source verifier: what it calls OK, CHANGED, MOVED, KEY REFUSED and NO KEY
+__G.srcv = async () => { const g0=getJx0, b0=bigText, k0=RD.key; RD.key='';
+  getJx0=async u=>{ if (/earthquake\.usgs/.test(u)) return { features:[{ properties:{ mag:3 }, geometry:{ coordinates:[1, 2] } }] }; if (/eonet/.test(u)) return { wrong:true }; if (/gdacs/.test(u)) throw new Error('HTTP 404'); throw new Error('Failed to fetch'); };
+  bigText=async()=>{ throw new Error('NO RESPONSE'); };
+  try { await srcVerify(); const R=Object.fromEntries(SRCV.res.map(r=>[r.name, r.st])); return { R, say:srcSay(), n:SRCV.res.length }; } finally { getJx0=g0; bigText=b0; RD.key=k0; } };
+// NWS warnings issued for counties are drawn from the county outlines
+__G.nwsZones = async () => { const dj=deskJSON; deskJSON=async u=>{ if (/api\.weather\.gov\/alerts/.test(u)) return { features:[
+    { properties:{ id:'a1', event:'Tornado Warning', areaDesc:'Outline', severity:'Extreme' }, geometry:{ type:'Polygon', coordinates:[[[-78, 35], [-77.9, 35], [-77.9, 35.1], [-78, 35]]] } },
+    { properties:{ id:'a2', event:'Winter Storm Warning', areaDesc:'Wake', severity:'Severe', geocode:{ SAME:['037183'] } }, geometry:null },
+    { properties:{ id:'a3', event:'Storm Warning', areaDesc:'Coastal waters', severity:'Severe', geocode:{ SAME:['075650'] } }, geometry:null } ] }; throw new Error('no'); };
+  try { deskCache.clear(); const r=await deskUS(); const L=r.nws.data; return { ids:L.map(x=>x.id), wake:L.find(x=>x.id==='a2'), z:{ zoneOnly:NWSZ.zoneOnly, drawn:NWSZ.drawn, marine:NWSZ.marine } }; } finally { deskJSON=dj; } };
+// buoy readings keep the time the buoy measured them
+__G.buoyT = async () => { const b0=bigText; bigText=async()=>'#STN       LAT      LON  YYYY MM DD hh mm WDIR WSPD   GST WVHT  DPD APD MWD   PRES  PTDY  ATMP  WTMP  DEWP  VIS   TIDE\n#text      deg      deg   yr mo day hr mn degT  m/s   m/s   m   sec sec degT   hPa   hPa  degC  degC  degC  nmi     ft\n41025    35.01   -75.45  2026 12 19 03 50 200   7.0   9.0  1.2   7  MM 190 1016.0    MM  12.0  22.1    MM   MM     MM\n';
+  try { BUOY.list=[]; BUOY.t=0; BUOY.busy=false; state.intel.buoy=1; await buoyPoll(); const b=BUOY.list.find(x=>x.id==='41025'); return { t:b && b.t, want:Date.UTC(2026, 11, 19, 3, 50) }; } finally { bigText=b0; } };
+// river gauges: asked region by region, a failing region keeps its last answer
+__G.flood = async () => { const b0=bigText, asked=[]; let fail=false; bigText=async u=>{ asked.push(u); if (fail && /bbox\.xmin=-85&/.test(u)) throw new Error('HTTP 504'); if (/bbox\.xmin=-85&bbox\.ymin=30\.5/.test(u)) return JSON.stringify({ gauges:[{ lid:'TST1', name:'Test Creek', state:{ abbreviation:'NC' }, latitude:35.5, longitude:-80.1, status:{ observed:{ primary:12, primaryUnit:'ft', floodCategory:'minor', validTime:'2026-12-19T04:00:00Z' }, forecast:{ floodCategory:'no_flooding' } } }] }); return JSON.stringify({ gauges:[] }); };
+  try { state.intel.flood=1; FLD.t=0; FLD.busy=false; await pollFlood(); const a={ n:asked.length, all:asked.every(u=>/nwps\/v1\/gauges\?bbox\.xmin=/.test(u)), list:FLD.list.map(g=>g.lid), st:FLD.st };
+    fail=true; FLD.t=0; asked.length=0; await pollFlood(); return Object.assign(a, { again:FLD.list.map(g=>g.lid), st2:FLD.st }); } finally { bigText=b0; } };

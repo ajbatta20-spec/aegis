@@ -59,4 +59,22 @@ across charts), famous wrecks worldwide, looking close on the satellite photos, 
 network layer (shared requests, saved copies, last good copy, adsb.fi backup, pausing failing sites), GDACS for USGS, HEALTH & SPEED,
 the self-check, data age on cards, sources on tool answers, Nova's router and "which do you mean", replay and what changed, the
 detector's own thread, the star catalogue file and AEGIS's own week;
+`run46` the whole app end to end: every tab, every switch on and off, every map layer at once, every spoken layer name, every
+Claude tool and everyday Nova phrasings without a code error; the source verifier; NWS county warnings; buoy reading times;
+river gauges region by region;
 `runperf` times 2,000 aircraft. The whole gate takes about 40 minutes.
+
+## Before every run: pre-flight
+
+`run_all.sh` first runs `preflight.py`: it looks for comments that swallow code, names used but never defined (ESLint, installed
+once into `.work/lint`), element ids the code asks for that nothing creates, duplicate ids, switches the code clicks that the page
+lacks, duplicate Claude tool names, tool hints naming no tool, and Nova parts her router never asks. Any of these stops the run.
+
+## Live check (needs the internet)
+
+`node tests/live/live_check.js` runs the real app against the real feeds, the way it runs on the Mac (the desktop helper is
+stood in for by this computer's curl, in a sandbox folder), and compares what AEGIS shows with what each source says:
+earthquakes, space weather, hurricanes, NWS warnings, buoys station by station, surface observations, units, weather and ocean
+depth. About 3 minutes. It is not part of the gate. Inside the app, Admin › Health & Speed › VERIFY EVERY SOURCE checks all 44
+sources from the Mac itself, once a day by itself.
+

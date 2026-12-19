@@ -152,6 +152,10 @@
   "test": "t45.js",
   "page": "up10.html"
  },
+ "46": {
+  "test": "t46.js",
+  "page": "whole.html"
+ },
  "reg": {
   "test": null,
   "page": "reg.html"

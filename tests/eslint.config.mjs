@@ -1,0 +1,5 @@
+import globals from "globals";
+const rules = { "no-undef":"error", "no-dupe-keys":"error", "no-unreachable":"error", "no-self-assign":"error", "no-dupe-else-if":"error", "no-duplicate-case":"error", "no-import-assign":"error", "no-const-assign":"error", "no-func-assign":"off", "no-cond-assign":["error","except-parens"], "no-unsafe-negation":"error", "use-isnan":"error", "valid-typeof":"error", "no-loss-of-precision":"error", "no-unused-labels":"error", "no-compare-neg-zero":"error", "no-sparse-arrays":"error", "no-unsafe-finally":"error", "getter-return":"error", "no-setter-return":"error", "no-constant-binary-expression":"error", "no-self-compare":"error", "no-template-curly-in-string":"warn" };
+const g = { ...globals.browser, QF:"readonly", ort:"readonly", satellite:"readonly", topojson:"readonly", DESKAPI:"writable", process:"readonly" };
+export default [ { files:["mod.mjs"], languageOptions:{ ecmaVersion:2024, sourceType:"module", globals:g }, rules },
+  { files:["cls.js"], languageOptions:{ ecmaVersion:2024, sourceType:"script", globals:g }, rules } ];

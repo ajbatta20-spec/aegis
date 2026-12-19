@@ -968,6 +968,7 @@ body:has(#left:not(.lpClosed):not(.lpMin)) #guChips{display:none!important}
   <div class="sec" data-tab="ai"><div class="sec-t">MY WATCHES · ZONES</div><button id="zAdd">+ PLACE ZONE ON GLOBE</button><div id="zlist"></div></div>
   <div class="sec" data-tab="ai"><div class="sec-t">MY WATCHES · TRACKS</div><div id="wlist"><div style="color:#4f8a68">☆ WATCH A TRACK FROM ITS TELEMETRY PANEL</div></div></div>
   <div class="sec" data-tab="admin" id="hsSec"><div class="sec-t">HEALTH &amp; SPEED</div><div id="hsOut" class="catN">…</div>
+    <div class="warp" style="margin-top:6px"><button type="button" id="srcGo">✓ VERIFY EVERY SOURCE NOW</button></div><div id="srcOut" class="catN"></div>
     <label class="catN" style="display:flex;gap:6px;align-items:center;margin-top:6px"><input type="checkbox" id="hsBg"> KEEP FULL SPEED WHILE AEGIS IS HIDDEN OR MINIMISED (USES MORE POWER AND DATA)</label>
     <div class="catN">MEASURED, NOT ESTIMATED: FRAMES PER SECOND, SLOW FRAMES AND LONG TASKS; EVERY SOURCE'S REQUESTS, FAILURES, TYPICAL RESPONSE TIME AND LAST GOOD ANSWER; SITES PAUSED AFTER FAILING AGAIN AND AGAIN; BACKUP SOURCES AND SAVED COPIES USED; THE PARTS OF AEGIS THAT FAILED WITHOUT SAYING SO; AND THE TIMERS THAT COST THE MOST. WHILE AEGIS IS HIDDEN, QUICK SCREEN REFRESHES PAUSE AND FEEDS SLOW TO AT MOST EVERY 30 SECONDS. ASK NOVA "HOW ARE YOU RUNNING".</div></div>
   <div class="sec" data-tab="admin" id="loadSec"><div class="sec-t">DATA LOAD</div><div id="loadOut" class="catN">…</div>
@@ -1170,7 +1171,8 @@ async function flushImgs(){
   batch.forEach((b, i)=>{ b.st = st.get(i); });
   for (const b of batch){
     let u = null, n = 0;
-    try { const bytes = await DESKAPI.fs.readFile(b.path); n = bytes ? bytes.length : 0; if (bytes && bytes.length > 64) u = await bytesURL(bytes); DESKAPI.fs.rm(b.path, { force:true }).catch(()=>{}); } catch(e){self.QF?.('flushImgs',e)}
+    // a download that already failed left no file: don't read one (the reason below comes from curl's own status line)
+    if (!b.st || (b.st.code>=200 && b.st.code<300)) try { const bytes = await DESKAPI.fs.readFile(b.path); n = bytes ? bytes.length : 0; if (bytes && bytes.length > 64) u = await bytesURL(bytes); DESKAPI.fs.rm(b.path, { force:true }).catch(()=>{}); } catch(e){self.QF?.('flushImgs',e)}
     if (!u){ imgCache.delete(b.url); const x=b.st || {}, c=x.code||0;
       imgWhy.set(b.url, c===0 ? 'NO ANSWER: THE SERVER DID NOT RESPOND IN TIME, OR NO INTERNET' : c===401 || c===403 ? `THE AGENCY'S SERVER REFUSED THE PICTURE (${c})` : c===404 ? 'NO PICTURE AT THAT ADDRESS (404): THE CAMERA MAY BE OFFLINE' : c===429 ? 'THE SERVER IS LIMITING REQUESTS (429): TRY AGAIN IN A MINUTE' : c>=500 ? `THE AGENCY'S SERVER HAD A PROBLEM (${c})`
         : c>=200 && c<300 ? (n<=64 ? 'THE SERVER SENT AN EMPTY PICTURE' : `THE SERVER SENT ${/html/i.test(x.ct||'') ? 'A WEB PAGE' : (x.ct||'SOMETHING').toUpperCase()}, NOT A PICTURE`) : `THE SERVER ANSWERED ${c}`);
@@ -1397,13 +1399,23 @@ function deskAurora(){
     return out;
   });
 }
+var NWSZ = { map:null, p:null, zoneOnly:0, drawn:0, marine:0 };
+// county outlines by 5-digit FIPS code (the last 5 digits of an NWS SAME code), loaded once
+function nwsCounties(){ return NWSZ.p || (NWSZ.p=(async()=>{ const M=new Map(); try { const L=(typeof RC!=='undefined' && RC.counties && RC.counties.length) ? RC.counties : rcTopo(await (await fetch('data/us-counties-10m.json', { signal:AbortSignal.timeout(30000) })).json(), 'counties');
+  for (const c of L) M.set(String(c.id).padStart(5, '0'), c); } catch(e){ QF('county outlines for warnings', e); NWSZ.p=null; } return M; })()); }
 function deskUS(){
   return cached('us', 300e3, async()=>{
     const d = await deskJSON('https://api.weather.gov/alerts/active?status=actual&severity=Extreme,Severe', 40, { Accept:'application/geo+json' });
     const list = [];
-    for (const f of d.features||[]){ const p=f.properties||{}, g=f.geometry; if (!g) continue;
-      const polys = g.type==='Polygon' ? [g.coordinates] : g.type==='MultiPolygon' ? g.coordinates : []; if (!polys.length) continue;
-      const shapes = polys.map(pl=>pl[0].map(([x,y])=>[y,x])); let la=0, lo=0; for (const [y,x] of shapes[0]){ la+=y; lo+=x; }
+    // most winter-storm, wind and flood warnings are issued for counties or forecast zones, with no outline of their own:
+    // those are drawn from the county outlines AEGIS ships (their SAME county codes), so they are not left off the map
+    let C=null; NWSZ.zoneOnly=0; NWSZ.drawn=0; NWSZ.marine=0;
+    for (const f of d.features||[]){ const p=f.properties||{}, g=f.geometry; let shapes=[];
+      if (g){ const polys = g.type==='Polygon' ? [g.coordinates] : g.type==='MultiPolygon' ? g.coordinates : []; shapes = polys.map(pl=>pl[0].map(([x,y])=>[y,x])); }
+      else { NWSZ.zoneOnly++; const codes=((p.geocode||{}).SAME)||[]; if (codes.length){ C = C || await nwsCounties(); for (const sc of codes){ const c=C.get(String(sc).slice(-5)); if (c) for (const r of c.rings){ const sh=[]; for (let k=0; k<r.length; k+=2) sh.push([r[k+1], r[k]]); shapes.push(sh); } } }
+        if (shapes.length) NWSZ.drawn++; else NWSZ.marine++; }
+      if (!shapes.length) continue;
+      let la=0, lo=0; for (const [y,x] of shapes[0]){ la+=y; lo+=x; }
       list.push({ id:p.id||f.id, event:String(p.event||'').toUpperCase(), area:p.areaDesc||'', sev:p.severity, ends:Date.parse(p.ends||p.expires)||null, sender:p.senderName||'NWS',
         lat:la/shapes[0].length, lon:lo/shapes[0].length, shapes });
       if (list.length >= 400) break; }
@@ -1895,7 +1907,8 @@ if (deskLate) DESKP.then(async api=>{   // Claude answered after the page had st
   } else if (api.install){ try { deskButton(api, 'install:' + await api.install.state()); } catch(e){self.QF?.('deskButton',e)} }
 });
 {
-  if (DESKAPI && DESKAPI.app && DESKAPI.app.dock){   // the app's own icon
+  // the app's own icon (only if this version of the desktop app can set one: a missing call must never stop AEGIS starting)
+  if (DESKAPI && DESKAPI.app && DESKAPI.app.dock && typeof DESKAPI.app.dock.setIcon==='function') try {
     const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d');
     x.fillStyle = '#03140b'; x.fillRect(0,0,256,256);
     const g = x.createRadialGradient(110,100,10,128,128,96); g.addColorStop(0,'#3a8fd6'); g.addColorStop(1,'#08304f');
@@ -1903,8 +1916,8 @@ if (deskLate) DESKP.then(async api=>{   // Claude answered after the page had st
     x.strokeStyle = '#38ff8b'; x.lineWidth = 5; x.beginPath(); x.arc(128,128,108,0,7); x.stroke();
     x.lineWidth = 2.5; x.globalAlpha = .7; for (const k of [-46,0,46]){ x.beginPath(); x.ellipse(128,128,92,Math.max(4,92-Math.abs(k)*1.6),0,0,7); x.stroke(); x.beginPath(); x.moveTo(36,128+k); x.lineTo(220,128+k); x.stroke(); }
     x.beginPath(); x.ellipse(128,128,40,92,0,0,7); x.stroke(); x.globalAlpha = 1; x.fillStyle = '#ff2b4e'; x.beginPath(); x.arc(188,70,11,0,7); x.fill();
-    DESKAPI.app.dock.setIcon(c.toDataURL('image/png')).catch(()=>{});
-  }
+    Promise.resolve(DESKAPI.app.dock.setIcon(c.toDataURL('image/png'))).catch(()=>{});
+  } catch(e){ QF('dock icon', e); }
 }
 
 /* ==================== constants & utils ==================== */
@@ -6321,20 +6334,33 @@ async function pollAsh(){
 }
 
 /* ---- US river floods: NOAA river gauges at or above action / flood stage ---- */
-var FLD = { list:[], st:'…', t:0, busy:false };
+var FLD = { list:[], st:'…', t:0, busy:false, tile:{} };
 const FLD_SEV = { action:0, minor:1, moderate:2, major:3 };
 const FLD_COL = ['#ffd84a','#ff8c2e','#ff2b4e','#d96bff'];
 const FLD_TXT = ['NEAR FLOOD STAGE','MINOR FLOODING','MODERATE FLOODING','MAJOR FLOODING'];
 const fldMarker = g => ({ type:'flood', item:g, col:FLD_COL[g.sev>=0 ? g.sev : g.fsev], icon:'≈', title:String(g.name).toUpperCase(), sub:`${g.sev>=0 ? FLD_TXT[g.sev] : 'FORECAST: '+FLD_TXT[g.fsev]} · ${g.state}` });
+function fldTiles(){ const T=[], X=[-125, -115, -105, -95, -85, -75, -66], Y=[24, 30.5, 37, 43.5, 50];
+  for (let i=0; i<X.length-1; i++) for (let j=0; j<Y.length-1; j++) T.push({ k:`${X[i]},${Y[j]}`, b:[X[i], Y[j], X[i+1], Y[j+1]] });
+  T.push({ k:'ak', b:[-170, 51, -129, 72] }, { k:'hi', b:[-161, 18, -154, 23] }, { k:'pr', b:[-68, 17, -64, 19] });
+  const H=LU.home; if (H) T.sort((a, b)=>((H.lon>=b.b[0] && H.lon<=b.b[2] && H.lat>=b.b[1] && H.lat<=b.b[3]) ? 1 : 0)-((H.lon>=a.b[0] && H.lon<=a.b[2] && H.lat>=a.b[1] && H.lat<=a.b[3]) ? 1 : 0)); return T; }
+async function fldFetch(T){ const got=new Map(), Q=T.slice();
+  await Promise.all([0, 1, 2].map(async()=>{ while (Q.length){ const t=Q.shift(), [x0, y0, x1, y1]=t.b;
+    try { const d=JSON.parse(await bigText(`https://api.water.noaa.gov/nwps/v1/gauges?bbox.xmin=${x0}&bbox.ymin=${y0}&bbox.xmax=${x1}&bbox.ymax=${y1}&srid=EPSG_4326`, 75)); got.set(t.k, d.gauges || []); }
+    catch(e){ QF('river gauges region '+t.k, e); } } }));
+  return got; }
 async function pollFlood(){
   if (!state.intel.flood || FLD.busy || Date.now()-FLD.t < 15*60e3) return;
   FLD.busy=true; FLD.t=Date.now(); if (!FLD.list.length) FLD.st='LOADING';
-  try { const d=JSON.parse(await bigText('https://api.water.noaa.gov/nwps/v1/gauges', 120)), out=[];
-    for (const g of d.gauges||[]){ const ob=(g.status||{}).observed||{}, fc=(g.status||{}).forecast||{}, so=FLD_SEV[ob.floodCategory], sf=FLD_SEV[fc.floodCategory];
+  // NOAA's gateway times out on the whole country at once (over 60 s), so it is asked region by region, home's region first;
+  // a region that fails keeps its last good answer
+  try { const T=fldTiles(), got=await fldFetch(T), out=[], seen=new Set(); let okN=0;
+    for (const t of T){ const r=got.get(t.k); if (r) okN++; const G=r || (FLD.tile[t.k] && FLD.tile[t.k].g) || []; if (r) FLD.tile[t.k]={ t:Date.now(), g:r };
+    for (const g of G){ if (seen.has(g.lid)) continue; seen.add(g.lid); const ob=(g.status||{}).observed||{}, fc=(g.status||{}).forecast||{}, so=FLD_SEV[ob.floodCategory], sf=FLD_SEV[fc.floodCategory];
       if ((so==null && !(sf>=2)) || g.latitude==null) continue;
       out.push({ lid:g.lid, name:g.name||g.lid, state:(g.state||{}).abbreviation||'', lat:+g.latitude, lon:+g.longitude, sev: so!=null ? so : -1, fsev: sf!=null ? sf : -1,
-        stage:ob.primary, unit:ob.primaryUnit, t:Date.parse(ob.validTime), fstage:fc.primary, funit:fc.primaryUnit, ft:Date.parse(fc.validTime), url:'https://water.noaa.gov/gauges/'+encodeURIComponent(g.lid) }); }
-    FLD.list=out; FLD.st='LIVE';
+        stage:ob.primary, unit:ob.primaryUnit, t:Date.parse(ob.validTime), fstage:fc.primary, funit:fc.primaryUnit, ft:Date.parse(fc.validTime), url:'https://water.noaa.gov/gauges/'+encodeURIComponent(g.lid) }); } }
+    if (!okN && !out.length) throw new Error('no region answered');
+    FLD.list=out; FLD.st=okN===T.length ? 'LIVE' : `LIVE · ${okN} OF ${T.length} REGIONS ANSWERED`;
     if (LU.home) for (const g of out){ if (g.sev<1) continue; const dd=gcKm(LU.home.lat, LU.home.lon, g.lat, g.lon), k='fld:'+g.lid+':'+g.sev; if (dd>50 || intel.seen.has(k)) continue; intel.seen.add(k);
       queueAlert(()=>intelToast(FLD_COL[g.sev],'≈',`${FLD_TXT[g.sev]} NEAR HOME`, `${g.name} (${g.state}) · ${uDist(dd)} from home · NOAA river gauge`, g.lat, g.lon, ()=>openIntel(fldMarker(g)))); }
   } catch(e){ console.warn('NOAA river gauges', e); FLD.st='UNAVAILABLE'; FLD.t=Date.now()-10*60e3; }   // retry in 5 min
@@ -11501,7 +11527,7 @@ async function buoyPoll(){
       const row={}; head.forEach((h,i)=>row[h]=v[i]);
       const lat=+row.LAT, lon=+row.LON; if (!isFinite(lat) || !isFinite(lon)) continue;
       const num=x=>(x==null || x==='MM') ? null : +x;
-      out.push({ id:row.STN, lat, lon, wdir:num(row.WDIR), wspd:num(row.WSPD), gst:num(row.GST), wvht:num(row.WVHT), pres:num(row.PRES), atmp:num(row.ATMP), wtmp:num(row.WTMP), t:Date.now() });
+      out.push({ id:row.STN, lat, lon, wdir:num(row.WDIR), wspd:num(row.WSPD), gst:num(row.GST), wvht:num(row.WVHT), pres:num(row.PRES), atmp:num(row.ATMP), wtmp:num(row.WTMP), t:(()=>{ const t=Date.UTC(+row.YYYY, +row.MM-1, +row.DD, +row.hh, +row.mm); return isFinite(t) ? t : Date.now(); })() });   // when the buoy measured it (UTC), not when AEGIS fetched it
     }
     if (!out.length) throw new Error('no stations parsed');
     BUOY.list=out; BUOY.st=`${out.length} BUOYS · NDBC`;
@@ -15986,7 +16012,7 @@ GU_TOOLS2.push(
     execute:async i=>{ const a=i && i.action; if (a==='goes') return svGoes({ sat:i.satellite, area:i.area, prod:i.product, at:i.time ? Date.parse(i.time) : null, loop:!!i.loop }); if (a==='view') return svView({ src:i.source, date:i.date }); if (a==='timelapse'){ if (i.source) SVW.src=i.source; return svLapse(10); }
       if (a==='vantor'){ const r=await svVantorHere(); if (r.events[0]) await svShowEvent(r.events[0].id); return r; } if (a==='save') return svSave(); return { error:'unknown action' }; } },
   { name:'noaa_weatherview', description:'Lays a NOAA weatherView (GFS model) map over the globe: temperature, precipitation, moisture or pressure, now or up to 120 hours ahead in 3-hour steps; layer "off" hides it.', inputSchema:{ type:'object', properties:{ layer:{ type:'string', enum:['temperature', 'precipitation', 'moisture', 'pressure', 'off'] }, hours_ahead:{ type:'number' } }, required:['layer'] },
-    execute:async i=>{ if (i.layer==='off'){ for (const k of Object.keys(WV_L)) if (state.layers[k]) document.querySelector(`.tog[data-l="${k}"]`).click(); return { ok:true, off:true }; } const k={ temperature:'gfsT', precipitation:'gfsR', moisture:'gfsW', pressure:'gfsP' }[i.layer]; const tg=document.querySelector(`.tog[data-l="${k}"]`); if (tg && !state.layers[k]) tg.click();
+    execute:async i=>{ i=i || {}; if (i.layer==='off'){ for (const k of Object.keys(WV_L)) if (state.layers[k]) document.querySelector(`.tog[data-l="${k}"]`).click(); return { ok:true, off:true }; } const k={ temperature:'gfsT', precipitation:'gfsR', moisture:'gfsW', pressure:'gfsP' }[i && i.layer] || (WV_L[wvKey && wvKey()] ? wvKey() : null); if (!k) return { error:'Say which map: temperature, precipitation, moisture or pressure.' }; const tg=document.querySelector(`.tog[data-l="${k}"]`); if (tg && !state.layers[k]) tg.click();
       if (i.hours_ahead!=null){ await wvBase(); const hrs=WV.base ? (Date.now()+i.hours_ahead*3600e3-WV.base)/3600e3 : i.hours_ahead; WV.step=clamp(Math.round(hrs/3/2)*2, 0, 40); } await wvApply(k); return { ok:!WV.err, layer:WV_L[k][1], valid:wvWhen(WV.step) ? new Date(wvWhen(WV.step)).toString() : null, error:WV.err || undefined }; } },
   { name:'surface_observations', description:'Hourly surface weather observations (NOAA Aviation Weather Center METARs) for the stations in the user\'s current view: switches the layer on and returns the coldest, warmest and windiest stations and how many report poor flying weather.', inputSchema:AI_NO,
     execute:async()=>{ const tg=document.querySelector('.tog[data-l="sfc"]'); if (tg && !state.layers.sfc) tg.click(); await sfcPoll(true); return sfcSum() || { note:'Zoom in to a region first.' }; } },
@@ -16144,7 +16170,7 @@ function nvRouteList(){ const F={ guLocal18:typeof guLocal18==='function' && guL
   return [['guLocal18', 'depth, buoys and storms that could reach you', /\b(depth|deep|sea ?floor|bottom of the|buoys?|storms? (?:that )?(?:could|might|may|will) (?:hit|reach))\b/],
     ['guLocal20', 'shipwrecks', /\b(ship ?wrecks?|sunken|wreck dives?|dive videos?)\b/],
     ['guLocal19', 'NOAA satellites, forecast maps and surface reports', /\b(goes(?:[- ]?(?:east|west|1[89]))?|weatherview|gfs|metars?|surface (?:obs|observations|reports?)|okeanos|nautilus|falkor|deep[- ]sea (?:live|feeds?|video)|landsat|sentinel|copernicus|terrascope|vantor|data load)\b/],
-    ['guLocal21', 'what changed here and the replay', /\b(what(?:'s| has| is)? changed|changed here|different (?:here|from)|replay|play back|rewind|how are you running|health (?:and|&) speed)\b/],
+    ['guLocal21', 'what changed here and the replay', /\b(what(?:'s| has| is)? changed|changed here|different (?:here|from)|replay|play back|rewind|how are you running|health (?:and|&) speed|what can you do|night lights|verify|source check|sources? (?:working|ok)|feeds? (?:working|ok))\b/],
     ['guLocal17'], ['guLocal16'], ['guLocal15'], ['guLocal14'], ['guLocal13'], ['guLocal12'], ['guLocal11'], ['guLocal10'], ['guLocal9'], ['guLocal8'], ['guLocal7'], ['guLocal6'], ['guLocal5'], ['guLocal4'], ['guLocal2'], ['guLocal3']]
     .map(([n, label, dom])=>({ n, label:label || '', dom:dom || null, f:F[n] })).filter(x=>typeof x.f==='function'); }
 function nvRoute(q){ const L=nvRouteList(), t=String(q||'').toLowerCase(), hits=[];
@@ -16190,6 +16216,10 @@ function rpChangeSay(r){ if (r.error) return r.error; if (!r.hours_recorded) ret
 function guLocal21(q){ const t=String(q||'').toLowerCase().replace(/[?!.]+$/, '').replace(/^(?:hey\s+)?nova[, ]+/, '').trim(); let m;
   if (/^(?:how are you (?:running|doing|holding up)(?: today)?|how(?:'s| is) aegis (?:running|doing)|are you running slow(?:ly)?|why are you (?:so )?slow|(?:show )?health (?:and|&) speed|speed check|any(?:thing)? failing quietly)$/.test(t)) return async()=>{ const r=await guSelfCheck(), S=r.speed || hsSpeed(), q=r.quiet_failures || [], p=r.paused_sources || [];
     guSay(`I'm running at ${S.frames_per_s} frames a second${S.memory_mb ? ', using '+S.memory_mb+' megabytes' : ''}${S.start_s!=null ? `, and I started in ${S.start_s} seconds` : ''}. ${q.length ? `${q.length} part${q.length>1 ? 's are' : ' is'} failing quietly, mostly ${q.slice(0, 2).map(x=>x.part).join(' and ')}.` : 'Nothing is failing quietly.'} ${p.length ? `${p.length} source${p.length>1 ? 's are' : ' is'} paused: ${p.slice(0, 3).join(', ')}.` : 'Every source is answering.'} The details are in Admin, Health and Speed.`); };
+  if (/^(?:what can you do|what do you do|what are you able to do|help|help me|what can i ask(?: you)?|what can i say|what are your commands)$/.test(t)) return ()=>guSay(`I can switch any map layer on or off and open any tab or panel, just say it your way. I fly you anywhere, plan drives with crashes and closures, and track planes, ships and satellites. I watch weather, storms that could reach you, outages, warnings and earthquakes. I read buoys, ocean depth and NOAA satellite pictures, show shipwrecks and dive videos, replay the last two days and tell you what changed here. I run a self-check, and verify every data source. Ask "how are you running" any time.`);
+  if (/^(?:show|open|bring up)(?: me)? (?:the )?(?:night lights|lights at night|night time lights|black marble)(?: here| in view| for this area| of this area)?$/.test(t)) return ()=>{ try { const cv=viewGround(), la=vecLat(cv), lo=wrapLon(vecLon(cv)-state.gmst/DEG); eyeOpen(la, lo, regionOf(la, lo) || '', 'night', 'region'); } catch(e){ QF('night lights', e); } guSay("Here are last night's lights from NASA's satellites for this area. A dark patch where there are usually lights can mean a power outage, though cloud dims them too."); };
+  if (/^(?:verify|check|test) (?:every|all|all the|all of the|each) (?:sources?|feeds?|connections?|data sources?)(?: now)?$|^(?:are|is) (?:all |every )?(?:the )?(?:sources?|feeds?|data) (?:working|ok|okay|up)$|^verify everything$|^run (?:a |the )?source check$/.test(t)) return async()=>{ GUIDO.busy=true; guSet('thinking'); guSay(`Checking ${SRC_CHECK.length} sources. This takes about a minute.`); await srcVerify(); GUIDO.busy=false; guSay(srcSay()); };
+  if (/^(?:what did|what was) (?:the )?(?:last )?source check (?:say|find)$|^last source check$/.test(t)) return ()=>guSay(srcSay()+(SRCV.t ? ` That was ${hsAgeSay(Date.now()-SRCV.t)} ago.` : ''));
   if (/\b(what(?:'s| has| is)? changed|changed (?:here|in this area)|what'?s different here|different (?:here )?from (?:usual|normal|yesterday)|compared? (?:to|with) (?:usual|normal|yesterday))\b/.test(t)) return ()=>guSay(rpChangeSay(rpChange()));
   if (RP.play && /^(?:pause|stop|stop (?:the )?replay|pause (?:the )?replay)$/.test(t)) return ()=>{ rpPlay(); guSay('Paused.'); };
   if (/^(?:turn|switch|flip)\b.*\boff\b|\b(?:hide|disable|remove)\b/.test(t)) return null;
@@ -16213,6 +16243,83 @@ async function rcwSession(wasm, model){
   RCW.w.onmessage=e=>{ const f=RCW.cb.get(e.data && e.data.id); if (f){ RCW.cb.delete(e.data.id); f(e.data); } }; RCW.w.onerror=e=>{ QF('detector thread', e && e.message || e); };
   const r=await rcwCall({ op:'init', ort:new URL(RCD_ORT, location.href).href, wasm:wasm.slice(), model:model.slice ? model.slice() : model }, [], 90e3);
   return { inputNames:r.inputs, outputNames:r.outputs, run:async feeds=>{ const T=Object.values(feeds)[0], f=T.data; const d=await rcwCall({ op:'run', f, dims:T.dims }, [f.buffer]); return { [r.outputs[0]]:{ data:d.data, dims:d.dims } }; } }; }
+/* ==================== VERIFY EVERY SOURCE: a live check of the feeds AEGIS reads ====================
+   Tests can only check AEGIS against copies of each feed. This asks each real source for a sample answer (fixed public sample
+   places, never home) and checks that it still has the fields AEGIS reads, so a site that moved, changed its format or now
+   needs a key is found the day it happens instead of as an empty layer. Keys you saved are checked too (only the result is
+   shown, never the key). It runs by itself once a day, two minutes after AEGIS starts, and whenever you press the button. */
+const SRC_PT = { la:38.89, lo:-77.03 }, SRC_SEA = { la:36.0, lo:-75.0 };
+const SRC_CHECK = [
+  ['Earthquakes (USGS)', ()=>'https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_week.geojson', 'json', d=>Array.isArray(d.features) && (!d.features.length || (d.features[0].properties && 'mag' in d.features[0].properties && Array.isArray(d.features[0].geometry.coordinates)))],
+  ['Natural events (NASA EONET)', ()=>'https://eonet.gsfc.nasa.gov/api/v3/events?status=open&days=30', 'json', d=>Array.isArray(d.events)],
+  ['Disaster alerts (GDACS)', ()=>'https://www.gdacs.org/gdacsapi/api/events/geteventlist/EVENTS4APP', 'json', d=>Array.isArray(d.features)],
+  ['Aircraft (adsb.lol)', ()=>`https://api.adsb.lol/v2/point/${SRC_PT.la}/${SRC_PT.lo}/40`, 'json', d=>Array.isArray(d.ac)],
+  ['Aircraft backup (adsb.fi)', ()=>`https://opendata.adsb.fi/api/v2/lat/${SRC_PT.la}/lon/${SRC_PT.lo}/dist/40`, 'json', d=>Array.isArray(d.ac) || Array.isArray(d.aircraft)],
+  ['Military aircraft (adsb.lol)', ()=>'https://api.adsb.lol/v2/mil', 'json', d=>Array.isArray(d.ac)],
+  ['Aircraft registry (adsbdb)', ()=>'https://api.adsbdb.com/v0/callsign/UAL1', 'json', d=>!!d.response],
+  ['Surface observations (NOAA AWC METAR)', ()=>`https://aviationweather.gov/api/data/metar?bbox=${SRC_PT.la-1},${SRC_PT.lo-1},${SRC_PT.la+1},${SRC_PT.lo+1}&format=json`, 'json', d=>Array.isArray(d) && (!d.length || ('icaoId' in d[0] && 'temp' in d[0] && 'lat' in d[0]))],
+  ['Volcanic ash SIGMETs (NOAA AWC)', ()=>'https://aviationweather.gov/api/data/isigmet?format=json&hazard=va', 'json', d=>Array.isArray(d)],
+  ['Flight restrictions (FAA TFR list)', ()=>'https://tfr.faa.gov/tfrapi/getTfrList', 'json', d=>Array.isArray(d) && (!d.length || 'notam_id' in d[0])],
+  ['Flight restrictions (FAA TFR shapes)', ()=>'https://tfr.faa.gov/geoserver/TFR/ows?service=WFS&version=1.1.0&request=GetFeature&typeName=TFR:V_TFR_LOC&maxFeatures=5&outputFormat=application/json&srsname=EPSG:4326', 'json', d=>Array.isArray(d.features)],
+  ['Airport delays (FAA NAS status)', ()=>'https://nasstatus.faa.gov/api/airport-status-information', 'text', t=>/<AIRPORT_STATUS_INFORMATION|<Update_Time/i.test(t)],
+  ['Weather warnings (NWS)', ()=>'https://api.weather.gov/alerts/active?status=actual&severity=Extreme,Severe', 'json', d=>Array.isArray(d.features), { Accept:'application/geo+json' }],
+  ['NWS grid point', ()=>`https://api.weather.gov/points/${SRC_PT.la},${SRC_PT.lo}`, 'json', d=>!!(d.properties && d.properties.forecast), { Accept:'application/geo+json' }],
+  ['Hurricanes (NHC)', ()=>'https://www.nhc.noaa.gov/CurrentStorms.json', 'json', d=>Array.isArray(d.activeStorms)],
+  ['Severe outlook (SPC)', ()=>'https://www.spc.noaa.gov/products/outlook/day1otlk_cat.nolyr.geojson', 'json', d=>Array.isArray(d.features)],
+  ['Flash-flood outlook (WPC)', ()=>'https://www.wpc.ncep.noaa.gov/exper/eromap/geojson/Day1_Latest.geojson', 'json', d=>Array.isArray(d.features)],
+  ['Storm cells (Iowa Mesonet NEXRAD)', ()=>'https://mesonet.agron.iastate.edu/geojson/nexrad_attr.geojson', 'json', d=>Array.isArray(d.features)],
+  ['Storm reports (Iowa Mesonet LSR)', ()=>'https://mesonet.agron.iastate.edu/geojson/lsr.php?inc_ap=yes&hours=1', 'json', d=>Array.isArray(d.features)],
+  ['River gauges (NOAA NWPS)', ()=>'https://api.water.noaa.gov/nwps/v1/gauges?bbox.xmin=-80&bbox.ymin=33&bbox.xmax=-75&bbox.ymax=37&srid=EPSG_4326', 'json', d=>Array.isArray(d.gauges) && (!d.gauges.length || ('lid' in d.gauges[0] && 'latitude' in d.gauges[0] && 'status' in d.gauges[0]))],
+  ['Tide stations (NOAA CO-OPS)', ()=>'https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations.json?type=waterlevels', 'json', d=>Array.isArray(d.stations)],
+  ['Buoys (NOAA NDBC)', ()=>'https://www.ndbc.noaa.gov/data/latest_obs/latest_obs.txt', 'text', t=>/^#STN\s+LAT\s+LON/m.test(t)],
+  ['Space weather Kp (NOAA SWPC)', ()=>'https://services.swpc.noaa.gov/json/planetary_k_index_1m.json', 'json', d=>Array.isArray(d) && d.length>0 && ('kp_index' in d[d.length-1] || 'estimated_kp' in d[d.length-1])],
+  ['Aurora (NOAA SWPC OVATION)', ()=>'https://services.swpc.noaa.gov/json/ovation_aurora_latest.json', 'json', d=>Array.isArray(d.coordinates)],
+  ['Solar flares (NOAA SWPC)', ()=>'https://services.swpc.noaa.gov/json/goes/primary/xray-flares-latest.json', 'json', d=>Array.isArray(d)],
+  ['Space weather alerts (NOAA SWPC)', ()=>'https://services.swpc.noaa.gov/products/alerts.json', 'json', d=>Array.isArray(d)],
+  ['Satellites (CelesTrak)', ()=>'https://celestrak.org/NORAD/elements/gp.php?GROUP=stations&FORMAT=json', 'json', d=>Array.isArray(d) && d.length>0 && 'OBJECT_NAME' in d[0] && 'MEAN_MOTION' in d[0]],
+  ['Rocket launches (The Space Devs)', ()=>'https://ll.thespacedevs.com/2.3.0/launches/upcoming/?limit=1&mode=detailed&format=json', 'json', d=>Array.isArray(d.results)],
+  ['People in space', ()=>'https://corquaid.github.io/international-space-station-APIs/JSON/people-in-space.json', 'json', d=>Array.isArray(d.people)],
+  ['Weather (Open-Meteo)', ()=>`https://api.open-meteo.com/v1/forecast?latitude=${SRC_PT.la}&longitude=${SRC_PT.lo}&current=temperature_2m,wind_speed_10m,wind_gusts_10m`, 'json', d=>!!(d.current && 'temperature_2m' in d.current)],
+  ['Waves and currents (Open-Meteo marine)', ()=>`https://marine-api.open-meteo.com/v1/marine?latitude=${SRC_SEA.la}&longitude=${SRC_SEA.lo}&current=wave_height,ocean_current_velocity`, 'json', d=>!!(d.current && 'wave_height' in d.current)],
+  ['Air quality (Open-Meteo)', ()=>`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${SRC_PT.la}&longitude=${SRC_PT.lo}&current=us_aqi`, 'json', d=>!!(d.current && 'us_aqi' in d.current)],
+  ['Height and depth (Open-Meteo)', ()=>`https://api.open-meteo.com/v1/elevation?latitude=${SRC_PT.la}&longitude=${SRC_PT.lo}`, 'json', d=>Array.isArray(d.elevation)],
+  ['Place names (OpenStreetMap Nominatim)', ()=>`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=10&lat=${SRC_PT.la}&lon=${SRC_PT.lo}`, 'json', d=>!!(d.address || d.display_name), { 'Accept-Language':'en' }],
+  ['County (FCC)', ()=>`https://geo.fcc.gov/api/census/area?lat=${SRC_PT.la}&lon=${SRC_PT.lo}&format=json`, 'json', d=>Array.isArray(d.results) && (!d.results.length || 'county_name' in d.results[0])],
+  ['Wikipedia summaries', ()=>'https://en.wikipedia.org/api/rest_v1/page/summary/SS_Maheno', 'json', d=>typeof d.extract==='string'],
+  ['Shipwrecks (NOAA ENC Direct)', ()=>`https://gis.charttools.noaa.gov/arcgis/rest/services/encdirect/enc_harbour/MapServer/36/query?where=1%3D1&geometry=-76.0,35.5,-75.3,36.3&geometryType=esriGeometryEnvelope&inSR=4326&outFields=OBJNAM,CATWRK,WATLEV,VALSOU&returnGeometry=true&outSR=4326&resultRecordCount=5&f=json`, 'json', d=>Array.isArray(d.features) && !d.error],
+  ['GOES East pictures (NOAA STAR)', ()=>'https://cdn.star.nesdis.noaa.gov/GOES19/ABI/CONUS/GEOCOLOR/', 'text', t=>/\d{11}_GOES19-ABI-CONUS-GEOCOLOR-1250x750\.jpg/.test(t)],
+  ['Vantor open data', ()=>'https://vantor-opendata.s3.amazonaws.com/events/catalog.json', 'json', d=>Array.isArray(d.links)],
+  ['Ocean Exploration live (NOAA)', ()=>'https://oceanexplorer.noaa.gov/livestreams/', 'text', t=>/Okeanos|livestream/i.test(t)],
+  ['Historical imagery (Esri Wayback)', ()=>'https://s3-us-west-2.amazonaws.com/config.maptiles.arcgis.com/waybackconfig.json', 'json', d=>d && typeof d==='object' && Object.keys(d).length>10],
+  ['DriveNC (your key)', ()=>RD.key ? 'https://www.drivenc.gov/api/v2/get/event?format=json&key='+encodeURIComponent(RD.key) : null, 'json', d=>Array.isArray(d) || Array.isArray(d.events) || Array.isArray(d.data), null, 'key'],
+  ['TomTom traffic (your key)', ()=>TT.key ? `https://api.tomtom.com/traffic/services/5/incidentDetails?key=${encodeURIComponent(TT.key)}&bbox=-77.10,38.85,-76.95,38.95&fields=${encodeURIComponent('{incidents{type,properties{iconCategory}}}')}&language=en-US&timeValidityFilter=present` : null, 'json', d=>Array.isArray(d.incidents), null, 'key'],
+  ['Windy webcams (your key)', ()=>CAM.key ? `https://api.windy.com/webcams/api/v3/webcams?nearby=${SRC_PT.la},${SRC_PT.lo},20&limit=1&lang=en&include=location` : null, 'json', d=>Array.isArray(d.webcams), ()=>({ 'x-windy-api-key':CAM.key }), 'key'] ];
+var SRCV = (()=>{ const v=lsJ('aegis.srcVerify', null); return v && Array.isArray(v.res) ? v : { t:0, res:[], busy:false }; })();
+async function srcOne([name, uf, kind, ok, hd, key]){ const u=uf(); if (!u) return { name, st:'NO KEY', note:'no key saved, so not checked' };
+  const t0=performance.now(), H=typeof hd==='function' ? hd() : hd || undefined;
+  try { let d; if (kind==='text') d=await bigText(u, 30); else d=await getJx0(u, 30, H); const ms=Math.round(performance.now()-t0);
+    let good=false; try { good=!!ok(d); } catch(_){}
+    return good ? { name, st:'OK', ms } : { name, st:'CHANGED', ms, note:'answered, but not in the shape AEGIS reads: the feed may have changed its format' }; }
+  catch(e){ const m=String(e && e.message || e); return { name, st:/PAUSED/.test(m) ? 'PAUSED' : /HTTP 40[13]/.test(m) ? (key ? 'KEY REFUSED' : 'REFUSED') : /HTTP 404|HTTP 410/.test(m) ? 'MOVED' : 'DOWN', note:m.replace(/key=[^&\s]+/gi, 'key=…').slice(0, 90) }; } }
+async function srcVerify(){ if (SRCV.busy) return SRCV; SRCV.busy=true; srcUI(); const out=[];
+  // a few at a time, so no site sees a burst
+  const Q=SRC_CHECK.slice(); await Promise.all([0, 1, 2, 3].map(async()=>{ while (Q.length){ const c=Q.shift(); out.push(await srcOne(c)); srcUI(out); } }));
+  out.sort((a, b)=>SRC_CHECK.findIndex(c=>c[0]===a.name)-SRC_CHECK.findIndex(c=>c[0]===b.name));
+  SRCV.res=out; SRCV.t=Date.now(); SRCV.busy=false; lsS('aegis.srcVerify', JSON.stringify({ t:SRCV.t, res:out })); srcUI();
+  const bad=out.filter(r=>!/^(OK|NO KEY)$/.test(r.st)); if (bad.length) bad.forEach(r=>QF('source check: '+r.name, r.st+(r.note ? ' · '+r.note : '')));
+  return SRCV; }
+function srcSum(){ const R=SRCV.res, by=s=>R.filter(r=>r.st===s).map(r=>r.name); return { checked_ago_min:SRCV.t ? Math.round((Date.now()-SRCV.t)/60e3) : null, total:R.length, ok:by('OK').length, changed:by('CHANGED'), moved:by('MOVED'), down:by('DOWN'), refused:by('REFUSED'), key_refused:by('KEY REFUSED'), paused:by('PAUSED'), no_key:by('NO KEY') }; }
+function srcSay(){ const s=srcSum(); if (!s.total) return "I haven't checked the sources yet."; const L=[];
+  if (s.changed.length) L.push(`${nvList(s.changed)} answered in a different format`); if (s.moved.length) L.push(`${nvList(s.moved)} moved`); if (s.key_refused.length) L.push(`your key was refused by ${nvList(s.key_refused.map(n=>n.replace(/ \(your key\)/, '')))}`);
+  if (s.refused.length) L.push(`${nvList(s.refused)} refused`); if (s.down.length) L.push(`${nvList(s.down)} didn't answer`);
+  return `I checked ${s.total} sources: ${s.ok} ${s.ok===1 ? 'is' : 'are'} working${L.length ? '; '+L.join('; ') : ', and nothing has changed'}.${s.no_key.length ? ` ${s.no_key.length} need a key you haven't saved.` : ''}`; }
+function srcUI(live){ const o=$('srcOut'), b=$('srcGo'); if (b) b.textContent=SRCV.busy ? `CHECKING… ${(live || []).length} OF ${SRC_CHECK.length}` : '✓ VERIFY EVERY SOURCE NOW'; if (!o) return; const R=live || SRCV.res;
+  const col={ OK:'#7dffb0', 'NO KEY':'#8fb5a2', CHANGED:'#ffd84a', MOVED:'#ff9a3c', PAUSED:'#ff9a3c', REFUSED:'#ff6a6a', 'KEY REFUSED':'#ff6a6a', DOWN:'#ff6a6a' };
+  o.innerHTML=(SRCV.t && !live ? `<div>LAST CHECKED ${hsAge(Date.now()-SRCV.t)} AGO · ${esc(srcSay().toUpperCase())}</div>` : '')+(R.length ? `<table class="iwT" style="width:100%">${R.map(r=>`<tr><td>${esc(r.name.toUpperCase())}</td><td style="color:${col[r.st] || '#cfeedd'}">${esc(r.st)}${r.ms!=null ? ' · '+r.ms+' MS' : ''}${r.note ? `<br><span class="m">${esc(r.note.toUpperCase())}</span>` : ''}</td></tr>`).join('')}</table>` : '<div class="catN" style="margin:0">NOT CHECKED YET.</div>'); }
+// once a day by itself, two minutes after start, while you are not in the middle of something
+setTimeout(()=>{ if (!window.__aegisSafe && Date.now()-SRCV.t>23*3600e3 && !navigator.webdriver) srcVerify(); }, 120e3);
+GU_TOOLS2.push({ name:'verify_sources', description:'Checks every data source AEGIS reads, live: each is asked for a sample answer and checked for the fields AEGIS uses. Reports which work, which changed format, moved, refused (including saved keys), or did not answer. action "last" gives the last result without asking again.',
+  inputSchema:{ type:'object', properties:{ action:{ type:'string', enum:['run', 'last'] } } }, execute:async i=>{ if (!(i && i.action==='last')) await srcVerify(); return Object.assign(srcSum(), { results:SRCV.res }); } });
 function guLocal13(q){
   const t=String(q||'').toLowerCase().replace(/[?!.]+$/, '').trim(); let m;
   if (/\b(people of aegis|my cases|open cases|case board|my investigations?|background (search|check)s?)\b/.test(t) && !/\b(open|launch|go to|take me to)\b/.test(t)) return async()=>{ try { await novaShare(); } catch(e){self.QF?.('guLocal13',e)} await guSay(poaCasesSay()); };   // read the shared file now, not up to 2 minutes later
@@ -16239,6 +16346,7 @@ $('dslNow') && ($('dslNow').onclick=()=>dslStatus(true)); $('dslShipsB') && ($('
 { const t=document.querySelector('.tog[data-l="wrecks"]'); if (t) t.addEventListener('click', ()=>{ if (state.layers.wrecks) wrkPoll(true); wrkUI(); }); wrkUI();
   const fb=$('wrkFam'); if (fb){ fb.innerHTML=WRK_FAMOUS.map((x, k)=>`<button type="button" data-wf="${k}" title="${esc(x.where)}: ${esc(x.v)}">${esc(x.n.toUpperCase())}</button>`).join(''); fb.addEventListener('click', e=>{ const b=e.target.closest('[data-wf]'); if (b) wrkGo(WRK_FAMOUS[+b.dataset.wf]); }); } }
 { const d1=drawX; drawX=M=>{ d1(M); try { drawWrecks(M); } catch(e){ aeErr('shipwrecks draw', e); } }; }
+$('srcGo') && ($('srcGo').onclick=()=>srcVerify()); srcUI();
 { const t=$('hsBg'); if (t){ t.checked=!!(window.__SCH && window.__SCH.bgFull); t.onchange=()=>{ if (window.__SCH) window.__SCH.bgFull=t.checked; lsS('aegis.bgFull', t.checked ? '1' : '0'); }; } }
 (function bt(){ if (window.__aegisStarted){ HS.boot=Date.now()-(window.__bootT0 || Date.now()); hsPerfTick(); } else setTimeout(bt, 250); })();
 setTimeout(hsWrapTools, 0);
@@ -16266,6 +16374,10 @@ const CHANGELOG = [
     'MORE DEPENDABLE: aircraft look-ups fall back from adsb.lol to adsb.fi; GDACS\'s quakes stand in when USGS is down; a forecast that can\'t be fetched comes from the last good copy (up to 3 hours old), and Nova says how old it is. Every card with a report time shows its age and is greyed and marked STALE when older than usual for that feed. Claude\'s tool answers now list the sources used and whether a backup or saved copy was used.',
     'NOVA\'S ROUTER: every quick-answer part is asked and the most specific one wins, so a question about shipwrecks, buoys or GOES isn\'t taken by a more general part; when two fit equally she asks which you mean ("the second one" works).',
     '⟲ REPLAY (Globe tab): the last 48 hours from the area-history recorder as a heat grid over the globe (aircraft, military aircraft, ships, hazards, news, GPS jamming), with a slider and play. "What changed here" compares the view with this time yesterday and the usual. Your weekly report now has a section on AEGIS itself.',
+    '✓ VERIFY EVERY SOURCE (Admin › Health & Speed): asks each of 44 data sources AEGIS reads for a sample answer (sample places, never home) and checks it still has the fields AEGIS uses: OK, CHANGED FORMAT, MOVED, REFUSED, KEY REFUSED or DOWN. Your saved keys are checked too (only the result is shown). It runs by itself once a day; say "verify every source".',
+    'FIXED: NWS warnings issued for counties and forecast zones (most winter storm, high wind and flood warnings) were left off the national warnings map, because they come without an outline of their own: today that was 90 of 110. They are now drawn from the county outlines AEGIS ships. Marine-only warnings, which have no county, are counted.',
+    'FIXED: buoy readings carried the time AEGIS downloaded them, not the time the buoy measured them, so their age read as fresh. A missing call in some versions of the desktop app could stop AEGIS starting (the dock icon); now it is skipped. Nova answers "what can you do" and "show the night lights" without Claude. The weatherView tool no longer fails when Claude leaves out the map.',
+    'FIXED: river gauges (floods). NOAA\'s server now times out on the whole country at once, so AEGIS asks region by region, home\'s region first, and keeps a region\'s last good answer if it fails.',
     'FIXED: Nova\'s saved name was not loaded at start (a comment had swallowed that line), and the night-lights outage indicator failed whenever it fired.' ]},
   { date:'2026-12-20', items:[
     '⛴ SHIPWRECKS FROM ABOVE (Sea tab): wrecks on NOAA\'s nautical charts in your view that show above water, dry out, are awash or lie in 6 m or less (US waters), plus 13 famous wrecks you can see from satellite worldwide (SS Maheno, Peter Iredale, Navagio Beach, SS Ayrfield, USS Arizona, SS Sapona, the Key Largo wrecks…). LOOK CLOSE flies a mile up over the high-resolution photos; DIVE VIDEOS opens a search for the wreck. Ask "take me to the SS Maheno" or "dive videos of the Sapona".',
@@ -16944,7 +17056,7 @@ async function mbSet(){
   if (!MB.on) return;
   const lines = mbLines();
   const menu = [
-    { label:'Show AEGIS', click:()=>{ DESKAPI.window.show().catch(()=>{}); } },
+    { label:'Show AEGIS', click:()=>{ try { Promise.resolve(DESKAPI.window.show()).catch(()=>{}); } catch(e){ QF('show window', e); } } },
     { type:'separator' },
     ...lines.map(l=>({ label:l, enabled:false })),
     { type:'separator' },
@@ -16967,7 +17079,7 @@ function mbNotify(title, detail, scope){
   MB.hour = MB.hour.filter(t=>now-t < 3600e3); if (MB.hour.length >= 8) return;
   MB.sent.set(key, now); MB.hour.push(now);
   const body = (String(title) + ' — ' + String(detail||'').replace(/<[^>]*>/g,'')).slice(0, 300);
-  DESKAPI.notification.show({ body }).catch(e=>console.warn('AEGIS notification', e));
+  try { Promise.resolve(DESKAPI.notification.show({ body })).catch(e=>console.warn('AEGIS notification', e)); } catch(e){ QF('notification', e); }
 }
 if (DESKAPI && DESKAPI.tray && DESKAPI.permissions){
   (async()=>{

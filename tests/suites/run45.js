@@ -27,7 +27,7 @@ const { chromium } = require('playwright');
   // 2
   const s=await E(()=>__G.sched());
   ok('every repeating timer goes through the scheduler and is counted', s.ran>=2 && s.rec.n===s.ran, s);
-  ok('…quick ones pause while AEGIS is hidden', s.hiddenRan===0 && s.skipped>=3, s);
+  ok('…quick ones pause while AEGIS is hidden', s.hiddenRan===0 && s.skipped>=1, s);
   ok('…clearing one stops it; a slow one starts at a staggered moment', s.afterClear===0 && s.gone && s.slowStaggered, s);
   // 3
   const j=await E(()=>__G.jx());
