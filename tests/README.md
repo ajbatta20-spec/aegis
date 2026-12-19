@@ -41,4 +41,7 @@ the Local card, not from the globe's search box), the fixes from the final revie
 `run39` Nova's vocabulary (many ways to say a command, ON/OFF buttons such as Duke Energy outages, asking when unsure and
 remembering, words you teach her), closing that really closes, the app_control tool, and the hands-free listener's soundalikes,
 taught spellings and its no-dropped-audio queue;
+`run40` camera cards that say why a picture is missing, the fly-to height (30 miles, a setting, by voice), NC DOT incidents
+along a planned drive, flirting and the salty-language switch, and camera search by what a vehicle carries (never by dents,
+damage, plates or stickers);
 `runperf` times 2,000 aircraft. The whole gate takes about 35 minutes.

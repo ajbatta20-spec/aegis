@@ -1,5 +1,5 @@
 window.__G = {};
-__G.setup = () => { AI.s=null; aiS=async()=>null;
+__G.setup = () => { AI.s=null; aiS=async()=>null; GUIDO.mood='friendly'; GUIDO.salty=false;
   // two made-up switches with nearly the same name, to see Nova ask which one
   const sec=document.querySelector('#left .sec'); for (const n of ['TEST ALPHA BEAM', 'TEST ALPHA WAVE']){ const d=document.createElement('div'); d.className='tog'; d.textContent=n; d.onclick=()=>d.classList.toggle('on'); sec.appendChild(d); }
   return 'ok'; };
