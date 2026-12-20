@@ -10,7 +10,7 @@ __G.st = () => ({ duke:DUKE.on, dukeBtn:document.getElementById('dukeOn').classL
 __G.handled = (q) => !!guLocal17(q);
 __G.app = (a, t) => guAppControl({ action:a, target:t });
 __G.layer = (n, on) => guLayer(n, on);
-__G.wake = (L) => { const k=GUIDO.name; GUIDO.name='Nova'; try { return L.map(t=>!!guWakeMatch(t)); } finally { GUIDO.name=k; } };   // the Nova sound-alikes, for a guide named Nova
+__G.wake = (L) => L.map(t=>!!guWakeMatch(t));
 __G.teach = (t) => { GWAKE.last={ t, at:Date.now() }; return gwTeach(); };
 __G.queue = async () => { const seen=[]; const tx=gwTx; gwTx=async f=>{ seen.push(f.slice()); return ''; }; GWAKE.prev=null; GWAKE.pend=[]; GWAKE.cap=null; GUIDO.state='idle'; GUIDO.busy=false; GUIDO.ptt=false;
   GWAKE.busy=true; for (const f of ['a', 'b', 'c', 'd']) await gwSeg(f); const pend=GWAKE.pend.slice(); GWAKE.busy=false; await gwSeg('e'); gwTx=tx; return { pend, seen }; };

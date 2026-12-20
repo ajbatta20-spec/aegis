@@ -63,7 +63,6 @@ detector's own thread, the star catalogue file and AEGIS's own week;
 Claude tool and everyday Nova phrasings without a code error; the source verifier; NWS county warnings; buoy reading times;
 river gauges region by region;
 `run47` sanctions labels by what each OpenSanctions listing is, radar ground clutter left out of "the biggest storm", the buoy
-`run48` start-up: the bundled 3D engine, a slow Mac app (no error screen, "still starting"), a missing engine (switches to unpkg by itself, then a clear error), Claude asking again for access after an update (starts at once, goes live with one reload), and Nova zipping off on "fly me to".
 count, card pictures that fail, land and coastline, tagged animals near the shore, and Nova explaining the marks on the map;
 `runperf` times 2,000 aircraft. The whole gate takes about 40 minutes.
 
