@@ -51,5 +51,24 @@ const { chromium } = require('playwright');
   const z=await E(()=>__G.zip());
   ok('"fly me to …": a Nova flight sends her zipping off toward the place and back in; a flight she did not make does not', !z.plain && /translate\(/.test(z.out) && z.leaning && !z.back && z.op==='1', z);
   const src=await E(()=>window.__threeSrc); ok('the 3D engine loads from the copy that ships with AEGIS, not unpkg.com', src==='bundled', src);
+  // a slow Mac app: the desktop connection answers after 14 s. No error screen, a "still starting" note, then it starts
+  { const c2=await b.newContext({ viewport:{ width:1200, height:800 } }), q=await c2.newPage();
+    await q.addInitScript(()=>{ try { localStorage.clear(); } catch(e){} window.claude={ use:()=>new Promise(r=>setTimeout(()=>r(null), 14000)) }; });
+    await c2.route(u=>!/^http:\/\/127\.0\.0\.1/.test(u.href), r=>r.abort());
+    await q.goto('http://127.0.0.1:8765/pred.html'); await q.waitForTimeout(10500);
+    const at10=await q.evaluate(()=>({ btns:!!document.getElementById('aeBootBtns'), wait:(document.getElementById('aeWait')||{}).textContent||'', started:!!window.__aegisStarted }));
+    await q.waitForFunction(()=>window.__aegisStarted, null, { timeout:60000 }).catch(()=>{}); await q.waitForTimeout(1500);
+    const after=await q.evaluate(()=>({ btns:!!document.getElementById('aeBootBtns'), wait:!!document.getElementById('aeWait'), started:!!window.__aegisStarted }));
+    ok('a slow Mac app (14 s to answer) shows "still starting", never the error screen, and then starts', !at10.btns && !at10.started && /STILL STARTING: WAITING FOR THE MAC APP TO ANSWER/.test(at10.wait) && after.started && !after.btns && !after.wait, { at10, after });
+    await c2.close(); }
+  // the bundled engine missing: AEGIS switches to unpkg.com by itself; with that unreachable too, a clear error with the details
+  { const c3=await b.newContext({ viewport:{ width:1200, height:800 } }), q=await c3.newPage(); const seen=[];
+    await q.addInitScript(()=>{ if (!sessionStorage.getItem('t')){ sessionStorage.setItem('t', '1'); try { localStorage.clear(); } catch(e){} } });
+    await c3.route(/lib\/three\/three\.module\.min\.js/, r=>r.fulfill({ status:404, body:'not here' })); await c3.route(/unpkg\.com/, r=>{ seen.push(r.request().url()); r.abort(); });
+    await c3.route(u=>!/^http:\/\/127\.0\.0\.1/.test(u.href) && !/unpkg\.com/.test(u.href), r=>r.abort());
+    await q.goto('http://127.0.0.1:8765/pred.html'); await q.waitForTimeout(9000);
+    const r=await q.evaluate(()=>({ log:(document.getElementById('bootlog')||{}).textContent||'', btns:[...document.querySelectorAll('#aeBootBtns button')].map(x=>x.textContent), src:window.__threeSrc }));
+    ok('bundled engine missing: it tries unpkg.com by itself, then says plainly what failed, with the details to copy', seen.some(u=>/three@0\.160\.0/.test(u)) && r.src==='unpkg.com' && /could not be loaded/.test(r.log) && /engine: unpkg\.com · code running: no/.test(r.log) && r.btns.length===3, { seen:seen.slice(0, 2), r });
+    await c3.close(); }
   ok('no uncaught errors', errs.length===0, errs);
   console.log(`RESULT ${pass} PASS, ${fail} FAIL`); await b.close(); })();

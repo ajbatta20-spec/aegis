@@ -672,14 +672,28 @@ body:has(#left:not(.lpClosed):not(.lpMin)) #guChips{display:none!important}
   document.addEventListener('click', guardLink, true); document.addEventListener('auxclick', guardLink, true);
   var wo=window.open; window.open=function(u){ if (u!=null && u!=='' && !/^(https?:|blob:|about:blank|mailto:)/i.test(String(u).trim())){ window.__aeLog('blocked pop-up', 'refused '+String(u).split(':')[0]+':'); return null; } return wo.apply(window, arguments); };
   /* watchdog: the app needs network access for Three.js + imagery */
-  setTimeout(function(){ if (!window.__aegisStarted && !window.__aegisLocked){ var l=document.getElementById('bootlog'); if (l && !document.getElementById('aeBootBtns')){ l.textContent += '\n> ERROR: RENDER CORE FAILED TO LOAD.\n> '+(window.__threeSrc==='unpkg.com' ? 'The 3D engine comes from unpkg.com here: check the internet connection, then TRY AGAIN.' : 'The 3D engine ships with AEGIS (lib/three); press TRY AGAIN, or COPY THE ERROR and send it to me.'); bootErr('the 3D engine did not load'); } } }, 9000);
+  // watchdog: tell a real failure (the 3D engine never loaded) from a slow start (the code is running, waiting on the Mac app's connection)
+  var wdT0=Date.now(), wdSay=function(t){ var l=document.getElementById('bootlog'); if (!l) return; var w=document.getElementById('aeWait'); if (!w){ w=document.createElement('div'); w.id='aeWait'; w.style.cssText='margin-top:6px;color:#ffd27a'; l.parentNode.insertBefore(w, l.nextSibling); } w.textContent=t; };
+  var wdInfo=function(){ return 'engine: '+(window.__threeSrc||'?')+' · code running: '+(window.__modT0 ? 'yes, for '+Math.round((Date.now()-window.__modT0)/1000)+' s' : 'no')+' · step: '+(window.__aegisStage||'loading the code')+' · '+(navigator.userAgent.match(/Chrome\/[\d.]+|Electron\/[\d.]+|Safari\/[\d.]+/g)||[]).join(' '); };
+  window.__aeBootInfo=wdInfo;
+  var wdFail=function(why){ var l=document.getElementById('bootlog'); if (!l || document.getElementById('aeBootBtns')) return; var w=document.getElementById('aeWait'); if (w) w.remove();
+    l.textContent += '\n> ERROR: RENDER CORE FAILED TO LOAD.\n> '+why+'\n> '+wdInfo(); bootErr(why+' ['+wdInfo()+']'); };
+  // the 3D engine could not be fetched: try the other copy once (the one that ships with AEGIS, or unpkg.com) before giving up
+  var wdSwap=function(why){ try { if (sessionStorage.getItem('aegis.threeSwap')!=='1'){ sessionStorage.setItem('aegis.threeSwap', '1'); localStorage.setItem('aegis.threeSrc', window.__threeSrc==='bundled' ? 'unpkg.com' : 'bundled'); location.reload(); return; } } catch(e){} wdFail(why); };
+  window.addEventListener('error', function(e){ var t=e && e.target; if (t && t.tagName==='SCRIPT' && t.type==='module' && !window.__modT0) wdSwap('the 3D engine ('+(window.__threeSrc||'?')+') could not be loaded'); }, true);
+  (function wd(){ if (window.__aegisStarted || window.__aegisLocked){ var w=document.getElementById('aeWait'); if (w) w.remove(); try { sessionStorage.removeItem('aegis.threeSwap'); } catch(e){} return; }
+    var s=(Date.now()-wdT0)/1000;
+    if (!window.__modT0){ if (s>=20) return wdSwap('the 3D engine ('+(window.__threeSrc||'?')+') did not load in 20 s'); if (s>=6) wdSay('> STILL LOADING THE 3D ENGINE ('+String(window.__threeSrc||'').toUpperCase()+')… '+Math.round(s)+' S'); }
+    else { if (s>=90) return wdFail('the app did not finish starting in 90 s'); if (s>=6) wdSay('> STILL STARTING: '+String(window.__aegisStage||'loading').toUpperCase()+'… '+Math.round(s)+' S'); }
+    setTimeout(wd, 1000); })();
 })();
 </script>
 <script type="application/json" id="claude-artifacts-manifest">{"permissions": ["full-access", "menu-bar", "notifications"]}</script>
 <script>
 // The 3D engine: the copy that ships with AEGIS (lib/three) when this page can read it, else unpkg.com as before
 // (a page opened from a file:// address cannot load module files beside it). Decided before any module loads.
-(function(){ var local=false; try { if (location.protocol!=='file:'){ var x=new XMLHttpRequest(); x.open('GET', 'lib/three/README.txt', false); x.send(); local=x.status===200 && /Three\.js/.test(x.responseText||''); } } catch(e){}
+(function(){ var local=false, pref=null; try { pref=localStorage.getItem('aegis.threeSrc'); } catch(e){}
+  try { if (location.protocol!=='file:' && pref!=='unpkg.com'){ var x=new XMLHttpRequest(); x.open('GET', 'lib/three/README.txt', false); x.send(); local=x.status===200 && /^AEGIS-THREE-BUNDLE 0\.160\.0/.test(x.responseText||''); } } catch(e){}   // the marker line: a page served in its place does not count
   window.__threeSrc = local ? 'bundled' : 'unpkg.com';
   var m={ imports: local ? { 'three':'./lib/three/three.module.min.js', 'three/addons/':'./lib/three/addons/' } : { 'three':'https://unpkg.com/three@0.160.0/build/three.module.js', 'three/addons/':'https://unpkg.com/three@0.160.0/examples/jsm/' } };
   document.write('<script type="importmap">'+JSON.stringify(m)+'<\/script>'); })();
@@ -1077,8 +1091,8 @@ window.__aeLog = (name, e)=>aeErr(name, e); for (const [n, e] of (window.__aeQ||
 const DESKP = (()=>{ try { return window.claude && window.claude.use ? Promise.resolve(window.claude.use('desktop')).catch(()=>null) : Promise.resolve(null); } catch(e){ return Promise.resolve(null); } })();
 let deskLate = false;
 let deskWait = 12000; try { if (sessionStorage.getItem('aegis.reload') === '1') deskWait = 60000; } catch(e){}   // after a reload for a late answer, wait as long as it takes
-const DESKAPI = await Promise.race([DESKP, new Promise(r=>setTimeout(()=>{ deskLate = true; r(null); }, deskWait))]);
-let DESK = false, deskState = 'none';
+window.__aegisStage='waiting for the Mac app to answer'; const DESKAPI = await Promise.race([DESKP, new Promise(r=>setTimeout(()=>{ deskLate = true; r(null); }, deskWait))]);
+window.__aegisStage='setting up the globe'; let DESK = false, deskState = 'none';
 // Running one harmless program (curl --version) is the real test: when this version has not been allowed yet,
 // that call itself makes Claude ask, and it succeeds once the person allows it
 async function deskProbe(api, ms){
@@ -16950,6 +16964,7 @@ $('guBack') && ($('guBack').onclick=()=>{ GUIDO.on=!GUIDO.on; GUIDO.min=false; l
    group to the top of CHANGELOG the next time something ships. */
 const CHANGELOG = [
   { date:'2026-12-21', items:[
+    'Fixed: AEGIS could stop at "RENDER CORE FAILED TO LOAD" in the Mac app when the Mac took more than 9 seconds to answer at start-up, even though nothing was wrong. It now shows what it is waiting for ("STILL STARTING: WAITING FOR THE MAC APP TO ANSWER") and carries on; it only stops for a real failure, tries the other copy of the 3D engine by itself first, and COPY THE ERROR includes the details.',
     'AEGIS no longer needs unpkg.com to start: the 3D engine (Three.js 0.160.0) now ships with the app, so a hiccup at that site cannot stop it loading with "RENDER CORE FAILED TO LOAD". Nova smiles now, has two antennas, a slightly fuller figure, and when you ask her to fly you somewhere ("fly me to Paris") she zips off in that direction and swoops back in when you arrive.',
     'The picture viewer closes again: ✕, Esc, a click on the dark background, or tell Nova "close the picture" or "close the window". It used to stay on screen.',
     'PREDICTIONS (Local tab, and Nova): how unusual today is (0 to 100, with what is driving it), storm arrival odds with a time range (each radar cell run forward 400 times with its own wobble), power-outage risk over the next 48 hours (forecast gusts and ice, Duke outages, trees down on your scanner, and what past storms did here), a flight-delay outlook for your airport or a flight you track (FAA, the airport forecast, storms near the field), traffic versus normal for each road from the camera counts (totals only) and when it should ease, and scanner trends (a burst of calls on one topic or one road). Every forecast is checked afterwards against what really happened: ask Nova "how accurate are your predictions?". They start weak and get better over two to four weeks.',
