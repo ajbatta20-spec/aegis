@@ -119,23 +119,6 @@ __G.skyPick = () => { const I=(title, desc='', kw='', t=0)=>({ title, desc, kw, 
     I('Hubble 35th Anniversary Celebration', 'Guests at the event.', 'Hubble', 8), I('Goddard Employees Tour the Hubble Control Center', '', 'Hubble', 7), I('Hubble Captures a Stellar Nursery', 'The Carina Nebula.', '', 3),
     I('Hubble Mission Operations', 'Engineers at work.', 'Hubble', 6), I('Ring Nebula', '', 'nebula', 1)];
   return { hubble:guSkyPick(L, 'hubble').map(x=>x.title), mars:guSkyPick([I('Mars Rover Team Meeting'), I('Perseverance Selfie at Jezero')], 'mars').map(x=>x.title) }; };
-// map tiles: from this Mac's folder when they are there, else downloaded in batches of 12; a tile the view moved past is not downloaded
-__G.tileQ = async () => { const k={ d:tileDir, r:tileRead, f:fetchImgs, t:desk.tmp }; const got=[];
-  const png=new Uint8Array(100); png[0]=0x89;
-  tileDir=async()=>true; tileRead=async p=>{ if (p.includes(tileKeyOf(U(0)))) return png; throw new Error('none'); };
-  fetchImgs=async batch=>{ got.push(batch.map(b=>b.url)); for (const b of batch) b.res('data:image/png;base64,AA'); };
-  desk.tmp='/t'; function U(i){ return `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/9/${i}/77`; }
-  try { for (let i=0; i<30; i++) imgCache.delete(U(i)); imgSkip.clear();
-    const P=[...Array(30).keys()].map(i=>deskImg(U(i))); imgSkip.add(U(5)); imgSkip.add(U(6));
-    const r=await Promise.all(P); return { sizes:got.map(b=>b.length), fetched:got.flat().length, fromDisk:/^(blob:|data:image\/png)/.test(r[0]) && !got.flat().includes(U(0)), skipped:[r[5], r[6]], rest:r.slice(7).every(Boolean), key:tileKeyOf(U(1))!==tileKeyOf(U(2)) }; }
-  finally { tileDir=k.d; tileRead=k.r; fetchImgs=k.f; desk.tmp=k.t; for (let i=0; i<30; i++) imgCache.delete(U(i)); } };
-// lighter drawing while the globe moves: half the pixels during a drag or a fly-to, full sharpness back when it stops; off with SHARP WHILE MOVING
-__G.prMove = () => { const d0=Object.getOwnPropertyDescriptor(window, 'devicePixelRatio'); Object.defineProperty(window, 'devicePixelRatio', { configurable:true, get:()=>2 });
-  try { const out={}; fly=null; zoomTarget=null; state.sharpMove=false; MV.low=false; setPR(prBase()); out.still=renderer.getPixelRatio();
-    MV.t=1000; prTick(1100); out.moving=renderer.getPixelRatio(); prTick(2000); out.after=renderer.getPixelRatio();
-    state.sharpMove=true; MV.t=3000; prTick(3100); out.sharp=renderer.getPixelRatio(); state.sharpMove=false;
-    out.tog=!!document.querySelector('.tog[data-d="sharpMove"]'); return out; }
-  finally { if (d0) Object.defineProperty(window, 'devicePixelRatio', d0); else delete window.devicePixelRatio; MV.low=false; setPR(prBase()); } };
 // the camera wall is wide, with big pictures
 __G.wallSize = () => { const g=document.getElementById('guWallG'), w=document.getElementById('guWall'); const h=w.hidden; w.hidden=false; const cs=getComputedStyle(g).gridTemplateColumns, ww=w.getBoundingClientRect().width; w.hidden=h; return { cols:cs.split(' ').length, colW:parseFloat(cs), ww }; };
 // "show me the Hubble pictures": NASA Science's own Hubble gallery, newest first, artwork and event photos left out

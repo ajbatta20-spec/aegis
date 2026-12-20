@@ -160,6 +160,10 @@
   "test": "t47.js",
   "page": "macfix.html"
  },
+ "48": {
+  "test": "t48.js",
+  "page": "mapsched.html"
+ },
  "reg": {
   "test": null,
   "page": "reg.html"

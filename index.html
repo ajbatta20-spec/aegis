@@ -739,7 +739,7 @@ body:has(#left:not(.lpClosed):not(.lpMin)) #guChips{display:none!important}
       <button id="guBack" type="button" title="Show or hide Veronica, the talking voice guide">VERONICA VOICE GUIDE</button>
       <button id="wxSmB" type="button" title="Close-up US radar: SHARP shows the radar's own 1 km squares crisply; SMOOTH softens them">RADAR CLOSE-UP: SHARP</button><button id="wxWkB" type="button" title="Close-up US radar: the faintest returns (under about 10 dBZ) are mostly clear-air echo, insects, birds and ground clutter, not rain, and look like grey static when zoomed in. Hidden by default">RADAR LIGHT RETURNS: HIDDEN</button>
       <div class="tog on" data-d="paths">TRACK PATHS</div><div class="tog on" data-d="flags">FLAGS (ZOOMED)</div><div class="tog on" data-d="declutter" title="Hides labels that would sit on top of another one; the label kept shows +N for the ones hidden. Zoom in to split them apart">DECLUTTER LABELS</div>
-      <div class="tog" data-d="sharpMove" title="Off (normal): while you drag or zoom, the globe is drawn at normal instead of Retina sharpness, about 4 times fewer pixels, so it keeps up with your hand; full sharpness returns half a second after you stop. On: always full sharpness">SHARP WHILE MOVING</div>
+      <div class="tog" data-d="softMove" title="On: while you drag, scroll or fly, the globe is drawn with about 4 times fewer pixels so it keeps up with your hand, and full sharpness returns half a second after you stop. Off (normal): always full sharpness">SOFTER WHILE MOVING</div>
       <div class="tog" data-d="perf" title="Caps render resolution, slows satellite updates further, and hides commercial satellites to reduce load on slower computers">PERFORMANCE MODE</div>
     </div><div class="warp" id="unitsW" style="margin-top:6px"></div></div>
   <div class="sec" data-tab="air"><div class="sec-t">AIRCRAFT</div>
@@ -1106,11 +1106,11 @@ if (DESK){
   try { desk.tmp = String(await DESKAPI.os.tmpdir()).replace(/\\/g,'/').replace(/\/$/,'') + '/aegis-cache'; await DESKAPI.fs.mkdir(desk.tmp, { recursive:true }); } catch(e){ console.warn('AEGIS cache folder', e); }
 }
 // curl as a child process, at most 8 at once (the app has 32 shared slots)
-function deskSpawn(args){
+function deskSpawn(args, own){   // own: a map-picture lane; those have their own 3 slots, so the map never waits behind the data feeds (and the feeds never behind the map)
   return new Promise(res=>{
     const go = ()=>{
-      desk.run++; let out='', err='', done=false, p, dog=0;
-      const fin = code=>{ if (done) return; done=true; clearTimeout(dog); desk.run--; const n=desk.q.shift(); if (n) n(); res({ code, out, err }); };
+      if (!own) desk.run++; let out='', err='', done=false, p, dog=0;
+      const fin = code=>{ if (done) return; done=true; clearTimeout(dog); if (!own){ desk.run--; const n=desk.q.shift(); if (n) n(); } res({ code, out, err }); };
       // watchdog: if curl never reports back, give up after its own time limit plus 20 s, so one stuck download can't stall the queue
       const mt = args.indexOf('--max-time'), limit = ((mt>=0 ? +args[mt+1] : 60) + 20) * 1000;
       dog = setTimeout(()=>{ err += 'TIMED OUT (NO ANSWER FROM CURL)'; try { p && p.kill('SIGKILL'); } catch(e){self.QF?.('deskSpawn',e)} fin(-2); }, limit);
@@ -1119,7 +1119,7 @@ function deskSpawn(args){
       p.on('error', e=>{ err+=String(e && e.message || e); fin(-1); });
       p.on('close', c=>fin(c)); p.on('exit', c=>setTimeout(()=>fin(c), 400));
     };
-    if (desk.run < 8) go(); else desk.q.push(go);
+    if (own || desk.run < 8) go(); else desk.q.push(go);
   });
 }
 // a site that keeps failing (no connection, refused, rate-limited, server errors) is left alone for a while: 1 min after 4 failures in a row, doubling to 30 min
@@ -1168,56 +1168,67 @@ function cached(key, ttl, fn){ const c=deskCache.get(key); if (c && Date.now()-c
 /* images the page may not load itself (map tiles, NASA mosaic, aircraft photos): fetched in batches by one curl, handed over as blob: or data: URLs */
 const imgCache = new Map(); let imgBatch = [], imgTimer = 0, imgSeq = 0, blobP = null;
 const imgWhy = new Map();   // why a picture did not come: its address -> a short reason
-// map tiles: kept on this Mac (a folder in the app's cache) so an area you have seen comes back at once; fetched in batches of 12
-// so they appear as they arrive; skipped if the view has already moved past them
+// ---- map pictures (tiles) in the desktop app ----
+// One zoom from high up to street level passes ten zoom levels. Asking for every level's pictures as it went by meant about
+// 3,400 downloads for a view that needs 250, served first come first served, so the ones you were waiting for came last.
+// Now a picture waits here in the page until a download lane is free, and each lane takes what the view wants at that
+// moment, the middle of the screen first. Anything the view no longer wants is dropped before it is ever sent. The map has
+// its own 3 lanes (16 pictures each), apart from the data feeds' 8. Pictures are also kept on this Mac (a folder in the
+// app's cache, listed in the page's own storage) so a place you have seen comes back without a download.
 const TILE_RX = /arcgisonline\.com\/ArcGIS\/rest\/services\/(?:World_Imagery|Reference\/World_Boundaries_and_Places|Reference\/World_Transportation|World_Street_Map)\/MapServer\/tile\/|elevation-tiles-prod\/terrarium\//;
-const imgSkip = new Set(), tileQ = [];
-let tileTimer = 0, tileDirOk = null;   /* a promise: is the tile folder there */
+const tileP = new Map();   // waiting: address -> { url, res, path, key, keep }
+let tileRank = new Map(), tileRun = 0, tileKT = 0, tileDirOk = null, tileIdx = null, tileIdxT = 0;   /* tileRank: what the view wants now, most wanted first */
+const TS = { asked:0, cancelled:0, got:0, disk:0, failed:0, runs:0, sharp:null, t0:0 };   // counted for HEALTH & SPEED
 const tileKeyOf = u=>{ let h=2166136261; for (let i=0; i<u.length; i++){ h^=u.charCodeAt(i); h=Math.imul(h, 16777619); } return (h>>>0).toString(36)+u.length.toString(36); };
+function tileIdxLoad(){ if (tileIdx) return tileIdx; tileIdx=new Set(); try { for (const k of (localStorage.getItem('aegis.tileIdx')||'').split(' ')) if (k) tileIdx.add(k); localStorage.removeItem('aegis.tileN'); } catch(e){} return tileIdx; }
+function tileIdxSave(){ if (tileIdxT) return; tileIdxT=setTimeout(()=>{ tileIdxT=0; try { localStorage.setItem('aegis.tileIdx', [...tileIdx].join(' ')); } catch(e){} }, 4000); }   /* the list is saved every few seconds, not once per picture */
 function tileRead(path){ return DESKAPI.fs.readFile(path); }
-function tileDir(){ return tileDirOk ||= tileDirMake(); }   // once, even when many tiles ask at the same moment
+function tileDir(){ return tileDirOk ||= tileDirMake(); }   // once, even when many pictures ask at the same moment
 async function tileDirMake(){ try { await DESKAPI.fs.mkdir(desk.tmp+'/tiles', { recursive:true });
-    let n=0; try { n=+localStorage.getItem('aegis.tileN')||0; } catch(e){} if (n>6000){ await DESKAPI.fs.rm(desk.tmp+'/tiles', { recursive:true, force:true }).catch(()=>{}); await DESKAPI.fs.mkdir(desk.tmp+'/tiles', { recursive:true }); try { localStorage.setItem('aegis.tileN', '0'); } catch(e){} }   // about 200 MB: start the folder afresh
+    if (tileIdxLoad().size>6000){ await DESKAPI.fs.rm(desk.tmp+'/tiles', { recursive:true, force:true }).catch(()=>{}); await DESKAPI.fs.mkdir(desk.tmp+'/tiles', { recursive:true }); tileIdx.clear(); tileIdxSave(); }   // about 200 MB: start the folder afresh
   } catch(e){ return false; } return true; }
-function deskImg(url){
-  let p = imgCache.get(url); if (p){ imgSkip.delete(url); return p; }   // asked for again before it was fetched: fetch it after all
-  if (TILE_RX.test(url) && desk.tmp){ imgSkip.delete(url);
-    p = (async()=>{ const path=`${desk.tmp}/tiles/${tileKeyOf(url)}.bin`;
-      if (await tileDir()) try { const bytes=await tileRead(path); if (bytes && bytes.length>64){ const u=await bytesURL(bytes); if (u) return u; } } catch(e){}   // already on this Mac
-      return new Promise(res=>{ tileQ.push({ url, res, path, keep:true }); if (!tileTimer) tileTimer=setTimeout(flushTiles, 15); }); })();
-    imgCache.set(url, p); p.then(u=>{ if (!u) imgCache.delete(url); });
-    if (imgCache.size > 1500){ const k = imgCache.keys().next().value, old = imgCache.get(k); imgCache.delete(k); old.then(u=>{ if (u && u.startsWith('blob:')) URL.revokeObjectURL(u); }); }
-    return p; }
-  p = new Promise(res=>{ imgBatch.push({ url, res, path:`${desk.tmp}/i${++imgSeq}.bin` }); if (!imgTimer) imgTimer = setTimeout(flushImgs, 40); });
+function tilePurge(){ for (const b of [...tileP.values()]) if (!tileRank.has(b.url)){ tileP.delete(b.url); imgCache.delete(b.url); TS.cancelled++; b.res(null); } }   // no longer wanted: never sent
+function tilePump(){ tilePurge();
+  while (tileRun < 3 && tileP.size){
+    const batch=[...tileP.values()].sort((a, b)=>tileRank.get(a.url)-tileRank.get(b.url)).slice(0, 16); for (const b of batch) tileP.delete(b.url);
+    tileRun++; TS.runs++; fetchImgs(batch, true).catch(e=>{ self.QF?.('map pictures', e); for (const b of batch){ imgCache.delete(b.url); b.res(null); } }).finally(()=>{ tileRun--; tilePump(); }); } }
+function tileKick(){ if (!tileKT) tileKT=setTimeout(()=>{ tileKT=0; tilePump(); }, 30); }   /* a moment for the rest of the view's pictures to join the first batch */
+function tileStats(){ return { asked:TS.asked, not_needed_cancelled:TS.cancelled, downloaded:TS.got, download_runs:TS.runs, from_this_mac:TS.disk, failed:TS.failed, waiting:tileP.size, downloading_now:tileRun, kept_on_this_mac:tileIdx ? tileIdx.size : 0, last_view_sharp_s:TS.sharp!=null ? +(TS.sharp/1000).toFixed(1) : null }; }
+function deskImg(url, sched){   // sched: one of the globe's own map pictures, which wait their turn in the list above
+  let p = imgCache.get(url); if (p) return p;
+  if (sched && desk.tmp) p = (async()=>{ TS.asked++; const dir=await tileDir(), key=tileKeyOf(url), path=dir ? `${desk.tmp}/tiles/${key}.bin` : `${desk.tmp}/i${++imgSeq}.bin`;
+      if (dir && tileIdxLoad().has(key)){ let u=null; try { const bytes=await tileRead(path); if (bytes && bytes.length>64) u=await bytesURL(bytes); } catch(e){}   // already on this Mac
+        if (u){ TS.disk++; return u; } tileIdx.delete(key); tileIdxSave(); }   /* the Mac cleared its cache folder: download it again */
+      return new Promise(res=>{ tileP.set(url, { url, res, path, key, keep:dir }); tileKick(); }); })();
+  else p = new Promise(res=>{ imgBatch.push({ url, res, path:`${desk.tmp}/i${++imgSeq}.bin` }); if (!imgTimer) imgTimer = setTimeout(flushImgs, 40); });
   imgCache.set(url, p);
   if (imgCache.size > 1500){ const k = imgCache.keys().next().value, old = imgCache.get(k); imgCache.delete(k); old.then(u=>{ if (u && u.startsWith('blob:')) URL.revokeObjectURL(u); }); }
   return p;
 }
-async function flushTiles(){ tileTimer=0;
-  const Q=tileQ.splice(0, tileQ.length), live=[]; for (const b of Q){ if (imgSkip.has(b.url)){ imgSkip.delete(b.url); imgCache.delete(b.url); b.res(null); } else live.push(b); }
-  for (let i=0; i<live.length; i+=12) fetchImgs(live.slice(i, i+12));   // small batches side by side (the app runs up to 8 at once): each appears when it arrives
-}
 async function flushImgs(){
   imgTimer = 0; const batch = imgBatch.splice(0, 48); if (imgBatch.length) imgTimer = setTimeout(flushImgs, 10);
   return fetchImgs(batch); }
-async function fetchImgs(batch){ if (!batch.length) return;
+async function fetchImgs(batch, own){ if (!batch.length) return;
   const head = ['-s','-L','--fail','--max-time','60','-A',DESK_UA,'-w','%{urlnum} %{http_code} %{content_type}\\n'], files = [];   // one line per picture: which, its HTTP status and type, so a failure can say why
   for (const b of batch) files.push('-o', b.path, b.url);
-  let r = await deskSpawn([...head, ...(desk.par ? ['-Z','--parallel-max','8'] : []), ...files]);
-  if (desk.par && r.code === 2 && /option|unknown|-Z/i.test(r.err)){ desk.par = false; r = await deskSpawn([...head, ...files]); }   // an older curl without parallel transfers
+  let r = await deskSpawn([...head, ...(desk.par ? ['-Z','--parallel-max','8'] : []), ...files], own);
+  if (desk.par && r.code === 2 && /option|unknown|-Z/i.test(r.err)){ desk.par = false; r = await deskSpawn([...head, ...files], own); }   // an older curl without parallel transfers
   const st = new Map(); for (const l of String(r.out||'').split('\n')){ const m=/^(\d+) (\d{3}) ?(.*)$/.exec(l.trim()); if (m) st.set(+m[1], { code:+m[2], ct:m[3] }); }
   batch.forEach((b, i)=>{ b.st = st.get(i); });
-  for (const b of batch){
+  // read the downloaded pictures back 8 at a time (it was one at a time: a batch of 48 took 48 trips to the app and back in a row)
+  let at=0; const one=async b=>{
     let u = null, n = 0;
     // a download that already failed left no file: don't read one (the reason below comes from curl's own status line)
     if (!b.st || (b.st.code>=200 && b.st.code<300)) try { const bytes = await DESKAPI.fs.readFile(b.path); n = bytes ? bytes.length : 0; if (bytes && bytes.length > 64) u = await bytesURL(bytes);
-      if (!b.keep || !u) DESKAPI.fs.rm(b.path, { force:true }).catch(()=>{}); else try { localStorage.setItem('aegis.tileN', String((+localStorage.getItem('aegis.tileN')||0)+1)); } catch(e){} } catch(e){self.QF?.('flushImgs',e)}
+      if (!b.keep || !u) DESKAPI.fs.rm(b.path, { force:true }).catch(()=>{}); else { tileIdxLoad().add(b.key); tileIdxSave(); } } catch(e){self.QF?.('flushImgs',e)}
+    if (own){ if (u) TS.got++; else TS.failed++; }
     if (!u){ imgCache.delete(b.url); const x=b.st || {}, c=x.code||0;
       imgWhy.set(b.url, c===0 ? 'NO ANSWER: THE SERVER DID NOT RESPOND IN TIME, OR NO INTERNET' : c===401 || c===403 ? `THE AGENCY'S SERVER REFUSED THE PICTURE (${c})` : c===404 ? 'NO PICTURE AT THAT ADDRESS (404): THE CAMERA MAY BE OFFLINE' : c===429 ? 'THE SERVER IS LIMITING REQUESTS (429): TRY AGAIN IN A MINUTE' : c>=500 ? `THE AGENCY'S SERVER HAD A PROBLEM (${c})`
         : c>=200 && c<300 ? (n<=64 ? 'THE SERVER SENT AN EMPTY PICTURE' : `THE SERVER SENT ${/html/i.test(x.ct||'') ? 'A WEB PAGE' : (x.ct||'SOMETHING').toUpperCase()}, NOT A PICTURE`) : `THE SERVER ANSWERED ${c}`);
       if (imgWhy.size > 400) imgWhy.delete(imgWhy.keys().next().value); } else imgWhy.delete(b.url);
     b.res(u);
-  }
+  };
+  await Promise.all([...Array(Math.min(8, batch.length))].map(async()=>{ while (at<batch.length) await one(batch[at++]); }));
 }
 function testBlob(){ return new Promise(res=>{
   const png = Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='), c=>c.charCodeAt(0));
@@ -2472,7 +2483,7 @@ const state = {
   intel:{ surv:0, sanc:1, rcam:1, uf:1, cover:0, events:1, launches:1, conj:1, anom:0, aurora:1, jam:1, los:1, shadow:0, terrain:0, today:1, choke:0, loiter:0, spoof:1, tc:0, wx:1, tfr:1, lightning:1, fires:0, sw:1, ash:0, flood:0, tsu:0, aq:0, cams:1, news:1, cells:1, road:0, crime:1, jet:0, ocur:1, shoot:1 },
   flags:true, paths:true, declutter:true,
   perf:(()=>{ try { return localStorage.getItem('aegis.perf')==='1'; } catch(e){ return false; } })(),
-  sharpMove:(()=>{ try { return localStorage.getItem('aegis.sharpMove')==='1'; } catch(e){ return false; } })(),
+  softMove:(()=>{ try { return localStorage.getItem('aegis.softMove')==='1'; } catch(e){ return false; } })(),
   cats:(()=>{ const d=()=>({mil:1,gov:1,civ:1,pax:1,com:1}); let c=null; try { c=JSON.parse(localStorage.getItem('aegis.cats')); } catch(e){}
     return c && c.sat && c.air && c.sea ? c : { sat:d(), air:d(), sea:d() }; })(),
 };
@@ -2501,7 +2512,7 @@ function setDisplay(k, v){
   state[k]=v; document.querySelector(`#display [data-d="${k}"]`).classList.toggle('on', v);
   if (k==='crt') document.body.classList.toggle('crt', v);
   if (k==='audio' && v) beep(880,.08);
-  if (k==='sharpMove'){ try { localStorage.setItem('aegis.sharpMove', v?'1':'0'); } catch(e){} }
+  if (k==='softMove'){ try { localStorage.setItem('aegis.softMove', v?'1':'0'); } catch(e){} }
   if (k==='perf'){
     try { localStorage.setItem('aegis.perf', v?'1':'0'); } catch(e){}
     setPR(prBase());
@@ -2510,7 +2521,7 @@ function setDisplay(k, v){
 }
 document.querySelectorAll('#display .tog').forEach(el=>el.onclick=()=>setDisplay(el.dataset.d, !state[el.dataset.d]));
 document.querySelector('#display [data-d="perf"]').classList.toggle('on', state.perf);
-document.querySelector('#display [data-d="sharpMove"]').classList.toggle('on', state.sharpMove);
+document.querySelector('#display [data-d="softMove"]').classList.toggle('on', state.softMove);
 for (const k of SW_DISP){ const el = document.querySelector(`#display [data-d="${k}"]`); if (el) el.classList.toggle('on', !!state[k]); }
 document.body.classList.toggle('crt', !!state.crt);
 setInterval(swSave, 3000); addEventListener('pagehide', swSave); document.addEventListener('visibilitychange', swSave);
@@ -2846,13 +2857,14 @@ renderer.domElement.addEventListener('pointerup', e=>{
 });
 let wheeling=false;
 renderer.domElement.addEventListener('wheel', ()=>{ wheeling=true; state.followDist=-1; setTimeout(()=>wheeling=false,0); }, { capture:true, passive:true });
-// while the view moves (drag, wheel, fly-to), draw at normal instead of Retina sharpness, and go back to full sharpness half a
-// second after it stops: the same picture at rest, about a quarter of the pixels while moving
+// SOFTER WHILE MOVING (Display, off unless you switch it on): while YOU move the view (a drag, the wheel, a fly-to) draw at
+// normal instead of Retina sharpness, and go back to full sharpness half a second after you stop. Only your own moves count:
+// it used to react to the camera turning with the Earth too, which blurred a still view for half a second every 14 seconds
 const prBase = ()=>state.perf ? Math.min(devicePixelRatio, 1.5) : Math.min(devicePixelRatio, 2);
 function setPR(pr){ if (Math.abs(renderer.getPixelRatio()-pr)<0.01) return; renderer.setPixelRatio(pr); renderer.setSize(W, H); for (const kk in L) L[kk].pts.material.uniforms.uPR.value = renderer.getPixelRatio(); }
-var MV = { t:0, low:false };
-controls.addEventListener('change', ()=>{ if (!controls.autoRotate) MV.t=performance.now(); });
-function prTick(now){ if (zoomTarget!=null || fly) MV.t=now; const moving = !state.sharpMove && now-MV.t<450 && prBase()>1.01;
+var MV = { t:0, low:false, drag:false };
+controls.addEventListener('start', ()=>{ if (!wheeling) MV.drag=true; }); controls.addEventListener('end', ()=>{ MV.drag=false; });
+function prTick(now){ if (MV.drag || zoomTarget!=null || fly) MV.t=now; const moving = !!state.softMove && now-MV.t<450 && prBase()>1.01;
   if (moving!==MV.low){ MV.low=moving; setPR(moving ? Math.max(1, prBase()/2) : prBase()); } }
 controls.addEventListener('start', ()=>{ if (wheeling){ if (FOL && FOL.chase) FOL.zoom=clamp(FOL.zoom*1.15, 0.35, 4); return; } state.follow=false; $('tLock').classList.remove('on'); fly=null; });
 addEventListener('keydown', e=>{
@@ -3121,9 +3133,9 @@ function tileGeom(z, x, y){
   geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv,2)); geo.setAttribute('aG', new THREE.Float32BufferAttribute(g,2)); geo.setIndex(idx);
   return geo;
 }
-function deskLoad(url, go, fail){ if (DESK && /^https?:/.test(url)) deskImg(url).then(u=>u ? go(u) : fail()); else go(url); }
-function loadElev(url){ return new Promise(res=>deskLoad(url, url=>tileLoader.load(url, t=>{ t.colorSpace=THREE.NoColorSpace; t.magFilter=t.minFilter=THREE.NearestFilter; t.generateMipmaps=false; res(t); }, undefined, ()=>res(null)), ()=>res(null))); }
-function loadTex(url){ return new Promise(res=>deskLoad(url, url=>tileLoader.load(url, t=>{ t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=4; res(t); }, undefined, ()=>res(null)), ()=>res(null))); }
+function deskLoad(url, go, fail, sched){ if (DESK && /^https?:/.test(url)) deskImg(url, sched).then(u=>u ? go(u) : fail()); else go(url); }
+function loadElev(url, sched){ return new Promise(res=>deskLoad(url, url=>tileLoader.load(url, t=>{ t.colorSpace=THREE.NoColorSpace; t.magFilter=t.minFilter=THREE.NearestFilter; t.generateMipmaps=false; res(t); }, undefined, ()=>res(null)), ()=>res(null), sched)); }
+function loadTex(url, sched){ return new Promise(res=>deskLoad(url, url=>tileLoader.load(url, t=>{ t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=4; res(t); }, undefined, ()=>res(null)), ()=>res(null), sched)); }
 function addTile(z, x, y, key){
   const ter = z>=7 && state.intel.terrain;
   // elevation for depth / relief / 3D terrain: the terrain tiles stop at zoom 15, so finer tiles use a corner of their zoom-15 parent
@@ -3137,17 +3149,17 @@ function addTile(z, x, y, key){
   const t = { mesh, z, ready:false, used:performance.now() }; tiles.set(key, t); tileGroup.add(mesh);
   const xx = ((x % 2**z) + 2**z) % 2**z;
   const st = !!state.layers.streets, rd = !!state.layers.roads && !st;
-  const uI=(st ? STR_URL : IMG_URL)(z,xx,y), uL=st ? null : LBL_URL(z,xx,y), uE=(ter || (rel && !st)) ? TER_URL(tz,ex0,ey0) : null, uR=rd ? TRN_URL(z,xx,y) : null; t.urls=[uI, uL, uR].filter(Boolean);
-  Promise.all([loadTex(uI), uL ? loadTex(uL) : null, uE ? loadElev(uE) : null, uR ? loadTex(uR) : null]).then(([img, lbl, el, rdT])=>{
+  const uI=(st ? STR_URL : IMG_URL)(z,xx,y), uL=st ? null : LBL_URL(z,xx,y), uE=(ter || (rel && !st)) ? TER_URL(tz,ex0,ey0) : null, uR=rd ? TRN_URL(z,xx,y) : null; t.urls=[uI, uL, uR, uE].filter(Boolean);
+  Promise.all([loadTex(uI, true), uL ? loadTex(uL, true) : null, uE ? loadElev(uE, true) : null, uR ? loadTex(uR, true) : null]).then(([img, lbl, el, rdT])=>{
     if (tiles.get(key)!==t){ img&&img.dispose(); lbl&&lbl.dispose(); el&&el.dispose(); rdT&&rdT.dispose(); return; }
-    if (!img){ t.failed = true; rdT&&rdT.dispose(); return; }
+    if (!img){ t.failed = true; t.failT = performance.now(); lbl&&lbl.dispose(); el&&el.dispose(); rdT&&rdT.dispose(); return; }
     mat.uniforms.map.value = img; if (lbl) mat.uniforms.labels.value = lbl;
     if (rdT){ mat.uniforms.roads.value = rdT; mat.uniforms.uRoads.value = 1; }
     if (el){ mat.uniforms.elev.value = el; mat.uniforms.uElevOK.value = 1; if (ter) mat.uniforms.uExag.value = TERRAIN_X; }
     t.ready = true; mesh.visible = true; t.born = performance.now();
   });
 }
-function dropTile(key){ const tt=tiles.get(key); if (tt && !tt.ready && tt.urls){ if (imgSkip.size>3000) imgSkip.clear(); for (const u of tt.urls) imgSkip.add(u); }   // passed before it downloaded: don't fetch it
+function dropTile(key){
   const t = tiles.get(key); if (!t) return; tiles.delete(key); tileGroup.remove(t.mesh); t.mesh.geometry.dispose();
   const u = t.mesh.material.uniforms; for (const k of ['map','labels','elev','roads']) if (u[k].value!==BLANK) u[k].value.dispose(); t.mesh.material.dispose();
 }
@@ -3156,10 +3168,12 @@ function updateTiles(){
   setCredit(on);
   const sig = (state.layers.streets ? 's' : 'i') + (state.layers.roads && !state.layers.streets ? 'r' : '');   // street map / roads switched: the tiles are fetched again from the other source
   if (sig !== tileSig){ if (tileSig) for (const k of [...tiles.keys()]) dropTile(k); tileSig = sig; }
-  if (!on){ tileGroup.visible=false; if (alt > 0.9) for (const k of [...tiles.keys()]) dropTile(k); return; }
+  if (!on){ tileGroup.visible=false; if (alt > 0.9) for (const k of [...tiles.keys()]) dropTile(k); tileRank=new Map(); tilePurge(); TS.t0=0; return; }
   tileGroup.visible = true;
-  const z = clamp(Math.round(Math.log2(30/alt)), 4, 19), n = 2**z;
-  const cv = viewGround(), lat = clamp(vecLat(cv), -84, 84), lon = wrapLon(vecLon(cv) - state.gmst/DEG);
+  // the pictures for where the view is GOING: the height a zoom is heading to and, on a fly-to, the place it is flying to,
+  // so they are arriving while you travel (what is on screen meanwhile stays until they are in)
+  const altT = Math.max(1e-6, (zoomTarget ?? camera.position.length())-1), z = clamp(Math.round(Math.log2(30/altT)), 4, 19), n = 2**z;
+  const cv = viewGround(), dest = fly && !fly.moon && isFinite(fly.lat) && isFinite(fly.lon), lat = clamp(dest ? fly.lat : vecLat(cv), -84, 84), lon = wrapLon(dest ? fly.lon : vecLon(cv) - state.gmst/DEG);
   const cx = Math.floor((lon+180)/360*n), cy = Math.floor((1 - Math.log(Math.tan(Math.PI/4 + lat*DEG/2))/Math.PI)/2*n);
   const Rr = Math.min(tiltK>0 ? 8 : 6, Math.ceil(3.4/Math.max(Math.cos(lat*DEG), .3)) + (tiltK>0 ? 2 : 0));
   const want = new Set(), nowT = performance.now(), offs=[];
@@ -3168,18 +3182,24 @@ function updateTiles(){
   for (const [dx, dy] of offs){
     const y = cy+dy; if (y<0 || y>=n) continue;
     const x = ((cx+dx)%n+n)%n, key = `${z}/${x}/${y}`; want.add(key);
-    const t = tiles.get(key); if (t) t.used = nowT; else addTile(z, x, y, key);
+    let t = tiles.get(key);
+    if (t && t.failed && nowT-t.failT > (t.tries>=3 ? 30000 : 2000)){ const tr=(t.tries||0)+1; dropTile(key); addTile(z, x, y, key); tiles.get(key).tries=tr; continue; }   // a picture that failed is tried again (it never was while it stayed in view)
+    if (t) t.used = nowT; else addTile(z, x, y, key);
   }
-  // fade new tiles in; keep the previous zoom level on screen until most of the new one has arrived
-  let ready = 0; for (const k of want){ const t=tiles.get(k); if (t && (t.ready||t.failed)) ready++; }
+  // fade new tiles in; what is on screen stays until most of the new view has really arrived (it used to be taken away after
+  // 4 seconds whether or not anything had replaced it, which left a blurred globe to look at)
+  let ready = 0; for (const k of want){ const t=tiles.get(k); if (t && t.ready) ready++; }
   const settled = ready >= want.size*0.85;
   for (const [k,t] of tiles){
     if (t.ready) t.mesh.material.uniforms.uReady.value = Math.min(1, (nowT - t.born)/400);
     t.mesh.material.uniforms.uLabels.value = state.layers.labels && !state.layers.streets ? 1 : 0;
     t.mesh.material.uniforms.uImg.value = state.layers.imagery || state.layers.streets ? 1 : 0;
     t.mesh.material.uniforms.dayMap.value = earthUniforms.dayMap.value;
-    if (!want.has(k) && (t.z===z || settled || nowT - t.used > 4000)) dropTile(k);
+    if (!want.has(k) && (!t.ready || settled || nowT - t.used > 20000)) dropTile(k);   // not on screen yet and not wanted: gone, and its download with it
   }
+  { const R2=new Map(); let i=0; for (const k of want){ const t=tiles.get(k); if (t && !t.ready && !t.failed && t.urls) for (const u of t.urls) if (!R2.has(u)) R2.set(u, i++); }
+    tileRank=R2; tilePurge(); if (tileP.size) tileKick(); }
+  if (!settled){ if (!TS.t0) TS.t0=nowT; } else if (TS.t0){ TS.sharp=nowT-TS.t0; TS.t0=0; }
 }
 
 /* ==================== main loop ==================== */
@@ -16219,7 +16239,7 @@ function dslSay(st, sh){ return `NOAA's Okeanos Explorer is ${String(st.status).
 // ==================== how much AEGIS is asking for: requests and data per host, last 10 minutes ====================
 var LOAD = { log:[] };
 function loadNote(url, bytes){ let h=''; try { h=new URL(url).hostname; } catch(e){ return; } LOAD.log.push({ t:Date.now(), h, b:bytes||0 }); if (LOAD.log.length>4000) LOAD.log.splice(0, LOAD.log.length-4000); }
-{ const ds0=deskSpawn; deskSpawn=async args=>{ const r=await ds0(args); try { const urls=args.filter(a=>/^https?:\/\//.test(a)); for (const u of urls) loadNote(u, Math.round(String(r.out||'').length/Math.max(1, urls.length))); } catch(e){self.QF?.('loadNote',e)} return r; }; }
+{ const ds0=deskSpawn; deskSpawn=async (args, own)=>{ const r=await ds0(args, own);   /* own: the map's own lanes (see deskSpawn) */ try { const urls=args.filter(a=>/^https?:\/\//.test(a)); for (const u of urls) loadNote(u, Math.round(String(r.out||'').length/Math.max(1, urls.length))); } catch(e){self.QF?.('loadNote',e)} return r; }; }
 function loadSum(min=10){ const t0=Date.now()-min*60e3, by=new Map(); for (const x of LOAD.log){ if (x.t<t0) continue; const v=by.get(x.h) || { n:0, b:0 }; v.n++; v.b+=x.b; by.set(x.h, v); }
   const L=[...by.entries()].map(([h, v])=>({ host:h, requests:v.n, kb:Math.round(v.b/1024) })).sort((a, b)=>b.requests-a.requests); return { minutes:min, requests:L.reduce((s, x)=>s+x.requests, 0), kb:L.reduce((s, x)=>s+x.kb, 0), hosts:L }; }
 function loadUI(){ const o=$('loadOut'); if (!o || o.offsetParent===null) return; const s=loadSum(); o.innerHTML=`<div>${s.requests.toLocaleString()} REQUESTS · ${(s.kb/1024).toFixed(1)} MB IN THE LAST 10 MINUTES</div>`+s.hosts.slice(0, 12).map(x=>`<div class="catN" style="margin:0">${esc(x.host)} · ${x.requests} · ${x.kb.toLocaleString()} KB</div>`).join(''); }
@@ -16408,13 +16428,14 @@ function hsHTML(){ const S=hsSpeed(), Q=hsQuiet(10), Src=hsSources(), T=hsTimers
   const fc=S.frames_per_s<20 ? '#ff6a6a' : S.frames_per_s<40 ? '#ffd84a' : '#7dffb0';
   return `<div>SPEED · <b style="color:${fc}">${S.frames_per_s} FRAMES/S</b> · SLOWEST FRAME ${S.slowest_frame_ms} MS · SLOW FRAMES ${S.slow_frames} · LONG TASKS ${S.long_tasks} (${(S.long_task_ms/1000).toFixed(1)} S)${S.memory_mb!=null ? ` · MEMORY ${S.memory_mb} MB` : ''}${S.start_s!=null ? ` · STARTED IN ${S.start_s} S` : ''}${S.code_load_ms!=null ? ` (CODE LOADED IN ${S.code_load_ms} MS)` : ''}</div>`
     +`<div>REQUESTS SHARED (ASKED TWICE AT ONCE, FETCHED ONCE): ${S.requests_shared} · SAVED COPIES REUSED: ${S.saved_copies_used} · BACKUP SOURCE USED: ${S.backups_used}${JX_BACKUP.last ? ` (LAST ${esc(JX_BACKUP.last.from)} → ${esc(JX_BACKUP.last.to)}, ${hsAge(Date.now()-JX_BACKUP.last.t)} AGO)` : ''}</div>`
+    +(()=>{ const M=tileStats(); return `<div id="hsMap">MAP PICTURES · ASKED ${M.asked} · NOT NEEDED, NEVER SENT ${M.not_needed_cancelled} · DOWNLOADED ${M.downloaded} IN ${M.download_runs} RUNS · FROM THIS MAC ${M.from_this_mac} · FAILED ${M.failed} · WAITING ${M.waiting}${M.last_view_sharp_s!=null ? ` · LAST VIEW SHARP IN ${M.last_view_sharp_s} S` : ''}</div>`; })()
     +`<div class="iwH" style="margin-top:6px">QUIET FAILURES · LAST 10 MIN</div>`+(Q.length ? Q.slice(0, 8).map(x=>`<div class="catN" style="margin:0">${esc(x.part)} · ${x.times}× · ${esc(cut(x.last || '', 90))}</div>`).join('') : '<div class="catN" style="margin:0;color:#7dffb0">NONE: NOTHING FAILED WITHOUT SAYING SO.</div>')
     +`<div class="iwH" style="margin-top:6px">SOURCES</div>`+(Src.length ? `<table class="iwT" style="width:100%"><tr><th>SITE</th><th>ASKED</th><th>FAILED</th><th>TYPICAL</th><th>LAST GOOD</th></tr>${Src.slice(0, 18).map(x=>`<tr><td style="word-break:break-all">${esc(x.site)}${x.paused_min ? ` <b style="color:#ff6a6a">PAUSED ${x.paused_min} MIN</b>` : ''}${x.saved_copy_age_min!=null ? ` <b style="color:#ffd84a">SAVED COPY (${x.saved_copy_age_min} MIN OLD)</b>` : ''}</td><td>${x.asked}</td><td style="color:${!x.failed ? '#7dffb0' : x.fail_pct>=50 ? '#ff6a6a' : '#ffd84a'}">${x.failed}${x.failed ? ' · '+x.fail_pct+'%' : ''}${x.why ? '<br><span class="m">'+esc(x.why)+'</span>' : ''}</td><td>${x.typical_ms!=null ? x.typical_ms+' MS' : '—'}</td><td>${x.last_good_ago_s!=null ? hsAge(x.last_good_ago_s*1000)+' AGO' : '—'}</td></tr>`).join('')}</table>` : '<div class="catN" style="margin:0">NO REQUESTS YET.</div>')
     +`<div class="iwH" style="margin-top:6px">TIMERS · MOST COSTLY (${S.timers} RUNNING)</div>`+T.map(x=>`<div class="catN" style="margin:0">${esc(cut(x.name, 70))} · EVERY ${x.every_s} S · ${x.runs} RUNS · ${x.avg_ms} MS EACH · ${x.skipped} SKIPPED WHILE HIDDEN${x.errors ? ` · <span style="color:#ff6a6a">${x.errors} ERRORS</span>` : ''}</div>`).join('')
     +(HS.conf.length ? `<div class="iwH" style="margin-top:6px">VERONICA · QUESTIONS MORE THAN ONE FEATURE COULD ANSWER</div>`+HS.conf.slice(-5).reverse().map(x=>`<div class="catN" style="margin:0">"${esc(cut(x.q, 60))}" → ${esc(x.chose)} (ALSO ${esc(x.others.join(', '))})</div>`).join('') : ''); }
 setInterval(hsUI, 5000);
 // ---------- the self-check says it too ----------
-{ const c0=guSelfCheck; guSelfCheck=async function(){ const r=await c0(); r.quiet_failures=hsQuiet(10).slice(0, 5); r.paused_sources=hsSources().filter(x=>x.paused_min).map(x=>x.site); r.saved_copies=[...JX_STALE.entries()].filter(([, v])=>Date.now()-v.t<15*60e3).map(([h, v])=>({ site:h, minutes_old:Math.round(v.age/60e3), age_ms:v.age })); r.speed=hsSpeed(); return r; };
+{ const c0=guSelfCheck; guSelfCheck=async function(){ const r=await c0(); r.quiet_failures=hsQuiet(10).slice(0, 5); r.paused_sources=hsSources().filter(x=>x.paused_min).map(x=>x.site); r.saved_copies=[...JX_STALE.entries()].filter(([, v])=>Date.now()-v.t<15*60e3).map(([h, v])=>({ site:h, minutes_old:Math.round(v.age/60e3), age_ms:v.age })); r.speed=hsSpeed(); r.map_pictures=tileStats(); return r; };
   const s0=guSelfCheckSay; guSelfCheckSay=function(r){ let a=s0(r); const q=r.quiet_failures || [], p=r.paused_sources || [], sc=r.saved_copies || [];
     if (q.length) a+=` ${q.length} part${q.length>1 ? 's have' : ' has'} been failing quietly in the last ten minutes, mostly ${q.slice(0, 2).map(x=>x.part).join(' and ')}.`;
     if (p.length) a+=` ${p.length} source${p.length>1 ? 's are' : ' is'} paused after failing again and again: ${p.slice(0, 3).join(', ')}.`;
@@ -16764,8 +16785,13 @@ $('guBack') && ($('guBack').onclick=()=>{ GUIDO.on=!GUIDO.on; GUIDO.min=false; l
    group to the top of CHANGELOG the next time something ships. */
 const CHANGELOG = [
   { date:'2026-12-21', items:[
-    'Smoother moving: while you drag, zoom or fly, the globe draws at half the pixels, and it snaps back to full sharpness the moment you stop. The pictures themselves are the same. To keep it sharp while moving, turn on SHARP WHILE MOVING in Settings › Display.',
-    'Map tiles arrive faster: the middle of the screen loads first, tiles arrive in small batches as they download instead of 48 at a time, tiles you have already flown past are not downloaded, and tiles are kept on this Mac (about 200 MB at most) so places you have seen come straight back.',
+    'Zooming in is fast again, and the picture no longer stalls before it is readable. One scroll from high up to street level passes ten zoom levels, and AEGIS was downloading the pictures of every one of them: about 3,400 for a view that needs 250, with the ones you were waiting for at the back of the line. Now only what the view wants is downloaded, the middle of the screen first, and anything you have already passed is never sent. Measured here against a stand-in for the Mac app: 3,388 downloads down to about 500, and a sharp street view in about a quarter of the time.',
+    'The map has its own 3 download lanes. It used to share 8 with every data feed, so a wave of feed updates could hold the map back for several seconds (and the map could hold the feeds back).',
+    'What is on screen stays until the sharper picture has arrived. It used to be taken away after 4 seconds whether or not anything had replaced it, which is what left a blurred globe.',
+    'A fly-to starts fetching the pictures of where it is going while it travels. A map picture that fails to download is tried again after 2 seconds; it never was while it stayed in view.',
+    'Map pictures are kept on this Mac (about 200 MB at most), so places you have seen come back without a download.',
+    'HEALTH & SPEED (Admin tab) now has a MAP PICTURES line: how many were asked for, how many were never sent because the view moved on, how many were downloaded or came from this Mac, and how many seconds the last view took to come sharp.',
+    'SOFTER WHILE MOVING (Settings › Display) is off unless you switch it on. On, the globe draws with fewer pixels while you drag, scroll or fly, and is sharp again half a second after you stop. It no longer blurs a still view every 14 seconds.',
     '"Fly me to the Moon": Veronica takes you there (also "take me to the Moon", "zip me to the Moon"). "Take me home" brings you back.',
     'Hubble and Webb pictures are real telescope pictures again, the newest from NASA Science\'s own Hubble and Webb galleries. Photos of conferences, briefings, tours, launches and artwork are left out.',
     'Bigger camera pictures: the camera wall (DOT and Windy cameras) is wider, with pictures about twice the size, and a click on a road camera\'s picture in its card opens it full screen.',
