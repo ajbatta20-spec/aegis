@@ -42,7 +42,7 @@ const { chromium } = require('playwright');
   const w=await E(()=>__G.wall()); ok('the counted pictures are shown, marked up', /I-40 IN WAKE COUNTY/.test(w[0]) && w[1]===2 && w[2]===2, w);
   a=await E(()=>__G.ask('how many vehicles near me on the cameras')); ok('Nova: vehicles near me', /^On \d+ cameras? near you, I count \d+ vehicles?/.test(a), a);
   a=await E(()=>__G.ask('how many cars in durham county')); ok('Nova: a county by name', /in Durham County/.test(a), a);
-  a=await E(()=>__G.ask('find a bicycle on the cameras in wake county')); ok('Nova: find a bicycle, camera named the way it is said', /^I spotted a bicycle on \d cameras?, including I-40 at Exit \d+/.test(a), a);
+  a=await E(()=>__G.ask('find a bicycle on the cameras in wake county')); ok('Nova: find a bicycle, camera named the way it is said', /^I spotted a bicycle on \d of the \d+ cameras? I checked, including I-40 at Exit \d+/.test(a), a);
   a=await E(()=>__G.ask('find a red pickup on I-40 on the cameras')); ok('Nova: a red pickup without Claude says the colour was not checked', /could only match the type, not the colour/.test(a), a);
   a=await E(()=>__G.ask('find a bus on the cameras in wake county')); ok('Nova: nothing found is said plainly', /didn't spot a bus/.test(a), a);
   a=await E(()=>__G.ask('show the traffic cameras on I-85')); ok('Nova: show cameras on a road (one camera, said properly)', /^Here's the DOT camera on I-85: I-85 at Duke St\.$/.test(a), a);

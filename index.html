@@ -142,9 +142,9 @@ body.chase #chaseBar{display:flex} #cbMsg{flex-basis:100%;background:rgba(2,16,1
 #alerts{display:flex;flex-direction:column;gap:5px;pointer-events:none}
 #alHd{pointer-events:auto;cursor:pointer;align-self:flex-end;display:flex;gap:8px;align-items:center;font:700 11px var(--head);letter-spacing:.14em;color:#d8f5e2;background:rgba(2,14,9,.9);border:1px solid rgba(157,255,196,.45);border-radius:4px;padding:3px 8px}
 #alWrap.cap2 #alerts>.toast:nth-last-child(n+3){display:none}   /* above an open map key: only the newest two */
-#guido{position:fixed;left:12px;bottom:56px;z-index:7;display:flex;gap:4px;align-items:flex-end;width:min(482px,calc(100vw - 24px));pointer-events:none}
+#guido{position:fixed;left:12px;bottom:56px;z-index:7;display:flex;gap:4px;align-items:flex-end;width:min(530px,calc(100vw - 24px));pointer-events:none}
 #guido[hidden],#guOpen[hidden],#guPanel[hidden]{display:none}
-#guCv{width:192px;height:228px;flex:none;pointer-events:auto;filter:drop-shadow(0 6px 12px rgba(0,0,0,.6))}
+#guCv{width:240px;height:285px;flex:none;pointer-events:auto;filter:drop-shadow(0 6px 12px rgba(0,0,0,.6))}
 #guBody{flex:1;min-width:0;background:rgba(2,14,9,.9);border:1px solid rgba(157,255,196,.4);border-radius:8px;padding:6px 8px;pointer-events:auto;font-size:11.5px;line-height:1.45;color:#d8f5e2;max-height:60vh;overflow:auto}
 #guHd{display:flex;align-items:center;gap:6px} #guHd b{font:700 14px var(--head);letter-spacing:.14em;color:#9dffc4} #guState{flex:1;font-size:9.5px;color:#6fae88;letter-spacing:.06em} #guHd button{padding:1px 7px;min-width:26px}
 #guHeard{color:#9fc2ff;font-style:italic;margin-top:3px} #guHeard:empty{display:none} #guSaid{margin:3px 0 5px;color:#eafff1}
@@ -171,7 +171,7 @@ body.chase #chaseBar{display:flex} #cbMsg{flex-basis:100%;background:rgba(2,16,1
 #guMemD{margin-top:4px} #guMemD summary{cursor:pointer;color:#9dffc4;font-size:10px} #guLearn.on{border-color:#38ff8b;color:#7dffb0} #guRouteX[hidden]{display:none}
 body.chase #guWall,body.cine #guWall{display:none!important}
 body.chase #guido,body.chase #guOpen,body.cine #guido,body.ops #guido{display:none!important}
-@media (max-width:700px){#guCv{width:116px;height:138px}}
+@media (max-width:700px){#guCv{width:145px;height:172px}}
 #alHd[hidden]{display:none} #alHd b{color:#ffb347} #alWrap.min #alerts{display:none}
 body.trk #legend,body.trk #shipLegend,body.trk #intelLegend,body.trk #hint,body.trk #zoomBox{right:374px}
 @media (max-width:1180px){body.trk #legend,body.trk #shipLegend,body.trk #intelLegend,body.trk #hint{display:none}}
@@ -529,7 +529,7 @@ body.vBasic #left .sec.xp:not(.xpShow){display:none!important}
 #topbar .brand small{font-family:var(--ui)!important;font-size:var(--uC)!important;letter-spacing:.03em!important}
 #topbar button,#topbar .btn{font-family:var(--ui)!important;font-size:var(--uC)!important;letter-spacing:.03em!important}
 /* 6. Nova: readable text and buttons */
-#guido{width:min(542px,calc(100vw - 24px))!important}
+#guido{width:min(590px,calc(100vw - 24px))!important}
 #guBody,#guBody *{font-family:var(--ui)!important;letter-spacing:.01em!important}
 #guBody{font-size:16px!important;line-height:1.45!important;padding:8px 10px!important;border-radius:10px!important}
 #guBody :is(.guNote,.guL,#guState,#guWakeSt,.guMi,.guDoss,.guBoard,.guCam,#guFlt,summary,small){font-size:var(--uM)!important}
@@ -825,7 +825,7 @@ body:has(#left:not(.lpClosed):not(.lpMin)) #guChips{display:none!important}
     <div class="luh"><input id="poaName" type="text" autocomplete="off" spellcheck="false" placeholder="A PERSON'S NAME TO LOOK UP ↵" title="Sends only this name to The People of Aegis, where it waits as a new search behind its passphrase and purpose check"><button id="poaSend" type="button">SEND TO THE PEOPLE OF AEGIS</button></div><div id="poaHo" class="catN"></div>
     <div class="catN">YOUR PRIVATE RESEARCH APP, LOCKED BEHIND ITS OWN PASSPHRASE. NOVA HERE SEES ONLY CASE TITLES, HOW SURE SHE IS, WHAT CAN BE SEARCHED IN EACH STATE AND WHAT SHE HAS LEARNED. IT RUNS AS ITS OWN MAC APP: OPEN IT FROM ITS ICON (THE 🔎 PEOPLE OF AEGIS BUTTON AT THE TOP SAYS HOW); IN A WEB BROWSER ITS SEARCHES CANNOT RUN. ASK HER "HOW ARE MY CASES?", "WHAT CAN WE SEARCH IN OHIO?" OR "LOOK UP JANE DOE IN THE PEOPLE OF AEGIS". A NAME SENT FROM THE BOX ABOVE OR BY NOVA ARRIVES THERE AS A NEW SEARCH (NOT FROM THE GLOBE'S SEARCH BOX, WHICH ASKS THE MAP SERVICES); NOTHING ELSE CROSSES, AND NOTHING FROM A CASE IS EVER SENT TO THE CAMERAS OR TRACKERS.</div></div>
   <div class="sec" data-tab="local"><div class="sec-t">📷 ROAD CAMERAS · VEHICLE COUNTS <span id="rcStat"></span></div>
-    <div class="warp"><select id="rcScope" title="Which cameras to count"><option value="near">NEAR ME (25 MI)</option><option value="state">WHOLE STATE</option></select><button id="rcNow" title="Count every camera in the chosen area once (up to 60)">▶ COUNT NOW</button><button id="rcLive" title="Keep counting in the background: one camera every 4 seconds, each at most every 10 minutes">◉ LIVE COUNTING</button></div>
+    <div class="warp"><select id="rcScope" title="Which cameras to count"><option value="near">NEAR ME (25 MI)</option><option value="state">WHOLE STATE</option></select><select id="rcFindN" title="How many cameras Nova looks at when you ask her to find a vehicle (nearest first). More finds more, but takes longer and, for colour, make or what it carries, sends more small pictures to Claude"><option value="12">SEARCH 12 CAMERAS</option><option value="24">SEARCH 24 CAMERAS</option><option value="40">SEARCH 40 CAMERAS</option><option value="60">SEARCH 60 CAMERAS</option><option value="100">SEARCH 100 CAMERAS</option></select><button id="rcNow" title="Count every camera in the chosen area once (up to 60)">▶ COUNT NOW</button><button id="rcLive" title="Keep counting in the background: one camera every 4 seconds, each at most every 10 minutes">◉ LIVE COUNTING</button></div>
     <div id="rcProg" class="catN" style="margin-top:3px"></div>
     <div id="rcTab" class="drO" style="margin-top:4px;max-height:320px;overflow:auto"></div>
     <div class="catN">NC DOT TRAFFIC CAMERAS (DRIVENC), USING THE SAME FREE KEY AS NC ROAD INCIDENTS ABOVE, PLUS ANY OTHER STATE YOU LOAD IN ROAD CAMERAS BY STATE BELOW. STILL PICTURES, REFRESHED EVERY FEW MINUTES. A SMALL AI MODEL (YOLOX) COUNTS VEHICLES AND PEOPLE ON THIS MAC: NOTHING IS SENT ANYWHERE. A COUNT IS WHAT THE CAMERAS SEE RIGHT NOW, NOT TRAFFIC VOLUME, AND "TRUCK" INCLUDES PICKUPS AND SEMIS. NEVER LICENSE PLATES, FACES, OR FOLLOWING A VEHICLE BETWEEN CAMERAS. CLICK A COUNTY TO COUNT JUST THAT COUNTY. ASK NOVA: "HOW MANY TRUCKS ON I-40 IN WAKE COUNTY RIGHT NOW?" OR "FIND A RED PICKUP ON I-85 ON THE CAMERAS".</div></div>
@@ -12411,7 +12411,7 @@ const guSet = s=>{ GUIDO.state=s; guUI(); };
 async function guAvatar(){
   const cv=$('guCv'); if (!cv || GUIDO.R) return; let R;
   try { R=new THREE.WebGLRenderer({ canvas:cv, antialias:true, alpha:true, powerPreference:'low-power' }); } catch(e){ return; }
-  const W=cv.clientWidth||192, H=cv.clientHeight||228; R.setPixelRatio(Math.min(devicePixelRatio, 2)); R.setSize(W, H, false);
+  const W=cv.clientWidth||240, H=cv.clientHeight||285; R.setPixelRatio(Math.min(devicePixelRatio, 2)); R.setSize(W, H, false);
   R.toneMapping=THREE.ACESFilmicToneMapping; R.toneMappingExposure=1.1; R.outputColorSpace=THREE.SRGBColorSpace;
   const S=new THREE.Scene(), C=new THREE.PerspectiveCamera(28, W/H, 0.1, 50); C.position.set(0, 0.05, 6.6); C.lookAt(0, -0.2, 0);
   try { const { RoomEnvironment }=await import('three/addons/environments/RoomEnvironment.js'); const pm=new THREE.PMREMGenerator(R); S.environment=pm.fromScene(new RoomEnvironment(), 0.04).texture; pm.dispose(); } catch(e){self.QF?.('guAvatar',e)}
@@ -14425,14 +14425,15 @@ function guFemme(X){ const { S, head, bot, body, shell, metal, eL, eR, mouth, an
   const torso=new THREE.Mesh(new THREE.LatheGeometry(P.map(([r, y])=>new THREE.Vector2(r, y)), 72), shell); torso.scale.set(1, 1, 0.78); fig.add(torso);
   // the bust, in a bra: pink cups over the lower part, a band underneath and straps up to the shoulders
   const bra=new THREE.MeshPhysicalMaterial({ color:0xe8559a, roughness:0.32, clearcoat:0.9, clearcoatRoughness:0.2, side:THREE.DoubleSide });
-  for (const sx of [-1, 1]){ const b=new THREE.Mesh(new THREE.SphereGeometry(0.155, 32, 20), shell); b.position.set(sx*0.14, -0.41, 0.215); b.scale.set(1, 0.95, 0.78); fig.add(b);
-    const cup=new THREE.Mesh(new THREE.SphereGeometry(0.161, 32, 16, 0, Math.PI*2, Math.PI*0.36, Math.PI*0.64), bra); cup.position.copy(b.position); cup.scale.copy(b.scale); fig.add(cup);
-    const rim=new THREE.Mesh(new THREE.TorusGeometry(0.161*Math.sin(Math.PI*0.36), 0.008, 8, 48), metal); rim.rotation.x=Math.PI/2; rim.position.set(b.position.x, b.position.y+0.161*0.95*Math.cos(Math.PI*0.36), b.position.z); rim.scale.set(1, 0.78, 1); fig.add(rim);
-    const a=new THREE.Vector3(sx*0.16, -0.31, 0.29), z=new THREE.Vector3(sx*0.2, -0.205, 0.07), d=z.clone().sub(a), st=new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, d.length(), 8), bra);
+  const BR=0.195, CR=BR*1.04;   // twice the volume of the last size
+  for (const sx of [-1, 1]){ const b=new THREE.Mesh(new THREE.SphereGeometry(BR, 40, 24), shell); b.position.set(sx*0.17, -0.42, 0.24); b.scale.set(1, 0.95, 0.78); fig.add(b);
+    const cup=new THREE.Mesh(new THREE.SphereGeometry(CR, 40, 18, 0, Math.PI*2, Math.PI*0.36, Math.PI*0.64), bra); cup.position.copy(b.position); cup.scale.copy(b.scale); fig.add(cup);
+    const rim=new THREE.Mesh(new THREE.TorusGeometry(CR*Math.sin(Math.PI*0.36), 0.009, 8, 56), metal); rim.rotation.x=Math.PI/2; rim.position.set(b.position.x, b.position.y+CR*0.95*Math.cos(Math.PI*0.36), b.position.z); rim.scale.set(1, 0.78, 1); fig.add(rim);
+    const a=new THREE.Vector3(sx*0.19, -0.29, 0.33), z=new THREE.Vector3(sx*0.21, -0.205, 0.07), d=z.clone().sub(a), st=new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, d.length(), 8), bra);
     st.position.copy(a).add(z).multiplyScalar(0.5); st.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); fig.add(st); }
-  const band=new THREE.Mesh(new THREE.TorusGeometry(0.345, 0.02, 10, 72), bra); band.rotation.x=Math.PI/2; band.position.y=-0.5; band.scale.set(1, 0.8, 1); fig.add(band);
+  const band=new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.022, 10, 72), bra); band.rotation.x=Math.PI/2; band.position.y=-0.585; band.scale.set(1, 0.8, 1); fig.add(band);
   const belt=new THREE.Mesh(new THREE.TorusGeometry(0.236, 0.016, 10, 64), metal); belt.rotation.x=Math.PI/2; belt.position.y=-0.66; belt.scale.set(1, 0.78, 1); fig.add(belt);
-  const heart=new THREE.Mesh(new THREE.CircleGeometry(0.035, 24), new THREE.MeshBasicMaterial({ color:0xff7fc4, toneMapped:false })); heart.position.set(0, -0.56, 0.205); fig.add(heart); const hg=glow(0xff7fc4, 0.22); hg.position.set(0, -0.56, 0.23); fig.add(hg);
+  const heart=new THREE.Mesh(new THREE.CircleGeometry(0.035, 24), new THREE.MeshBasicMaterial({ color:0xff7fc4, toneMapped:false })); heart.position.set(0, -0.625, 0.2); fig.add(heart); const hg=glow(0xff7fc4, 0.22); hg.position.set(0, -0.625, 0.225); fig.add(hg);
   for (const [k, sx] of arms.map((a, i)=>[a, i ? 1 : -1])){ k.position.set(sx*0.4, -0.27, 0); k.scale.set(0.6, 1.05, 0.6); }
   // a short flared skirt at the hips, in the rose-gold trim
   const skirt=new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.44, 0.2, 64, 1, true), new THREE.MeshPhysicalMaterial({ color:0xf3b6d2, roughness:0.35, clearcoat:0.8, side:THREE.DoubleSide })); skirt.position.y=-0.87; skirt.scale.set(1, 1, 0.82); fig.add(skirt);
@@ -15241,6 +15242,11 @@ function rcUI(){
   if (tb._h!==h){ tb._h=h; tb.innerHTML=h; }
 }
 $('rcScope') && $('rcScope').addEventListener('change', e=>{ RC.scope=e.target.value; lsS('aegis.rcScope', RC.scope); rcUI(); });
+// how many cameras a vehicle search looks at: the setting, or what the question asks for ("check 60 cameras", "all the cameras", up to 150)
+RC.findN = [12, 24, 40, 60, 100].includes(+lsG('aegis.rcFindN', '40')) ? +lsG('aegis.rcFindN', '40') : 40;
+{ const sel=$('rcFindN'); if (sel){ sel.value=String(RC.findN); sel.addEventListener('change', e=>{ RC.findN=+e.target.value || 40; lsS('aegis.rcFindN', String(RC.findN)); }); } }
+function rcFindNum(t){ const low=String(t||'').toLowerCase(), m=/\b(?:check|search|scan|look (?:at|through|on)|use|try)\s+(?:up to\s+)?(\d{1,3})\s+(?:more\s+)?(?:traffic\s+|road\s+)?cam(?:era)?s?\b/.exec(low);
+  if (/\b(?:all|every)(?: of)? (?:the )?cam(?:era)?s?\b|\bevery camera\b/.test(low)) return 150; return m ? clamp(+m[1], 1, 150) : RC.findN || 40; }
 $('rcNow') && ($('rcNow').onclick=()=>{ if (!RC.list.length) return rcPoll(true); const L=rcScopeCams().slice(0, 60); const o=$('rcScope'); rcBatch(L, o ? o.options[o.selectedIndex].text : 'THE CAMERAS'); });
 $('rcLive') && ($('rcLive').onclick=()=>{ RC.live=!RC.live; lsS('aegis.rcLive', RC.live ? '1' : '0'); rcUI(); });
 $('rcTab') && $('rcTab').addEventListener('click', e=>{ const r=e.target.closest('[data-rccounty]'), f=e.target.closest('[data-rcfly]');
@@ -15331,7 +15337,7 @@ async function rcFind(t){
   const col0=(RC_COLOURS.exec(String(t).toLowerCase())||[])[1] || '', desc0x=MM ? [col0, MM.phrase].filter(Boolean).join(' ') : null;
   const desc0=desc0x || (String(F ? tw : t).match(/\b(?:a|an|any|the)\s+((?:[a-z-]+\s+){0,3}?(?:semi|tractor[- ]trailer|18[- ]wheeler|pickup(?: truck)?|truck|bus|motorcycle|motorbike|bicycle|bike|car|suv|van|person|pedestrian|vehicle))\b/i)||[])[1] || (what==='veh' ? 'vehicle' : what), desc=F ? desc0+' '+F.desc : desc0;
   if (F && F.k!=='bicycle'){ const s0=await aiS(); let l0=null; try { l0=s0 && await s0.limits(); } catch(e){self.QF?.('rcFind',e)} if (!s0 || !l0 || !l0.images) return { error:`Looking for a vehicle ${F.desc} needs Claude to look at the pictures, so it works in the installed app with Claude switched on. Without it I can only find vehicles by type.`, what:desc }; }
-  const P=rcPickCams(t, 12); if (!P.cams.length) return { error:`I don't see any working DOT cameras ${P.where}.` };
+  const P=rcPickCams(t, rcFindNum(t)); if (!P.cams.length) return { error:`I don't see any working DOT cameras ${P.where}.` };
   // what the model can tell apart: pickups, SUVs and vans score as car or truck, so both are candidates and the look decides
   const loose=!!MM || /pickup|suv|van\b/.test(desc0), targets=new Set(what==='veh' ? [2, 7, 5] : what==='truck' || what==='car' ? (loose || what==='car' && /suv|van/.test(desc0) ? [2, 7] : [what==='truck' ? 7 : 2]) : [+Object.keys(RCD_CLS).find(k=>RCD_CLS[k]===what)]), cands=[], hits=new Set();
   const lap=(a, b)=>{ const x=Math.max(0, Math.min(a.x+a.w, b.x+b.w)-Math.max(a.x, b.x)), y=Math.max(0, Math.min(a.y+a.h, b.y+b.h)-Math.max(a.y, b.y)); return x*y/Math.max(1, Math.min(a.w*a.h, b.w*b.h)); };
@@ -15341,29 +15347,33 @@ async function rcFind(t){
       const bike=F && F.k==='bicycle' && boxes.some(o=>o.cls===1 && lap(o, b)>0.3);   // the detector itself sees a bicycle on this vehicle
       if (w<12 || h<12) continue; const cv=document.createElement('canvas'), s=Math.min(1, 256/Math.max(w, h)); cv.width=Math.round(w*s*2); cv.height=Math.round(h*s*2); cv.getContext('2d').drawImage(im, x0, y0, w, h, 0, 0, cv.width, cv.height);
       cands.push({ c, sc:b.sc + (bike ? 1 : 0), cv, bike, b, im }); } } catch(e){self.QF?.('rcFind',e)} } };
-  await Promise.all([work(), work()]);
-  if (!cands.length) return { found:0, what:desc, where:P.where, checked:P.cams.length };
+  await Promise.all([work(), work(), work()]);
+  if (!cands.length) return { found:0, what:desc, where:P.where, checked:P.cams.length, cameras_there:P.total };
+  // Claude looks at the best candidates in batches of 8 (up to 32 in all, so a big search still has a ceiling)
+  const ask=async(s, top, prompt)=>{ const out=[]; for (let i=0; i<top.length; i+=8){ const part=top.slice(i, i+8), blobs=await Promise.all(part.map(x=>new Promise(res=>x.cv.toBlob(res, 'image/jpeg', 0.85))));
+    const r=await s(prompt(part.length), { images:blobs, cache:false, modelTier:'quick' }); for (const n of String(r.text||'').match(/\d+/g)||[]){ const x=part[+n-1]; if (x && !out.includes(x)) out.push(x); } } return out; };
   cands.sort((a, b)=>b.sc-a.sc); let picked=cands, checkedColour=false, checkedFeat=false;
   if (F){ const s=await aiS(); let lim=null; try { lim=s && await s.limits(); } catch(e){self.QF?.('rcFind',e)}
-    if (s && lim && lim.images){ const top=cands.slice(0, 10), blobs=await Promise.all(top.map(x=>new Promise(res=>x.cv.toBlob(res, 'image/jpeg', 0.85))));
-      try { const r=await s(`These ${top.length} small pictures are cut from public road-camera stills. Which of them show ${desc}? Judge only the vehicle and what it is carrying or towing; ignore people, faces and number plates. Reply with the picture numbers (1 to ${top.length}) separated by commas, or NONE.`, { images:blobs, cache:false, modelTier:'quick' });
-        const nums=String(r.text||'').match(/\d+/g)||[]; picked=nums.map(n=>top[+n-1]).filter(Boolean); checkedFeat=true; checkedColour=RC_COLOURS.test(desc0); } catch(e){ aeErr('camera search check', e); } }
+    if (s && lim && lim.images){ const top=cands.slice(0, Math.min(32, Math.max(10, P.cams.length)));
+      try { picked=await ask(s, top, n=>`These ${n} small pictures are cut from public road-camera stills. Which of them show ${desc}? Judge only the vehicle and what it is carrying or towing; ignore people, faces and number plates. Reply with the picture numbers (1 to ${n}) separated by commas, or NONE.`);
+        checkedFeat=true; checkedColour=RC_COLOURS.test(desc0); } catch(e){ aeErr('camera search check', e); } }
     if (!checkedFeat){ if (F.k!=='bicycle') return { error:`Looking for a vehicle ${F.desc} needs Claude to look at the pictures, so it works in the installed app with Claude switched on. Without it I can only find vehicles by type.`, what:desc };
       picked=cands.filter(x=>x.bike); } }
   else if (MM || RC_COLOURS.test(desc) || /pickup|semi|tractor|18|van|suv/.test(desc)){
     const s=await aiS(); let lim=null; try { lim=s && await s.limits(); } catch(e){self.QF?.('rcFind',e)}
-    if (s && lim && lim.images){ const top=cands.slice(0, 8), blobs=await Promise.all(top.map(x=>new Promise(res=>x.cv.toBlob(res, 'image/jpeg', 0.85))));
-      try { const r=await s(`These ${top.length} small pictures are cut from public road-camera stills. Which of them show ${MM ? 'a '+desc : desc}? Judge only the vehicle or person, by type and colour${MM ? ', and the make and model as far as you can tell from its shape (grille, lights, body lines); leave out any you cannot tell' : ''}. Reply with the picture numbers (1 to ${top.length}) separated by commas, or NONE.`, { images:blobs, cache:false, modelTier:'quick' });
-        const nums=String(r.text||'').match(/\d+/g)||[]; picked=nums.map(n=>top[+n-1]).filter(Boolean); checkedColour=true; } catch(e){ aeErr('camera search check', e); } } }
+    if (s && lim && lim.images){ const top=cands.slice(0, Math.min(32, Math.max(8, P.cams.length)));
+      try { picked=await ask(s, top, n=>`These ${n} small pictures are cut from public road-camera stills. Which of them show ${MM ? 'a '+desc : desc}? Judge only the vehicle or person, by type and colour${MM ? ', and the make and model as far as you can tell from its shape (grille, lights, body lines); leave out any you cannot tell' : ''}. Reply with the picture numbers (1 to ${n}) separated by commas, or NONE.`);
+        checkedColour=true; } catch(e){ aeErr('camera search check', e); } } }
   if (MM && !checkedColour) return { error:`Looking for ${guA(desc)} ${desc} needs Claude to look at the pictures, so it works in the installed app with Claude switched on. Without it I can only find vehicles by type.`, what:desc };
   for (const x of picked) hits.add(x.c);
-  if (hits.size) rcGallery(`🔎 ${desc.toUpperCase()} · ${P.where.toUpperCase()}`, [...hits].slice(0, 12), (checkedColour || checkedFeat) ? 'FOUND ON THIS MAC, THEN CHECKED BY CLAUDE. CLICK A PICTURE TO SEE IT LARGE, WITH THE MATCH OUTLINED AND A CLOSE-UP. STILL PICTURES, A FEW MINUTES OLD.' : 'FOUND ON THIS MAC BY TYPE. CLICK A PICTURE TO SEE IT LARGE. STILL PICTURES, A FEW MINUTES OLD.', rcMatchPics(picked));
-  return { found:hits.size, what:desc, where:P.where, checked:P.cams.length, colour_checked:checkedColour, colour_unchecked:!checkedColour && RC_COLOURS.test(desc0), make_model:MM ? MM.phrase+' (a best guess from small pictures)' : null, feature:F ? F.desc : null, feature_checked:F ? (checkedFeat ? 'by Claude' : 'by the detector only') : null, cameras:[...hits].slice(0, 6).map(rcSpoken), note:F ? 'Road cameras are small, far-off still pictures: a dog in a window or a bike on a rack is often too small to see, so nothing found does not mean it is not there.' : undefined };
+  if (hits.size) rcGallery(`🔎 ${desc.toUpperCase()} · ${P.where.toUpperCase()}`, [...hits].slice(0, 30), (checkedColour || checkedFeat) ? 'FOUND ON THIS MAC, THEN CHECKED BY CLAUDE. CLICK A PICTURE TO SEE IT LARGE, WITH THE MATCH OUTLINED AND A CLOSE-UP. STILL PICTURES, A FEW MINUTES OLD.' : 'FOUND ON THIS MAC BY TYPE. CLICK A PICTURE TO SEE IT LARGE. STILL PICTURES, A FEW MINUTES OLD.', rcMatchPics(picked));
+  return { found:hits.size, what:desc, where:P.where, checked:P.cams.length, cameras_there:P.total, colour_checked:checkedColour, colour_unchecked:!checkedColour && RC_COLOURS.test(desc0), make_model:MM ? MM.phrase+' (a best guess from small pictures)' : null, feature:F ? F.desc : null, feature_checked:F ? (checkedFeat ? 'by Claude' : 'by the detector only') : null, cameras:[...hits].slice(0, 6).map(rcSpoken), note:F ? 'Road cameras are small, far-off still pictures: a dog in a window or a bike on a rack is often too small to see, so nothing found does not mean it is not there.' : undefined };
 }
 function rcFindSay(r){ if (r.error) return r.error;
-  if (!r.found) return `I checked ${r.checked} camera${r.checked===1 ? '' : 's'} ${r.where} and didn't spot ${guA(r.what)} ${r.what.replace(/^(a|an) /, '')} right now.${r.feature ? ' These are small, far-off pictures, so small details are easy to miss.' : ''}`;
+  const more=r.cameras_there>r.checked ? ` There are ${r.cameras_there} there: say "check all the cameras" to look at more.` : '';
+  if (!r.found) return `I checked ${r.checked} camera${r.checked===1 ? '' : 's'} ${r.where} and didn't spot ${guA(r.what)} ${r.what.replace(/^(a|an) /, '')} right now.${r.feature ? ' These are small, far-off pictures, so small details are easy to miss.' : ''}${more}`;
   const w=r.what.replace(/^(a|an) /, '');
-  return `I spotted ${r.make_model ? 'what looks like ' : ''}${guA(w)} ${w} on ${r.found} camera${r.found===1 ? '' : 's'}${r.cameras[0] ? ', including '+r.cameras[0] : ''}. They're on screen.${r.make_model ? ' Make and model are my best guess from small, far-off pictures.' : ''}${r.colour_unchecked ? ' I could only match the type, not the colour, without Claude.' : ''}`; }
+  return `I spotted ${r.make_model ? 'what looks like ' : ''}${guA(w)} ${w} on ${r.found} of the ${r.checked} camera${r.checked===1 ? '' : 's'} I checked${r.cameras[0] ? ', including '+r.cameras[0] : ''}. They're on screen.${r.make_model ? ' Make and model are my best guess from small, far-off pictures.' : ''}${r.colour_unchecked ? ' I could only match the type, not the colour, without Claude.' : ''}`; }
 const rcSpoken = c=>{ const n=String(c.name||'').replace(/\s+/g, ' ').trim(); return (n && c.road && n.toUpperCase().startsWith(c.road.toUpperCase()) ? n : [c.road, n].filter(Boolean).join(' at ')).replace(/\bAT\b/g, 'at').replace(/\s+at\s+at\s+/g, ' at '); };   // "I-40 at Exit 301", read aloud
 function rcCamsSay(t){ const P=rcPickCams(t, 12); if (!P.cams.length) return `I don't see any working DOT cameras ${P.where}.`;
   rcGallery(`📷 DOT CAMERAS · ${P.where.toUpperCase()}`, P.cams, 'STILL PICTURES FROM THE STATE DOT, REFRESHED EVERY FEW MINUTES. SAY "COUNT THE TRUCKS" TO COUNT THEM.'); return P.cams.length===1 ? `Here's the DOT camera ${P.where}: ${rcSpoken(P.cams[0])}.` : `Here are ${P.cams.length} DOT cameras ${P.where}.`; }
@@ -16623,6 +16633,7 @@ $('guBack') && ($('guBack').onclick=()=>{ GUIDO.on=!GUIDO.on; GUIDO.min=false; l
    group to the top of CHANGELOG the next time something ships. */
 const CHANGELOG = [
   { date:'2026-12-21', items:[
+    'Nova is another quarter bigger on screen, with a bigger bust. Camera searches ("find a white pickup on I-85") now look at 40 cameras instead of 12, nearest first: change it in the Local tab under Road cameras, or just say "check 60 cameras" or "check all the cameras" (up to 150). Claude checks the best matches in batches, and Nova says how many cameras there were.',
     'Nova is about a quarter bigger on screen, with a fuller figure in a pink bra. She no longer makes up results: shipwreck questions get the real shipwreck search (now also "within 60 miles of me" or "near Wilmington"), and an answer that reports a search when none ran is sent back to check for real, or to say she can\'t.',
     'Zoomed in close, map markers (shipwrecks, your home, cameras, buoys and the rest) stay pinned to the ground when you drag the view. They used to float about 100 m up, so they slid against the land.',
     'Your guide is Nova, and only Nova: the old male persona and its name are gone everywhere in the app (a guide still named after it becomes Nova; you can still give her any name you like). Her figure is fuller in the chest.',

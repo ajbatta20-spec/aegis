@@ -97,3 +97,6 @@ __G.claimGuard = async () => { const out={}; for (const mode of ['fixes', 'insis
       return { text:'I searched the charts and found nothing within 60 miles of you.' }; }, { limits:async()=>({}) });
     aiS=async()=>fake; GUIDO.msgs=[]; GUIDO.said=''; await guAsk('tell me something about the ocean floor and old boats'); out[mode]={ calls:n, said:GUIDO.said }; }
   aiS=async()=>null; return out; };
+// how many cameras a vehicle search looks at: 40 by default, or what the question asks for; a road number is never read as a count
+__G.findNum = () => { const keep=RC.findN; RC.findN=40; const r=['find a white car on I-85', 'check 60 cameras for a red truck', 'search all the cameras for a boat in tow', 'find a white car on i-85 cameras', 'look at 500 cameras for a bus'].map(rcFindNum); RC.findN=keep;
+  return { r, sel:!!document.getElementById('rcFindN'), opts:[...document.querySelectorAll('#rcFindN option')].map(o=>+o.value) }; };
