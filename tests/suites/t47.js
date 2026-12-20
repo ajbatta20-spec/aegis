@@ -100,3 +100,8 @@ __G.claimGuard = async () => { const out={}; for (const mode of ['fixes', 'insis
 // how many cameras a vehicle search looks at: 40 by default, or what the question asks for; a road number is never read as a count
 __G.findNum = () => { const keep=RC.findN; RC.findN=40; const r=['find a white car on I-85', 'check 60 cameras for a red truck', 'search all the cameras for a boat in tow', 'find a white car on i-85 cameras', 'look at 500 cameras for a bus'].map(rcFindNum); RC.findN=keep;
   return { r, sel:!!document.getElementById('rcFindN'), opts:[...document.querySelectorAll('#rcFindN option')].map(o=>+o.value) }; };
+// radar close-up: the faintest returns (10 dBZ and under) are left out; rain, storms and hail never are (colours from NEXRAD's own legend)
+__G.wxWeak = () => { const weak=[[164,171,180],[204,208,175],[150,145,83],[112,128,171],[67,94,159],[137,121,135],[131,108,146]], strong=[[69,104,166],[96,180,212],[17,213,24],[53,214,91],[173,178,5],[255,255,0],[231,192,0],[255,150,0],[255,0,0],[120,0,0],[255,255,255],[255,200,255],[150,0,200],[0,255,255]];
+  const c=document.createElement('canvas'); c.width=4; c.height=1; const g=c.getContext('2d'); [[164,171,180],[255,0,0],[204,208,175],[17,213,24]].forEach((p, i)=>{ g.fillStyle=`rgb(${p})`; g.fillRect(i, 0, 1, 1); });
+  const n=wxDropWeak(c), a=[...g.getImageData(0, 0, 4, 1).data].filter((v, i)=>i%4===3);
+  return { weakMissed:weak.filter(p=>!wxWeakPx(...p)), strongDropped:strong.filter(p=>wxWeakPx(...p)), dropped:n, alpha:a, def:WXSM.weak, btn:(document.getElementById('wxWkB')||{}).textContent }; };

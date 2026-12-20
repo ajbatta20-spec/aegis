@@ -736,7 +736,7 @@ body:has(#left:not(.lpClosed):not(.lpMin)) #guChips{display:none!important}
       <div class="tog" data-d="crt">CRT [C]</div><div class="tog on" data-d="radar">SWEEP [R]</div>
       <div class="tog on" data-d="rotate">AUTO-ORBIT</div><div class="tog on" data-d="audio">AUDIO</div>
       <button id="guBack" type="button" title="Show or hide Nova, the talking voice guide">NOVA VOICE GUIDE</button>
-      <button id="wxSmB" type="button" title="Close-up US radar: SHARP shows the radar's own 1 km squares crisply; SMOOTH softens them">RADAR CLOSE-UP: SHARP</button>
+      <button id="wxSmB" type="button" title="Close-up US radar: SHARP shows the radar's own 1 km squares crisply; SMOOTH softens them">RADAR CLOSE-UP: SHARP</button><button id="wxWkB" type="button" title="Close-up US radar: the faintest returns (under about 10 dBZ) are mostly clear-air echo, insects, birds and ground clutter, not rain, and look like grey static when zoomed in. Hidden by default">RADAR LIGHT RETURNS: HIDDEN</button>
       <div class="tog on" data-d="paths">TRACK PATHS</div><div class="tog on" data-d="flags">FLAGS (ZOOMED)</div><div class="tog on" data-d="declutter" title="Hides labels that would sit on top of another one; the label kept shows +N for the ones hidden. Zoom in to split them apart">DECLUTTER LABELS</div>
       <div class="tog" data-d="perf" title="Caps render resolution, slows satellite updates further, and hides commercial satellites to reduce load on slower computers">PERFORMANCE MODE</div>
     </div><div class="warp" id="unitsW" style="margin-top:6px"></div></div>
@@ -5564,12 +5564,19 @@ function wxPatchGeom(z, x0, y0, n){
   for (let j=0;j<seg;j++) for (let i=0;i<seg;i++){ const a=j*(seg+1)+i, b=a+1, c=a+seg+1, d=c+1; idx.push(a,c,b, b,c,d); }
   const g=new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos,3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv,2)); g.setIndex(idx); return g;
 }
-async function wxPatchTex(path, z, x0, y0, n, urlOf, blur){
+// NEXRAD's weakest returns (under about 10 dBZ: clear-air echo, insects, birds, ground clutter) come in greys, grey-blues and tans;
+// rain starts at the dark blues. Those weak greys made a close-up look like blocky static, so they are left out unless asked for.
+const wxWeakPx = (r, g, b)=>Math.abs(r-g)<16 && b>=75 && b<=185 && g<216 || b>=150 && b<=171 && g<=128 && r>=60 && g-r>=12 && g-r<=28 || r>=125 && r<=145 && g>=100 && g<=126 && b>=118 && b<=152;   // greys and tans (under 5 dBZ), the dim blues up to 10 dBZ, the purple-greys at the very bottom; checked against the radar's own legend: nothing stronger than 10 dBZ matches   // greys and tans (under 5 dBZ), then the darkening blues up to 10 dBZ
+function wxDropWeak(c){ const g=c.getContext('2d'), d=g.getImageData(0, 0, c.width, c.height), p=d.data; let n=0;
+  for (let i=0; i<p.length; i+=4) if (p[i+3] && wxWeakPx(p[i], p[i+1], p[i+2])){ p[i+3]=0; n++; }
+  g.putImageData(d, 0, 0); return n; }
+async function wxPatchTex(path, z, x0, y0, n, urlOf, blur, dropWeak){
   const T=256, N=2**z, c=document.createElement('canvas'); c.width=c.height=n*T; const g=c.getContext('2d'), jobs=[]; let got=0;
   urlOf = urlOf || ((z, x, y)=>`${WX.host}${path}/256/${z}/${x}/${y}/2/1_1.png`);
   for (let y=0;y<n;y++) for (let x=0;x<n;x++){ const tx=(((x0+x)%N)+N)%N;
     jobs.push(wxImg(urlOf(z, tx, y0+y)).then(im=>{ if (im){ got++; g.drawImage(im, x*T, y*T); } })); }
   await Promise.all(jobs);
+  if (dropWeak && got) try { wxDropWeak(c); } catch(e){ QF('radar light returns', e); }   // a tile the browser will not let us read stays as it is
   let out=c; if (blur && got){ out=document.createElement('canvas'); out.width=out.height=n*T; const o=out.getContext('2d'); o.filter=`blur(${blur}px)`; o.drawImage(c, 0, 0); }   // soften the radar's square cells instead of drawing them as blocks
   const t=new THREE.CanvasTexture(out); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=8; t.got=got; return t;
 }
@@ -5579,10 +5586,10 @@ async function wxPatchTex(path, z, x0, y0, n, urlOf, blur){
 const WX_US = { box:[23.5, 50.5, -126, -65.5], zMax:10, every:300e3,
   url:(z, x, y)=>`https://mesonet.agron.iastate.edu/cache/tile.py/1.0.0/nexrad-n0q-900913/${z}/${x}/${y}.png?_=${Math.floor(Date.now()/300e3)}` };
 const wxInUS = (lat, lon)=>lat>=WX_US.box[0] && lat<=WX_US.box[1] && lon>=WX_US.box[2] && lon<=WX_US.box[3];
-var WXSM = { on:(()=>{ try { return localStorage.getItem('aegis.wxSmooth')==='1'; } catch(e){ return false; } })() };
+var WXSM = { on:(()=>{ try { return localStorage.getItem('aegis.wxSmooth')==='1'; } catch(e){ return false; } })(), weak:(()=>{ try { return localStorage.getItem('aegis.wxWeak')==='1'; } catch(e){ return false; } })() };
 async function wxUsLoad(gen){
   WXR.busy=true;
-  try { const t=await wxPatchTex('', WXR.z, WXR.x0, WXR.y0, WXR.n, WX_US.url, !WXSM.on ? 0 : WXR.z>=10 ? 4 : WXR.z>=9 ? 2.5 : WXR.z>=8 ? 1.2 : 0);
+  try { const t=await wxPatchTex('', WXR.z, WXR.x0, WXR.y0, WXR.n, WX_US.url, !WXSM.on ? 0 : WXR.z>=10 ? 4 : WXR.z>=9 ? 2.5 : WXR.z>=8 ? 1.2 : 0, !WXSM.weak);
     if (gen!==WXR.gen){ t.dispose(); }
     else if (!t.got){ t.dispose(); WXR.usFail=Date.now(); WXR.z=-1; console.warn('US radar tiles did not load: back to RainViewer for 10 min'); }   // z=-1 forces a rebuild from RainViewer
     else { if (WXR.usTex) WXR.usTex.dispose(); WXR.usTex=t; WXR.usT=Date.now(); WXR.usFail=0; wxSync(); wxLabel(); }
@@ -14413,7 +14420,11 @@ function guFemme(X){ const { S, head, bot, body, shell, metal, eL, eR, mouth, an
   const tip=new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.34, 20), hairM); tip.position.set(0, -0.95, -0.36); tip.rotation.x=Math.PI+0.42; tail.add(tip);
   const lashM=new THREE.MeshBasicMaterial({ color:0xffc7f0, toneMapped:false });
   for (const [e, side] of [[eL, -1], [eR, 1]]) for (let k=0; k<3; k++){ const l=new THREE.Mesh(new THREE.CapsuleGeometry(0.011, 0.07, 3, 8), lashM); l.position.set(side*(0.03+k*0.026), 0.115-k*0.018, 0.012); l.rotation.z=side*(-0.5-k*0.32); e.add(l); }
-  mouth.geometry.dispose(); mouth.geometry=new THREE.TorusGeometry(0.075, 0.016, 8, 28, Math.PI); mouth.rotation.set(0, 0, Math.PI); mouth.position.y=-0.085; mouth.material=new THREE.MeshBasicMaterial({ color:0xffa3d9, toneMapped:false });
+  // big, red, shiny lips: a full lower lip, and an upper lip in two halves for the bow (they move with her speech: the whole mouth is scaled as she talks)
+  const lipM=new THREE.MeshPhysicalMaterial({ color:0xc4001c, emissive:0x7a0012, roughness:0.1, metalness:0.05, clearcoat:1, clearcoatRoughness:0.04, sheen:0.4, sheenColor:new THREE.Color(0xff6a8a) });
+  mouth.geometry.dispose(); mouth.geometry=new THREE.SphereGeometry(1, 32, 16).scale(0.19, 0.085, 0.06); mouth.rotation.set(0, 0, 0); mouth.position.set(0, -0.13, 0.9); mouth.material=lipM;
+  for (const sx of [-1, 1]){ const u=new THREE.Mesh(new THREE.SphereGeometry(1, 32, 16).scale(0.115, 0.062, 0.052), lipM); u.position.set(sx*0.08, 0.088, 0.003); u.rotation.z=sx*-0.26; mouth.add(u); }
+  const shine=new THREE.Mesh(new THREE.SphereGeometry(1, 16, 8).scale(0.06, 0.014, 0.012), new THREE.MeshBasicMaterial({ color:0xffd6e0, transparent:true, opacity:0.8, toneMapped:false })); shine.position.set(0.05, -0.035, 0.055); mouth.add(shine);
   for (const sx of [-1, 1]){ const b=glow(0xff7fc4, 0.3); b.material.opacity=0.38; b.position.set(sx*0.36, -0.02, 0.83); head.add(b); }
   for (const a of arms) a.scale.set(0.86, 1, 0.86);
   // a woman's figure under the head: a neck, shoulders, a full bust in a bra, a narrow waist and hips over the hover jet
@@ -16625,6 +16636,8 @@ $('guCv') && $('guCv').addEventListener('click', ()=>guPoke());
 
 { const b=$('wxSmB'), ui=()=>{ if (b) b.textContent = WXSM.on ? 'RADAR CLOSE-UP: SMOOTH' : 'RADAR CLOSE-UP: SHARP'; }; ui();
   b && (b.onclick=()=>{ WXSM.on=!WXSM.on; try { localStorage.setItem('aegis.wxSmooth', WXSM.on ? '1' : '0'); } catch(e){} ui(); if (typeof WXR!=='undefined' && WXR) WXR.z=-1; }); }
+{ const b=$('wxWkB'), ui=()=>{ if (b) b.textContent = WXSM.weak ? 'RADAR LIGHT RETURNS: SHOWN' : 'RADAR LIGHT RETURNS: HIDDEN'; }; ui();
+  b && (b.onclick=()=>{ WXSM.weak=!WXSM.weak; try { localStorage.setItem('aegis.wxWeak', WXSM.weak ? '1' : '0'); } catch(e){} ui(); if (typeof WXR!=='undefined' && WXR) WXR.z=-1; }); }
 $('guBack') && ($('guBack').onclick=()=>{ GUIDO.on=!GUIDO.on; GUIDO.min=false; lsS('aegis.guOn', GUIDO.on ? '1' : '0'); lsS('aegis.guMin', '0'); guUI(); if (GUIDO.on) guAvatar(); });
 
 /* ==================== CHANGELOG: a short, in-app "what's new" panel ====================
@@ -16633,7 +16646,8 @@ $('guBack') && ($('guBack').onclick=()=>{ GUIDO.on=!GUIDO.on; GUIDO.min=false; l
    group to the top of CHANGELOG the next time something ships. */
 const CHANGELOG = [
   { date:'2026-12-21', items:[
-    'Nova is another quarter bigger on screen, with a bigger bust. Camera searches ("find a white pickup on I-85") now look at 40 cameras instead of 12, nearest first: change it in the Local tab under Road cameras, or just say "check 60 cameras" or "check all the cameras" (up to 150). Claude checks the best matches in batches, and Nova says how many cameras there were.',
+    'Zoomed-in US radar no longer looks like blocky grey static: the faintest returns (under about 10 dBZ, mostly clear-air echo, insects, birds and ground clutter, not rain) are left out. Show them again with RADAR LIGHT RETURNS in Display, sound and units; RADAR CLOSE-UP: SMOOTH there softens the radar\'s 1 km squares.',
+    'Nova is another quarter bigger on screen, with a bigger bust and big, red, shiny lips. Camera searches ("find a white pickup on I-85") now look at 40 cameras instead of 12, nearest first: change it in the Local tab under Road cameras, or just say "check 60 cameras" or "check all the cameras" (up to 150). Claude checks the best matches in batches, and Nova says how many cameras there were.',
     'Nova is about a quarter bigger on screen, with a fuller figure in a pink bra. She no longer makes up results: shipwreck questions get the real shipwreck search (now also "within 60 miles of me" or "near Wilmington"), and an answer that reports a search when none ran is sent back to check for real, or to say she can\'t.',
     'Zoomed in close, map markers (shipwrecks, your home, cameras, buoys and the rest) stay pinned to the ground when you drag the view. They used to float about 100 m up, so they slid against the land.',
     'Your guide is Nova, and only Nova: the old male persona and its name are gone everywhere in the app (a guide still named after it becomes Nova; you can still give her any name you like). Her figure is fuller in the chest.',
