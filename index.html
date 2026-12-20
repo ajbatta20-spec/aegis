@@ -12562,7 +12562,7 @@ function guFrame(now){
   const sl = X==='happy' ? 0.42 : X==='skeptical' ? 0.32 : X==='surprised' ? 1.4 : X==='sleepy' ? 0.3 : 1, sr = X==='skeptical' ? 1.1 : sl; A.eL.scale.y=b*sl*(A.eyeK||1); A.eR.scale.y=b*sr*(A.eyeK||1);
   // talking: the voice bar and eyes follow a speech-like rhythm
   const talk = st==='speaking' ? 0.35+0.65*Math.abs(Math.sin(t*12.7)*Math.sin(t*7.9+1.3)) : 0; A.amp+=(talk-A.amp)*0.35;
-  if (F) A.mouth.scale.set(0.68+A.amp*0.12, 0.56+A.amp*0.9, 0.8); else A.mouth.scale.set(1, 0.25+A.amp*2.4, 1); A.head.rotation.x+= st==='speaking' ? Math.sin(t*6.1)*0.012 : 0;
+  if (F) A.mouth.scale.set(0.8+A.amp*0.12, 0.74+A.amp*0.9, 0.9); else A.mouth.scale.set(1, 0.25+A.amp*2.4, 1); A.head.rotation.x+= st==='speaking' ? Math.sin(t*6.1)*0.012 : 0;
   const eyeCol = X==='alarm' ? 0xff4a4a : st==='listening' ? 0x6fb8ff : st==='thinking' ? 0xffd27a : X==='happy' ? (F ? 0xffb3ec : 0x9dffc4) : (F ? 0xd6a8ff : 0x7ff0ff); if (!F) A.eL.material.color.setHex(eyeCol); A.gL.material.color.setHex(eyeCol);   /* her eyes are white with an iris: only the glow shows the mood */ A.gR.material.color.setHex(eyeCol);
   const ear = st==='listening' ? 0x4f9dff : GWAKE.proc ? (F ? 0x8a3d6b : 0x2f6f5a) : (F ? 0xff8fd6 : 0x38ff8b); for (const r of A.ears){ r.material.color.setHex(ear); r.scale.setScalar(st==='listening' ? 1+Math.sin(t*8)*0.12 : 1); }
   A.gL.material.opacity=A.gR.material.opacity=(F ? 0.12 : 0.55)+A.amp*(F ? 0.15 : 0.45); A.jet.material.opacity=0.55+Math.sin(t*23)*0.08; A.tipG.material.opacity=0.4+0.6*(Math.sin(t*3)>0.6 ? 1 : 0);
@@ -12581,7 +12581,7 @@ function guFrame(now){
   A.arms[1].rotation.z=0.16+aR; A.arms[0].rotation.z=-0.16+aL; A.bot.position.y+=hop; A.bot.rotation.y=spin; A.head.rotation.z+=(tz-A.head.rotation.z)*0.15;
   if (A.bust){   // a soft spring: it lags her body's up-and-down a little and settles in a bounce or two
     const y=A.bot.position.y, d=Math.min(0.05, Math.max(0.005, (now-(A.jT||now-33))/1000)); A.jT=now; const v=(y-(A.jY ?? y))/d, acc=clamp((v-(A.jV||0))/d, -40, 40); A.jY=y; A.jV=v;
-    A.ja=(A.ja||0)+(-3*acc-150*(A.jo||0)-9*(A.ja||0))*d; A.jo=clamp((A.jo||0)+A.ja*d, -0.028, 0.028); A.bust.position.y=A.jo; A.bust.position.z=A.jo*0.25; }
+    A.ja=(A.ja||0)+(-5.5*acc-105*(A.jo||0)-5.5*(A.ja||0))*d; A.jo=clamp((A.jo||0)+A.ja*d, -0.045, 0.045); A.bust.position.y=A.jo; A.bust.position.z=A.jo*0.3; }   /* softer and a little livelier */
   A.head.rotation.y+=goY; A.head.rotation.x+=goX; A.goY=goY; A.goX=goX;
   // thrust: how fast the globe view is moving, in view-heights per second (so it reads the same at any zoom)
   const dt=A.pt ? Math.min(0.1, (now-A.pt)/1000) : 0.033; A.pt=now; const cp=camera.position;
@@ -14519,17 +14519,18 @@ function guFemme(X){ const { S, head, bot, body, shell, metal, eL, eR, mouth, an
   shell.color.setHex(0xd59a6e); shell.clearcoat=Math.min(shell.clearcoat||0, 0.5);   /* tan, a little less glossy so it reads as tan */ metal.color.setHex(0xdba08e); metal.roughness=0.22; if (antG) antG.visible=false;
   const prof=[]; for (let i=0;i<=40;i++){ const a=i/40*Math.PI, y=-Math.cos(a)*0.95; prof.push(new THREE.Vector2(Math.sin(a)*0.86*(1-0.2*Math.max(0, -y))*(1-0.04*Math.exp(-((y+0.35)**2)/0.02)), y)); }
   body.geometry.dispose(); body.geometry=new THREE.LatheGeometry(prof, 96);
-  const hairM=new THREE.MeshPhysicalMaterial({ color:0x7a2c12, roughness:0.34, metalness:0.05, clearcoat:1, clearcoatRoughness:0.12, sheen:0.6, sheenColor:new THREE.Color(0xd2693a) });   // auburn
-  const cap=new THREE.Mesh(new THREE.SphereGeometry(0.92, 64, 32, 0, Math.PI*2, 0, 1.02), hairM); cap.scale.set(1.005, 1.07, 1.005); cap.position.y=0.012; head.add(cap);   // covers the top of the egg
-  const back=new THREE.Mesh(new THREE.SphereGeometry(0.93, 48, 24, Math.PI+0.25, Math.PI-0.5, 0.95, 0.85), hairM); back.scale.set(1, 1.03, 1); head.add(back);   // down the back of the head
+  const hairM=new THREE.MeshPhysicalMaterial({ color:0x3a2114, roughness:0.36, metalness:0.05, clearcoat:1, clearcoatRoughness:0.14, sheen:0.6, sheenColor:new THREE.Color(0x8a5a36) });   // brunette
+  const cap=new THREE.Mesh(new THREE.SphereGeometry(0.92, 64, 32, 0, Math.PI*2, 0, 1.02), hairM); cap.scale.set(1.05, 1.11, 1.05); cap.position.y=0.012; head.add(cap);   // covers the top of the egg
+  const back=new THREE.Mesh(new THREE.SphereGeometry(0.958, 64, 24, Math.PI-0.5, Math.PI+1.0, 0.85, 1.0), hairM); back.scale.set(1, 1.03, 1);   /* just inside the top of her hair, so no edge shows at the hairline */ head.add(back);   // down the back and both sides of the head, to in front of the ears (the temples were bare)
+  for (const c of head.children) if (Math.abs(Math.abs(c.position.x)-0.9)<0.16 && Math.abs(c.position.y-0.02)<0.02 && Math.abs(c.position.z)<0.05) c.visible=false;   /* the robot's ear discs and rings: she has hair there */
   // long hair: two long locks framing her face down past her shoulders, and a fall of hair down her back
-  for (const sx of [-1, 1]){ const lock=new THREE.Mesh(new THREE.CapsuleGeometry(0.12, 1.9, 8, 16), hairM); { const P=lock.geometry.attributes.position; for (let i=0; i<P.count; i++){ const k=(1.07-P.getY(i))/2.14; P.setX(i, P.getX(i)*(1-0.35*Math.max(0, k))); } lock.geometry.computeVertexNormals(); }   /* tapering to the ends */ lock.position.set(sx*0.8, -0.62, 0.2); lock.rotation.set(0.2, 0, sx*0.08); lock.scale.set(0.95, 1, 0.7); head.add(lock);
-    const lock2=new THREE.Mesh(new THREE.CapsuleGeometry(0.1, 1.6, 8, 16), hairM); lock2.position.set(sx*0.72, -0.75, -0.08); lock2.rotation.set(0.1, 0, sx*0.12); head.add(lock2); }
-  { const fall=new THREE.Mesh(new THREE.CylinderGeometry(0.9, 0.86, 1.7, 48, 1, true, Math.PI*0.42, Math.PI*1.16), hairM.clone()); fall.material.side=THREE.DoubleSide; fall.position.set(0, -0.55, -0.06); head.add(fall);
-    const low=new THREE.Mesh(new THREE.CylinderGeometry(0.86, 0.7, 0.9, 48, 1, true, Math.PI*0.6, Math.PI*0.8), fall.material); low.position.set(0, -1.85, -0.06); head.add(low);   /* on down her back to the waist, behind her arms */
-    const ends=new THREE.Mesh(new THREE.TorusGeometry(0.7, 0.07, 10, 48, Math.PI*0.8), hairM); ends.rotation.set(Math.PI/2, 0, -Math.PI*0.9); ends.position.set(0, -2.3, -0.06); head.add(ends); }   // soft rounded ends
-  const bang=new THREE.Mesh(new THREE.SphereGeometry(0.42, 40, 20), hairM); bang.scale.set(1.25, 0.34, 0.55); bang.position.set(-0.16, 0.6, 0.6); bang.rotation.set(-0.62, 0.1, 0.42); head.add(bang);   // side-swept fringe over the visor
-  const bang2=new THREE.Mesh(new THREE.SphereGeometry(0.3, 32, 16), hairM); bang2.scale.set(1.2, 0.32, 0.5); bang2.position.set(0.26, 0.68, 0.52); bang2.rotation.set(-0.7, -0.1, -0.25); head.add(bang2);
+  for (const sx of [-1, 1]){ const lock=new THREE.Mesh(new THREE.CapsuleGeometry(0.16, 1.9, 8, 16), hairM); { const P=lock.geometry.attributes.position; for (let i=0; i<P.count; i++){ const k=(1.07-P.getY(i))/2.14; P.setX(i, P.getX(i)*(1-0.35*Math.max(0, k))); } lock.geometry.computeVertexNormals(); }   /* tapering to the ends */ lock.position.set(sx*0.8, -0.62, 0.2); lock.rotation.set(0.2, 0, sx*0.08); lock.scale.set(0.95, 1, 0.7); head.add(lock);
+    const lock2=new THREE.Mesh(new THREE.CapsuleGeometry(0.14, 1.6, 8, 16), hairM); lock2.position.set(sx*0.76, -0.75, -0.08); lock2.rotation.set(0.1, 0, sx*0.12); head.add(lock2); }
+  { const fall=new THREE.Mesh(new THREE.CylinderGeometry(0.96, 0.9, 1.7, 48, 1, true, Math.PI*0.42, Math.PI*1.16), hairM.clone()); fall.material.side=THREE.DoubleSide; fall.position.set(0, -0.55, -0.06); head.add(fall);
+    const low=new THREE.Mesh(new THREE.CylinderGeometry(0.9, 0.76, 0.9, 48, 1, true, Math.PI*0.6, Math.PI*0.8), fall.material); low.position.set(0, -1.85, -0.06); head.add(low);   /* on down her back to the waist, behind her arms */
+    const ends=new THREE.Mesh(new THREE.TorusGeometry(0.76, 0.08, 10, 48, Math.PI*0.8), hairM); ends.rotation.set(Math.PI/2, 0, -Math.PI*0.9); ends.position.set(0, -2.3, -0.06); head.add(ends); }   // soft rounded ends
+  const bang=new THREE.Mesh(new THREE.SphereGeometry(0.42, 40, 20), hairM); bang.scale.set(1.3, 0.42, 0.62); bang.position.set(-0.16, 0.6, 0.6); bang.rotation.set(-0.62, 0.1, 0.42); head.add(bang);   // side-swept fringe over the visor
+  const bang2=new THREE.Mesh(new THREE.SphereGeometry(0.3, 32, 16), hairM); bang2.scale.set(1.25, 0.4, 0.58); bang2.position.set(0.26, 0.68, 0.52); bang2.rotation.set(-0.7, -0.1, -0.25); head.add(bang2);
   const tail=new THREE.Group(); tail.position.set(0.3, 0.6, -0.62); tail.rotation.z=-0.35; head.add(tail);   // ponytail off to one side, so it shows from the front
   const tie=new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.04, 10, 28), metal); tie.rotation.x=Math.PI/2.6; tail.add(tie); tie.visible=false;   /* long hair now, no ponytail (the group stays: it is how the frame loop knows it is her) */
   const pony=new THREE.Mesh(new THREE.CapsuleGeometry(0.16, 0.72, 8, 20), hairM); pony.position.set(0, -0.42, -0.14); pony.rotation.x=0.42; pony.scale.set(1, 1, 0.85); tail.add(pony); pony.visible=false;
@@ -14537,7 +14538,7 @@ function guFemme(X){ const { S, head, bot, body, shell, metal, eL, eR, mouth, an
   // her eyes: almond-shaped and green, a little upswept, half-lidded under smoky shadow, with a winged liner, long dark lashes
   // and arched brows. Her glasses sit in front: thin dark upswept frames with clear lenses
   { const scl=new THREE.MeshStandardMaterial({ color:0xfbfbf8, roughness:0.25 }), iris=new THREE.MeshStandardMaterial({ color:0x3f8f5c, roughness:0.35 }), ring=new THREE.MeshBasicMaterial({ color:0x1d4a30 }), pup=new THREE.MeshBasicMaterial({ color:0x080606 }), glint=new THREE.MeshBasicMaterial({ color:0xffffff, toneMapped:false });
-    const lidM=new THREE.MeshStandardMaterial({ color:0x8a5068, roughness:0.55 }), dark=new THREE.MeshBasicMaterial({ color:0x150c0e }), browM=new THREE.MeshStandardMaterial({ color:0x4f1d0c, roughness:0.6 });
+    const lidM=new THREE.MeshStandardMaterial({ color:0x8a5068, roughness:0.55 }), dark=new THREE.MeshBasicMaterial({ color:0x150c0e }), browM=new THREE.MeshStandardMaterial({ color:0x2c170d, roughness:0.6 });
     for (const [e, side] of [[eL, -1], [eR, 1]]){ e.geometry=new THREE.SphereGeometry(1, 24, 16).scale(0.098, 0.056, 0.03); e.material=scl; e.rotateZ(side*0.14);   /* the outer corner a little higher */ e.scale.set(1.3, 1.3, 1.3);   /* larger eyes (the frame loop keeps the height in step: eyeK) */
       const rg=new THREE.Mesh(new THREE.CircleGeometry(0.046, 28), ring); rg.position.set(0, -0.004, 0.0305); e.add(rg); const ir=new THREE.Mesh(new THREE.CircleGeometry(0.041, 28), iris); ir.position.set(0, -0.004, 0.031); e.add(ir);
       const pu=new THREE.Mesh(new THREE.CircleGeometry(0.019, 20), pup); pu.position.set(0, -0.004, 0.032); e.add(pu);
@@ -14558,19 +14559,20 @@ function guFemme(X){ const { S, head, bot, body, shell, metal, eL, eR, mouth, an
       const a=new THREE.Vector3(side*0.435, 0.14, 0.84), z=new THREE.Vector3(side*0.84, 0.1, 0.12), d=z.clone().sub(a), arm=new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.009, d.length(), 6), frame);
       arm.position.copy(a).add(z).multiplyScalar(0.5); arm.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); G.add(arm); }
     const bridge=new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.01, 6, 16, Math.PI), frame); bridge.position.set(0, 0.115, 0.915); G.add(bridge); }
-  { const nose=new THREE.Mesh(new THREE.SphereGeometry(1, 20, 14).scale(0.04, 0.07, 0.045), shell); nose.position.set(0, -0.045, 0.835); head.add(nose); }   // a small nose
+  { const nose=new THREE.Mesh(new THREE.SphereGeometry(1, 20, 14).scale(0.058, 0.096, 0.07), shell); nose.position.set(0, -0.052, 0.835); head.add(nose);
+    for (const sx of [-1, 1]){ const al=new THREE.Mesh(new THREE.SphereGeometry(0.031, 12, 10), shell); al.position.set(sx*0.046, -0.115, 0.848); head.add(al); } }   // her nose, with the sides of the nostrils
   // big, red, shiny lips in a smile: a full lower lip curved up at the corners, a thinner upper lip resting on it, rounded corners
   // (they move with her speech: the whole mouth is scaled as she talks)
   const lipM=new THREE.MeshPhysicalMaterial({ color:0xc4001c, emissive:0x7a0012, roughness:0.1, metalness:0.05, clearcoat:1, clearcoatRoughness:0.04, sheen:0.4, sheenColor:new THREE.Color(0xff6a8a) });
   // a big, open, happy smile: a full lower lip in a deep U, a flatter upper lip, and white teeth between them
   const smile=(r, tube, arc)=>new THREE.TorusGeometry(r, tube, 16, 48, arc).rotateZ(-Math.PI/2-arc/2).translate(0, r, 0).scale(1, 1, 0.85), LA=Math.PI*0.8, LR=0.25, UR=0.866, UA=0.556, UY=0.15;
-  mouth.geometry.dispose(); mouth.geometry=smile(LR, 0.04, LA); mouth.rotation.set(0.12, 0, 0); mouth.position.set(0, -0.3, 0.79);   /* leaning with the face: the jaw is drawn in below it */ mouth.material=lipM;   /* on her face now, not on a visor */
-  const up=new THREE.Mesh(smile(UR, 0.036, UA), lipM); up.position.set(0, UY, 0.004); mouth.add(up);
-  { const yLo=x=>LR-Math.sqrt(LR*LR-x*x)+0.03, yUp=x=>UY+UR-Math.sqrt(UR*UR-x*x)-0.025, yMid=x=>yUp(x)-(yUp(x)-yLo(x))*0.55, X=0.236, N=24, xs=[...Array(N+1).keys()].map(i=>-X+2*X*i/N);
+  mouth.geometry.dispose(); mouth.geometry=smile(LR, 0.056, LA); mouth.rotation.set(0.12, 0, 0); mouth.position.set(0, -0.325, 0.785);   /* leaning with the face: the jaw is drawn in below it */ mouth.material=lipM;   /* on her face now, not on a visor */
+  const up=new THREE.Mesh(smile(UR, 0.048, UA), lipM); up.position.set(0, UY, 0.004); mouth.add(up);
+  { const yLo=x=>LR-Math.sqrt(LR*LR-x*x)+0.042, yUp=x=>UY+UR-Math.sqrt(UR*UR-x*x)-0.034, yMid=x=>yUp(x)-(yUp(x)-yLo(x))*0.55, X=0.236, N=24, xs=[...Array(N+1).keys()].map(i=>-X+2*X*i/N);
     const band=(top, bot, col, z)=>{ const sh=new THREE.Shape(); sh.moveTo(xs[0], top(xs[0])); for (const x of xs) sh.lineTo(x, top(x)); for (const x of xs.slice().reverse()) sh.lineTo(x, bot(x)); sh.closePath();
       const m=new THREE.Mesh(new THREE.ShapeGeometry(sh), new THREE.MeshStandardMaterial({ color:col, roughness:0.35 })); m.position.z=z; mouth.add(m); };
     band(yUp, yMid, 0xfbfbf6, 0.012); band(yMid, yLo, 0x4a0510, 0.008); }   // teeth, and the dark of the mouth below them
-  for (const sx of [-1, 1]){ const a=-Math.PI/2+sx*LA/2, cn=new THREE.Mesh(new THREE.SphereGeometry(0.044, 20, 12), lipM); cn.scale.set(1, 1, 0.85); cn.position.set(LR*Math.cos(a), LR+LR*Math.sin(a), 0); mouth.add(cn); }   // rounded, upturned corners
+  for (const sx of [-1, 1]){ const a=-Math.PI/2+sx*LA/2, cn=new THREE.Mesh(new THREE.SphereGeometry(0.054, 20, 12), lipM); cn.scale.set(1, 1, 0.85); cn.position.set(LR*Math.cos(a), LR+LR*Math.sin(a), 0); mouth.add(cn); }   // rounded, upturned corners
   const shine=new THREE.Mesh(new THREE.SphereGeometry(1, 16, 8).scale(0.06, 0.013, 0.012), new THREE.MeshBasicMaterial({ color:0xffd6e0, transparent:true, opacity:0.8, toneMapped:false })); shine.position.set(0.045, 0.012, 0.05); mouth.add(shine);
   /* no antennas: her cat ears are enough */
   for (const sx of [-1, 1]){ const b=glow(0xff7fc4, 0.3); b.material.opacity=0.38; b.position.set(sx*0.36, -0.02, 0.83); head.add(b); }
@@ -14579,8 +14581,8 @@ function guFemme(X){ const { S, head, bot, body, shell, metal, eL, eR, mouth, an
   // (stylised, like a mannequin-style robot; the head is smaller and sits higher so the whole figure fits the same frame)
   // a woman's face, not an egg: the head narrower than it is tall, a little smaller against her body, and the jaw drawn in
   // to a soft chin (everything on the head, her mask, eyes and hair, narrows with it)
-  head.scale.set(0.56*0.86, 0.56, 0.56*0.93); head.position.y=0.262;   /* lower: the chin now ends where the egg's long lower half used to carry on */
-  { const P=body.geometry.attributes.position; for (let i=0; i<P.count; i++){ const y=P.getY(i); if (y<-0.12){ const t=Math.min(1, (-y-0.12)/0.83), k=t*t*(3-2*t); P.setX(i, P.getX(i)*(1-0.15*k)); P.setZ(i, P.getZ(i)*(1-0.12*k)); }
+  head.scale.set(0.56*0.8, 0.56, 0.56*0.92); head.position.y=0.262;   /* lower: the chin now ends where the egg's long lower half used to carry on */
+  { const P=body.geometry.attributes.position; for (let i=0; i<P.count; i++){ const y=P.getY(i); if (y<-0.12){ const t=Math.min(1, (-y-0.12)/0.83), k=t*t*(3-2*t); P.setX(i, P.getX(i)*(1-0.2*k)); P.setZ(i, P.getZ(i)*(1-0.12*k)); }
       if (y<-0.3) P.setY(i, -0.3+(y+0.3)*0.5); }   /* below the mouth the head is half as long: a chin, not a second neck */
     P.needsUpdate=true; body.geometry.computeVertexNormals(); }
   if (chest) chest.visible=false; if (chestG) chestG.visible=false;
@@ -14593,6 +14595,11 @@ function guFemme(X){ const { S, head, bot, body, shell, metal, eL, eR, mouth, an
   const BR=0.265, CR=BR*1.04, bust=new THREE.Group(); fig.add(bust);   /* her bust moves as one piece, with a little bounce of its own when she moves (see the frame loop) */
   for (const sx of [-1, 1]){ const b=new THREE.Mesh(new THREE.SphereGeometry(BR, 40, 24), shell); b.position.set(sx*0.2, -0.38, 0.28); b.scale.set(1, 0.95, 0.78);   /* set a little closer together */ bust.add(b);
     const cup=new THREE.Mesh(new THREE.SphereGeometry(CR, 40, 18, 0, Math.PI*2, Math.PI*0.43, Math.PI*0.57), bra);   /* a lower neckline */ cup.position.copy(b.position); cup.scale.copy(b.scale); bust.add(cup);
+    if (sx===1){   // a tattoo in script on her left breast, above the cup
+      const tc=document.createElement('canvas'); tc.width=512; tc.height=256; const tg=tc.getContext('2d'); tg.fillStyle='rgba(22,30,44,0.9)'; tg.textAlign='center'; tg.textBaseline='middle';
+      tg.font="italic 700 96px 'Snell Roundhand','Brush Script MT','Apple Chancery','Segoe Script',cursive"; tg.fillText("Who's Yo", 256, 78); tg.fillText('Pappa', 256, 182);
+      const tx=new THREE.CanvasTexture(tc); tx.colorSpace=THREE.SRGBColorSpace; tx.anisotropy=4;
+      const tat=new THREE.Mesh(new THREE.SphereGeometry(BR*1.008, 32, 16, Math.PI*0.2, Math.PI*0.52, Math.PI*0.2, Math.PI*0.215), new THREE.MeshBasicMaterial({ map:tx, transparent:true, depthWrite:false })); tat.position.copy(b.position); tat.scale.copy(b.scale); bust.add(tat); }
     const rim=new THREE.Mesh(new THREE.TorusGeometry(CR*Math.sin(Math.PI*0.43), 0.009, 8, 56), metal); rim.rotation.x=Math.PI/2; rim.position.set(b.position.x, b.position.y+CR*0.95*Math.cos(Math.PI*0.43), b.position.z); rim.scale.set(1, 0.78, 1); bust.add(rim);
     const a=new THREE.Vector3(sx*0.22, -0.27, 0.38), z=new THREE.Vector3(sx*0.21, -0.205, 0.07), d=z.clone().sub(a), st=new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, d.length(), 8), bra);
     st.position.copy(a).add(z).multiplyScalar(0.5); st.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); fig.add(st); }
@@ -16816,7 +16823,7 @@ $('guBack') && ($('guBack').onclick=()=>{ GUIDO.on=!GUIDO.on; GUIDO.min=false; l
    group to the top of CHANGELOG the next time something ships. */
 const CHANGELOG = [
   { date:'2026-12-21', items:[
-    'Veronica: a woman\'s face in place of the egg (narrower, a short jaw and a real chin on a slim neck, a smaller head against her body), a normal-sized mouth with a gentle smile, hair down to her waist, a slightly fuller bust with a little bounce when she moves, a bare midriff with a short skirt low on the hips like a two-piece swimsuit, and no mask, antennas or cat ears. She wears thin dark glasses now, and her eyes are green and half-lidded, with a winged liner, long lashes and arched brows.',
+    'Veronica: a woman\'s face in place of the egg (narrower, a short jaw and a real chin on a slim neck, a smaller head against her body), a normal-sized mouth with a gentle smile, brunette hair down to her waist, a slightly fuller bust with a little bounce when she moves and a "Who\'s Yo Pappa" tattoo in script, hair over the sides of her head (the temples were bare), fuller hair, a fuller nose and lips, a bare midriff with a short skirt low on the hips like a two-piece swimsuit, and no mask, antennas or cat ears. She wears thin dark glasses now, and her eyes are green and half-lidded, with a winged liner, long lashes and arched brows.',
     'Veronica\'s text box stays off the screen until you double-click her. Double-click her again to put it away, or say "show your text box" / "hide your text box". She still listens and answers aloud while it is away.',
     'A sound of her own when Veronica hears her name: two bright rising bell notes, so you know she caught it before she answers.',
     'Road-camera pictures in their card are twice the size (the card is twice as wide for cameras). A click still opens the picture full screen.',
