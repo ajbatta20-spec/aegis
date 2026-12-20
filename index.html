@@ -152,9 +152,10 @@ body.chase #chaseBar{display:flex} #cbMsg{flex-basis:100%;background:rgba(2,16,1
 .guL{display:flex;gap:6px;align-items:center;margin:4px 0;font-size:10px;color:#6fae88} .guL select{flex:1;min-width:0} #guWakeSt{font-size:10px;color:#9fc2ff;margin:3px 0} #guWakeSt:empty{display:none}
 #guido[data-st="listening"] #guBody{border-color:#4f9dff;box-shadow:0 0 14px -4px #4f9dff} #guido[data-st="speaking"] #guBody{border-color:#3fd0ff}
 #guOpen{position:fixed;left:12px;bottom:56px;z-index:7}
-#guWall{position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:30;width:min(760px,94vw);max-height:68vh;overflow:auto;background:rgb(2,14,9);border:1px solid #3fd0ff;border-radius:8px;padding:6px 8px;box-shadow:0 8px 30px rgba(0,0,0,.6)}
+#guWall{position:fixed;top:58px;left:50%;transform:translateX(-50%);z-index:30;width:min(1240px,97vw);max-height:84vh;overflow:auto;background:rgb(2,14,9);border:1px solid #3fd0ff;border-radius:8px;padding:6px 8px;box-shadow:0 8px 30px rgba(0,0,0,.6)}
 #guWall[hidden]{display:none} #guWallHd{display:flex;align-items:center;gap:8px} #guWallHd b{flex:1;color:#3fd0ff;letter-spacing:.08em;font-size:12px}
-#guWallG{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px;margin-top:6px}
+#guWallG{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(320px,90vw),1fr));gap:8px;margin-top:6px}
+.guCam .guCt{font-size:12px} .guCam .guCl{font-size:11px}
 .guCam{border:1px solid rgba(63,208,255,.35);border-radius:6px;overflow:hidden;background:#010805;font-size:10px} .guCam img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;cursor:pointer}
 .guNo{aspect-ratio:16/9;display:grid;place-items:center;color:#6fae88} .guCt{padding:3px 5px;color:#d8f5e2;line-height:1.3} .guCl{padding:0 5px 4px} .guCl a{color:#3fd0ff} .guLive{color:#ff2b4e}
 .guMi{display:flex;gap:6px;align-items:flex-start;font-size:10.5px;padding:2px 0;border-bottom:1px solid rgba(157,255,196,.12)} .guMi span{flex:1} .guMi button{padding:0 5px;min-width:0}
@@ -738,6 +739,7 @@ body:has(#left:not(.lpClosed):not(.lpMin)) #guChips{display:none!important}
       <button id="guBack" type="button" title="Show or hide Veronica, the talking voice guide">VERONICA VOICE GUIDE</button>
       <button id="wxSmB" type="button" title="Close-up US radar: SHARP shows the radar's own 1 km squares crisply; SMOOTH softens them">RADAR CLOSE-UP: SHARP</button><button id="wxWkB" type="button" title="Close-up US radar: the faintest returns (under about 10 dBZ) are mostly clear-air echo, insects, birds and ground clutter, not rain, and look like grey static when zoomed in. Hidden by default">RADAR LIGHT RETURNS: HIDDEN</button>
       <div class="tog on" data-d="paths">TRACK PATHS</div><div class="tog on" data-d="flags">FLAGS (ZOOMED)</div><div class="tog on" data-d="declutter" title="Hides labels that would sit on top of another one; the label kept shows +N for the ones hidden. Zoom in to split them apart">DECLUTTER LABELS</div>
+      <div class="tog" data-d="sharpMove" title="Off (normal): while you drag or zoom, the globe is drawn at normal instead of Retina sharpness, about 4 times fewer pixels, so it keeps up with your hand; full sharpness returns half a second after you stop. On: always full sharpness">SHARP WHILE MOVING</div>
       <div class="tog" data-d="perf" title="Caps render resolution, slows satellite updates further, and hides commercial satellites to reduce load on slower computers">PERFORMANCE MODE</div>
     </div><div class="warp" id="unitsW" style="margin-top:6px"></div></div>
   <div class="sec" data-tab="air"><div class="sec-t">AIRCRAFT</div>
@@ -1166,15 +1168,39 @@ function cached(key, ttl, fn){ const c=deskCache.get(key); if (c && Date.now()-c
 /* images the page may not load itself (map tiles, NASA mosaic, aircraft photos): fetched in batches by one curl, handed over as blob: or data: URLs */
 const imgCache = new Map(); let imgBatch = [], imgTimer = 0, imgSeq = 0, blobP = null;
 const imgWhy = new Map();   // why a picture did not come: its address -> a short reason
+// map tiles: kept on this Mac (a folder in the app's cache) so an area you have seen comes back at once; fetched in batches of 12
+// so they appear as they arrive; skipped if the view has already moved past them
+const TILE_RX = /arcgisonline\.com\/ArcGIS\/rest\/services\/(?:World_Imagery|Reference\/World_Boundaries_and_Places|Reference\/World_Transportation|World_Street_Map)\/MapServer\/tile\/|elevation-tiles-prod\/terrarium\//;
+const imgSkip = new Set(), tileQ = [];
+let tileTimer = 0, tileDirOk = null;   /* a promise: is the tile folder there */
+const tileKeyOf = u=>{ let h=2166136261; for (let i=0; i<u.length; i++){ h^=u.charCodeAt(i); h=Math.imul(h, 16777619); } return (h>>>0).toString(36)+u.length.toString(36); };
+function tileRead(path){ return DESKAPI.fs.readFile(path); }
+function tileDir(){ return tileDirOk ||= tileDirMake(); }   // once, even when many tiles ask at the same moment
+async function tileDirMake(){ try { await DESKAPI.fs.mkdir(desk.tmp+'/tiles', { recursive:true });
+    let n=0; try { n=+localStorage.getItem('aegis.tileN')||0; } catch(e){} if (n>6000){ await DESKAPI.fs.rm(desk.tmp+'/tiles', { recursive:true, force:true }).catch(()=>{}); await DESKAPI.fs.mkdir(desk.tmp+'/tiles', { recursive:true }); try { localStorage.setItem('aegis.tileN', '0'); } catch(e){} }   // about 200 MB: start the folder afresh
+  } catch(e){ return false; } return true; }
 function deskImg(url){
-  let p = imgCache.get(url); if (p) return p;
+  let p = imgCache.get(url); if (p){ imgSkip.delete(url); return p; }   // asked for again before it was fetched: fetch it after all
+  if (TILE_RX.test(url) && desk.tmp){ imgSkip.delete(url);
+    p = (async()=>{ const path=`${desk.tmp}/tiles/${tileKeyOf(url)}.bin`;
+      if (await tileDir()) try { const bytes=await tileRead(path); if (bytes && bytes.length>64){ const u=await bytesURL(bytes); if (u) return u; } } catch(e){}   // already on this Mac
+      return new Promise(res=>{ tileQ.push({ url, res, path, keep:true }); if (!tileTimer) tileTimer=setTimeout(flushTiles, 15); }); })();
+    imgCache.set(url, p); p.then(u=>{ if (!u) imgCache.delete(url); });
+    if (imgCache.size > 1500){ const k = imgCache.keys().next().value, old = imgCache.get(k); imgCache.delete(k); old.then(u=>{ if (u && u.startsWith('blob:')) URL.revokeObjectURL(u); }); }
+    return p; }
   p = new Promise(res=>{ imgBatch.push({ url, res, path:`${desk.tmp}/i${++imgSeq}.bin` }); if (!imgTimer) imgTimer = setTimeout(flushImgs, 40); });
   imgCache.set(url, p);
   if (imgCache.size > 1500){ const k = imgCache.keys().next().value, old = imgCache.get(k); imgCache.delete(k); old.then(u=>{ if (u && u.startsWith('blob:')) URL.revokeObjectURL(u); }); }
   return p;
 }
+async function flushTiles(){ tileTimer=0;
+  const Q=tileQ.splice(0, tileQ.length), live=[]; for (const b of Q){ if (imgSkip.has(b.url)){ imgSkip.delete(b.url); imgCache.delete(b.url); b.res(null); } else live.push(b); }
+  for (let i=0; i<live.length; i+=12) fetchImgs(live.slice(i, i+12));   // small batches side by side (the app runs up to 8 at once): each appears when it arrives
+}
 async function flushImgs(){
   imgTimer = 0; const batch = imgBatch.splice(0, 48); if (imgBatch.length) imgTimer = setTimeout(flushImgs, 10);
+  return fetchImgs(batch); }
+async function fetchImgs(batch){ if (!batch.length) return;
   const head = ['-s','-L','--fail','--max-time','60','-A',DESK_UA,'-w','%{urlnum} %{http_code} %{content_type}\\n'], files = [];   // one line per picture: which, its HTTP status and type, so a failure can say why
   for (const b of batch) files.push('-o', b.path, b.url);
   let r = await deskSpawn([...head, ...(desk.par ? ['-Z','--parallel-max','8'] : []), ...files]);
@@ -1184,7 +1210,8 @@ async function flushImgs(){
   for (const b of batch){
     let u = null, n = 0;
     // a download that already failed left no file: don't read one (the reason below comes from curl's own status line)
-    if (!b.st || (b.st.code>=200 && b.st.code<300)) try { const bytes = await DESKAPI.fs.readFile(b.path); n = bytes ? bytes.length : 0; if (bytes && bytes.length > 64) u = await bytesURL(bytes); DESKAPI.fs.rm(b.path, { force:true }).catch(()=>{}); } catch(e){self.QF?.('flushImgs',e)}
+    if (!b.st || (b.st.code>=200 && b.st.code<300)) try { const bytes = await DESKAPI.fs.readFile(b.path); n = bytes ? bytes.length : 0; if (bytes && bytes.length > 64) u = await bytesURL(bytes);
+      if (!b.keep || !u) DESKAPI.fs.rm(b.path, { force:true }).catch(()=>{}); else try { localStorage.setItem('aegis.tileN', String((+localStorage.getItem('aegis.tileN')||0)+1)); } catch(e){} } catch(e){self.QF?.('flushImgs',e)}
     if (!u){ imgCache.delete(b.url); const x=b.st || {}, c=x.code||0;
       imgWhy.set(b.url, c===0 ? 'NO ANSWER: THE SERVER DID NOT RESPOND IN TIME, OR NO INTERNET' : c===401 || c===403 ? `THE AGENCY'S SERVER REFUSED THE PICTURE (${c})` : c===404 ? 'NO PICTURE AT THAT ADDRESS (404): THE CAMERA MAY BE OFFLINE' : c===429 ? 'THE SERVER IS LIMITING REQUESTS (429): TRY AGAIN IN A MINUTE' : c>=500 ? `THE AGENCY'S SERVER HAD A PROBLEM (${c})`
         : c>=200 && c<300 ? (n<=64 ? 'THE SERVER SENT AN EMPTY PICTURE' : `THE SERVER SENT ${/html/i.test(x.ct||'') ? 'A WEB PAGE' : (x.ct||'SOMETHING').toUpperCase()}, NOT A PICTURE`) : `THE SERVER ANSWERED ${c}`);
@@ -2445,6 +2472,7 @@ const state = {
   intel:{ surv:0, sanc:1, rcam:1, uf:1, cover:0, events:1, launches:1, conj:1, anom:0, aurora:1, jam:1, los:1, shadow:0, terrain:0, today:1, choke:0, loiter:0, spoof:1, tc:0, wx:1, tfr:1, lightning:1, fires:0, sw:1, ash:0, flood:0, tsu:0, aq:0, cams:1, news:1, cells:1, road:0, crime:1, jet:0, ocur:1, shoot:1 },
   flags:true, paths:true, declutter:true,
   perf:(()=>{ try { return localStorage.getItem('aegis.perf')==='1'; } catch(e){ return false; } })(),
+  sharpMove:(()=>{ try { return localStorage.getItem('aegis.sharpMove')==='1'; } catch(e){ return false; } })(),
   cats:(()=>{ const d=()=>({mil:1,gov:1,civ:1,pax:1,com:1}); let c=null; try { c=JSON.parse(localStorage.getItem('aegis.cats')); } catch(e){}
     return c && c.sat && c.air && c.sea ? c : { sat:d(), air:d(), sea:d() }; })(),
 };
@@ -2473,16 +2501,16 @@ function setDisplay(k, v){
   state[k]=v; document.querySelector(`#display [data-d="${k}"]`).classList.toggle('on', v);
   if (k==='crt') document.body.classList.toggle('crt', v);
   if (k==='audio' && v) beep(880,.08);
+  if (k==='sharpMove'){ try { localStorage.setItem('aegis.sharpMove', v?'1':'0'); } catch(e){} }
   if (k==='perf'){
     try { localStorage.setItem('aegis.perf', v?'1':'0'); } catch(e){}
-    renderer.setPixelRatio(v ? Math.min(devicePixelRatio, 1.5) : Math.min(devicePixelRatio, 2));
-    renderer.setSize(W, H);
-    for (const kk in L) L[kk].pts.material.uniforms.uPR.value = renderer.getPixelRatio();
+    setPR(prBase());
     if (v && state.cats.sat.com){ state.cats.sat.com = 0; try { localStorage.setItem('aegis.cats', JSON.stringify(state.cats)); } catch(e){} applyVisibility(); renderCatMatrix(); }
   }
 }
 document.querySelectorAll('#display .tog').forEach(el=>el.onclick=()=>setDisplay(el.dataset.d, !state[el.dataset.d]));
 document.querySelector('#display [data-d="perf"]').classList.toggle('on', state.perf);
+document.querySelector('#display [data-d="sharpMove"]').classList.toggle('on', state.sharpMove);
 for (const k of SW_DISP){ const el = document.querySelector(`#display [data-d="${k}"]`); if (el) el.classList.toggle('on', !!state[k]); }
 document.body.classList.toggle('crt', !!state.crt);
 setInterval(swSave, 3000); addEventListener('pagehide', swSave); document.addEventListener('visibilitychange', swSave);
@@ -2818,6 +2846,14 @@ renderer.domElement.addEventListener('pointerup', e=>{
 });
 let wheeling=false;
 renderer.domElement.addEventListener('wheel', ()=>{ wheeling=true; state.followDist=-1; setTimeout(()=>wheeling=false,0); }, { capture:true, passive:true });
+// while the view moves (drag, wheel, fly-to), draw at normal instead of Retina sharpness, and go back to full sharpness half a
+// second after it stops: the same picture at rest, about a quarter of the pixels while moving
+const prBase = ()=>state.perf ? Math.min(devicePixelRatio, 1.5) : Math.min(devicePixelRatio, 2);
+function setPR(pr){ if (Math.abs(renderer.getPixelRatio()-pr)<0.01) return; renderer.setPixelRatio(pr); renderer.setSize(W, H); for (const kk in L) L[kk].pts.material.uniforms.uPR.value = renderer.getPixelRatio(); }
+var MV = { t:0, low:false };
+controls.addEventListener('change', ()=>{ if (!controls.autoRotate) MV.t=performance.now(); });
+function prTick(now){ if (zoomTarget!=null || fly) MV.t=now; const moving = !state.sharpMove && now-MV.t<450 && prBase()>1.01;
+  if (moving!==MV.low){ MV.low=moving; setPR(moving ? Math.max(1, prBase()/2) : prBase()); } }
 controls.addEventListener('start', ()=>{ if (wheeling){ if (FOL && FOL.chase) FOL.zoom=clamp(FOL.zoom*1.15, 0.35, 4); return; } state.follow=false; $('tLock').classList.remove('on'); fly=null; });
 addEventListener('keydown', e=>{
   if (e.target.tagName==='INPUT') return;
@@ -3101,7 +3137,8 @@ function addTile(z, x, y, key){
   const t = { mesh, z, ready:false, used:performance.now() }; tiles.set(key, t); tileGroup.add(mesh);
   const xx = ((x % 2**z) + 2**z) % 2**z;
   const st = !!state.layers.streets, rd = !!state.layers.roads && !st;
-  Promise.all([loadTex((st ? STR_URL : IMG_URL)(z,xx,y)), st ? null : loadTex(LBL_URL(z,xx,y)), (ter || (rel && !st)) ? loadElev(TER_URL(tz,ex0,ey0)) : null, rd ? loadTex(TRN_URL(z,xx,y)) : null]).then(([img, lbl, el, rdT])=>{
+  const uI=(st ? STR_URL : IMG_URL)(z,xx,y), uL=st ? null : LBL_URL(z,xx,y), uE=(ter || (rel && !st)) ? TER_URL(tz,ex0,ey0) : null, uR=rd ? TRN_URL(z,xx,y) : null; t.urls=[uI, uL, uR].filter(Boolean);
+  Promise.all([loadTex(uI), uL ? loadTex(uL) : null, uE ? loadElev(uE) : null, uR ? loadTex(uR) : null]).then(([img, lbl, el, rdT])=>{
     if (tiles.get(key)!==t){ img&&img.dispose(); lbl&&lbl.dispose(); el&&el.dispose(); rdT&&rdT.dispose(); return; }
     if (!img){ t.failed = true; rdT&&rdT.dispose(); return; }
     mat.uniforms.map.value = img; if (lbl) mat.uniforms.labels.value = lbl;
@@ -3110,7 +3147,7 @@ function addTile(z, x, y, key){
     t.ready = true; mesh.visible = true; t.born = performance.now();
   });
 }
-function dropTile(key){
+function dropTile(key){ const tt=tiles.get(key); if (tt && !tt.ready && tt.urls){ if (imgSkip.size>3000) imgSkip.clear(); for (const u of tt.urls) imgSkip.add(u); }   // passed before it downloaded: don't fetch it
   const t = tiles.get(key); if (!t) return; tiles.delete(key); tileGroup.remove(t.mesh); t.mesh.geometry.dispose();
   const u = t.mesh.material.uniforms; for (const k of ['map','labels','elev','roads']) if (u[k].value!==BLANK) u[k].value.dispose(); t.mesh.material.dispose();
 }
@@ -3125,8 +3162,10 @@ function updateTiles(){
   const cv = viewGround(), lat = clamp(vecLat(cv), -84, 84), lon = wrapLon(vecLon(cv) - state.gmst/DEG);
   const cx = Math.floor((lon+180)/360*n), cy = Math.floor((1 - Math.log(Math.tan(Math.PI/4 + lat*DEG/2))/Math.PI)/2*n);
   const Rr = Math.min(tiltK>0 ? 8 : 6, Math.ceil(3.4/Math.max(Math.cos(lat*DEG), .3)) + (tiltK>0 ? 2 : 0));
-  const want = new Set(), nowT = performance.now();
-  for (let dy=-Rr; dy<=Rr; dy++) for (let dx=-Rr; dx<=Rr; dx++){
+  const want = new Set(), nowT = performance.now(), offs=[];
+  for (let dy=-Rr; dy<=Rr; dy++) for (let dx=-Rr; dx<=Rr; dx++) offs.push([dx, dy]);
+  offs.sort((a, b)=>(a[0]*a[0]+a[1]*a[1])-(b[0]*b[0]+b[1]*b[1]));   // the middle of the screen first
+  for (const [dx, dy] of offs){
     const y = cy+dy; if (y<0 || y>=n) continue;
     const x = ((cx+dx)%n+n)%n, key = `${z}/${x}/${y}`; want.add(key);
     const t = tiles.get(key); if (t) t.used = nowT; else addTile(z, x, y, key);
@@ -3149,6 +3188,7 @@ const hovertag=$('hovertag');
 function animate(){
   requestAnimationFrame(animate);
   const dt=Math.min(clock.getDelta(), 0.1), now=performance.now(); frame++;
+  try { prTick(now); } catch(e){ QF('lighter drawing while moving', e); }
   // 1× = locked to the wall clock (re-syncs after pausing or warping); other speeds advance from there
   if (state.warp===1 && !state.replayOn) state.simMs = Date.now(); else state.simMs += dt*1000*state.warp;
   updateSim();
@@ -10984,6 +11024,7 @@ async function aiResolvePlace(raw){
   const r=results[0]; return { lat:r.lat, lon:r.lon, name:r.name, bbox:r.bbox };
 }
 async function aiGoto(i){
+  if (/^\s*(the\s+)?moon\s*$/i.test(String(i && i.query || ''))){ moonSelect(); return { flew_to:'the Moon', note:'The globe camera is now at the Moon. Say "take me home" to come back.' }; }
   const place=await aiResolvePlace(i && i.query); if (place.error) return place;
   const { lat, lon, name, bbox }=place;
   let alt=0.01;
@@ -12500,10 +12541,10 @@ function guFrame(now){
   const sl = X==='happy' ? 0.42 : X==='skeptical' ? 0.32 : X==='surprised' ? 1.4 : X==='sleepy' ? 0.3 : 1, sr = X==='skeptical' ? 1.1 : sl; A.eL.scale.y=b*sl; A.eR.scale.y=b*sr;
   // talking: the voice bar and eyes follow a speech-like rhythm
   const talk = st==='speaking' ? 0.35+0.65*Math.abs(Math.sin(t*12.7)*Math.sin(t*7.9+1.3)) : 0; A.amp+=(talk-A.amp)*0.35;
-  if (F) A.mouth.scale.set(1+A.amp*0.25, 0.7+A.amp*1.5, 1); else A.mouth.scale.set(1, 0.25+A.amp*2.4, 1); A.head.rotation.x+= st==='speaking' ? Math.sin(t*6.1)*0.012 : 0;
-  const eyeCol = X==='alarm' ? 0xff4a4a : st==='listening' ? 0x6fb8ff : st==='thinking' ? 0xffd27a : X==='happy' ? (F ? 0xffb3ec : 0x9dffc4) : (F ? 0xd6a8ff : 0x7ff0ff); A.eL.material.color.setHex(eyeCol); A.gL.material.color.setHex(eyeCol); A.gR.material.color.setHex(eyeCol);
+  if (F) A.mouth.scale.set(1.12+A.amp*0.2, 1+A.amp*1.1, 1); else A.mouth.scale.set(1, 0.25+A.amp*2.4, 1); A.head.rotation.x+= st==='speaking' ? Math.sin(t*6.1)*0.012 : 0;
+  const eyeCol = X==='alarm' ? 0xff4a4a : st==='listening' ? 0x6fb8ff : st==='thinking' ? 0xffd27a : X==='happy' ? (F ? 0xffb3ec : 0x9dffc4) : (F ? 0xd6a8ff : 0x7ff0ff); if (!F) A.eL.material.color.setHex(eyeCol); A.gL.material.color.setHex(eyeCol);   /* her eyes are white with an iris: only the glow shows the mood */ A.gR.material.color.setHex(eyeCol);
   const ear = st==='listening' ? 0x4f9dff : GWAKE.proc ? (F ? 0x8a3d6b : 0x2f6f5a) : (F ? 0xff8fd6 : 0x38ff8b); for (const r of A.ears){ r.material.color.setHex(ear); r.scale.setScalar(st==='listening' ? 1+Math.sin(t*8)*0.12 : 1); }
-  A.gL.material.opacity=A.gR.material.opacity=0.55+A.amp*0.45; A.jet.material.opacity=0.55+Math.sin(t*23)*0.08; A.tipG.material.opacity=0.4+0.6*(Math.sin(t*3)>0.6 ? 1 : 0);
+  A.gL.material.opacity=A.gR.material.opacity=(F ? 0.12 : 0.55)+A.amp*(F ? 0.15 : 0.45); A.jet.material.opacity=0.55+Math.sin(t*23)*0.08; A.tipG.material.opacity=0.4+0.6*(Math.sin(t*3)>0.6 ? 1 : 0);
   A.arms[0].rotation.x=Math.sin(t*1.3)*0.08+(st==='speaking' ? Math.sin(t*3.1)*0.12 : 0); A.arms[1].rotation.x=Math.sin(t*1.3+1)*0.08;
   // gestures: wave, nod, spin, hop, shake, shrug, point
   const G=A.gest, gp=G ? (now-G.t0)/G.dur : 1; let goY=0, goX=0, aR=0, aL=0, hop=0, spin=0, tz=X==='skeptical' ? 0.13 : 0;
@@ -12726,6 +12767,7 @@ function guLocal(q){
   const t=q.toLowerCase().replace(/[^a-z0-9' ]+/g, ' ').replace(/\s+/g, ' ').trim(), bare=t.replace(/\b(hey|hi|hello|ok|okay|nova|good (morning|afternoon|evening)|please|thanks|thank you)\b/g, '').replace(new RegExp('\\b'+String(guN()).toLowerCase().replace(/[^a-z' ]/g, '')+'\\b', 'g'), '').trim();
   if (/^(stop|quiet|shush|be quiet|cancel|enough|that's all|pause|never mind)$/.test(bare)) return ()=>{ guHush(); guSet('idle'); };
   if (/\b(tour|show me around|look around|walk me through)\b/.test(t) && /\b(house|home|neighbou?rhood|area|place|around)\b/.test(t)) return ()=>guTour();
+  if (/\b(fly|go|take|zip|bring|head|jet|send|beam|rocket|launch)\b.*\b(to|on|at) (the )?moon\b|^(the )?moon( please)?$|\bfly me to the moon\b/.test(t) && !/\b(rise|set|phase|tonight|when)\b/.test(t)) return ()=>{ moonSelect(); guGest('spin'); guExpr('happy', 3000); guSay(['Buckle up, we\'re going to the Moon!', 'Fly me to the Moon? Gladly. Hold on tight.', 'Next stop, the Moon. Enjoy the view.'][Math.floor(Math.random()*3)]); };
   if (/\b(fly|go|take me|head) (back )?home\b/.test(t)) return ()=>{ goHome(); guSay('Heading home.'); };
   if (/\b(plane|aircraft|helicopter|jet|flying)\b/.test(t) && /\b(over|above|overhead|near) (the |my )?(house|home|me|us)\b|\bwhat'?s (that )?(flying )?overhead\b/.test(t)) return ()=>guOverhead();
   if (/\b(storms?|rain|lightning|thunder|weather)\b/.test(t) && !/\b(in|at|over|near) (?!home|the house|my house|here|us|me)[a-z]/.test(t)) return ()=>{ const w=guBrief().weather; guSay(w+(/^Skies look quiet/.test(w) ? guQuip('calm') : '')); };
@@ -13359,16 +13401,43 @@ function guFindSay(r){
 }
 
 // ---------- space pictures: NASA's image library (Hubble, Webb, the ISS, Mars, anything) ----------
+// pictures of space, not of people: NASA's library also holds photos of its conferences, briefings, teams and visits,
+// and a plain search for "hubble" brings back mostly those. Those are dropped, and real sky pictures come first.
+const GU_PEOPLE_RX=/\b(conference|press|briefing|meeting|panel|ceremony|award|team|employees?|staff|visit(?:s|ed|ors?)?|tour|event|workshop|symposium|speaks?|speaker|speech|students?|guests?|attendees?|reception|celebrat\w*|presentation|talks?|lecture|town hall|interview|portrait|headshot|administrator|astronauts? (?:pose|posing)|group photo|signing|hearing|congress\w*|senator|exhibit\w*|booth|forum|summit|gala|luncheon|dinner|outreach|educators?|teachers?|social media|nasa social|meet(?:s|-up| up)|keynote|award\w*|honou?r\w*|retire\w*|anniversary|groundbreaking|ribbon|premiere|imax|launch|transport\w*|crane|clean ?room|engineers?|technicians?|unveil\w*|welcom\w*|crew|servicing|on its way)\b/i;
+const GU_SKY_RX=/\b(galax\w*|nebula\w*|cluster|star(?:s|burst| forming| formation)?|supernova\w*|quasar|black hole|deep field|cosmic|universe|spiral|elliptical|globular|planetary nebula|pillars?|jupiter|saturn|uranus|neptune|mars|comet|asteroid|exoplanet|moons?|aurora\w*|interstellar|dark matter|lensing|hubble (?:spies|sees|captures|views|images|reveals|snaps|finds|spots|catches|observes|zooms)|webb (?:spies|sees|captures|views|images|reveals|finds|spots|catches|observes))\b/i;
+/* a description of a real picture often says "a team of astronomers": only plain event words count there */
+const GU_EVENT_RX=/\b(conference|briefing|ceremony|workshop|symposium|attendees|reception|panel discussion|town hall|speaks|speaker|keynote|poses? for|posing|group photo|ribbon.cutting|award ceremony|nasa social|meet and greet|luncheon|exhibit booth)\b/i;
+function guSkyPick(items, q){
+  const people=x=>GU_PEOPLE_RX.test(x.title+' '+x.kw) || GU_EVENT_RX.test(x.desc), sky=x=>GU_SKY_RX.test(x.title+' '+x.kw) ? 2 : GU_SKY_RX.test(x.desc) ? 1 : 0;
+  const astro=/hubble|webb|telescope|nebula|galaxy|space/.test(String(q).toLowerCase());
+  return items.filter(x=>!people(x)).filter(x=>!astro || sky(x)>0).sort((a, b)=>sky(b)-sky(a) || b.t-a.t); }
+// the newest real pictures from a telescope, from NASA Science's own gallery (where Hubble and Webb releases go): artwork,
+// wallpapers and photos of people are left out
+const guTxt=h=>{ try { return (new DOMParser().parseFromString(String(h||''), 'text/html').documentElement.textContent||'').replace(/\s+/g, ' ').trim(); } catch(e){ return String(h||''); } };
+async function guSciPics(tele){
+  const d=await getJx(`https://science.nasa.gov/wp-json/wp/v2/media?search=${tele}&per_page=80&media_type=image&_fields=date,title,link,source_url,media_details,caption`, 25);
+  const ok=u=>typeof u==='string' && /^https:\/\//.test(u) ? u : null, seen=new Set();
+  const L=(Array.isArray(d) ? d : []).map(x=>{ const z=((x.media_details||{}).sizes)||{}, im=ok((z['card-lg']||z.large||z.medium_large||{}).source_url) || ok(x.source_url);
+      return { img:im, title:guTxt((x.title||{}).rendered).slice(0, 120), t:Date.parse(x.date||'')||0, page:ok(x.link), desc:guTxt((x.caption||{}).rendered).slice(0, 300), kw:tele };
+    }).filter(x=>x.img && x.title && !/\b(illustration|artist|concept|wallpaper|infographic|diagram|graphic|logo|poster|patch|labell?ed|annotated|chart|plot|spectrum|animation|detector|print)\b/i.test(x.title) && !/\.(jpe?g|png|tiff?|gif)$/i.test(x.title) && !/^\S*_\S*$/.test(x.title) && !/ground-?up/i.test(x.img))   /* not file names, not the old servicing-mission photo album */
+    .filter(x=>{ const k=x.title.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(); if (seen.has(k)) return false; seen.add(k); return true; });
+  return guSkyPick(L, '').sort((a, b)=>b.t-a.t); }   /* the gallery is all sky already: only people and events are taken out */
 async function guSpace(q){
-  q=String(q||'hubble').trim().slice(0, 80) || 'hubble'; const y=new Date().getFullYear();
-  let d; try { d=await getJx(`https://images-api.nasa.gov/search?q=${encodeURIComponent(q)}&media_type=image&year_start=${y-3}&page_size=40`, 25); } catch(e){ return { error:'NASA\'s image library did not answer.' }; }
+  q=String(q||'hubble').trim().slice(0, 80) || 'hubble'; const y=new Date().getFullYear(), ql=q.toLowerCase();
+  const term=/^(hubble|hst)$/.test(ql) ? 'hubble space telescope' : /^(webb|james webb)$/.test(ql) ? 'james webb space telescope' : q;
   const ok=u=>typeof u==='string' && /^https:\/\//.test(u) ? u : null;
-  const L=(((d||{}).collection||{}).items||[]).map(it=>{ const x=(it.data||[])[0]||{}, l=(it.links||[]).find(k=>k.render==='image') || (it.links||[])[0] || {};
-    return { img:ok(l.href), title:String(x.title||'').slice(0, 120), t:Date.parse(x.date_created||'')||0, page:x.nasa_id ? 'https://images.nasa.gov/details/'+encodeURIComponent(x.nasa_id) : null, center:String(x.center||''), desc:String(x.description||'').replace(/\s+/g, ' ').slice(0, 300) }; })
-    .filter(x=>x.img).sort((a, b)=>b.t-a.t).slice(0, 24);
+  const pull=async(from)=>{ const d=await getJx(`https://images-api.nasa.gov/search?q=${encodeURIComponent(term)}&media_type=image${from ? '&year_start='+from : ''}&page_size=100`, 25);
+    return (((d||{}).collection||{}).items||[]).map(it=>{ const x=(it.data||[])[0]||{}, l=(it.links||[]).find(k=>k.render==='image') || (it.links||[])[0] || {};
+      return { img:ok(l.href), title:String(x.title||'').slice(0, 120), t:Date.parse(x.date_created||'')||0, page:x.nasa_id ? 'https://images.nasa.gov/details/'+encodeURIComponent(x.nasa_id) : null, center:String(x.center||''),
+        desc:String(x.description||'').replace(/\s+/g, ' ').slice(0, 300), kw:(Array.isArray(x.keywords) ? x.keywords : []).join(' ').slice(0, 300) }; }).filter(x=>x.img); };
+  let L=[], from='NASA IMAGE AND VIDEO LIBRARY';
+  const tele=(/^(hubble|hst|webb|james webb)$/.exec(ql)||[])[1];
+  if (tele) try { L=await guSciPics(/webb/.test(tele) ? 'webb' : 'hubble'); if (L.length>=4) from='NASA SCIENCE ('+(/webb/.test(tele) ? 'WEBB' : 'HUBBLE')+' GALLERY)'; else L=[]; } catch(e){ L=[]; QF('NASA Science pictures', e); }
+  if (!L.length) try { L=guSkyPick(await pull(y-4), q); if (L.length<8) L=guSkyPick(await pull(0), q); } catch(e){ if (!L.length) return { error:'NASA\'s image library did not answer.' }; }
+  L=L.slice(0, 24);
   if (!L.length) return { error:`NASA has no recent pictures for "${q}".` };
   guGallery(`✦ ${q.toUpperCase()} · NEWEST FROM NASA`, L.map(x=>({ img:x.img, title:x.title, sub:x.t ? new Date(x.t).toLocaleDateString(undefined, { month:'short', day:'numeric', year:'numeric' }).toUpperCase() : '', links:[x.page ? ['NASA PAGE ↗', x.page] : null].filter(Boolean) })),
-    'NASA IMAGE AND VIDEO LIBRARY · CLICK A PICTURE TO OPEN IT LARGE');
+    from+' · CLICK A PICTURE TO OPEN IT LARGE');
   guGest('spin'); guExpr('happy', 2500);
   return { query:q, pictures:L.length, newest:L.slice(0, 5).map(x=>({ title:x.title, date:x.t ? new Date(x.t).toDateString() : '', about:cut(x.desc, 160) })), shown:'Gallery open at the top of the screen.' };
 }
@@ -14418,11 +14487,11 @@ function guFemme(X){ const { S, head, bot, body, shell, metal, eL, eR, mouth, an
   if (visor) visor.visible=false; if (vRim) vRim.visible=false; if (seam) seam.visible=false;
   { const maskM=new THREE.MeshPhysicalMaterial({ color:0x0c0b10, roughness:0.2, metalness:0.15, clearcoat:1, clearcoatRoughness:0.06, side:THREE.DoubleSide });
     const R0=[[0, 0.25], [0.1, 0.31], [0.26, 0.335], [0.42, 0.37], [0.6, 0.52], [0.55, 0.3], [0.5, 0.14], [0.42, 0.02], [0.3, -0.05], [0.16, -0.045], [0.07, 0.03], [0, 0.055]];   // the right half, mirrored
-    const P=[...R0, ...R0.slice(1, -1).reverse().map(([x, y])=>[-x, y])];
+    const R1=R0.map(([x, y])=>[x*1.16, y]), P=[...R1, ...R1.slice(1, -1).reverse().map(([x, y])=>[-x, y])];   /* a little wider than first drawn */
     const inPoly=(x, y)=>{ let c=false; for (let i=0, j=P.length-1; i<P.length; j=i++){ const [xi, yi]=P[i], [xj, yj]=P[j]; if ((yi>y)!==(yj>y) && x<(xj-xi)*(y-yi)/(yj-yi)+xi) c=!c; } return c; };
     const hole=(x, y)=>{ for (const sx of [-1, 1]){ const dx=x-sx*0.24, dy=y-0.12, a=sx*0.18, u=dx*Math.cos(a)+dy*Math.sin(a), v=-dx*Math.sin(a)+dy*Math.cos(a); if ((u/0.125)**2+(v/0.115)**2<1) return true; } return false; };
     const zAt=(x, y)=>Math.sqrt(Math.max(0, 0.7396*(1-(y/0.95)**2)-x*x))+0.016;   // just above the face
-    const NX=320, NY=160, x0=-0.62, x1=0.62, y0=-0.09, y1=0.54, pos=[], idx=[], at=(i, j)=>i*(NY+1)+j;
+    const NX=360, NY=160, x0=-0.72, x1=0.72, y0=-0.09, y1=0.54, pos=[], idx=[], at=(i, j)=>i*(NY+1)+j;
     for (let i=0; i<=NX; i++) for (let j=0; j<=NY; j++){ const x=x0+(x1-x0)*i/NX, y=y0+(y1-y0)*j/NY; pos.push(x, y, zAt(x, y)); }
     for (let i=0; i<NX; i++) for (let j=0; j<NY; j++){ const x=x0+(x1-x0)*(i+0.5)/NX, y=y0+(y1-y0)*(j+0.5)/NY; if (!inPoly(x, y) || hole(x, y)) continue; idx.push(at(i, j), at(i+1, j), at(i+1, j+1), at(i, j), at(i+1, j+1), at(i, j+1)); }
     const g=new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); head.add(new THREE.Mesh(g, maskM));
@@ -14433,25 +14502,39 @@ function guFemme(X){ const { S, head, bot, body, shell, metal, eL, eR, mouth, an
   shell.color.setHex(0xd59a6e); shell.clearcoat=Math.min(shell.clearcoat||0, 0.5);   /* tan, a little less glossy so it reads as tan */ metal.color.setHex(0xdba08e); metal.roughness=0.22; if (antG) antG.visible=false;
   const prof=[]; for (let i=0;i<=40;i++){ const a=i/40*Math.PI, y=-Math.cos(a)*0.95; prof.push(new THREE.Vector2(Math.sin(a)*0.86*(1-0.2*Math.max(0, -y))*(1-0.04*Math.exp(-((y+0.35)**2)/0.02)), y)); }
   body.geometry.dispose(); body.geometry=new THREE.LatheGeometry(prof, 96);
-  const hairM=new THREE.MeshPhysicalMaterial({ color:0x2a1030, roughness:0.32, metalness:0.05, clearcoat:1, clearcoatRoughness:0.1, sheen:0.6, sheenColor:new THREE.Color(0x8c4fa8) });
+  const hairM=new THREE.MeshPhysicalMaterial({ color:0x7a2c12, roughness:0.34, metalness:0.05, clearcoat:1, clearcoatRoughness:0.12, sheen:0.6, sheenColor:new THREE.Color(0xd2693a) });   // auburn
   const cap=new THREE.Mesh(new THREE.SphereGeometry(0.92, 64, 32, 0, Math.PI*2, 0, 1.02), hairM); cap.scale.set(1.005, 1.07, 1.005); cap.position.y=0.012; head.add(cap);   // covers the top of the egg
   const back=new THREE.Mesh(new THREE.SphereGeometry(0.93, 48, 24, Math.PI+0.25, Math.PI-0.5, 0.95, 0.85), hairM); back.scale.set(1, 1.03, 1); head.add(back);   // down the back of the head
-  for (const sx of [-1, 1]){ const lock=new THREE.Mesh(new THREE.CapsuleGeometry(0.1, 0.42, 6, 14), hairM); lock.position.set(sx*0.74, 0.18, 0.28); lock.rotation.set(0.15, 0, sx*0.22); lock.scale.set(0.9, 1, 0.75); head.add(lock); }   // side locks framing the face
+  // long hair: two long locks framing her face down past her shoulders, and a fall of hair down her back
+  for (const sx of [-1, 1]){ const lock=new THREE.Mesh(new THREE.CapsuleGeometry(0.12, 1.25, 8, 16), hairM); { const P=lock.geometry.attributes.position; for (let i=0; i<P.count; i++){ const k=(0.75-P.getY(i))/1.5; P.setX(i, P.getX(i)*(1-0.35*Math.max(0, k))); } lock.geometry.computeVertexNormals(); }   /* tapering to the ends */ lock.position.set(sx*0.8, -0.3, 0.2); lock.rotation.set(0.2, 0, sx*0.08); lock.scale.set(0.95, 1, 0.7); head.add(lock);
+    const lock2=new THREE.Mesh(new THREE.CapsuleGeometry(0.1, 1.0, 8, 16), hairM); lock2.position.set(sx*0.7, -0.45, -0.05); lock2.rotation.set(0.1, 0, sx*0.12); head.add(lock2); }
+  { const fall=new THREE.Mesh(new THREE.CylinderGeometry(0.9, 0.86, 1.7, 48, 1, true, Math.PI*0.42, Math.PI*1.16), hairM.clone()); fall.material.side=THREE.DoubleSide; fall.position.set(0, -0.55, -0.06); head.add(fall);
+    const ends=new THREE.Mesh(new THREE.TorusGeometry(0.86, 0.07, 10, 48, Math.PI*1.16), hairM); ends.rotation.set(Math.PI/2, 0, -Math.PI*1.08); ends.position.set(0, -1.4, -0.06); head.add(ends); }   // soft rounded ends
   const bang=new THREE.Mesh(new THREE.SphereGeometry(0.42, 40, 20), hairM); bang.scale.set(1.25, 0.34, 0.55); bang.position.set(-0.16, 0.6, 0.6); bang.rotation.set(-0.62, 0.1, 0.42); head.add(bang);   // side-swept fringe over the visor
   const bang2=new THREE.Mesh(new THREE.SphereGeometry(0.3, 32, 16), hairM); bang2.scale.set(1.2, 0.32, 0.5); bang2.position.set(0.26, 0.68, 0.52); bang2.rotation.set(-0.7, -0.1, -0.25); head.add(bang2);
   const tail=new THREE.Group(); tail.position.set(0.3, 0.6, -0.62); tail.rotation.z=-0.35; head.add(tail);   // ponytail off to one side, so it shows from the front
-  const tie=new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.04, 10, 28), metal); tie.rotation.x=Math.PI/2.6; tail.add(tie);
-  const pony=new THREE.Mesh(new THREE.CapsuleGeometry(0.16, 0.72, 8, 20), hairM); pony.position.set(0, -0.42, -0.14); pony.rotation.x=0.42; pony.scale.set(1, 1, 0.85); tail.add(pony);
-  const tip=new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.34, 20), hairM); tip.position.set(0, -0.95, -0.36); tip.rotation.x=Math.PI+0.42; tail.add(tip);
+  const tie=new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.04, 10, 28), metal); tie.rotation.x=Math.PI/2.6; tail.add(tie); tie.visible=false;   /* long hair now, no ponytail (the group stays: it is how the frame loop knows it is her) */
+  const pony=new THREE.Mesh(new THREE.CapsuleGeometry(0.16, 0.72, 8, 20), hairM); pony.position.set(0, -0.42, -0.14); pony.rotation.x=0.42; pony.scale.set(1, 1, 0.85); tail.add(pony); pony.visible=false;
+  const tip=new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.34, 20), hairM); tip.position.set(0, -0.95, -0.36); tip.rotation.x=Math.PI+0.42; tail.add(tip); tip.visible=false;
   const lashM=new THREE.MeshBasicMaterial({ color:0xffc7f0, toneMapped:false });
-  for (const [e, side] of [[eL, -1], [eR, 1]]) for (let k=0; k<3; k++){ const l=new THREE.Mesh(new THREE.CapsuleGeometry(0.011, 0.07, 3, 8), lashM); l.position.set(side*(0.03+k*0.026), 0.115-k*0.018, 0.012); l.rotation.z=side*(-0.5-k*0.32); e.add(l); }
+  { const scl=new THREE.MeshStandardMaterial({ color:0xfbfbf8, roughness:0.25 }), iris=new THREE.MeshStandardMaterial({ color:0x6b4423, roughness:0.4 }), pup=new THREE.MeshBasicMaterial({ color:0x080606 }), glint=new THREE.MeshBasicMaterial({ color:0xffffff, toneMapped:false });
+    for (const e of [eL, eR]){ e.geometry=new THREE.SphereGeometry(1, 24, 16).scale(0.088, 0.058, 0.03); e.material=scl;
+      const ir=new THREE.Mesh(new THREE.CircleGeometry(0.04, 28), iris); ir.position.z=0.031; e.add(ir); const pu=new THREE.Mesh(new THREE.CircleGeometry(0.019, 20), pup); pu.position.z=0.032; e.add(pu);
+      const gl=new THREE.Mesh(new THREE.CircleGeometry(0.009, 12), glint); gl.position.set(0.013, 0.014, 0.033); e.add(gl); } }
+  for (const [e, side] of [[eL, -1], [eR, 1]]) for (let k=0; k<3; k++){ const l=new THREE.Mesh(new THREE.CapsuleGeometry(0.009, 0.06, 3, 8), lashM); l.position.set(side*(0.04+k*0.026), 0.058-k*0.008, 0.02); l.rotation.z=side*(-0.5-k*0.32); e.add(l); }
+  { const nose=new THREE.Mesh(new THREE.SphereGeometry(1, 20, 14).scale(0.04, 0.07, 0.045), shell); nose.position.set(0, -0.045, 0.835); head.add(nose); }   // a small nose
   // big, red, shiny lips in a smile: a full lower lip curved up at the corners, a thinner upper lip resting on it, rounded corners
   // (they move with her speech: the whole mouth is scaled as she talks)
   const lipM=new THREE.MeshPhysicalMaterial({ color:0xc4001c, emissive:0x7a0012, roughness:0.1, metalness:0.05, clearcoat:1, clearcoatRoughness:0.04, sheen:0.4, sheenColor:new THREE.Color(0xff6a8a) });
-  const smile=(r, tube, arc)=>new THREE.TorusGeometry(r, tube, 16, 48, arc).rotateZ(-Math.PI/2-arc/2).translate(0, r, 0).scale(1, 1, 0.85), LA=Math.PI*0.62, LR=0.21;
-  mouth.geometry.dispose(); mouth.geometry=smile(LR, 0.058, LA); mouth.rotation.set(0, 0, 0); mouth.position.set(0, -0.2, 0.83); mouth.material=lipM;   /* on her face now, not on a visor */
-  const up=new THREE.Mesh(smile(0.25, 0.04, Math.PI*0.5), lipM); up.position.set(0, 0.085, 0.004); mouth.add(up);
-  for (const sx of [-1, 1]){ const a=-Math.PI/2+sx*LA/2, cn=new THREE.Mesh(new THREE.SphereGeometry(0.058, 20, 12), lipM); cn.scale.set(1, 1, 0.85); cn.position.set(LR*Math.cos(a), LR+LR*Math.sin(a), 0); mouth.add(cn); }   // rounded, upturned corners
+  // a big, open, happy smile: a full lower lip in a deep U, a flatter upper lip, and white teeth between them
+  const smile=(r, tube, arc)=>new THREE.TorusGeometry(r, tube, 16, 48, arc).rotateZ(-Math.PI/2-arc/2).translate(0, r, 0).scale(1, 1, 0.85), LA=Math.PI*0.8, LR=0.25, UR=0.866, UA=0.556, UY=0.15;
+  mouth.geometry.dispose(); mouth.geometry=smile(LR, 0.04, LA); mouth.rotation.set(0, 0, 0); mouth.position.set(0, -0.33, 0.808); mouth.material=lipM;   /* on her face now, not on a visor */
+  const up=new THREE.Mesh(smile(UR, 0.036, UA), lipM); up.position.set(0, UY, 0.004); mouth.add(up);
+  { const yLo=x=>LR-Math.sqrt(LR*LR-x*x)+0.03, yUp=x=>UY+UR-Math.sqrt(UR*UR-x*x)-0.025, yMid=x=>yUp(x)-(yUp(x)-yLo(x))*0.55, X=0.236, N=24, xs=[...Array(N+1).keys()].map(i=>-X+2*X*i/N);
+    const band=(top, bot, col, z)=>{ const sh=new THREE.Shape(); sh.moveTo(xs[0], top(xs[0])); for (const x of xs) sh.lineTo(x, top(x)); for (const x of xs.slice().reverse()) sh.lineTo(x, bot(x)); sh.closePath();
+      const m=new THREE.Mesh(new THREE.ShapeGeometry(sh), new THREE.MeshStandardMaterial({ color:col, roughness:0.35 })); m.position.z=z; mouth.add(m); };
+    band(yUp, yMid, 0xfbfbf6, 0.012); band(yMid, yLo, 0x4a0510, 0.008); }   // teeth, and the dark of the mouth below them
+  for (const sx of [-1, 1]){ const a=-Math.PI/2+sx*LA/2, cn=new THREE.Mesh(new THREE.SphereGeometry(0.044, 20, 12), lipM); cn.scale.set(1, 1, 0.85); cn.position.set(LR*Math.cos(a), LR+LR*Math.sin(a), 0); mouth.add(cn); }   // rounded, upturned corners
   const shine=new THREE.Mesh(new THREE.SphereGeometry(1, 16, 8).scale(0.06, 0.013, 0.012), new THREE.MeshBasicMaterial({ color:0xffd6e0, transparent:true, opacity:0.8, toneMapped:false })); shine.position.set(0.045, 0.012, 0.05); mouth.add(shine);
   // two antennas off the top of her head, leaning out, with glowing pink tips
   for (const sx of [-1, 1]){ const g=new THREE.Group(); g.position.set(sx*0.3, 0.9, -0.04); g.rotation.set(-0.08, 0, -sx*0.38); head.add(g);
@@ -15123,7 +15206,7 @@ function rcSumTxt(r){ const p=[[r.car, 'CAR'], [r.truck, 'TRUCK'], [r.bus, 'BUS'
   return `${r.veh} VEHICLE${r.veh===1 ? '' : 'S'}${p.length ? ': '+p.join(' · ') : ''}`; }
 function cardRcam(m, row, L2){
   if (m.type!=='rcam') return; const c=m.item, r=RC.res.get(c.id);
-  row('PICTURE', `<img data-rcimg="${esc(c.id)}" alt="" style="width:100%;max-width:440px;min-height:120px;border:1px solid #1d5a3c;border-radius:4px;background:#020a07;display:block">`, 1);
+  row('PICTURE', `<img data-rcimg="${esc(c.id)}" alt="" title="Click to see it full screen" style="cursor:zoom-in;width:100%;max-width:640px;min-height:160px;border:1px solid #1d5a3c;border-radius:4px;background:#020a07;display:block">`, 1);
   row('ROAD', esc([c.road, c.dir && !/unknown/i.test(c.dir) ? c.dir.toUpperCase() : '', c.county ? c.county.toUpperCase()+' COUNTY' : '', c.st && c.st!=='NC' ? rcStName(c.st).toUpperCase() : ''].filter(Boolean).join(' · ') || '—'));
   if (c.name) row('WHERE', esc(c.name.toUpperCase()));
   row('COUNT', r ? (r.veh!=null ? `${esc(rcSumTxt(r))} · ${esc(agoShort(r.t))}` : esc(r.err || '')) : 'NOT COUNTED YET');
@@ -15133,6 +15216,7 @@ function cardRcam(m, row, L2){
 function rcCardHook(){
   const box=$('icB'); if (!box) return;
   for (const im of box.querySelectorAll('img[data-rcimg]')){ const c=RC.byId.get(im.dataset.rcimg); if (!c) continue; const r=RC.res.get(c.id), want=r && r.annot ? r.annot : 'snap';
+    if (!im.onclick) im.onclick=()=>{ if (im.src) guLightbox([{ img:im.src, title:`${c.road || 'ROAD'} CAMERA · ${String(c.name || '').toUpperCase()}` }], 0); };
     if (im.dataset.want===want) continue; im.dataset.want=want;
     if (r && r.annot){ im.src=r.annot; continue; }
     const url=rcSnapUrl(c), say=m=>{ let n=im.nextElementSibling; if (!n || !n.classList.contains('rcWhy')){ n=document.createElement('div'); n.className='rcWhy'; n.style.cssText='font-size:13px;color:#ffb38a;margin-top:4px'; im.after(n); }
@@ -16680,6 +16764,12 @@ $('guBack') && ($('guBack').onclick=()=>{ GUIDO.on=!GUIDO.on; GUIDO.min=false; l
    group to the top of CHANGELOG the next time something ships. */
 const CHANGELOG = [
   { date:'2026-12-21', items:[
+    'Smoother moving: while you drag, zoom or fly, the globe draws at half the pixels, and it snaps back to full sharpness the moment you stop. The pictures themselves are the same. To keep it sharp while moving, turn on SHARP WHILE MOVING in Settings › Display.',
+    'Map tiles arrive faster: the middle of the screen loads first, tiles arrive in small batches as they download instead of 48 at a time, tiles you have already flown past are not downloaded, and tiles are kept on this Mac (about 200 MB at most) so places you have seen come straight back.',
+    '"Fly me to the Moon": Veronica takes you there (also "take me to the Moon", "zip me to the Moon"). "Take me home" brings you back.',
+    'Hubble and Webb pictures are real telescope pictures again, the newest from NASA Science\'s own Hubble and Webb galleries. Photos of conferences, briefings, tours, launches and artwork are left out.',
+    'Bigger camera pictures: the camera wall (DOT and Windy cameras) is wider, with pictures about twice the size, and a click on a road camera\'s picture in its card opens it full screen.',
+    'Veronica: a big, open, happy smile with white teeth and a slimmer bottom lip, set a little lower; human eyes with white, a brown iris and lashes; a small nose; long auburn hair down past her shoulders in place of the ponytail; and a slightly wider cat mask.',
     'After an update Claude asks again for AEGIS\'s full access. AEGIS used to sit on the start screen for up to a minute waiting for that answer; now it starts straight away, the top button says "LIVE DATA: SAY YES IN CLAUDE" until you allow it, and then it switches to live data by itself.',
     'The picture viewer closes again: ✕, Esc, a click on the dark background, or tell Veronica "close the picture" or "close the window". It used to stay on screen.',
     'Veronica: the same warm tan all over, and a black cat-eye masquerade mask with cat ears in place of the robot visor, so her face shows.',

@@ -109,3 +109,40 @@ __G.wxWeak = () => { const weak=[[164,171,180],[204,208,175],[150,145,83],[112,1
   const c=document.createElement('canvas'); c.width=4; c.height=1; const g=c.getContext('2d'); [[164,171,180],[255,0,0],[204,208,175],[17,213,24]].forEach((p, i)=>{ g.fillStyle=`rgb(${p})`; g.fillRect(i, 0, 1, 1); });
   const n=wxDropWeak(c), a=[...g.getImageData(0, 0, 4, 1).data].filter((v, i)=>i%4===3);
   return { weakMissed:weak.filter(p=>!wxWeakPx(...p)), strongDropped:strong.filter(p=>wxWeakPx(...p)), dropped:n, alpha:a, def:WXSM.weak, btn:(document.getElementById('wxWkB')||{}).textContent }; };
+// "fly me to the Moon": Veronica takes you there; Moon questions (rise, phase) are not mistaken for it; Claude's go-to tool knows the Moon too
+__G.moonGo = async () => { const out={}; for (const q of ['fly me to the moon', 'take me to the moon', 'Veronica, can you zip me to the moon please', 'when is the moon rise tonight']){
+    fly=null; GUIDO.said=''; const nv=nvRoute(q.toLowerCase()), r=nv || guLocal(q); if (r) await r(); out[q]={ moon:!!(fly && fly.moon), said:GUIDO.said, by:nv ? 'part' : r ? 'local' : '' }; }
+  fly=null; const g=await aiGoto({ query:'the moon' }); out.tool={ moon:!!(fly && fly.moon), flew:g.flew_to }; fly=null; goHome(); return out; };
+// Hubble pictures: the sky, not NASA's conferences and press briefings ("a team of astronomers" in a description is fine)
+__G.skyPick = () => { const I=(title, desc='', kw='', t=0)=>({ title, desc, kw, t, img:'https://x/'+title });
+  const L=[I('Hubble Science Briefing at NASA Headquarters', 'Panelists speak at a press conference.', 'Hubble', 9), I('Hubble Spies a Spiral Galaxy', 'A team of astronomers used Hubble to look at NGC 1234.', 'galaxy', 5),
+    I('Hubble 35th Anniversary Celebration', 'Guests at the event.', 'Hubble', 8), I('Goddard Employees Tour the Hubble Control Center', '', 'Hubble', 7), I('Hubble Captures a Stellar Nursery', 'The Carina Nebula.', '', 3),
+    I('Hubble Mission Operations', 'Engineers at work.', 'Hubble', 6), I('Ring Nebula', '', 'nebula', 1)];
+  return { hubble:guSkyPick(L, 'hubble').map(x=>x.title), mars:guSkyPick([I('Mars Rover Team Meeting'), I('Perseverance Selfie at Jezero')], 'mars').map(x=>x.title) }; };
+// map tiles: from this Mac's folder when they are there, else downloaded in batches of 12; a tile the view moved past is not downloaded
+__G.tileQ = async () => { const k={ d:tileDir, r:tileRead, f:fetchImgs, t:desk.tmp }; const got=[];
+  const png=new Uint8Array(100); png[0]=0x89;
+  tileDir=async()=>true; tileRead=async p=>{ if (p.includes(tileKeyOf(U(0)))) return png; throw new Error('none'); };
+  fetchImgs=async batch=>{ got.push(batch.map(b=>b.url)); for (const b of batch) b.res('data:image/png;base64,AA'); };
+  desk.tmp='/t'; function U(i){ return `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/9/${i}/77`; }
+  try { for (let i=0; i<30; i++) imgCache.delete(U(i)); imgSkip.clear();
+    const P=[...Array(30).keys()].map(i=>deskImg(U(i))); imgSkip.add(U(5)); imgSkip.add(U(6));
+    const r=await Promise.all(P); return { sizes:got.map(b=>b.length), fetched:got.flat().length, fromDisk:/^(blob:|data:image\/png)/.test(r[0]) && !got.flat().includes(U(0)), skipped:[r[5], r[6]], rest:r.slice(7).every(Boolean), key:tileKeyOf(U(1))!==tileKeyOf(U(2)) }; }
+  finally { tileDir=k.d; tileRead=k.r; fetchImgs=k.f; desk.tmp=k.t; for (let i=0; i<30; i++) imgCache.delete(U(i)); } };
+// lighter drawing while the globe moves: half the pixels during a drag or a fly-to, full sharpness back when it stops; off with SHARP WHILE MOVING
+__G.prMove = () => { const d0=Object.getOwnPropertyDescriptor(window, 'devicePixelRatio'); Object.defineProperty(window, 'devicePixelRatio', { configurable:true, get:()=>2 });
+  try { const out={}; fly=null; zoomTarget=null; state.sharpMove=false; MV.low=false; setPR(prBase()); out.still=renderer.getPixelRatio();
+    MV.t=1000; prTick(1100); out.moving=renderer.getPixelRatio(); prTick(2000); out.after=renderer.getPixelRatio();
+    state.sharpMove=true; MV.t=3000; prTick(3100); out.sharp=renderer.getPixelRatio(); state.sharpMove=false;
+    out.tog=!!document.querySelector('.tog[data-d="sharpMove"]'); return out; }
+  finally { if (d0) Object.defineProperty(window, 'devicePixelRatio', d0); else delete window.devicePixelRatio; MV.low=false; setPR(prBase()); } };
+// the camera wall is wide, with big pictures
+__G.wallSize = () => { const g=document.getElementById('guWallG'), w=document.getElementById('guWall'); const h=w.hidden; w.hidden=false; const cs=getComputedStyle(g).gridTemplateColumns, ww=w.getBoundingClientRect().width; w.hidden=h; return { cols:cs.split(' ').length, colW:parseFloat(cs), ww }; };
+// "show me the Hubble pictures": NASA Science's own Hubble gallery, newest first, artwork and event photos left out
+__G.hubbleGo = async () => { const k=getJx, g=guGallery; let asked='', shown=null;
+  const M=(title, date, cap='')=>({ date, title:{ rendered:title }, link:'https://science.nasa.gov/image-detail/x/', source_url:'https://assets.science.nasa.gov/a.jpg', caption:{ rendered:'<p>'+cap+'</p>' }, media_details:{ sizes:{ 'card-lg':{ source_url:'https://assets.science.nasa.gov/a.jpg?w=1200' } } } });
+  getJx=async u=>{ asked=u; return [M('Heart of the Orion Nebula, Hubble', '2026-12-16'), M('Distant Quasar Powered by a Black Hole (Illustration)', '2026-12-17'), M('&#8220;Hubble 3D&#8221; IMAX Premiere', '2026-12-01'),
+    M('Closeup of the Whirlpool Galaxy, Messier 51', '2026-12-14'), M('The Penguin and the Egg &#8211; Arp142', '2026-12-09'), M('The Penguin and the Egg &#8211; Arp 142 &#8211; Desktop Wallpaper', '2026-12-09'),
+    M('Butterfly Emerges from Stellar Demise in Planetary Nebula NGC 6302', '2026-12-01'), M('Stars Bursting to Life in Chaotic Carina Nebula', '2026-12-01'), M('Hubble Image of Spiral Galaxy ESO 480-G11', '2026-12-15'), M('Hubble Team at the Science Briefing', '2026-12-18')]; };
+  guGallery=(t, items, note)=>{ shown={ t, items:items.map(x=>x.title), note }; };
+  try { const r=await guSpace('hubble'); return { asked, shown, n:r.pictures }; } finally { getJx=k; guGallery=g; } };
