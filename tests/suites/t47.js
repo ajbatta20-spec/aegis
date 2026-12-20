@@ -137,3 +137,35 @@ __G.vbox = async () => { const cv=document.getElementById('guCv'), body=document
   cv.dispatchEvent(new MouseEvent('dblclick', { bubbles:true, cancelable:true })); out.afterDbl2=shown();
   const a=guLocal('show your text box'); if (a) await a(); out.said1=shown(); const b=guLocal('hide your text box'); if (b) await b(); out.said2=shown();
   const n0=GUIDO.chimed||0; guChime('wake'); out.chime=(GUIDO.chimed||0)-n0; out.wired=/guChime\('wake'\)/.test(String(gwSeg)); return out; };
+// the two aircraft networks are asked one request at a time, a second apart; a seventh waiting request is not sent
+__G.pace = async () => { DESK_GATE.clear(); const t0=performance.now(), at=[]; await Promise.all([0, 1, 2].map(async()=>{ await deskPace('api.adsb.lol'); at.push(Math.round(performance.now()-t0)); }));
+  DESK_GATE.clear(); const many=await Promise.all([...Array(9)].map(()=>Promise.race([deskPace('opendata.adsb.fi'), new Promise(r=>setTimeout(()=>r('late'), 300))])));
+  const free=performance.now(); await deskPace('api.weather.gov'); const g=DESK_GATE.get('opendata.adsb.fi'); DESK_GATE.clear();
+  return { at, gaps:[at[1]-at[0], at[2]-at[1]], notSent:many.filter(x=>x===false).length, freeMs:Math.round(performance.now()-free), skipped:g && g.skipped }; };
+// ESPN refuses AEGIS: asked once, then not again for a week
+__G.nfl = async () => { const g=getJx; let n=0; getJx=async()=>{ n++; throw new Error('HTTP 403'); }; NFL.off=0; localStorage.removeItem('aegis.nflOff');
+  try { await nflRun(); const e1=NFL.err; await nflRun(); await nflRun(); return { asked:n, e1, e2:NFL.err, saved:+localStorage.getItem('aegis.nflOff')>0 }; } finally { getJx=g; NFL.off=0; localStorage.removeItem('aegis.nflOff'); } };
+// scanner: every call on the right, named by who is talking
+__G.scanAll = () => { const it=intelToast, T=[]; intelToast=(col, icon, title, detail)=>{ T.push({ col, title, detail }); }; const all0=SD.all; SD.seenT=new Map(); const now=Date.now();
+  const C=(tg, t, hit)=>({ tg, from:'1356170', sys:'T-Chapel Hill Viper', t, hit:!!hit });
+  try { SD.all=false; const off=sdToast(C('34557"Chapel Hill PD Dispatch"', now)); SD.all=true;
+    const r=[sdToast(C('34557"Chapel Hill PD Dispatch"', now)), sdToast(C('34557"Chapel Hill PD Dispatch"', now+3000)), sdToast(C('34557"Chapel Hill PD Dispatch"', now+9000)), sdToast(C('40112"Orange County Sheriff 1"', now+100)), sdToast(C('51200"Orange EMS Dispatch"', now+200)), sdToast(C('60001"Carrboro Fire Ops"', now+300)), sdToast(C('777', now+400, true))];
+    const b=document.getElementById('sdAll'); b.click(); const afterClick=SD.all; b.click();
+    return { off, r, T, kinds:['Durham Sheriff', 'NC Highway Patrol Troop C', 'Unit 5'].map(n=>sdWho({ tg:'1 "'+n+'"' }).kind), btn:!!b, afterClick, back:SD.all }; }
+  finally { intelToast=it; SD.all=all0; localStorage.setItem('aegis.sdAll', all0 ? '1' : '0'); } };
+// Veronica: "I can't check that" gets a second try with tools Claude picks; she remembers 8 turns; what she still cannot answer is kept
+__G.vSmart = async () => { const out={}, keep=GU_CANTS.slice(), a0=aiS, m0=GUIDO.msgs;
+  try { for (const mode of ['finds', 'still']){ let n=0, firstLen=0, asked=''; const fake=Object.assign(async (hist, o)=>{ n++;
+        if (/^Pick the tools/.test(hist[0].content)){ asked=hist[0].content; return { text:'Here you go: ["calculate", "not_a_tool"]' }; }
+        if (n===1){ firstLen=hist.length; return { text:"I can't check that from here." }; }
+        if (mode==='finds'){ const t=o.tools.find(x=>x.name==='calculate'); if (t) await t.execute({ expression:'2+2' }); return { text:'Two plus two is 4.' }; }
+        return { text:"I'm not able to look that up." }; }, { limits:async()=>({}) });
+      aiS=async()=>fake; GUIDO.msgs=[...Array(6)].flatMap((_, i)=>[{ role:'user', content:'earlier question '+i }, { role:'assistant', content:'earlier answer '+i }]); GUIDO.said=''; const c0=GU_CANTS.length;
+      await guAsk('tell me the thing nobody wired a keyword for, quite unusual'); out[mode]={ calls:n, said:GUIDO.said, firstLen, picked:/calculate: /.test(asked) && /Tools:/.test(asked), logged:GU_CANTS.length-c0, tier:GUIDO.lastTier }; }
+    guCantUI(); out.ui=(document.getElementById('guCantS')||{}).textContent; out.copy=/tell me the thing nobody wired/.test(guCantText()); out.all=guToolsAll().length; return out; }
+  finally { aiS=a0; GUIDO.msgs=m0; GU_CANTS.length=0; GU_CANTS.push(...keep); localStorage.setItem('aegis.guCant', JSON.stringify(keep)); } };
+// Veronica's size, and the listener's own lane
+__G.vSize = async () => { const cv=()=>document.getElementById('guCv'), w=()=>Math.round(cv().getBoundingClientRect().width); const out={ start:GUIDO.size, w0:w() };
+  guSize(1.45); await new Promise(r=>setTimeout(r, 300)); out.large=w(); out.sel=document.getElementById('guSize').value; out.saved=localStorage.getItem('aegis.guSize');
+  const a=guLocal('make yourself smaller'); if (a) await a(); await new Promise(r=>setTimeout(r, 300)); out.afterSay=GUIDO.size; out.w2=w(); out.notSize=!!(guLocal('fly me to a bigger city')||{}).__size;
+  guSize(1.15); out.lane=/\], true\)/.test(String(gwPost)) && /\], true\)/.test(String(gwPing)); return out; };
