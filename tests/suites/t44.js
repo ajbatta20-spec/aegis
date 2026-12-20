@@ -13,4 +13,4 @@ __G.st = () => ({ on:!!state.layers.wrecks, n:WRK.list.length, list:WRK.list, st
 __G.card = () => { const x=WRK.list.find(w=>w.name==='Test Hulk'); const rows=[], L2=[]; cardWreck({ type:'wreck', item:x }, (k, v)=>rows.push(k+': '+v), L2); return { rows, L2:L2.join('') }; };
 __G.marks = () => { const M=[], s0=scr; scr=()=>[100, 100]; try { drawWrecks(M); } finally { scr=s0; } return M.filter(m=>m.type==='wreck').map(m=>m.title); };
 __G.tool = (i) => GU_TOOLS2.find(t=>t.name==='shipwrecks').execute(i);
-__G.alt = (r) => { camera.position.setLength(r); return 'ok'; };
+__G.alt = (r) => { fly=null; zoomTarget=null; camera.position.setLength(r); return 'ok'; };   // a fly-to still under way must not pull the view back

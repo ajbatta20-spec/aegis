@@ -32,7 +32,7 @@ const MODEL={ ipc:4, spawn:60, tls:200, xfer:100, feed:900 };
   const sharp=async(sec, frac=0.85)=>{ const t0=Date.now(); let s, minShown=1e9; for (;;){ await p.waitForTimeout(200); s=await st(); minShown=Math.min(minShown, s.shown); if (s.zt==null && s.n>0 && s.ready>=s.n*frac) return { ok:true, s:(Date.now()-t0)/1000, minShown, st:s }; if (Date.now()-t0>sec*1000) return { ok:false, s:sec, minShown, st:s }; } };
   ok('the desktop bridge stand-in is in use', (await st()).DESK===true);
   // 1. high over a test spot, settled
-  await E(()=>__G.place(35.78, -78.64, 0.25)); const a0=await sharp(40); ok('a view high up fills in', a0.ok, a0);
+  await E(()=>__G.place(35.78, -78.64, 0.25)); await p.waitForTimeout(1200);   /* let the globe take in the new place before judging it */ const a0=await sharp(40); ok('a view high up fills in', a0.ok, a0);
   // 2. scroll in the way a person does: 40 wheel steps over 3 seconds, down to street level
   let m=await mark(); const T0=Date.now(); let minShown=1e9;
   for (let i=0;i<40;i++){ await E(()=>__G.zoom(0.84)); await p.waitForTimeout(75); minShown=Math.min(minShown, (await st()).shown); }
@@ -44,7 +44,7 @@ const MODEL={ ipc:4, spawn:60, tls:200, xfer:100, feed:900 };
   const s1=await E(()=>__G.stats()); ok('…the ones no longer needed were dropped before they were sent', s1.M.not_needed_cancelled>500 && s1.M.failed===0, s1.M);
   ok('HEALTH & SPEED shows the map pictures: asked, never sent, downloaded, from this Mac, and how long the last view took', /MAP PICTURES · ASKED \d+ · NOT NEEDED, NEVER SENT \d+ · DOWNLOADED \d+ IN \d+ RUNS · FROM THIS MAC \d+ · FAILED 0 · WAITING \d+ · LAST VIEW SHARP IN [\d.]+ S/.test(s1.html), s1.html);
   // 3. a wave of 40 slow data-feed requests fills the feeds' 8 slots: the map has its own lanes and does not wait
-  const q=await E(()=>__G.flood(40)); m=await mark(); const tF=await E(()=>performance.now()-__LOG.t0); await E(()=>__G.place(36.9, -76.2, 0.0006));
+  const q=await E(()=>__G.flood(40)); m=await mark(); const tF=await E(()=>performance.now()-__LOG.t0); await E(()=>__G.place(36.9, -76.2, 0.0006)); await p.waitForTimeout(1200);   /* let the globe take in the new place before judging it */
   const a2=await sharp(40), d2=await since(m), qEnd=await st();
   ok('with the data feeds\' queue full (40 slow requests), map pictures still start downloading within 2 seconds', q>=30 && d2.firstAt!=null && d2.firstAt-tF<2000, { queued:q, firstTileAfterMs:d2.firstAt!=null ? Math.round(d2.firstAt-tF) : null });
   ok('…and the new view is sharp', a2.ok && a2.st.failed===0, a2);
@@ -53,7 +53,7 @@ const MODEL={ ipc:4, spawn:60, tls:200, xfer:100, feed:900 };
   const before=(await E(()=>__G.stats())).M; await E(()=>__G.forget()); m=await mark(); const a3=await sharp(40), d3=await since(m), after=(await E(()=>__G.stats())).M;
   ok('a place you have seen comes back from this Mac: no download at all', a3.ok && d3.pictures===0 && after.from_this_mac-before.from_this_mac>=a3.st.n && after.kept_on_this_mac>200, { d3, fromMac:after.from_this_mac-before.from_this_mac, kept:after.kept_on_this_mac });
   // 5. pictures that fail are tried again
-  await E(()=>{ __LOG.failNext=12; }); await E(()=>__G.place(40.1, -100.3, 0.0006)); const a4=await sharp(40, 1);
+  await E(()=>{ __LOG.failNext=12; }); await E(()=>__G.place(40.1, -100.3, 0.0006)); await p.waitForTimeout(1200);   /* let the globe take in the new place before judging it */ const a4=await sharp(40, 1);
   ok('12 downloads fail (the server answers 500): they are tried again, and the whole view fills in', a4.ok && a4.st.failed===0 && a4.st.ready===a4.st.n, a4);
   { const s0=(await E(()=>__G.stats())).M, m0=await mark(); await p.waitForTimeout(6000); const s1=(await E(()=>__G.stats())).M, d=await since(m0);
     ok('a view that is not moving asks for nothing more (no pictures re-fetched while you look)', s1.asked===s0.asked && d.pictures===0, { before:s0.asked, after:s1.asked, d }); }

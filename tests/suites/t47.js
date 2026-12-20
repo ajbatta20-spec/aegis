@@ -129,3 +129,11 @@ __G.hubbleGo = async () => { const k=getJx, g=guGallery; let asked='', shown=nul
     M('Butterfly Emerges from Stellar Demise in Planetary Nebula NGC 6302', '2026-12-01'), M('Stars Bursting to Life in Chaotic Carina Nebula', '2026-12-01'), M('Hubble Image of Spiral Galaxy ESO 480-G11', '2026-12-15'), M('Hubble Team at the Science Briefing', '2026-12-18')]; };
   guGallery=(t, items, note)=>{ shown={ t, items:items.map(x=>x.title), note }; };
   try { const r=await guSpace('hubble'); return { asked, shown, n:r.pictures }; } finally { getJx=k; guGallery=g; } };
+
+// Veronica's text box: off the screen until you double-click her; she still answers while it is away
+__G.vbox = async () => { const cv=document.getElementById('guCv'), body=document.getElementById('guBody'), shown=()=>getComputedStyle(body).display!=='none'; const out={ start:shown() };
+  GUIDO.said=''; await guAsk('fly home'); out.answersHidden=GUIDO.said;
+  cv.dispatchEvent(new MouseEvent('dblclick', { bubbles:true, cancelable:true })); out.afterDbl=shown(); out.saved=localStorage.getItem('aegis.guBox');
+  cv.dispatchEvent(new MouseEvent('dblclick', { bubbles:true, cancelable:true })); out.afterDbl2=shown();
+  const a=guLocal('show your text box'); if (a) await a(); out.said1=shown(); const b=guLocal('hide your text box'); if (b) await b(); out.said2=shown();
+  const n0=GUIDO.chimed||0; guChime('wake'); out.chime=(GUIDO.chimed||0)-n0; out.wired=/guChime\('wake'\)/.test(String(gwSeg)); return out; };

@@ -143,7 +143,7 @@ body.chase #chaseBar{display:flex} #cbMsg{flex-basis:100%;background:rgba(2,16,1
 #alHd{pointer-events:auto;cursor:pointer;align-self:flex-end;display:flex;gap:8px;align-items:center;font:700 11px var(--head);letter-spacing:.14em;color:#d8f5e2;background:rgba(2,14,9,.9);border:1px solid rgba(157,255,196,.45);border-radius:4px;padding:3px 8px}
 #alWrap.cap2 #alerts>.toast:nth-last-child(n+3){display:none}   /* above an open map key: only the newest two */
 #guido{position:fixed;left:12px;bottom:56px;z-index:7;display:flex;gap:4px;align-items:flex-end;width:min(578px,calc(100vw - 24px));pointer-events:none}
-#guido[hidden],#guOpen[hidden],#guPanel[hidden]{display:none} #guLb[hidden]{display:none!important}
+#guido[hidden],#guOpen[hidden],#guPanel[hidden]{display:none} #guido.nobox #guBody{display:none} #guLb[hidden]{display:none!important}
 #guCv{width:288px;height:342px;flex:none;pointer-events:auto;filter:drop-shadow(0 6px 12px rgba(0,0,0,.6))}
 #guBody{flex:1;min-width:0;background:rgba(2,14,9,.9);border:1px solid rgba(157,255,196,.4);border-radius:8px;padding:6px 8px;pointer-events:auto;font-size:11.5px;line-height:1.45;color:#d8f5e2;max-height:60vh;overflow:auto}
 #guHd{display:flex;align-items:center;gap:6px} #guHd b{font:700 14px var(--head);letter-spacing:.14em;color:#9dffc4} #guState{flex:1;font-size:9.5px;color:#6fae88;letter-spacing:.06em} #guHd button{padding:1px 7px;min-width:26px}
@@ -222,6 +222,7 @@ body.crt #crt{display:block}
 .sec-t span{float:right;letter-spacing:.05em;color:#4f8a68}
 #icard.stale{filter:saturate(.45)}#icard.stale #icT::after{content:' · STALE';color:#ffd84a;font-size:11px}
 #icard{left:50%;bottom:52px;transform:translateX(-50%);width:min(460px,60vw);padding:0 0 8px;z-index:9}
+#icard.big{width:min(920px,94vw);max-height:calc(100vh - 110px);overflow:auto}   /* a road camera: its picture at twice the size */
 #icard.hidden{display:none}
 #pp{left:50%;top:58px;transform:translateX(-50%);width:min(620px,50vw);z-index:8;padding:0 0 6px} #pp.hidden{display:none}
 #ppC{display:block;width:calc(100% - 20px);height:80px;margin:6px 10px 0;border:1px solid rgba(56,255,139,.15);cursor:pointer}
@@ -1008,7 +1009,7 @@ body:has(#left:not(.lpClosed):not(.lpMin)) #guChips{display:none!important}
 </aside>
 
 <div id="guido" hidden data-st="idle">
-  <canvas id="guCv" title="Veronica, your voice guide"></canvas>
+  <canvas id="guCv" title="Veronica, your voice guide. Double-click her to open or close her text box"></canvas>
   <div id="guBody">
     <div id="guHd"><b>VERONICA</b><span id="guState"></span><button id="guSet" title="Voice, speed and hands-free listening" aria-label="Veronica settings">⚙</button><button id="guMin" title="Fold Veronica away" aria-label="Fold Veronica away">▾</button></div>
     <div id="guHeard"></div><div id="guSaid">Hello, I'm Veronica. Hold G, or the button, and talk to me. Try "take me on a tour of my house", "fastest route to work", "flights delayed by weather", "live cameras in Charlotte" or "what's 18% of 240".</div>
@@ -4013,7 +4014,7 @@ function renderCard(){
   $('icT').innerHTML=`<span style="color:${m.col}">${m.icon} ${esc(cut(m.title, 46))}</span>`; $('icard').style.borderColor=m.col;
   const html=L2.join(''); if ($('icB').innerHTML!==html) $('icB').innerHTML=html;
   if (typeof rcCardHook==='function') try { rcCardHook(); } catch(e){ aeErr('camera card', e); }
-  $('icard').classList.remove('hidden');
+  $('icard').classList.toggle('big', m.type==='rcam'); $('icard').classList.remove('hidden');
 }
 
 /* ---- overlay drawing ---- */
@@ -12475,7 +12476,7 @@ document.addEventListener('click', e=>{ const a=e.target.closest && e.target.clo
 /* ==================== VERONICA: a talking 3D guide ====================
    Voice in: hold-to-talk (Claude dictation) or "Hey Veronica" heard on this Mac (ffmpeg + whisper.cpp, nothing leaves the computer).
    Brain: quick local answers for the common asks, Claude with AEGIS's own tools for the rest. Voice out: a Claude voice or a Mac voice. */
-var GUIDO = { on:lsG('aegis.guOn', '1')==='1', voice:lsG('aegis.guVoice', 'claude:buttery'), rate:+lsG('aegis.guRate', '1') || 1, min:lsG('aegis.guMin', '0')==='1',
+var GUIDO = { on:lsG('aegis.guOn', '1')==='1', voice:lsG('aegis.guVoice', 'claude:buttery'), rate:+lsG('aegis.guRate', '1') || 1, min:lsG('aegis.guMin', '0')==='1', box:lsG('aegis.guBox', '0')==='1',   /* box: her text box is on screen (it stays away until you double-click her; she still listens and answers aloud) */
   state:'idle', said:'', heard:'', msgs:[], busy:false, tour:null, dict:null, dictText:'', ptt:false, R:null, after:null, look:{ x:0, y:0 } };
 var GWAKE = { on:lsG('aegis.guWake', '0')==='1', proc:null, state:'OFF', err:'', prev:null, busy:false, cap:null, ff:null, w:null, model:null, pend:[], last:null,
   mine:(()=>{ try { return JSON.parse(lsG('aegis.wakeMine', '[]')) || []; } catch(e){ return []; } })() };
@@ -12542,7 +12543,7 @@ async function guAvatar(){
   const parts=[]; for (let k=0; k<40; k++){ const p=glow(0x8fe6ff, 0.2); p.visible=false; S.add(p); parts.push({ s:p, life:0, max:1, v:new THREE.Vector3() }); }
   const shadow=new THREE.Mesh(new THREE.PlaneGeometry(1.6, 0.5), new THREE.MeshBasicMaterial({ map:glowTex, color:0x000000, transparent:true, opacity:0.55, depthWrite:false })); shadow.position.set(0, -1.9, 0); shadow.rotation.x=-Math.PI/2.4; S.add(shadow);
   const FX = GUIDO.persona==='nova' && typeof guFemme==='function' ? guFemme({ S, head, bot, body, shell, metal, eL, eR, mouth, antG, arms, outer, core, jet, glow, chest, chestG, thr, nozzle, plume, visor, vRim, seam }) : {};
-  GUIDO.R={ R, S, C, bot, head, eyes, eL, eR, gL, gR, mouth, ears, arms, tipG, jet, shadow, plume, outer, core, parts, tail:FX.tail||null, thr:0, emit:0, pt:0, cam:null, gv:new THREE.Vector3(), gd:new THREE.Vector3(), blink:0, nextBlink:performance.now()+2500, glance:{ x:0, y:0, t:0 }, amp:0, last:0 };
+  GUIDO.R={ R, S, C, bot, head, eyes, eL, eR, gL, gR, mouth, ears, arms, tipG, jet, shadow, plume, outer, core, parts, tail:FX.tail||null, bust:FX.bust||null, eyeK:FX.eyeK||1, thr:0, emit:0, pt:0, cam:null, gv:new THREE.Vector3(), gd:new THREE.Vector3(), blink:0, nextBlink:performance.now()+2500, glance:{ x:0, y:0, t:0 }, amp:0, last:0 };
   requestAnimationFrame(guFrame);
 }
 function guFrame(now){
@@ -12558,10 +12559,10 @@ function guFrame(now){
   // blink
   if (now>A.nextBlink){ A.blink=now; A.nextBlink=now+2500+Math.random()*4000; }
   const b=now-A.blink<130 ? 0.12 : 1, X=A.expr && now<A.expr.until ? A.expr.kind : (st==='idle' && now-(GUIDO.lastAct||0)>90e3 ? 'sleepy' : '');
-  const sl = X==='happy' ? 0.42 : X==='skeptical' ? 0.32 : X==='surprised' ? 1.4 : X==='sleepy' ? 0.3 : 1, sr = X==='skeptical' ? 1.1 : sl; A.eL.scale.y=b*sl; A.eR.scale.y=b*sr;
+  const sl = X==='happy' ? 0.42 : X==='skeptical' ? 0.32 : X==='surprised' ? 1.4 : X==='sleepy' ? 0.3 : 1, sr = X==='skeptical' ? 1.1 : sl; A.eL.scale.y=b*sl*(A.eyeK||1); A.eR.scale.y=b*sr*(A.eyeK||1);
   // talking: the voice bar and eyes follow a speech-like rhythm
   const talk = st==='speaking' ? 0.35+0.65*Math.abs(Math.sin(t*12.7)*Math.sin(t*7.9+1.3)) : 0; A.amp+=(talk-A.amp)*0.35;
-  if (F) A.mouth.scale.set(1.12+A.amp*0.2, 1+A.amp*1.1, 1); else A.mouth.scale.set(1, 0.25+A.amp*2.4, 1); A.head.rotation.x+= st==='speaking' ? Math.sin(t*6.1)*0.012 : 0;
+  if (F) A.mouth.scale.set(0.68+A.amp*0.12, 0.56+A.amp*0.9, 0.8); else A.mouth.scale.set(1, 0.25+A.amp*2.4, 1); A.head.rotation.x+= st==='speaking' ? Math.sin(t*6.1)*0.012 : 0;
   const eyeCol = X==='alarm' ? 0xff4a4a : st==='listening' ? 0x6fb8ff : st==='thinking' ? 0xffd27a : X==='happy' ? (F ? 0xffb3ec : 0x9dffc4) : (F ? 0xd6a8ff : 0x7ff0ff); if (!F) A.eL.material.color.setHex(eyeCol); A.gL.material.color.setHex(eyeCol);   /* her eyes are white with an iris: only the glow shows the mood */ A.gR.material.color.setHex(eyeCol);
   const ear = st==='listening' ? 0x4f9dff : GWAKE.proc ? (F ? 0x8a3d6b : 0x2f6f5a) : (F ? 0xff8fd6 : 0x38ff8b); for (const r of A.ears){ r.material.color.setHex(ear); r.scale.setScalar(st==='listening' ? 1+Math.sin(t*8)*0.12 : 1); }
   A.gL.material.opacity=A.gR.material.opacity=(F ? 0.12 : 0.55)+A.amp*(F ? 0.15 : 0.45); A.jet.material.opacity=0.55+Math.sin(t*23)*0.08; A.tipG.material.opacity=0.4+0.6*(Math.sin(t*3)>0.6 ? 1 : 0);
@@ -12578,6 +12579,9 @@ function guFrame(now){
     else if (k==='spin'){ spin=(gp<0.5 ? 2*gp*gp : 1-2*(1-gp)*(1-gp))*Math.PI*2; hop=e*0.15; } }
   else if (G) A.gest=null;
   A.arms[1].rotation.z=0.16+aR; A.arms[0].rotation.z=-0.16+aL; A.bot.position.y+=hop; A.bot.rotation.y=spin; A.head.rotation.z+=(tz-A.head.rotation.z)*0.15;
+  if (A.bust){   // a soft spring: it lags her body's up-and-down a little and settles in a bounce or two
+    const y=A.bot.position.y, d=Math.min(0.05, Math.max(0.005, (now-(A.jT||now-33))/1000)); A.jT=now; const v=(y-(A.jY ?? y))/d, acc=clamp((v-(A.jV||0))/d, -40, 40); A.jY=y; A.jV=v;
+    A.ja=(A.ja||0)+(-3*acc-150*(A.jo||0)-9*(A.ja||0))*d; A.jo=clamp((A.jo||0)+A.ja*d, -0.028, 0.028); A.bust.position.y=A.jo; A.bust.position.z=A.jo*0.25; }
   A.head.rotation.y+=goY; A.head.rotation.x+=goX; A.goY=goY; A.goX=goX;
   // thrust: how fast the globe view is moving, in view-heights per second (so it reads the same at any zoom)
   const dt=A.pt ? Math.min(0.1, (now-A.pt)/1000) : 0.033; A.pt=now; const cp=camera.position;
@@ -12597,6 +12601,10 @@ function guFrame(now){
 // ---------- chimes: "I heard you" and "on it" ----------
 let GU_AC=null;
 function guChime(kind){ try { GU_AC=GU_AC || new (window.AudioContext || window.webkitAudioContext)(); const a=GU_AC, t=a.currentTime, o=a.createOscillator(), g=a.createGain();
+  if (kind==='wake'){   // her name was heard: two bright bell notes, rising (unlike the soft blip for "listening" and "thinking")
+    [[1318.5, 0], [1975.5, 0.11]].forEach(([hz, at])=>{ for (const [mul, vol] of [[1, 0.22], [2.01, 0.07]]){ const o2=a.createOscillator(), g2=a.createGain(); o2.type='triangle'; o2.frequency.setValueAtTime(hz*mul, t+at);
+      g2.gain.setValueAtTime(0.0001, t+at); g2.gain.exponentialRampToValueAtTime(vol, t+at+0.012); g2.gain.exponentialRampToValueAtTime(0.0001, t+at+0.42); o2.connect(g2).connect(a.destination); o2.start(t+at); o2.stop(t+at+0.45); } });
+    GUIDO.chimed=(GUIDO.chimed||0)+1; return; }
   const f = kind==='hear' ? [660, 990] : [880, 660]; o.type='sine'; o.frequency.setValueAtTime(f[0], t); o.frequency.exponentialRampToValueAtTime(f[1], t+0.12);
   g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.12, t+0.02); g.gain.exponentialRampToValueAtTime(0.0001, t+0.22); o.connect(g).connect(a.destination); o.start(t); o.stop(t+0.25); } catch(e){} }
 
@@ -12706,7 +12714,7 @@ async function gwSeg(file){ const t0=performance.now();
     const files=[...(GWAKE.prev ? [GWAKE.prev] : []), ...GWAKE.pend.splice(0), file].slice(-4); GWAKE.prev=file; const t=await gwTx(files);
     if (t){ GWAKE.last={ t, at:Date.now() }; gwHeardUI(); }
     const m=guWakeMatch(t); if (!m) return;
-    const rest=t.slice(m.index+m.len).trim(); GWAKE.cap={ rest, files:[], n:0, quiet:0, any:false, live:rest }; GWAKE.prev=null; GUIDO.heard=rest; guChime('hear'); GUIDO.tm={ heard:performance.now()-t0 }; guSet('listening'); GUIDO.lastAct=Date.now();
+    const rest=t.slice(m.index+m.len).trim(); GWAKE.cap={ rest, files:[], n:0, quiet:0, any:false, live:rest }; GWAKE.prev=null; GUIDO.heard=rest; guChime('wake'); GUIDO.tm={ heard:performance.now()-t0 }; guSet('listening'); GUIDO.lastAct=Date.now();
   } catch(e){ console.warn('nova wake', e); } finally { GWAKE.busy=false; }
 }
 
@@ -12788,6 +12796,7 @@ function guLocal(q){
   if (/^(stop|quiet|shush|be quiet|cancel|enough|that's all|pause|never mind)$/.test(bare)) return ()=>{ guHush(); guSet('idle'); };
   if (/\b(tour|show me around|look around|walk me through)\b/.test(t) && /\b(house|home|neighbou?rhood|area|place|around)\b/.test(t)) return ()=>guTour();
   if (/\b(fly|go|take|zip|bring|head|jet|send|beam|rocket|launch)\b.*\b(to|on|at) (the )?moon\b|^(the )?moon( please)?$|\bfly me to the moon\b/.test(t) && !/\b(rise|set|phase|tonight|when)\b/.test(t)) return ()=>{ moonSelect(); guGest('spin'); guExpr('happy', 3000); guSay(['Buckle up, we\'re going to the Moon!', 'Fly me to the Moon? Gladly. Hold on tight.', 'Next stop, the Moon. Enjoy the view.'][Math.floor(Math.random()*3)]); };
+  if (/\b(show|open|bring (?:up|back)|hide|close|put away|get rid of)\b.*\b(?:your |the )?(text ?box|chat ?box|chat window|keyboard box)\b/.test(t)) return ()=>{ const on=/\b(show|open|bring)\b/.test(t); guBox(on); guSay(on ? 'Here it is.' : 'Put away. Double-click me when you want it back.'); };
   if (/\b(fly|go|take me|head) (back )?home\b/.test(t)) return ()=>{ goHome(); guSay('Heading home.'); };
   if (/\b(plane|aircraft|helicopter|jet|flying)\b/.test(t) && /\b(over|above|overhead|near) (the |my )?(house|home|me|us)\b|\bwhat'?s (that )?(flying )?overhead\b/.test(t)) return ()=>guOverhead();
   if (/\b(storms?|rain|lightning|thunder|weather)\b/.test(t) && !/\b(in|at|over|near) (?!home|the house|my house|here|us|me)[a-z]/.test(t)) return ()=>{ const w=guBrief().weather; guSay(w+(/^Skies look quiet/.test(w) ? guQuip('calm') : '')); };
@@ -12874,7 +12883,7 @@ function guVoices(){
 }
 function guUI(){
   const box=$('guido'), open=$('guOpen'); if (!box) return;
-  box.hidden=!GUIDO.on || GUIDO.min; if (open) open.hidden=!GUIDO.on || !GUIDO.min;
+  box.hidden=!GUIDO.on || GUIDO.min; if (open) open.hidden=!GUIDO.on || !GUIDO.min; box.classList.toggle('nobox', !GUIDO.box);
   const st=GUIDO.state, lab={ idle: GWAKE.proc ? `JUST SAY "${guN().toUpperCase()}…", OR HOLD G` : 'HOLD G (OR THE BUTTON) TO TALK', listening:'LISTENING…', thinking:'THINKING…', speaking:'SPEAKING · SAY OR PRESS STOP TO INTERRUPT' }[st] || '';
   const sEl=$('guState'); if (sEl && sEl.textContent!==lab) sEl.textContent=lab;
   const hd=$('guHeard'), sd=$('guSaid'); if (hd) hd.textContent = GUIDO.heard ? '“'+cut(GUIDO.heard, 160)+'”' : ''; if (sd) sd.textContent=cut(GUIDO.said, 420);
@@ -13519,6 +13528,7 @@ function guGest(kind, dur){ const A=GUIDO.R; if (A) A.gest={ kind, t0:performanc
 function guExpr(kind, ms){ const A=GUIDO.R; if (A) A.expr={ kind, until:performance.now()+(ms||2000) }; }
 const GU_POKE = { friendly:['Hi there!', 'That tickles.', 'Need something?'], witty:['Careful, I bruise easily. I don\'t, but still.', 'Yes? I was busy hovering.'],
   sarcastic:['Do you mind? I\'m working here.', 'Poke me again and I\'ll reroute you through Atlanta traffic.', 'Personal space. Look it up.', 'Oh good, you found the button that is me.', 'I have a thousand satellites to babysit and you want to play.', 'Keep that up and I\'m telling everyone you still use the light theme.', 'Bold move, poking the robot who controls your weather radar.'] };
+function guBox(on){ GUIDO.box = on==null ? !GUIDO.box : !!on; lsS('aegis.guBox', GUIDO.box ? '1' : '0'); guUI(); if (GUIDO.box){ const t=$('guTxt'); try { t && t.focus(); } catch(e){} } return GUIDO.box; }   // her text box, on or off the screen
 function guPoke(){ guGest('hop'); guExpr('surprised', 900); const L=GU_POKE[GUIDO.mood] || GU_POKE.friendly; if (GUIDO.state==='idle' && Date.now()-(GUIDO.lastPoke||0)>2500){ GUIDO.lastPoke=Date.now(); guSay(L[Math.floor(Math.random()*L.length)]); } }
 
 // ---------- heads-up: Veronica speaks up for the alerts that matter (optional) ----------
@@ -14500,25 +14510,12 @@ function guApplyPersona(p, keepName){ GUIDO.persona='nova'; lsS('aegis.guPersona
   if (GUIDO.persona==='nova'){ if (!GUIDO.voice.startsWith('sys:') || !/Ava|Zoe|Samantha|Allison|Susan|Karen|Moira|Tessa/i.test(GUIDO.voice)){ lsS('aegis.guVoiceHim', GUIDO.voice); GUIDO.voice=guPickFemale(); lsS('aegis.guVoice', GUIDO.voice); } GUIDO.rate=0.95; lsS('aegis.guRate', '0.95'); }
   else { const v=lsG('aegis.guVoiceHim', ''); if (v){ GUIDO.voice=v; lsS('aegis.guVoice', v); } GUIDO.rate=1; lsS('aegis.guRate', '1'); }
   try { guVoices(); } catch(e){self.QF?.('guApplyPersona',e)} guNameUI(); guRebuild(); guUI(); }
-function guRebuild(){ const old=$('guCv'); if (!old) return; const A=GUIDO.R; GUIDO.R=null; try { A && A.R && A.R.dispose(); } catch(e){self.QF?.('guRebuild',e)} const cv=old.cloneNode(false); old.replaceWith(cv); cv.addEventListener('click', ()=>guPoke()); if (GUIDO.on && !GUIDO.min) guAvatar(); }
+function guRebuild(){ const old=$('guCv'); if (!old) return; const A=GUIDO.R; GUIDO.R=null; try { A && A.R && A.R.dispose(); } catch(e){self.QF?.('guRebuild',e)} const cv=old.cloneNode(false); old.replaceWith(cv); cv.addEventListener('click', ()=>guPoke()); cv.addEventListener('dblclick', e=>{ e.preventDefault(); guBox(); }); if (GUIDO.on && !GUIDO.min) guAvatar(); }
 // Veronica: pearl shell, rose-gold trim, lavender eyes with lashes, a soft smile, blush, and a sleek ponytail that streams back when she flies
 function guFemme(X){ const { S, head, bot, body, shell, metal, eL, eR, mouth, antG, arms, outer, core, jet, glow, chest, chestG, thr, nozzle, plume, visor, vRim, seam }=X;
-  // a black cat-eye masquerade mask over her eyes, with cat ears, in place of the robot's glass visor: her face shows
+  // the robot's glass visor is put away: her face shows
   if (visor) visor.visible=false; if (vRim) vRim.visible=false; if (seam) seam.visible=false;
-  { const maskM=new THREE.MeshPhysicalMaterial({ color:0x0c0b10, roughness:0.2, metalness:0.15, clearcoat:1, clearcoatRoughness:0.06, side:THREE.DoubleSide });
-    const R0=[[0, 0.25], [0.1, 0.31], [0.26, 0.335], [0.42, 0.37], [0.6, 0.52], [0.55, 0.3], [0.5, 0.14], [0.42, 0.02], [0.3, -0.05], [0.16, -0.045], [0.07, 0.03], [0, 0.055]];   // the right half, mirrored
-    const R1=R0.map(([x, y])=>[x*1.16, y]), P=[...R1, ...R1.slice(1, -1).reverse().map(([x, y])=>[-x, y])];   /* a little wider than first drawn */
-    const inPoly=(x, y)=>{ let c=false; for (let i=0, j=P.length-1; i<P.length; j=i++){ const [xi, yi]=P[i], [xj, yj]=P[j]; if ((yi>y)!==(yj>y) && x<(xj-xi)*(y-yi)/(yj-yi)+xi) c=!c; } return c; };
-    const hole=(x, y)=>{ for (const sx of [-1, 1]){ const dx=x-sx*0.24, dy=y-0.12, a=sx*0.18, u=dx*Math.cos(a)+dy*Math.sin(a), v=-dx*Math.sin(a)+dy*Math.cos(a); if ((u/0.125)**2+(v/0.115)**2<1) return true; } return false; };
-    const zAt=(x, y)=>Math.sqrt(Math.max(0, 0.7396*(1-(y/0.95)**2)-x*x))+0.016;   // just above the face
-    const NX=360, NY=160, x0=-0.72, x1=0.72, y0=-0.09, y1=0.54, pos=[], idx=[], at=(i, j)=>i*(NY+1)+j;
-    for (let i=0; i<=NX; i++) for (let j=0; j<=NY; j++){ const x=x0+(x1-x0)*i/NX, y=y0+(y1-y0)*j/NY; pos.push(x, y, zAt(x, y)); }
-    for (let i=0; i<NX; i++) for (let j=0; j<NY; j++){ const x=x0+(x1-x0)*(i+0.5)/NX, y=y0+(y1-y0)*(j+0.5)/NY; if (!inPoly(x, y) || hole(x, y)) continue; idx.push(at(i, j), at(i+1, j), at(i+1, j+1), at(i, j), at(i+1, j+1), at(i, j+1)); }
-    const g=new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); head.add(new THREE.Mesh(g, maskM));
-    const inner=new THREE.MeshStandardMaterial({ color:0xff7fb8, roughness:0.5 });
-    for (const sx of [-1, 1]){ const e=new THREE.Group(); e.position.set(sx*0.42, 0.9, 0.12); e.rotation.set(-0.15, 0, -sx*0.32); head.add(e);   /* standing up out of her hair */
-      const o=new THREE.Mesh(new THREE.ConeGeometry(0.17, 0.38, 3), maskM); o.position.y=0.12; o.scale.set(1, 1, 0.42); e.add(o);
-      const n=new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.18, 3), inner); n.scale.set(1.2, 1.2, 0.3); n.position.set(0, 0.09, 0.045); e.add(n); } }
+  /* no mask and no cat ears: her own face, in glasses (below) */
   shell.color.setHex(0xd59a6e); shell.clearcoat=Math.min(shell.clearcoat||0, 0.5);   /* tan, a little less glossy so it reads as tan */ metal.color.setHex(0xdba08e); metal.roughness=0.22; if (antG) antG.visible=false;
   const prof=[]; for (let i=0;i<=40;i++){ const a=i/40*Math.PI, y=-Math.cos(a)*0.95; prof.push(new THREE.Vector2(Math.sin(a)*0.86*(1-0.2*Math.max(0, -y))*(1-0.04*Math.exp(-((y+0.35)**2)/0.02)), y)); }
   body.geometry.dispose(); body.geometry=new THREE.LatheGeometry(prof, 96);
@@ -14526,29 +14523,48 @@ function guFemme(X){ const { S, head, bot, body, shell, metal, eL, eR, mouth, an
   const cap=new THREE.Mesh(new THREE.SphereGeometry(0.92, 64, 32, 0, Math.PI*2, 0, 1.02), hairM); cap.scale.set(1.005, 1.07, 1.005); cap.position.y=0.012; head.add(cap);   // covers the top of the egg
   const back=new THREE.Mesh(new THREE.SphereGeometry(0.93, 48, 24, Math.PI+0.25, Math.PI-0.5, 0.95, 0.85), hairM); back.scale.set(1, 1.03, 1); head.add(back);   // down the back of the head
   // long hair: two long locks framing her face down past her shoulders, and a fall of hair down her back
-  for (const sx of [-1, 1]){ const lock=new THREE.Mesh(new THREE.CapsuleGeometry(0.12, 1.25, 8, 16), hairM); { const P=lock.geometry.attributes.position; for (let i=0; i<P.count; i++){ const k=(0.75-P.getY(i))/1.5; P.setX(i, P.getX(i)*(1-0.35*Math.max(0, k))); } lock.geometry.computeVertexNormals(); }   /* tapering to the ends */ lock.position.set(sx*0.8, -0.3, 0.2); lock.rotation.set(0.2, 0, sx*0.08); lock.scale.set(0.95, 1, 0.7); head.add(lock);
-    const lock2=new THREE.Mesh(new THREE.CapsuleGeometry(0.1, 1.0, 8, 16), hairM); lock2.position.set(sx*0.7, -0.45, -0.05); lock2.rotation.set(0.1, 0, sx*0.12); head.add(lock2); }
+  for (const sx of [-1, 1]){ const lock=new THREE.Mesh(new THREE.CapsuleGeometry(0.12, 1.9, 8, 16), hairM); { const P=lock.geometry.attributes.position; for (let i=0; i<P.count; i++){ const k=(1.07-P.getY(i))/2.14; P.setX(i, P.getX(i)*(1-0.35*Math.max(0, k))); } lock.geometry.computeVertexNormals(); }   /* tapering to the ends */ lock.position.set(sx*0.8, -0.62, 0.2); lock.rotation.set(0.2, 0, sx*0.08); lock.scale.set(0.95, 1, 0.7); head.add(lock);
+    const lock2=new THREE.Mesh(new THREE.CapsuleGeometry(0.1, 1.6, 8, 16), hairM); lock2.position.set(sx*0.72, -0.75, -0.08); lock2.rotation.set(0.1, 0, sx*0.12); head.add(lock2); }
   { const fall=new THREE.Mesh(new THREE.CylinderGeometry(0.9, 0.86, 1.7, 48, 1, true, Math.PI*0.42, Math.PI*1.16), hairM.clone()); fall.material.side=THREE.DoubleSide; fall.position.set(0, -0.55, -0.06); head.add(fall);
-    const ends=new THREE.Mesh(new THREE.TorusGeometry(0.86, 0.07, 10, 48, Math.PI*1.16), hairM); ends.rotation.set(Math.PI/2, 0, -Math.PI*1.08); ends.position.set(0, -1.4, -0.06); head.add(ends); }   // soft rounded ends
+    const low=new THREE.Mesh(new THREE.CylinderGeometry(0.86, 0.7, 0.9, 48, 1, true, Math.PI*0.6, Math.PI*0.8), fall.material); low.position.set(0, -1.85, -0.06); head.add(low);   /* on down her back to the waist, behind her arms */
+    const ends=new THREE.Mesh(new THREE.TorusGeometry(0.7, 0.07, 10, 48, Math.PI*0.8), hairM); ends.rotation.set(Math.PI/2, 0, -Math.PI*0.9); ends.position.set(0, -2.3, -0.06); head.add(ends); }   // soft rounded ends
   const bang=new THREE.Mesh(new THREE.SphereGeometry(0.42, 40, 20), hairM); bang.scale.set(1.25, 0.34, 0.55); bang.position.set(-0.16, 0.6, 0.6); bang.rotation.set(-0.62, 0.1, 0.42); head.add(bang);   // side-swept fringe over the visor
   const bang2=new THREE.Mesh(new THREE.SphereGeometry(0.3, 32, 16), hairM); bang2.scale.set(1.2, 0.32, 0.5); bang2.position.set(0.26, 0.68, 0.52); bang2.rotation.set(-0.7, -0.1, -0.25); head.add(bang2);
   const tail=new THREE.Group(); tail.position.set(0.3, 0.6, -0.62); tail.rotation.z=-0.35; head.add(tail);   // ponytail off to one side, so it shows from the front
   const tie=new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.04, 10, 28), metal); tie.rotation.x=Math.PI/2.6; tail.add(tie); tie.visible=false;   /* long hair now, no ponytail (the group stays: it is how the frame loop knows it is her) */
   const pony=new THREE.Mesh(new THREE.CapsuleGeometry(0.16, 0.72, 8, 20), hairM); pony.position.set(0, -0.42, -0.14); pony.rotation.x=0.42; pony.scale.set(1, 1, 0.85); tail.add(pony); pony.visible=false;
   const tip=new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.34, 20), hairM); tip.position.set(0, -0.95, -0.36); tip.rotation.x=Math.PI+0.42; tail.add(tip); tip.visible=false;
-  const lashM=new THREE.MeshBasicMaterial({ color:0xffc7f0, toneMapped:false });
-  { const scl=new THREE.MeshStandardMaterial({ color:0xfbfbf8, roughness:0.25 }), iris=new THREE.MeshStandardMaterial({ color:0x6b4423, roughness:0.4 }), pup=new THREE.MeshBasicMaterial({ color:0x080606 }), glint=new THREE.MeshBasicMaterial({ color:0xffffff, toneMapped:false });
-    for (const e of [eL, eR]){ e.geometry=new THREE.SphereGeometry(1, 24, 16).scale(0.088, 0.058, 0.03); e.material=scl;
-      const ir=new THREE.Mesh(new THREE.CircleGeometry(0.04, 28), iris); ir.position.z=0.031; e.add(ir); const pu=new THREE.Mesh(new THREE.CircleGeometry(0.019, 20), pup); pu.position.z=0.032; e.add(pu);
-      const gl=new THREE.Mesh(new THREE.CircleGeometry(0.009, 12), glint); gl.position.set(0.013, 0.014, 0.033); e.add(gl); } }
-  for (const [e, side] of [[eL, -1], [eR, 1]]) for (let k=0; k<3; k++){ const l=new THREE.Mesh(new THREE.CapsuleGeometry(0.009, 0.06, 3, 8), lashM); l.position.set(side*(0.04+k*0.026), 0.058-k*0.008, 0.02); l.rotation.z=side*(-0.5-k*0.32); e.add(l); }
+  // her eyes: almond-shaped and green, a little upswept, half-lidded under smoky shadow, with a winged liner, long dark lashes
+  // and arched brows. Her glasses sit in front: thin dark upswept frames with clear lenses
+  { const scl=new THREE.MeshStandardMaterial({ color:0xfbfbf8, roughness:0.25 }), iris=new THREE.MeshStandardMaterial({ color:0x3f8f5c, roughness:0.35 }), ring=new THREE.MeshBasicMaterial({ color:0x1d4a30 }), pup=new THREE.MeshBasicMaterial({ color:0x080606 }), glint=new THREE.MeshBasicMaterial({ color:0xffffff, toneMapped:false });
+    const lidM=new THREE.MeshStandardMaterial({ color:0x8a5068, roughness:0.55 }), dark=new THREE.MeshBasicMaterial({ color:0x150c0e }), browM=new THREE.MeshStandardMaterial({ color:0x4f1d0c, roughness:0.6 });
+    for (const [e, side] of [[eL, -1], [eR, 1]]){ e.geometry=new THREE.SphereGeometry(1, 24, 16).scale(0.098, 0.056, 0.03); e.material=scl; e.rotateZ(side*0.14);   /* the outer corner a little higher */ e.scale.set(1.3, 1.3, 1.3);   /* larger eyes (the frame loop keeps the height in step: eyeK) */
+      const rg=new THREE.Mesh(new THREE.CircleGeometry(0.046, 28), ring); rg.position.set(0, -0.004, 0.0305); e.add(rg); const ir=new THREE.Mesh(new THREE.CircleGeometry(0.041, 28), iris); ir.position.set(0, -0.004, 0.031); e.add(ir);
+      const pu=new THREE.Mesh(new THREE.CircleGeometry(0.019, 20), pup); pu.position.set(0, -0.004, 0.032); e.add(pu);
+      const gl=new THREE.Mesh(new THREE.CircleGeometry(0.011, 12), glint); gl.position.set(0.015, 0.012, 0.033); e.add(gl); const g2=new THREE.Mesh(new THREE.CircleGeometry(0.005, 10), glint); g2.position.set(-0.014, -0.016, 0.033); e.add(g2);
+      // the upper lid, lowered over the top third of the eye, in shadow
+      const lid=new THREE.Mesh(new THREE.SphereGeometry(1, 24, 12, 0, Math.PI*2, 0, Math.PI*0.4).scale(0.103, 0.062, 0.037), lidM); e.add(lid);
+      const line=new THREE.Mesh(new THREE.TorusGeometry(1, 0.11, 6, 28, Math.PI).scale(0.1, 0.0185, 0.03), dark); line.position.set(0, 0.0185, 0.031); e.add(line);   /* liner along the lid's edge */
+      const wing=new THREE.Mesh(new THREE.ConeGeometry(0.011, 0.075, 8), dark); wing.position.set(side*0.118, 0.03, 0.012); wing.rotation.z=side*-1.05; e.add(wing);   /* flicked up at the outer corner */
+      for (let k=0; k<4; k++){ const l=new THREE.Mesh(new THREE.CapsuleGeometry(0.0055, 0.05+k*0.008, 3, 6), dark); l.position.set(side*(0.03+k*0.026), 0.05-k*0.004, 0.03); l.rotation.z=side*(-0.35-k*0.28); e.add(l); } }
+    for (const side of [-1, 1]){ const pts=[]; for (let k=0; k<=10; k++){ const u=k/10, x=side*(0.12+u*0.27), y=0.262+Math.sin(u*Math.PI*0.8)*0.055-u*0.012; pts.push(new THREE.Vector3(x, y, Math.sqrt(Math.max(0.01, 0.7396*(1-(y/0.95)**2)-x*x))+0.004)); }
+      const br=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 20, 0.013, 6), browM); head.add(br); }   // arched brows
+    // glasses
+    const frame=new THREE.MeshPhysicalMaterial({ color:0x16090c, roughness:0.25, clearcoat:1 }), lens=new THREE.MeshPhysicalMaterial({ color:0xcfe6ff, transparent:true, opacity:0.1, roughness:0.05, clearcoat:1, depthWrite:false });
+    const G=new THREE.Group(); head.add(G);
+    for (const side of [-1, 1]){ const r=new THREE.Group(); r.position.set(side*0.245, 0.115, 0.895); r.rotation.set(-0.1, side*0.27, side*0.1); r.scale.setScalar(1.22); G.add(r);
+      const rim=new THREE.Mesh(new THREE.TorusGeometry(1, 0.075, 8, 44).scale(0.155, 0.112, 0.16), frame); r.add(rim); const ln=new THREE.Mesh(new THREE.CircleGeometry(1, 36).scale(0.152, 0.11, 1), lens); r.add(ln);
+      const tipW=new THREE.Mesh(new THREE.ConeGeometry(0.022, 0.07, 8), frame); tipW.position.set(side*0.15, 0.085, 0); tipW.rotation.z=side*-0.95; r.add(tipW);   /* the upswept corner */
+      const a=new THREE.Vector3(side*0.435, 0.14, 0.84), z=new THREE.Vector3(side*0.84, 0.1, 0.12), d=z.clone().sub(a), arm=new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.009, d.length(), 6), frame);
+      arm.position.copy(a).add(z).multiplyScalar(0.5); arm.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); G.add(arm); }
+    const bridge=new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.01, 6, 16, Math.PI), frame); bridge.position.set(0, 0.115, 0.915); G.add(bridge); }
   { const nose=new THREE.Mesh(new THREE.SphereGeometry(1, 20, 14).scale(0.04, 0.07, 0.045), shell); nose.position.set(0, -0.045, 0.835); head.add(nose); }   // a small nose
   // big, red, shiny lips in a smile: a full lower lip curved up at the corners, a thinner upper lip resting on it, rounded corners
   // (they move with her speech: the whole mouth is scaled as she talks)
   const lipM=new THREE.MeshPhysicalMaterial({ color:0xc4001c, emissive:0x7a0012, roughness:0.1, metalness:0.05, clearcoat:1, clearcoatRoughness:0.04, sheen:0.4, sheenColor:new THREE.Color(0xff6a8a) });
   // a big, open, happy smile: a full lower lip in a deep U, a flatter upper lip, and white teeth between them
   const smile=(r, tube, arc)=>new THREE.TorusGeometry(r, tube, 16, 48, arc).rotateZ(-Math.PI/2-arc/2).translate(0, r, 0).scale(1, 1, 0.85), LA=Math.PI*0.8, LR=0.25, UR=0.866, UA=0.556, UY=0.15;
-  mouth.geometry.dispose(); mouth.geometry=smile(LR, 0.04, LA); mouth.rotation.set(0, 0, 0); mouth.position.set(0, -0.33, 0.808); mouth.material=lipM;   /* on her face now, not on a visor */
+  mouth.geometry.dispose(); mouth.geometry=smile(LR, 0.04, LA); mouth.rotation.set(0.12, 0, 0); mouth.position.set(0, -0.3, 0.79);   /* leaning with the face: the jaw is drawn in below it */ mouth.material=lipM;   /* on her face now, not on a visor */
   const up=new THREE.Mesh(smile(UR, 0.036, UA), lipM); up.position.set(0, UY, 0.004); mouth.add(up);
   { const yLo=x=>LR-Math.sqrt(LR*LR-x*x)+0.03, yUp=x=>UY+UR-Math.sqrt(UR*UR-x*x)-0.025, yMid=x=>yUp(x)-(yUp(x)-yLo(x))*0.55, X=0.236, N=24, xs=[...Array(N+1).keys()].map(i=>-X+2*X*i/N);
     const band=(top, bot, col, z)=>{ const sh=new THREE.Shape(); sh.moveTo(xs[0], top(xs[0])); for (const x of xs) sh.lineTo(x, top(x)); for (const x of xs.slice().reverse()) sh.lineTo(x, bot(x)); sh.closePath();
@@ -14556,38 +14572,41 @@ function guFemme(X){ const { S, head, bot, body, shell, metal, eL, eR, mouth, an
     band(yUp, yMid, 0xfbfbf6, 0.012); band(yMid, yLo, 0x4a0510, 0.008); }   // teeth, and the dark of the mouth below them
   for (const sx of [-1, 1]){ const a=-Math.PI/2+sx*LA/2, cn=new THREE.Mesh(new THREE.SphereGeometry(0.044, 20, 12), lipM); cn.scale.set(1, 1, 0.85); cn.position.set(LR*Math.cos(a), LR+LR*Math.sin(a), 0); mouth.add(cn); }   // rounded, upturned corners
   const shine=new THREE.Mesh(new THREE.SphereGeometry(1, 16, 8).scale(0.06, 0.013, 0.012), new THREE.MeshBasicMaterial({ color:0xffd6e0, transparent:true, opacity:0.8, toneMapped:false })); shine.position.set(0.045, 0.012, 0.05); mouth.add(shine);
-  // two antennas off the top of her head, leaning out, with glowing pink tips
-  for (const sx of [-1, 1]){ const g=new THREE.Group(); g.position.set(sx*0.3, 0.9, -0.04); g.rotation.set(-0.08, 0, -sx*0.38); head.add(g);
-    const st=new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.024, 0.42, 12), metal); st.position.y=0.21; g.add(st);
-    const tp=new THREE.Mesh(new THREE.SphereGeometry(0.06, 20, 14), new THREE.MeshBasicMaterial({ color:0xff6ec7, toneMapped:false })); tp.position.y=0.45; g.add(tp); const tg=glow(0xff6ec7, 0.4); tg.position.y=0.45; g.add(tg); }
+  /* no antennas: her cat ears are enough */
   for (const sx of [-1, 1]){ const b=glow(0xff7fc4, 0.3); b.material.opacity=0.38; b.position.set(sx*0.36, -0.02, 0.83); head.add(b); }
   for (const a of arms){ a.scale.set(0.86, 1, 0.86); if (a.children[0]) a.children[0].material=shell; if (a.children[3]) a.children[3].material=shell; }
   // a woman's figure under the head: a neck, shoulders, a full bust in a bra, a narrow waist and hips over the hover jet
   // (stylised, like a mannequin-style robot; the head is smaller and sits higher so the whole figure fits the same frame)
-  head.scale.setScalar(0.6); head.position.y=0.44; if (chest) chest.visible=false; if (chestG) chestG.visible=false;
+  // a woman's face, not an egg: the head narrower than it is tall, a little smaller against her body, and the jaw drawn in
+  // to a soft chin (everything on the head, her mask, eyes and hair, narrows with it)
+  head.scale.set(0.56*0.86, 0.56, 0.56*0.93); head.position.y=0.262;   /* lower: the chin now ends where the egg's long lower half used to carry on */
+  { const P=body.geometry.attributes.position; for (let i=0; i<P.count; i++){ const y=P.getY(i); if (y<-0.12){ const t=Math.min(1, (-y-0.12)/0.83), k=t*t*(3-2*t); P.setX(i, P.getX(i)*(1-0.15*k)); P.setZ(i, P.getZ(i)*(1-0.12*k)); }
+      if (y<-0.3) P.setY(i, -0.3+(y+0.3)*0.5); }   /* below the mouth the head is half as long: a chin, not a second neck */
+    P.needsUpdate=true; body.geometry.computeVertexNormals(); }
+  if (chest) chest.visible=false; if (chestG) chestG.visible=false;
   const fig=new THREE.Group(); bot.add(fig);
-  const neck=new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.095, 0.16, 24), shell); neck.position.y=-0.15; fig.add(neck);
-  const P=[[0.001, -0.2], [0.2, -0.205], [0.33, -0.235], [0.37, -0.3], [0.355, -0.4], [0.32, -0.5], [0.255, -0.6], [0.235, -0.66], [0.27, -0.74], [0.34, -0.83], [0.36, -0.9], [0.33, -0.96], [0.001, -0.97]];
+  const neck=new THREE.Mesh(new THREE.CylinderGeometry(0.058, 0.072, 0.16, 24), shell); neck.position.y=-0.15; fig.add(neck);   /* slim */
+  const P=[[0.001, -0.2], [0.2, -0.205], [0.33, -0.235], [0.37, -0.3], [0.355, -0.4], [0.32, -0.5], [0.255, -0.6], [0.235, -0.67], [0.262, -0.77], [0.335, -0.88], [0.36, -0.95], [0.33, -1.01], [0.001, -1.02]];
   const torso=new THREE.Mesh(new THREE.LatheGeometry(P.map(([r, y])=>new THREE.Vector2(r, y)), 72), shell); torso.scale.set(1, 1, 0.78); fig.add(torso);
   // the bust, in a bra: pink cups over the lower part, a band underneath and straps up to the shoulders
   const bra=new THREE.MeshPhysicalMaterial({ color:0x111116, roughness:0.28, metalness:0.1, clearcoat:1, clearcoatRoughness:0.12, sheen:0.5, sheenColor:new THREE.Color(0x553355), side:THREE.DoubleSide });   // black, with a soft sheen
-  const BR=0.245, CR=BR*1.04;
-  for (const sx of [-1, 1]){ const b=new THREE.Mesh(new THREE.SphereGeometry(BR, 40, 24), shell); b.position.set(sx*0.188, -0.41, 0.27); b.scale.set(1, 0.95, 0.78);   /* set a little closer together */ fig.add(b);
-    const cup=new THREE.Mesh(new THREE.SphereGeometry(CR, 40, 18, 0, Math.PI*2, Math.PI*0.43, Math.PI*0.57), bra);   /* a lower neckline */ cup.position.copy(b.position); cup.scale.copy(b.scale); fig.add(cup);
-    const rim=new THREE.Mesh(new THREE.TorusGeometry(CR*Math.sin(Math.PI*0.43), 0.009, 8, 56), metal); rim.rotation.x=Math.PI/2; rim.position.set(b.position.x, b.position.y+CR*0.95*Math.cos(Math.PI*0.43), b.position.z); rim.scale.set(1, 0.78, 1); fig.add(rim);
+  const BR=0.265, CR=BR*1.04, bust=new THREE.Group(); fig.add(bust);   /* her bust moves as one piece, with a little bounce of its own when she moves (see the frame loop) */
+  for (const sx of [-1, 1]){ const b=new THREE.Mesh(new THREE.SphereGeometry(BR, 40, 24), shell); b.position.set(sx*0.2, -0.38, 0.28); b.scale.set(1, 0.95, 0.78);   /* set a little closer together */ bust.add(b);
+    const cup=new THREE.Mesh(new THREE.SphereGeometry(CR, 40, 18, 0, Math.PI*2, Math.PI*0.43, Math.PI*0.57), bra);   /* a lower neckline */ cup.position.copy(b.position); cup.scale.copy(b.scale); bust.add(cup);
+    const rim=new THREE.Mesh(new THREE.TorusGeometry(CR*Math.sin(Math.PI*0.43), 0.009, 8, 56), metal); rim.rotation.x=Math.PI/2; rim.position.set(b.position.x, b.position.y+CR*0.95*Math.cos(Math.PI*0.43), b.position.z); rim.scale.set(1, 0.78, 1); bust.add(rim);
     const a=new THREE.Vector3(sx*0.22, -0.27, 0.38), z=new THREE.Vector3(sx*0.21, -0.205, 0.07), d=z.clone().sub(a), st=new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, d.length(), 8), bra);
     st.position.copy(a).add(z).multiplyScalar(0.5); st.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); fig.add(st); }
-  { const cr=new THREE.MeshStandardMaterial({ color:0x5a3424, roughness:0.8, transparent:true, opacity:0.9 }), a=new THREE.Vector3(0, -0.36, 0.385), z=new THREE.Vector3(0, -0.255, 0.325), d=z.clone().sub(a), ln=new THREE.Mesh(new THREE.CapsuleGeometry(0.012, d.length(), 4, 8), cr);
-    ln.position.copy(a).add(z).multiplyScalar(0.5); ln.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); fig.add(ln); }   /* definition at the cleavage: a soft crease where the two meet */
-  const band=new THREE.Mesh(new THREE.TorusGeometry(0.255, 0.022, 10, 72), bra); band.rotation.x=Math.PI/2; band.position.y=-0.63; band.scale.set(1, 0.8, 1); fig.add(band);
-  const belt=new THREE.Mesh(new THREE.TorusGeometry(0.236, 0.016, 10, 64), metal); belt.rotation.x=Math.PI/2; belt.position.y=-0.66; belt.scale.set(1, 0.78, 1); fig.add(belt);
-  const heart=new THREE.Mesh(new THREE.CircleGeometry(0.035, 24), new THREE.MeshBasicMaterial({ color:0xff7fc4, toneMapped:false })); heart.position.set(0, -0.76, 0.2); fig.add(heart); const hg=glow(0xff7fc4, 0.22); hg.position.set(0, -0.76, 0.225); fig.add(hg);
+  { const cr=new THREE.MeshStandardMaterial({ color:0x5a3424, roughness:0.8, transparent:true, opacity:0.9 }), a=new THREE.Vector3(0, -0.33, 0.408), z=new THREE.Vector3(0, -0.225, 0.348), d=z.clone().sub(a), ln=new THREE.Mesh(new THREE.CapsuleGeometry(0.012, d.length(), 4, 8), cr);
+    ln.position.copy(a).add(z).multiplyScalar(0.5); ln.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); bust.add(ln); }   /* definition at the cleavage: a soft crease where the two meet */
+  const band=new THREE.Mesh(new THREE.TorusGeometry(0.255, 0.022, 10, 72), bra); band.rotation.x=Math.PI/2; band.position.y=-0.615; band.scale.set(1, 0.8, 1); fig.add(band);
+  /* a bare midriff, like a two-piece swimsuit: no belt or chest light, a navel, and the skirt shorter and lower on the hips */
+  { const nv=new THREE.Mesh(new THREE.SphereGeometry(1, 16, 10).scale(0.014, 0.022, 0.006), new THREE.MeshStandardMaterial({ color:0x7a4a30, roughness:0.9 })); nv.position.set(0, -0.8, 0.224); fig.add(nv); }
   for (const [k, sx] of arms.map((a, i)=>[a, i ? 1 : -1])){ k.position.set(sx*0.4, -0.27, 0); k.scale.set(0.6, 1.05, 0.6); }
   // a short flared skirt at the hips, in the rose-gold trim
-  const skirt=new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.44, 0.2, 64, 1, true), new THREE.MeshPhysicalMaterial({ color:0xf3b6d2, roughness:0.35, clearcoat:0.8, side:THREE.DoubleSide })); skirt.position.y=-0.87; skirt.scale.set(1, 1, 0.82); fig.add(skirt);
-  if (thr){ thr.scale.set(0.82, 1, 0.82); thr.position.y=-1.03; } if (nozzle){ nozzle.scale.set(0.82, 0.82, 1); nozzle.position.y=-1.112; } if (plume) plume.position.y=-1.115;
+  const skirt=new THREE.Mesh(new THREE.CylinderGeometry(0.355, 0.44, 0.1, 64, 1, true), new THREE.MeshPhysicalMaterial({ color:0xf3b6d2, roughness:0.35, clearcoat:0.8, side:THREE.DoubleSide })); skirt.position.y=-0.965; skirt.scale.set(1, 1, 0.82); fig.add(skirt);
+  if (thr){ thr.scale.set(0.82, 1, 0.82); thr.position.y=-1.08; } if (nozzle){ nozzle.scale.set(0.82, 0.82, 1); nozzle.position.y=-1.162; } if (plume) plume.position.y=-1.165;
   outer.material.color.setHex(0xff9fe0); core.material.color.setHex(0xfff0fa); jet.material.color.setHex(0xff8fd6);
-  return { tail }; }
+  return { tail, bust, eyeK:1.3 }; }
 
 // ---------- saved places: name anything, from an address, the spot you point at, the middle of the view, or the selected object ----------
 const GP_ICON = [[/home|house/, '⌂'], [/work|office|job/, '💼'], [/hotel|motel|inn|resort|airbnb/, '🏨'], [/rest (stop|area)|parking|park and ride/, '🅿'], [/restaurant|food|diner|cafe|coffee|bar|pub/, '🍴'], [/gas|fuel|charg/, '⛽'], [/school|college|university/, '🎓'],
@@ -15226,7 +15245,7 @@ function rcSumTxt(r){ const p=[[r.car, 'CAR'], [r.truck, 'TRUCK'], [r.bus, 'BUS'
   return `${r.veh} VEHICLE${r.veh===1 ? '' : 'S'}${p.length ? ': '+p.join(' · ') : ''}`; }
 function cardRcam(m, row, L2){
   if (m.type!=='rcam') return; const c=m.item, r=RC.res.get(c.id);
-  row('PICTURE', `<img data-rcimg="${esc(c.id)}" alt="" title="Click to see it full screen" style="cursor:zoom-in;width:100%;max-width:640px;min-height:160px;border:1px solid #1d5a3c;border-radius:4px;background:#020a07;display:block">`, 1);
+  row('PICTURE', `<img data-rcimg="${esc(c.id)}" alt="" title="Click to see it full screen" style="cursor:zoom-in;width:100%;min-height:200px;border:1px solid #1d5a3c;border-radius:4px;background:#020a07;display:block">`, 1);
   row('ROAD', esc([c.road, c.dir && !/unknown/i.test(c.dir) ? c.dir.toUpperCase() : '', c.county ? c.county.toUpperCase()+' COUNTY' : '', c.st && c.st!=='NC' ? rcStName(c.st).toUpperCase() : ''].filter(Boolean).join(' · ') || '—'));
   if (c.name) row('WHERE', esc(c.name.toUpperCase()));
   row('COUNT', r ? (r.veh!=null ? `${esc(rcSumTxt(r))} · ${esc(agoShort(r.t))}` : esc(r.err || '')) : 'NOT COUNTED YET');
@@ -16602,7 +16621,12 @@ const SRC_CHECK = [
   ['DriveNC (your key)', ()=>RD.key ? 'https://www.drivenc.gov/api/v2/get/event?format=json&key='+encodeURIComponent(RD.key) : null, 'json', d=>Array.isArray(d) || Array.isArray(d.events) || Array.isArray(d.data), null, 'key'],
   ['TomTom traffic (your key)', ()=>TT.key ? `https://api.tomtom.com/traffic/services/5/incidentDetails?key=${encodeURIComponent(TT.key)}&bbox=-77.10,38.85,-76.95,38.95&fields=${encodeURIComponent('{incidents{type,properties{iconCategory}}}')}&language=en-US&timeValidityFilter=present` : null, 'json', d=>Array.isArray(d.incidents), null, 'key'],
   ['Windy webcams (your key)', ()=>CAM.key ? `https://api.windy.com/webcams/api/v3/webcams?nearby=${SRC_PT.la},${SRC_PT.lo},20&limit=1&lang=en&include=location` : null, 'json', d=>Array.isArray(d.webcams), ()=>({ 'x-windy-api-key':CAM.key }), 'key'] ];
-var SRCV = (()=>{ const v=lsJ('aegis.srcVerify', null); return v && Array.isArray(v.res) ? v : { t:0, res:[], busy:false }; })();
+// When not one source answers, that is not 70 sites failing at the same moment: it is this computer's connection, or AEGIS
+// running without its live-data access (the page then asks by itself and the browser refuses: "Failed to fetch"). Such a run
+// is not a check of the sources, so it is not kept as one and nothing is marked DOWN because of it.
+const srcNone = res=>{ const T=(res || []).filter(r=>r.st!=='NO KEY'); return T.length>=10 && T.every(r=>r.st==='DOWN' || r.st==='PAUSED'); };
+const srcWhy = ()=>DESK ? 'net' : (window.claude && window.claude.use ? 'nolive' : 'browser');
+var SRCV = (()=>{ const v=lsJ('aegis.srcVerify', null); return v && Array.isArray(v.res) && !srcNone(v.res) ? v : { t:0, res:[], busy:false }; })();   /* a kept result from such a run is dropped */
 async function srcOne([name, uf, kind, ok, hd, key]){ const u=uf(); if (!u) return { name, st:'NO KEY', note:'no key saved, so not checked' };
   const t0=performance.now(), H=typeof hd==='function' ? hd() : hd || undefined;
   try { let d; if (kind==='text') d=await bigText(u, 30); else d=await getJx0(u, 30, H); const ms=Math.round(performance.now()-t0);
@@ -16613,19 +16637,26 @@ async function srcVerify(){ if (SRCV.busy) return SRCV; SRCV.busy=true; srcUI();
   // a few at a time, so no site sees a burst
   const Q=SRC_CHECK.slice(); await Promise.all([0, 1, 2, 3].map(async()=>{ while (Q.length){ const c=Q.shift(); out.push(await srcOne(c)); srcUI(out); } }));
   out.sort((a, b)=>SRC_CHECK.findIndex(c=>c[0]===a.name)-SRC_CHECK.findIndex(c=>c[0]===b.name));
-  SRCV.res=out; SRCV.t=Date.now(); SRCV.busy=false; lsS('aegis.srcVerify', JSON.stringify({ t:SRCV.t, res:out })); srcUI();
+  if (srcNone(out)){ SRCV.cut={ t:Date.now(), why:srcWhy(), n:out.filter(r=>r.st!=='NO KEY').length }; SRCV.busy=false; try { DESK_BRK.clear(); } catch(e){}   /* the failed asks must not leave the sites paused */
+    QF('source check', 'no source could be reached: '+(SRCV.cut.why==='nolive' ? 'AEGIS is running without live data' : 'this computer\'s connection')); srcUI(); return SRCV; }
+  SRCV.cut=null; SRCV.res=out; SRCV.t=Date.now(); SRCV.busy=false; lsS('aegis.srcVerify', JSON.stringify({ t:SRCV.t, res:out })); srcUI();
   const bad=out.filter(r=>!/^(OK|NO KEY)$/.test(r.st)); if (bad.length) bad.forEach(r=>QF('source check: '+r.name, r.st+(r.note ? ' · '+r.note : '')));
   return SRCV; }
-function srcSum(){ const R=SRCV.res, by=s=>R.filter(r=>r.st===s).map(r=>r.name); return { checked_ago_min:SRCV.t ? Math.round((Date.now()-SRCV.t)/60e3) : null, total:R.length, ok:by('OK').length, changed:by('CHANGED'), moved:by('MOVED'), down:by('DOWN'), refused:by('REFUSED'), key_refused:by('KEY REFUSED'), paused:by('PAUSED'), no_key:by('NO KEY') }; }
-function srcSay(){ const s=srcSum(); if (!s.total) return "I haven't checked the sources yet."; const L=[];
+function srcSum(){ const R=SRCV.res, by=s=>R.filter(r=>r.st===s).map(r=>r.name); return { could_not_check:SRCV.cut && SRCV.cut.t>SRCV.t ? SRC_CUT[SRCV.cut.why][1] : undefined, checked_ago_min:SRCV.t ? Math.round((Date.now()-SRCV.t)/60e3) : null, total:R.length, ok:by('OK').length, changed:by('CHANGED'), moved:by('MOVED'), down:by('DOWN'), refused:by('REFUSED'), key_refused:by('KEY REFUSED'), paused:by('PAUSED'), no_key:by('NO KEY') }; }
+const SRC_CUT = { nolive:['AEGIS IS RUNNING WITHOUT LIVE DATA, SO IT CANNOT REACH ANY SOURCE. PRESS THE GO LIVE BUTTON AT THE TOP OF THE SCREEN (AND SAY YES IF CLAUDE ASKS), THEN CHECK AGAIN.', 'I am running without live data, so I could not reach any source. Press the go live button at the top, say yes if Claude asks, and I will check again.'],
+  net:['THAT IS THIS MAC\'S CONNECTION, NOT THE SOURCES. CHECK THE INTERNET AND YOUR VPN, THEN CHECK AGAIN.', 'I could not reach any source at all, which points at this Mac\'s connection rather than the sources. Check the internet and your VPN, then ask me again.'],
+  browser:['THIS BROWSER CANNOT ASK THE SOURCES DIRECTLY. THE CHECK WORKS IN THE CLAUDE DESKTOP APP WITH LIVE DATA ON.', 'I can only check the sources from the Claude desktop app with live data on.'] };
+function srcSay(){ if (SRCV.cut && SRCV.cut.t>SRCV.t) return SRC_CUT[SRCV.cut.why][1]; const s=srcSum(); if (!s.total) return "I haven't checked the sources yet."; const L=[];
   if (s.changed.length) L.push(`${nvList(s.changed)} answered in a different format`); if (s.moved.length) L.push(`${nvList(s.moved)} moved`); if (s.key_refused.length) L.push(`your key was refused by ${nvList(s.key_refused.map(n=>n.replace(/ \(your key\)/, '')))}`);
   if (s.refused.length) L.push(`${nvList(s.refused)} refused`); if (s.down.length) L.push(`${nvList(s.down)} didn't answer`);
   return `I checked ${s.total} sources: ${s.ok} ${s.ok===1 ? 'is' : 'are'} working${L.length ? '; '+L.join('; ') : ', and nothing has changed'}.${s.no_key.length ? ` ${s.no_key.length} need a key you haven't saved.` : ''}`; }
 function srcUI(live){ const o=$('srcOut'), b=$('srcGo'); if (b) b.textContent=SRCV.busy ? `CHECKING… ${(live || []).length} OF ${SRC_CHECK.length}` : '✓ VERIFY EVERY SOURCE NOW'; if (!o) return; const R=live || SRCV.res;
   const col={ OK:'#7dffb0', 'NO KEY':'#8fb5a2', CHANGED:'#ffd84a', MOVED:'#ff9a3c', PAUSED:'#ff9a3c', REFUSED:'#ff6a6a', 'KEY REFUSED':'#ff6a6a', DOWN:'#ff6a6a' };
-  o.innerHTML=(SRCV.t && !live ? `<div>LAST CHECKED ${hsAge(Date.now()-SRCV.t)} AGO · ${esc(srcSay().toUpperCase())}</div>` : '')+(R.length ? `<table class="iwT" style="width:100%">${R.map(r=>`<tr><td>${esc(r.name.toUpperCase())}</td><td style="color:${col[r.st] || '#cfeedd'}">${esc(r.st)}${r.ms!=null ? ' · '+r.ms+' MS' : ''}${r.note ? `<br><span class="m">${esc(r.note.toUpperCase())}</span>` : ''}</td></tr>`).join('')}</table>` : '<div class="catN" style="margin:0">NOT CHECKED YET.</div>'); }
+  const cutNow=!live && SRCV.cut && SRCV.cut.t>SRCV.t;
+  o.innerHTML=(cutNow ? `<div id="srcCut" style="color:#ffd84a">NOT ONE OF ${SRCV.cut.n} SOURCES COULD BE REACHED (${hsAge(Date.now()-SRCV.cut.t)} AGO). ${esc(SRC_CUT[SRCV.cut.why][0])} NO SOURCE HAS BEEN MARKED DOWN BECAUSE OF IT.${SRCV.t ? ' THE LAST REAL CHECK IS BELOW.' : ''}</div>` : '')+(SRCV.t && !live ? `<div>LAST CHECKED ${hsAge(Date.now()-SRCV.t)} AGO · ${esc((()=>{ const c=SRCV.cut; SRCV.cut=null; try { return srcSay(); } finally { SRCV.cut=c; } })().toUpperCase())}</div>` : '')+(R.length ? `<table class="iwT" style="width:100%">${R.map(r=>`<tr><td>${esc(r.name.toUpperCase())}</td><td style="color:${col[r.st] || '#cfeedd'}">${esc(r.st)}${r.ms!=null ? ' · '+r.ms+' MS' : ''}${r.note ? `<br><span class="m">${esc(r.note.toUpperCase())}</span>` : ''}</td></tr>`).join('')}</table>` : (cutNow ? '' : '<div class="catN" style="margin:0">NOT CHECKED YET.</div>')); }
 // once a day by itself, two minutes after start, while you are not in the middle of something
-setTimeout(()=>{ if (!window.__aegisSafe && Date.now()-SRCV.t>23*3600e3 && !navigator.webdriver) srcVerify(); }, 120e3);
+{ const auto=(left)=>setTimeout(()=>{ if (window.__aegisSafe || navigator.webdriver || Date.now()-SRCV.t<=23*3600e3) return; if (!DESK && window.claude && window.claude.use){ if (left>0) auto(left-1); return; }   /* not live yet: look again in two minutes, do not report every source down */
+    srcVerify(); }, 120e3); auto(15); }
 GU_TOOLS2.push({ name:'verify_sources', description:'Checks every data source AEGIS reads, live: each is asked for a sample answer and checked for the fields AEGIS uses. Reports which work, which changed format, moved, refused (including saved keys), or did not answer. action "last" gives the last result without asking again.',
   inputSchema:{ type:'object', properties:{ action:{ type:'string', enum:['run', 'last'] } } }, execute:async i=>{ if (!(i && i.action==='last')) await srcVerify(); return Object.assign(srcSum(), { results:SRCV.res }); } });
 /* ==================== LAND AND COAST · WHAT'S ON THE MAP · ANIMALS NEAR SHORE ====================
@@ -16770,7 +16801,7 @@ setTimeout(hsWrapTools, 0);
   const t=document.querySelector('.tog[data-l="replay"]'); if (t) t.addEventListener('click', ()=>{ if (!state.layers.replay && RP.play){ clearInterval(RP.play); RP.play=null; } rpUI(); }); rpUI(); }
 { const d2=drawX; drawX=M=>{ d2(M); try { drawReplay(M); } catch(e){ aeErr('replay draw', e); } }; }
 gmUI(); guRouteUI(); guChips(); gwUI(); gflUI(); guNameUI(); dukeUI(); rcScopeUI(); rcUI(); poaUI(); try { speechSynthesis.addEventListener('voiceschanged', ()=>{ if (GUIDO.persona==='nova' && GUIDO.voice==='claude:airy' && lsG('aegis.guVoiceSet', '')!=='1'){ const v=guPickFemale(); if (v!=='claude:airy'){ GUIDO.voice=v; lsS('aegis.guVoice', v); guVoices(); } } }); } catch(e){} if (GFL.f) setTimeout(()=>gflTick(true), 8000);
-$('guCv') && $('guCv').addEventListener('click', ()=>guPoke());
+$('guCv') && $('guCv').addEventListener('click', ()=>guPoke()); $('guCv') && $('guCv').addEventListener('dblclick', e=>{ e.preventDefault(); guBox(); });
 { const c=$('guChat'), ui=()=>{ if (c){ c.classList.toggle('on', GUIDO.chatty); c.textContent = GUIDO.chatty ? '◉ HEADS-UP: ON' : '○ HEADS-UP: OFF'; } }; ui(); c && (c.onclick=()=>{ GUIDO.chatty=!GUIDO.chatty; lsS('aegis.guChatty', GUIDO.chatty ? '1' : '0'); ui(); }); }
 
 { const b=$('wxSmB'), ui=()=>{ if (b) b.textContent = WXSM.on ? 'RADAR CLOSE-UP: SMOOTH' : 'RADAR CLOSE-UP: SHARP'; }; ui();
@@ -16785,6 +16816,10 @@ $('guBack') && ($('guBack').onclick=()=>{ GUIDO.on=!GUIDO.on; GUIDO.min=false; l
    group to the top of CHANGELOG the next time something ships. */
 const CHANGELOG = [
   { date:'2026-12-21', items:[
+    'Veronica: a woman\'s face in place of the egg (narrower, a short jaw and a real chin on a slim neck, a smaller head against her body), a normal-sized mouth with a gentle smile, hair down to her waist, a slightly fuller bust with a little bounce when she moves, a bare midriff with a short skirt low on the hips like a two-piece swimsuit, and no mask, antennas or cat ears. She wears thin dark glasses now, and her eyes are green and half-lidded, with a winged liner, long lashes and arched brows.',
+    'Veronica\'s text box stays off the screen until you double-click her. Double-click her again to put it away, or say "show your text box" / "hide your text box". She still listens and answers aloud while it is away.',
+    'A sound of her own when Veronica hears her name: two bright rising bell notes, so you know she caught it before she answers.',
+    'Road-camera pictures in their card are twice the size (the card is twice as wide for cameras). A click still opens the picture full screen.',
     'Zooming in is fast again, and the picture no longer stalls before it is readable. One scroll from high up to street level passes ten zoom levels, and AEGIS was downloading the pictures of every one of them: about 3,400 for a view that needs 250, with the ones you were waiting for at the back of the line. Now only what the view wants is downloaded, the middle of the screen first, and anything you have already passed is never sent. Measured here against a stand-in for the Mac app: 3,388 downloads down to about 500, and a sharp street view in about a quarter of the time.',
     'The map has its own 3 download lanes. It used to share 8 with every data feed, so a wave of feed updates could hold the map back for several seconds (and the map could hold the feeds back).',
     'What is on screen stays until the sharper picture has arrived. It used to be taken away after 4 seconds whether or not anything had replaced it, which is what left a blurred globe.',

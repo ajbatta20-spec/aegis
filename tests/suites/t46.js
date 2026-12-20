@@ -52,3 +52,12 @@ __G.mac = async () => { const o={};
   const keep=airs.splice(0, airs.length, ...fake); state.layers.atconly=true; liveAir=true; atcQ.win=[]; atcQ.busy=0;
   try { for (let k=0; k<400 && n<40; k++){ atcTick(); await new Promise(r=>setTimeout(r, 5)); } for (let k=0; k<40; k++){ atcTick(); await new Promise(r=>setTimeout(r, 5)); } o.routes=n; } finally { loadRoute=lr; refreshLayer=rl; atcUI=au; airs.splice(0, airs.length, ...keep); state.layers.atconly=wasA; liveAir=wasL; atcQ.win=[]; }
   o.aeState=!!self.__aeState; return o; };
+// not one source answers (AEGIS running without live data, or no internet): that is said plainly, nothing is marked DOWN,
+// the last real check is kept, and no site is left paused
+__G.srcNone = async () => { const g0=getJx0, b0=bigText, k0=RD.key; RD.key=''; const keep={ t:SRCV.t, n:SRCV.res.length, ok:SRCV.res.filter(r=>r.st==='OK').length };
+  getJx0=async u=>{ brkFail(jxHost(u), 0); brkFail(jxHost(u), 0); brkFail(jxHost(u), 0); throw new TypeError('Failed to fetch'); }; bigText=async()=>{ throw new TypeError('Failed to fetch'); };
+  try { await srcVerify(); const el=document.getElementById('srcOut');
+    return { keptT:SRCV.t===keep.t, keptN:SRCV.res.length===keep.n, okStill:SRCV.res.filter(r=>r.st==='OK').length===keep.ok, why:SRCV.cut && SRCV.cut.why, say:srcSay(), sum:srcSum().could_not_check, paused:DESK_BRK.size,
+      txt:el ? (el.querySelector('#srcCut')||{}).textContent||'' : null, saved:JSON.parse(localStorage.getItem('aegis.srcVerify')||'{}').res.filter(r=>r.st==='DOWN').length,
+      dropsOld:srcNone([...Array(20)].map((_, i)=>({ name:'s'+i, st:'DOWN', note:'Failed to fetch' }))) && !srcNone([{ name:'a', st:'OK' }, ...[...Array(20)].map((_, i)=>({ name:'s'+i, st:'DOWN' }))]) }; }
+  finally { getJx0=g0; bigText=b0; RD.key=k0; } };

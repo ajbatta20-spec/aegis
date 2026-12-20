@@ -48,6 +48,7 @@ const { chromium } = require('playwright');
   a=await E(()=>__G.ask('show the traffic cameras on I-85')); ok('Nova: show cameras on a road (one camera, said properly)', /^Here's the DOT camera on I-85: I-85 at Duke St\.$/.test(a), a);
   a=await E(()=>__G.ask('how many planes are overhead')); ok('Nova: other "how many" questions are left alone', !/camera/i.test(a), a);
   const cd=await E(()=>__G.card('nc:201')); ok('camera card: picture, count button', cd.img && cd.btn && /NC DOT TRAFFIC CAMERAS/.test(cd.txt), cd);
+  ok('a road camera\'s card is twice as wide, with its picture twice the size (880 px wide here; it was 440)', cd.cardW>=900 && cd.imgW>=860, cd);
   const cc=await E(()=>__G.clickCount()); ok('▶ COUNT VEHICLES NOW: card shows the marked-up picture and the count', cc.annot && /VEHICLE/.test(cc.txt||''), cc);
   const lv=await E(()=>__G.live()); ok('live counting works through cameras in the background', lv.length>=1 && lv.every(k=>/^nc:20/.test(k)), lv);
   const sc=await E(()=>__G.self()); ok('self-check reports the cameras and the detector', sc[0] && /CAMERAS ONLINE/.test(sc[0].status) && sc[0].detector==='READY' && /Road cameras/.test(sc[1]), sc);
