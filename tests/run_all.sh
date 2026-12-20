@@ -35,7 +35,7 @@ cp "$HERE"/suites/*.js "$W/"
 # serve
 (cd "$SITE" && exec python3 -m http.server 8765 --bind 127.0.0.1 >/dev/null 2>&1) & SRV=$!; trap 'kill $SRV 2>/dev/null' EXIT; sleep 1
 LIST=${*:-$(python3 -c "import json;print(' '.join(json.load(open('$HERE/suites.json'))))")}
-[ "${1:-}" = quick ] && LIST="reg perf 18 25 32 39 42 44 45 46 47"
+[ "${1:-}" = quick ] && LIST="reg perf 18 25 32 39 42 44 45 46 47 48"
 bad=0; printf "%-8s %-6s %5s  %s\n" SUITE RESULT TIME DETAIL
 for n in $LIST; do f="$W/run$n.js"; [ -f "$f" ] || { echo "run$n: missing"; bad=1; continue; }
   log="$W/out/run$n.log"; t0=$SECONDS; (cd "$W" && timeout 480 node "$f" >"$log" 2>&1); code=$?; dt=$((SECONDS-t0))
