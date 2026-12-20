@@ -50,5 +50,6 @@ const { chromium } = require('playwright');
   ok('the Predictions panel in the Local tab lists every forecast and the scorecard', pn && ['HOW UNUSUAL TODAY IS', 'STORM ARRIVAL', 'POWER-OUTAGE RISK', 'FLIGHT DELAYS', 'TRAFFIC VS NORMAL', 'SCANNER TRENDS', 'SCORECARD'].every(k=>pn.includes(k)), pn);
   const z=await E(()=>__G.zip());
   ok('"fly me to …": a Nova flight sends her zipping off toward the place and back in; a flight she did not make does not', !z.plain && /translate\(/.test(z.out) && z.leaning && !z.back && z.op==='1', z);
+  const src=await E(()=>window.__threeSrc); ok('the 3D engine loads from the copy that ships with AEGIS, not unpkg.com', src==='bundled', src);
   ok('no uncaught errors', errs.length===0, errs);
   console.log(`RESULT ${pass} PASS, ${fail} FAIL`); await b.close(); })();

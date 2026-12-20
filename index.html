@@ -672,15 +672,17 @@ body:has(#left:not(.lpClosed):not(.lpMin)) #guChips{display:none!important}
   document.addEventListener('click', guardLink, true); document.addEventListener('auxclick', guardLink, true);
   var wo=window.open; window.open=function(u){ if (u!=null && u!=='' && !/^(https?:|blob:|about:blank|mailto:)/i.test(String(u).trim())){ window.__aeLog('blocked pop-up', 'refused '+String(u).split(':')[0]+':'); return null; } return wo.apply(window, arguments); };
   /* watchdog: the app needs network access for Three.js + imagery */
-  setTimeout(function(){ if (!window.__aegisStarted && !window.__aegisLocked){ var l=document.getElementById('bootlog'); if (l && !document.getElementById('aeBootBtns')){ l.textContent += '\n> ERROR: RENDER CORE FAILED TO LOAD.\n> The 3D engine ships with AEGIS (lib/three); if this keeps happening, press TRY AGAIN, or COPY THE ERROR and send it to me.'; bootErr('the 3D engine did not load'); } } }, 9000);
+  setTimeout(function(){ if (!window.__aegisStarted && !window.__aegisLocked){ var l=document.getElementById('bootlog'); if (l && !document.getElementById('aeBootBtns')){ l.textContent += '\n> ERROR: RENDER CORE FAILED TO LOAD.\n> '+(window.__threeSrc==='unpkg.com' ? 'The 3D engine comes from unpkg.com here: check the internet connection, then TRY AGAIN.' : 'The 3D engine ships with AEGIS (lib/three); press TRY AGAIN, or COPY THE ERROR and send it to me.'); bootErr('the 3D engine did not load'); } } }, 9000);
 })();
 </script>
 <script type="application/json" id="claude-artifacts-manifest">{"permissions": ["full-access", "menu-bar", "notifications"]}</script>
-<script type="importmap">
-{ "imports": {
-  "three": "./lib/three/three.module.min.js",
-  "three/addons/": "./lib/three/addons/"
-} }
+<script>
+// The 3D engine: the copy that ships with AEGIS (lib/three) when this page can read it, else unpkg.com as before
+// (a page opened from a file:// address cannot load module files beside it). Decided before any module loads.
+(function(){ var local=false; try { if (location.protocol!=='file:'){ var x=new XMLHttpRequest(); x.open('GET', 'lib/three/README.txt', false); x.send(); local=x.status===200 && /Three\.js/.test(x.responseText||''); } } catch(e){}
+  window.__threeSrc = local ? 'bundled' : 'unpkg.com';
+  var m={ imports: local ? { 'three':'./lib/three/three.module.min.js', 'three/addons/':'./lib/three/addons/' } : { 'three':'https://unpkg.com/three@0.160.0/build/three.module.js', 'three/addons/':'https://unpkg.com/three@0.160.0/examples/jsm/' } };
+  document.write('<script type="importmap">'+JSON.stringify(m)+'<\/script>'); })();
 </script>
 </head>
 <body>
