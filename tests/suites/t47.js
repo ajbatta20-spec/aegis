@@ -74,7 +74,11 @@ __G.shoreRecent = async () => { OCE.list=[{ id:1, name:'Old Shark', species:'Whi
 __G.viewer = async () => { const a=window.__rcG; if (!a) return { err:'no gallery' }; const m=a[3]; const first=m && [...m.values()][0];
   const im=document.querySelector('#guWallG img[data-gi]'); if (im) im.click(); await new Promise(r=>setTimeout(r, 300)); const lb=document.getElementById('guLb');
   const r={ matchImg:!!(first && /^data:image\/jpeg/.test(first.img)), crops:first ? first.crops.length : 0, open:!!(lb && !lb.hidden), title:lb ? document.getElementById('guLbT').textContent : '', zoom:lb ? document.querySelectorAll('#guLbZ img').length : 0, go:!!(lb && lb.querySelector('[data-lbgo]')), sub:lb ? document.getElementById('guLbS').textContent : '' };
-  document.dispatchEvent(new KeyboardEvent('keydown', { key:'Escape' })); r.closed=!!(lb && lb.hidden); return r; };
+  document.dispatchEvent(new KeyboardEvent('keydown', { key:'Escape' })); r.closed=!!(lb && lb.hidden && getComputedStyle(lb).display==='none');   // really gone from the screen, not just flagged
+  if (im){ im.click(); await new Promise(r=>setTimeout(r, 200)); document.getElementById('guLbX').click(); r.xClosed=getComputedStyle(lb).display==='none';
+    im.click(); await new Promise(r=>setTimeout(r, 200)); lb.dispatchEvent(new MouseEvent('click', { bubbles:true })); r.bgClosed=getComputedStyle(lb).display==='none';
+    im.click(); await new Promise(r=>setTimeout(r, 200)); const d=nvClose('the picture'); r.novaClosed=getComputedStyle(lb).display==='none' && !!(d && d.length); }
+  return r; };
 // one guide, Nova: no trace of the old name anywhere a person can see it, and a saved old name turns into Nova
 __G.onlyNova = () => { const seen=[document.body.innerText, ...[...document.querySelectorAll('[title],[placeholder],[aria-label]')].map(e=>[e.title, e.placeholder, e.getAttribute('aria-label')].join(' ')), ...[...document.querySelectorAll('details, .guNote, #guPanel *')].map(e=>e.textContent)].join(' ');
   const ch=(typeof CHANGELOG!=='undefined' ? JSON.stringify(CHANGELOG) : ''); const tools=(typeof guTools==='function' ? JSON.stringify(guTools('find sharks').map(t=>t.description)) : '');

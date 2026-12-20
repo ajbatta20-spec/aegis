@@ -143,7 +143,7 @@ body.chase #chaseBar{display:flex} #cbMsg{flex-basis:100%;background:rgba(2,16,1
 #alHd{pointer-events:auto;cursor:pointer;align-self:flex-end;display:flex;gap:8px;align-items:center;font:700 11px var(--head);letter-spacing:.14em;color:#d8f5e2;background:rgba(2,14,9,.9);border:1px solid rgba(157,255,196,.45);border-radius:4px;padding:3px 8px}
 #alWrap.cap2 #alerts>.toast:nth-last-child(n+3){display:none}   /* above an open map key: only the newest two */
 #guido{position:fixed;left:12px;bottom:56px;z-index:7;display:flex;gap:4px;align-items:flex-end;width:min(578px,calc(100vw - 24px));pointer-events:none}
-#guido[hidden],#guOpen[hidden],#guPanel[hidden]{display:none}
+#guido[hidden],#guOpen[hidden],#guPanel[hidden]{display:none} #guLb[hidden]{display:none!important}
 #guCv{width:288px;height:342px;flex:none;pointer-events:auto;filter:drop-shadow(0 6px 12px rgba(0,0,0,.6))}
 #guBody{flex:1;min-width:0;background:rgba(2,14,9,.9);border:1px solid rgba(157,255,196,.4);border-radius:8px;padding:6px 8px;pointer-events:auto;font-size:11.5px;line-height:1.45;color:#d8f5e2;max-height:60vh;overflow:auto}
 #guHd{display:flex;align-items:center;gap:6px} #guHd b{font:700 14px var(--head);letter-spacing:.14em;color:#9dffc4} #guState{flex:1;font-size:9.5px;color:#6fae88;letter-spacing:.06em} #guHd button{padding:1px 7px;min-width:26px}
@@ -672,7 +672,7 @@ body:has(#left:not(.lpClosed):not(.lpMin)) #guChips{display:none!important}
   document.addEventListener('click', guardLink, true); document.addEventListener('auxclick', guardLink, true);
   var wo=window.open; window.open=function(u){ if (u!=null && u!=='' && !/^(https?:|blob:|about:blank|mailto:)/i.test(String(u).trim())){ window.__aeLog('blocked pop-up', 'refused '+String(u).split(':')[0]+':'); return null; } return wo.apply(window, arguments); };
   /* watchdog: the app needs network access for Three.js + imagery */
-  setTimeout(function(){ if (!window.__aegisStarted && !window.__aegisLocked){ var l=document.getElementById('bootlog'); if (l && !document.getElementById('aeBootBtns')){ l.textContent += '\n> ERROR: RENDER CORE FAILED TO LOAD.\n> This page needs internet access to fetch Three.js (unpkg.com) and Earth imagery.'; bootErr('the 3D engine did not load'); } } }, 9000);
+  setTimeout(function(){ if (!window.__aegisStarted && !window.__aegisLocked){ var l=document.getElementById('bootlog'); if (l && !document.getElementById('aeBootBtns')){ l.textContent += '\n> ERROR: RENDER CORE FAILED TO LOAD.\n> This page needs internet access to fetch Three.js (unpkg.com) and Earth imagery.'; bootErr('the 3D engine did not load'); } } }, 30000);   // the Mac app may take up to 12 s to answer, then up to 10 s more for its permissions
 })();
 </script>
 <script type="application/json" id="claude-artifacts-manifest">{"permissions": ["full-access", "menu-bar", "notifications"]}</script>
@@ -1087,7 +1087,13 @@ if (DESKAPI && DESKAPI.childProcess){
   DESK = deskState === 'granted';
   // each newly published version starts at "prompt" again: if you already chose GO LIVE, ask straight away instead of making you click again
   let wantLive = false; try { wantLive = localStorage.getItem('aegis.live') === '1'; } catch(e){}
-  if (!DESK && deskState === 'prompt' && wantLive && document.visibilityState === 'visible') DESK = await deskProbe(DESKAPI, 60000);
+  // ...but never hold the start-up for the answer: give it 3 seconds (an access already allowed answers at once), then start
+  // without live data and switch over by itself, with one reload, when you say yes in Claude
+  if (!DESK && deskState === 'prompt' && wantLive && document.visibilityState === 'visible'){
+    const ask=deskProbe(DESKAPI, 15*60e3); DESK = await Promise.race([ask, new Promise(r=>setTimeout(()=>r(false), 3000))]);
+    if (!DESK){ window.__deskAsk=ask; ask.then(ok=>{ window.__deskAsk=null; if (!ok){ try { deskButton(DESKAPI, 'prompt'); } catch(e){} return; }
+      let again=false; try { again=sessionStorage.getItem('aegis.liveSwap')==='1'; sessionStorage.setItem('aegis.liveSwap', '1'); sessionStorage.setItem('aegis.reload', '1'); localStorage.setItem('aegis.live', '1'); } catch(e){}
+      if (!again) location.reload(); else try { deskButton(DESKAPI, 'reload'); } catch(e){} }); } }
   if (DESK) try { sessionStorage.removeItem('aegis.reload'); localStorage.setItem('aegis.live','1'); } catch(e){}
 } else if (DESKAPI && DESKAPI.install){ try { deskState = 'install:' + await DESKAPI.install.state(); } catch(e){self.QF?.('deskProbe',e)} }
 const desk = { curl:'curl', tmp:'', par:true, run:0, q:[], mem:{ mil:[], milT:0, pts:new Map(), trails:new Map(), extra:new Map(), world:[], worldT:0, worldWait:0, worldBusy:false, worldErr:null } };
@@ -1870,6 +1876,7 @@ function deskButton(api, st){
   const help = ()=>intelToast('#38ff8b','ⓘ','HOW TO GET LIVE AIRCRAFT', 'Live data needs the AEGIS app on a Windows, Mac or Linux computer. Open this page in the Claude desktop app (not a web browser or phone), click ⇩ INSTALL AS APP here or "Install as app" in the page menu, then open AEGIS from your apps and allow it to run programs.');
   const openHelp = ()=>intelToast('#38ff8b','◉','OPEN THE AEGIS APP', 'Live data only runs in the installed AEGIS app, not in this page. AEGIS is installed on this computer: open it from your Dock, Applications folder or Start menu (the green globe icon), and allow it to run programs if asked.');
   if (st === 'checking') return show('… CHECKING FOR THE DESKTOP APP', help);
+  if (st === 'asking') return show('… LIVE DATA: SAY YES IN CLAUDE', ()=>intelToast('#38ff8b', '◉', 'LIVE DATA IS WAITING FOR YOUR OK', 'This new version of AEGIS asked Claude for full access (it needs it to fetch live aircraft, ships and the rest). Look for the Claude window or dialog asking about AEGIS and allow it. AEGIS switches to live data by itself as soon as you do; everything else already works.'));
   if (!api) return show('ⓘ LIVE DATA: HOW', help);
   if (api.childProcess){   // inside the installed app
     if (st === 'reload') show('◉ GO LIVE (RELOAD)', ()=>location.reload());
@@ -1902,7 +1909,7 @@ function deskButton(api, st){
       if (r!=='opened' && r!=='cancelled') openHelp(); });
   else show('ⓘ LIVE DATA: HOW', help);
 }
-deskButton(DESKAPI, deskLate ? 'checking' : deskState);
+deskButton(DESKAPI, deskLate ? 'checking' : window.__deskAsk ? 'asking' : deskState);
 if (deskLate) DESKP.then(async api=>{   // Claude answered after the page had started
   if (!api) return deskButton(null, 'none');
   if (api.childProcess){
@@ -13384,10 +13391,10 @@ function guGallery(title, items, note){
 // what it is, ◀ ▶ through the others, SHOW ON MAP, links; Esc or ✕ closes it
 function guLightbox(items, k, wall){ let lb=$('guLb');
   if (!lb){ lb=document.createElement('div'); lb.id='guLb'; lb.style.cssText='position:fixed;inset:0;z-index:60;background:rgba(0,6,4,.9);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px;font-family:var(--mono);color:#d8f5e2';
-    lb.innerHTML='<div style="display:flex;gap:10px;align-items:center;width:min(1100px,96vw)"><b id="guLbT" style="flex:1;font-size:15px;letter-spacing:.08em;color:#9fe3ff"></b><button type="button" id="guLbP" title="Previous (←)">◀</button><button type="button" id="guLbN" title="Next (→)">▶</button><button type="button" id="guLbX" title="Close (Esc)" style="font-size:18px">✕</button></div>'
+    lb.innerHTML='<div style="display:flex;gap:10px;align-items:center;width:min(1100px,96vw)"><b id="guLbT" style="flex:1;font-size:15px;letter-spacing:.08em;color:#9fe3ff"></b><button type="button" id="guLbP" title="Previous (←)">◀</button><button type="button" id="guLbN" title="Next (→)">▶</button><button type="button" id="guLbX" title="Close (Esc, or click outside the picture)" style="font-size:22px;padding:2px 12px">✕</button></div>'
       +'<div style="display:flex;gap:12px;align-items:flex-start;margin-top:10px;width:min(1100px,96vw);flex-wrap:wrap"><img id="guLbI" alt="" style="flex:1 1 640px;max-width:100%;max-height:72vh;object-fit:contain;border:1px solid rgba(157,255,196,.35);border-radius:6px;background:#000"><div id="guLbZ" style="flex:0 0 260px;display:flex;flex-direction:column;gap:8px"></div></div>'
       +'<div id="guLbS" style="width:min(1100px,96vw);margin-top:8px;font-size:13px;line-height:1.5"></div><div id="guLbB" class="warp" style="width:min(1100px,96vw);margin-top:6px"></div>';
-    document.body.appendChild(lb); $('guLbX').onclick=()=>{ lb.hidden=true; };
+    document.body.appendChild(lb); $('guLbX').onclick=()=>{ lb.hidden=true; }; lb.addEventListener('click', e=>{ if (e.target===lb) lb.hidden=true; });   // the ✕, Esc, or a click on the dark background
     document.addEventListener('keydown', e=>{ if (lb.hidden) return; if (e.key==='Escape'){ lb.hidden=true; e.stopPropagation(); } else if (e.key==='ArrowRight') $('guLbN').click(); else if (e.key==='ArrowLeft') $('guLbP').click(); }, true); }
   const show=i=>{ k=(i+items.length)%items.length; const w=items[k], th=wall && wall.querySelector(`img[data-gi="${k}"]`);
     $('guLbT').textContent=`${w.title || ''}${items.length>1 ? `  ·  ${k+1} OF ${items.length}` : ''}`; const I=$('guLbI'); I.src=(th && th.src) || w.img || ''; if (!I.src) I.removeAttribute('src');
@@ -15724,11 +15731,11 @@ function nvRead(q){ let t=String(q||'').toLowerCase().replace(/[?!.]+$/, '').rep
   t=t.replace(/\s+(?:on|off)$/, '').replace(/^(?:the|my|all the|all|those|these)\s+/, '').replace(/\s+(?:layers?|switch|overlay|on the (?:map|globe|screen)|map layer|anymore|any more|for now)$/g, '').trim();
   return t ? { on, name:t, mode } : null; }
 // closing things: the side panel (settings and every tab), menus, and the pop-up cards, never claimed unless it really closed
-const NV_POPS = [['clX', /what'?s new|changelog|updates?/], ['abX', /area brief|brief|dossier/], ['icX', /info card|card|details?/], ['poaPopX', /people of aegis/], ['toolsX', /tools?/], ['skyX', /sky/], ['skyVX', /sky view/],
+const NV_POPS = [['guLbX', /pictures?|photos?|images?|viewer|close-?up|enlarged|full ?screen|window/], ['clX', /what'?s new|changelog|updates?/], ['abX', /area brief|brief|dossier/], ['icX', /info card|card|details?/], ['poaPopX', /people of aegis/], ['toolsX', /tools?/], ['skyX', /sky/], ['skyVX', /sky view/],
   ['threatX', /threats?/], ['guPicX', /pictures?|photos?|image/], ['guWallX', /wall|cameras? wall|webcam wall/], ['eyeX', /eye|street view/], ['gsX', /search|results?/], ['ppX', /popup|pop up/], ['rtIsoX', /drive time|isochrone/], ['clipX', /clip/]];
 const nvVis = el=>!!el && el.offsetParent!==null && !el.closest('[hidden]');
 function nvClose(what){ const w=layerNorm(what||''), done=[];
-  const pop=NV_POPS.find(([, re])=>re.test(w)); if (pop){ const x=$(pop[0]); if (nvVis(x)){ x.click(); done.push(w || 'that'); } return done; }
+  const pops=NV_POPS.filter(([, re])=>re.test(w)); if (pops.length){ const v=pops.find(([id])=>nvVis($(id))); if (v){ $(v[0]).click(); done.push(w || 'that'); return done; } if (!/^(?:the )?windows?$/.test(w)) return done; }   // the first one of those that is open; "the window" falls through to everything open
   const any=!w || /^(?:it|that|this|everything|all|all of (?:it|them)|the window|window|windows|popups?|pop ups?)$/.test(w);
   const panelish=any || /\b(settings?|menus?|panels?|side ?bar|control|controls|left|tabs?|options|preferences|admin)\b/.test(w) || Object.keys(GU_TAB_WORDS).some(k=>new RegExp('\\b'+k+'\\b').test(w));
   if (!panelish) return null;
@@ -16673,6 +16680,8 @@ $('guBack') && ($('guBack').onclick=()=>{ GUIDO.on=!GUIDO.on; GUIDO.min=false; l
    group to the top of CHANGELOG the next time something ships. */
 const CHANGELOG = [
   { date:'2026-12-21', items:[
+    'After an update Claude asks again for AEGIS\'s full access. AEGIS used to sit on the start screen for up to a minute waiting for that answer; now it starts straight away, the top button says "LIVE DATA: SAY YES IN CLAUDE" until you allow it, and then it switches to live data by itself.',
+    'The picture viewer closes again: ✕, Esc, a click on the dark background, or tell Veronica "close the picture" or "close the window". It used to stay on screen.',
     'Veronica: the same warm tan all over, and a black cat-eye masquerade mask with cat ears in place of the robot visor, so her face shows.',
     'Your guide is now Veronica: four clear syllables the speech model rarely mishears, so she wakes when you call her and not for words that sound like it. Say "Veronica…" or "Hey Veronica" (her old name still works at the start of a request). New look: red smiling lips, two antennas, a light tan, a fuller figure in a black bra, and a fifth bigger on screen.',
     'Zoomed-in US radar no longer looks like blocky grey static: the faintest returns (under about 10 dBZ, mostly clear-air echo, insects, birds and ground clutter, not rain) are left out. Show them again with RADAR LIGHT RETURNS in Display, sound and units; RADAR CLOSE-UP: SMOOTH there softens the radar\'s 1 km squares.',
