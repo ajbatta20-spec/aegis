@@ -84,3 +84,16 @@ __G.pinned = async () => { zoomTarget=null; camera.position.setLength(1+320/RE/1
   const g=groundAt(W/2+120, H/2+90); if (!g) return { err:'no ground' }; const q=scr(g[0], g[1], 1.0008);
   const v=new THREE.Vector3(); latLonToVec(g[0], g[1], 1+1e-9, v); rotY(v, state.gmst||0, v); const s=projW(v);
   return { lift_m:+(0.0008*liftK*RE*1000).toFixed(1), off_px:q && s ? +Math.hypot(q[0]-s[0], q[1]-s[1]).toFixed(1) : null }; };
+// shipwrecks near you: the real search, measured from home, nearest first (NOAA's answer is a fixture here)
+__G.wreckNear = async () => { const keep=wrkQuery; let box=null; wrkQuery=async B=>{ box=box||B; return [{ lat:34.2, lon:-77.8, name:'CITY OF HOUSTON', vis:'masts show above water', above:true }, { lat:34.0, lon:-77.9, name:null, vis:'awash', above:true }, { lat:40, lon:-70, name:'FAR AWAY', vis:'shallow', above:false }]; };
+  try { setHome(34.24, -77.95, 'Wilmington, North Carolina'); const tools=guTools('are there any shipwrecks within 60 miles of me').slice(0, 8).map(x=>x.name);
+    const r=nvRoute('are there any shipwrecks within 60 miles of me'); GUIDO.said=''; if (r) await r(); const said=GUIDO.said;
+    const none=(wrkQuery=async()=>[], await wrkNear(60)); const down=(wrkQuery=async()=>null, wrkNearSay(await wrkNear(60)));
+    return { tools, road:guTools('wreck on i-40 near raleigh').slice(0, 8).map(x=>x.name), said, box, none:wrkNearSay(none), down }; } finally { wrkQuery=keep; setHome(35.78, -78.64, 'Raleigh, North Carolina'); } };
+// an answer that reports a search when no tool ran is sent back once; if it still makes it up, Nova says she can't check
+__G.claimGuard = async () => { const out={}; for (const mode of ['fixes', 'insists', 'honest']){ let n=0; const fake=Object.assign(async (hist, o)=>{ n++;
+      if (mode==='fixes' && n===2){ const t=o.tools.find(x=>x.name==='calculate'); if (t) await t.execute({ expression:'2+2' }); return { text:'Two plus two is 4.' }; }
+      if (mode==='honest') return { text:'Nice to hear from you, handsome.' };
+      return { text:'I searched the charts and found nothing within 60 miles of you.' }; }, { limits:async()=>({}) });
+    aiS=async()=>fake; GUIDO.msgs=[]; GUIDO.said=''; await guAsk('tell me something about the ocean floor and old boats'); out[mode]={ calls:n, said:GUIDO.said }; }
+  aiS=async()=>null; return out; };
