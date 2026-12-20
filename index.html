@@ -142,9 +142,9 @@ body.chase #chaseBar{display:flex} #cbMsg{flex-basis:100%;background:rgba(2,16,1
 #alerts{display:flex;flex-direction:column;gap:5px;pointer-events:none}
 #alHd{pointer-events:auto;cursor:pointer;align-self:flex-end;display:flex;gap:8px;align-items:center;font:700 11px var(--head);letter-spacing:.14em;color:#d8f5e2;background:rgba(2,14,9,.9);border:1px solid rgba(157,255,196,.45);border-radius:4px;padding:3px 8px}
 #alWrap.cap2 #alerts>.toast:nth-last-child(n+3){display:none}   /* above an open map key: only the newest two */
-#guido{position:fixed;left:12px;bottom:56px;z-index:7;display:flex;gap:4px;align-items:flex-end;width:min(530px,calc(100vw - 24px));pointer-events:none}
+#guido{position:fixed;left:12px;bottom:56px;z-index:7;display:flex;gap:4px;align-items:flex-end;width:min(578px,calc(100vw - 24px));pointer-events:none}
 #guido[hidden],#guOpen[hidden],#guPanel[hidden]{display:none}
-#guCv{width:240px;height:285px;flex:none;pointer-events:auto;filter:drop-shadow(0 6px 12px rgba(0,0,0,.6))}
+#guCv{width:288px;height:342px;flex:none;pointer-events:auto;filter:drop-shadow(0 6px 12px rgba(0,0,0,.6))}
 #guBody{flex:1;min-width:0;background:rgba(2,14,9,.9);border:1px solid rgba(157,255,196,.4);border-radius:8px;padding:6px 8px;pointer-events:auto;font-size:11.5px;line-height:1.45;color:#d8f5e2;max-height:60vh;overflow:auto}
 #guHd{display:flex;align-items:center;gap:6px} #guHd b{font:700 14px var(--head);letter-spacing:.14em;color:#9dffc4} #guState{flex:1;font-size:9.5px;color:#6fae88;letter-spacing:.06em} #guHd button{padding:1px 7px;min-width:26px}
 #guHeard{color:#9fc2ff;font-style:italic;margin-top:3px} #guHeard:empty{display:none} #guSaid{margin:3px 0 5px;color:#eafff1}
@@ -171,7 +171,7 @@ body.chase #chaseBar{display:flex} #cbMsg{flex-basis:100%;background:rgba(2,16,1
 #guMemD{margin-top:4px} #guMemD summary{cursor:pointer;color:#9dffc4;font-size:10px} #guLearn.on{border-color:#38ff8b;color:#7dffb0} #guRouteX[hidden]{display:none}
 body.chase #guWall,body.cine #guWall{display:none!important}
 body.chase #guido,body.chase #guOpen,body.cine #guido,body.ops #guido{display:none!important}
-@media (max-width:700px){#guCv{width:145px;height:172px}}
+@media (max-width:700px){#guCv{width:174px;height:206px}}
 #alHd[hidden]{display:none} #alHd b{color:#ffb347} #alWrap.min #alerts{display:none}
 body.trk #legend,body.trk #shipLegend,body.trk #intelLegend,body.trk #hint,body.trk #zoomBox{right:374px}
 @media (max-width:1180px){body.trk #legend,body.trk #shipLegend,body.trk #intelLegend,body.trk #hint{display:none}}
@@ -528,8 +528,8 @@ body.vBasic #left .sec.xp:not(.xpShow){display:none!important}
 #topbar .brand{font-size:clamp(18px,1.35vw,30px)!important;letter-spacing:.12em!important}
 #topbar .brand small{font-family:var(--ui)!important;font-size:var(--uC)!important;letter-spacing:.03em!important}
 #topbar button,#topbar .btn{font-family:var(--ui)!important;font-size:var(--uC)!important;letter-spacing:.03em!important}
-/* 6. Nova: readable text and buttons */
-#guido{width:min(590px,calc(100vw - 24px))!important}
+/* 6. Veronica: readable text and buttons */
+#guido{width:min(638px,calc(100vw - 24px))!important}
 #guBody,#guBody *{font-family:var(--ui)!important;letter-spacing:.01em!important}
 #guBody{font-size:16px!important;line-height:1.45!important;padding:8px 10px!important;border-radius:10px!important}
 #guBody :is(.guNote,.guL,#guState,#guWakeSt,.guMi,.guDoss,.guBoard,.guCam,#guFlt,summary,small){font-size:var(--uM)!important}
@@ -561,11 +561,11 @@ body.chase #keysBtn,body.cine #keysBtn,body.ops #keysBtn{display:none}
 #topbar .stats b{font:600 var(--uS)/1 var(--ui)!important;margin-right:8px}
 #topbar #iwBar{font:600 var(--uC)/1.2 var(--ui)!important;letter-spacing:.03em!important;border-radius:6px;padding:7px 10px}
 #topbar .clock span{font-family:var(--ui)!important;font-size:var(--uC)!important} #topbar .clock small{font-family:var(--ui)!important;font-size:13px!important}
-/* the status lines sit in one column under Nova, clear of the TOUR / ORBIT buttons in the middle */
+/* the status lines sit in one column under Veronica, clear of the TOUR / ORBIT buttons in the middle */
 #ltLbl,#elevLbl{left:12px!important;max-width:min(500px,calc(50vw - 200px));overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:500 13px/1.3 var(--ui)!important;letter-spacing:.02em!important;border-radius:4px}
 #ltLbl{bottom:28px!important} #elevLbl{bottom:6px!important}
 #replay button{font:600 var(--uM)/1 var(--ui)!important;letter-spacing:.03em!important;padding:6px 10px!important;border-radius:6px}
-/* while the control panel is open, Nova keeps to her talk row so she covers less of it */
+/* while the control panel is open, Veronica keeps to her talk row so she covers less of it */
 body:has(#left:not(.lpClosed):not(.lpMin)) #guChips{display:none!important}
 /* 8. WHAT'S NEW: one card per date, newest first and marked */
 #clPanel{width:min(680px,90vw)!important}
@@ -635,7 +635,7 @@ body:has(#left:not(.lpClosed):not(.lpMin)) #guChips{display:none!important}
       d.innerHTML='<div style="max-width:560px"><div style="font-size:42px;margin-bottom:10px">🔒</div><div style="font-size:20px;color:#3fd0ff;letter-spacing:2px;margin-bottom:14px">AEGIS IS LOCKED TO YOUR MAC</div>'
         +'<div style="line-height:1.6;margin-bottom:18px">You set AEGIS to run only on your Mac. Open it from the Claude desktop app there.<br><span style="color:#4f8a68">This device: '+(why||pf||'unknown').replace(/[<>&"]/g, '')+'</span></div>'
         +'<button id="aeLockErase" style="font:13px ui-monospace,Menlo,Consolas,monospace;background:#1a0606;color:#ff8a8a;border:1px solid #ff5a5a;border-radius:6px;padding:9px 14px;cursor:pointer">ERASE AEGIS DATA STORED ON THIS DEVICE</button>'
-        +'<div id="aeLockMsg" style="margin-top:12px;color:#4f8a68;font-size:12px">Anything AEGIS saved here before the lock (home, places, keys, Nova\'s memory) stays here until you erase it.</div></div>';
+        +'<div id="aeLockMsg" style="margin-top:12px;color:#4f8a68;font-size:12px">Anything AEGIS saved here before the lock (home, places, keys, Veronica\'s memory) stays here until you erase it.</div></div>';
       (document.body || document.documentElement).appendChild(d);
       document.getElementById('aeLockErase').onclick=function(){ if (!confirm('Erase everything AEGIS saved on this device? Your Mac is not affected.')) return; var n=0;
         try { for (var i=LS.length-1; i>=0; i--){ var k=LS.key(i); if (/^aegis\./.test(k)){ LS.removeItem(k); n++; } } } catch(e){self.QF?.('app',e)}
@@ -735,7 +735,7 @@ body:has(#left:not(.lpClosed):not(.lpMin)) #guChips{display:none!important}
     <div class="tg" id="display">
       <div class="tog" data-d="crt">CRT [C]</div><div class="tog on" data-d="radar">SWEEP [R]</div>
       <div class="tog on" data-d="rotate">AUTO-ORBIT</div><div class="tog on" data-d="audio">AUDIO</div>
-      <button id="guBack" type="button" title="Show or hide Nova, the talking voice guide">NOVA VOICE GUIDE</button>
+      <button id="guBack" type="button" title="Show or hide Veronica, the talking voice guide">VERONICA VOICE GUIDE</button>
       <button id="wxSmB" type="button" title="Close-up US radar: SHARP shows the radar's own 1 km squares crisply; SMOOTH softens them">RADAR CLOSE-UP: SHARP</button><button id="wxWkB" type="button" title="Close-up US radar: the faintest returns (under about 10 dBZ) are mostly clear-air echo, insects, birds and ground clutter, not rain, and look like grey static when zoomed in. Hidden by default">RADAR LIGHT RETURNS: HIDDEN</button>
       <div class="tog on" data-d="paths">TRACK PATHS</div><div class="tog on" data-d="flags">FLAGS (ZOOMED)</div><div class="tog on" data-d="declutter" title="Hides labels that would sit on top of another one; the label kept shows +N for the ones hidden. Zoom in to split them apart">DECLUTTER LABELS</div>
       <div class="tog" data-d="perf" title="Caps render resolution, slows satellite updates further, and hides commercial satellites to reduce load on slower computers">PERFORMANCE MODE</div>
@@ -794,10 +794,10 @@ body:has(#left:not(.lpClosed):not(.lpMin)) #guChips{display:none!important}
     <div class="catN">USES THE SAME ESRI WORLD IMAGERY SERVICE THE GLOBE'S OWN HI-RES IMAGERY LAYER ALREADY USES. ESRI REFRESHES TILES ON ITS OWN SCHEDULE, OFTEN MONTHS OR YEARS APART, AND SOME SPOTS HAVE NO CAPTURE DATE IN ITS METADATA AT ALL.</div></div>
   <div class="sec" data-tab="intel"><div class="sec-t">🚨 UKRAINE AIR-RAID ALERTS <span id="uaStat"></span></div>
     <div class="luh"><input id="uaKey" type="password" autocomplete="off" placeholder="ALERTS.IN.UA TOKEN ↵" spellcheck="false" style="flex:1;min-width:0"><button id="uaSave">SAVE</button></div>
-    <div class="warp" style="margin-top:3px"><button id="uaSay" title="Nova speaks up when new regions go under alert (at most every 3 minutes)">◉ NOVA ANNOUNCES NEW ALERTS</button></div>
+    <div class="warp" style="margin-top:3px"><button id="uaSay" title="Veronica speaks up when new regions go under alert (at most every 3 minutes)">◉ VERONICA ANNOUNCES NEW ALERTS</button></div>
     <div class="catN">OFFICIAL ALERTS BY REGION, CHECKED EVERY 30 S: RED = AIR RAID (MISSILES, DRONES OR AIRCRAFT EXPECTED). AN ALERT IS A WARNING, NOT PROOF OF A LAUNCH OR A HIT. RED = AIR RAID NOW, AMBER = YELLOW LEVEL. EACH REGION SHOWS THE THREATS BEHIND IT (BALLISTIC OR CRUISE MISSILES, DRONES, GUIDED BOMBS, MIG-31K TAKE-OFF…) AND THE LATEST REPORT, TRANSLATED. FREE TOKEN: FILL IN THE <a href="https://alerts.in.ua/api-request" target="_blank" rel="noopener noreferrer">ALERTS.IN.UA API REQUEST FORM</a> (APPROVED BY HAND). IT STAYS ON THIS COMPUTER.</div></div>
   <div class="sec" data-tab="intel"><div class="sec-t">🕶 LEAST-WATCHED PLACES <span id="svStat"></span></div>
-    <div class="catN">WHERE THE FEWEST SURVEILLANCE DEVICES ARE MAPPED: CCTV CAMERAS, LICENCE-PLATE READERS AND GUNSHOT DETECTORS IN OPENSTREETMAP, THE OPEN DATA PRIVACY PROJECTS SUCH AS DEFLOCK ADD TO. COUNTED PER 1,000 KM², BY STATE AND BY COUNTY. A LOW NUMBER CAN MEAN NOBODY HAS MAPPED THERE YET. PHONES, CELL TOWERS AND PRIVATE INDOOR OR DOORBELL CAMERAS ARE NOT COUNTED. ASK NOVA: "WHERE IS THE LEAST SURVEILLANCE?" OR "LEAST WATCHED COUNTIES IN NORTH CAROLINA".</div>
+    <div class="catN">WHERE THE FEWEST SURVEILLANCE DEVICES ARE MAPPED: CCTV CAMERAS, LICENCE-PLATE READERS AND GUNSHOT DETECTORS IN OPENSTREETMAP, THE OPEN DATA PRIVACY PROJECTS SUCH AS DEFLOCK ADD TO. COUNTED PER 1,000 KM², BY STATE AND BY COUNTY. A LOW NUMBER CAN MEAN NOBODY HAS MAPPED THERE YET. PHONES, CELL TOWERS AND PRIVATE INDOOR OR DOORBELL CAMERAS ARE NOT COUNTED. ASK VERONICA: "WHERE IS THE LEAST SURVEILLANCE?" OR "LEAST WATCHED COUNTIES IN NORTH CAROLINA".</div>
     <div class="warp"><button id="svRank" type="button">▶ RANK THE STATES</button><select id="svSt" title="A state to rank county by county"></select><button id="svCo" type="button">▶ RANK ITS COUNTIES</button></div>
     <div id="svOut" class="drO" style="margin-top:4px;max-height:360px;overflow:auto"></div></div>
   <div class="sec" data-tab="intel"><div class="sec-t">WEBCAMS <span id="wcStat"></span></div>
@@ -812,7 +812,7 @@ body:has(#left:not(.lpClosed):not(.lpMin)) #guChips{display:none!important}
   <div class="sec" data-tab="local"><div class="sec-t">LIVE TRAFFIC AND ROUTES <span id="ttStat"></span></div>
     <div class="luh"><input id="ttKey" type="password" autocomplete="off" placeholder="TOMTOM API KEY ↵" spellcheck="false" style="flex:1;min-width:0"><button id="ttSave">SAVE</button><button id="ttNow" title="Traffic incidents within about 15 miles of home">CHECK NEAR HOME</button></div>
     <div id="ttOut" class="drO" style="margin-top:4px;max-height:220px;overflow:auto"></div>
-    <div class="catN">ASK NOVA "FASTEST ROUTE TO …" OR "HOW'S TRAFFIC NEAR HOME". FREE KEY: <a href="https://developer.tomtom.com/" target="_blank" rel="noopener noreferrer">DEVELOPER.TOMTOM.COM</a> › SIGN UP › COPY THE API KEY (ABOUT 2,500 FREE REQUESTS A DAY). IT STAYS ON THIS COMPUTER. WITHOUT IT, ROUTES USE NORMAL-TRAFFIC SPEEDS FROM OPENSTREETMAP AND THERE IS NO LIVE TRAFFIC. THE START OF A ROUTE IS SENT ROUNDED TO ABOUT 100 M.</div></div>
+    <div class="catN">ASK VERONICA "FASTEST ROUTE TO …" OR "HOW'S TRAFFIC NEAR HOME". FREE KEY: <a href="https://developer.tomtom.com/" target="_blank" rel="noopener noreferrer">DEVELOPER.TOMTOM.COM</a> › SIGN UP › COPY THE API KEY (ABOUT 2,500 FREE REQUESTS A DAY). IT STAYS ON THIS COMPUTER. WITHOUT IT, ROUTES USE NORMAL-TRAFFIC SPEEDS FROM OPENSTREETMAP AND THERE IS NO LIVE TRAFFIC. THE START OF A ROUTE IS SENT ROUNDED TO ABOUT 100 M.</div></div>
   <div class="sec" data-tab="local"><div class="sec-t">⚡ DUKE ENERGY OUTAGES <span id="dukeStat"></span></div>
     <div class="warp"><button id="dukeOn" title="Duke Energy outages within about 40 miles of home, checked every 10 minutes">⚡ ON THE MAP</button></div>
     <div id="dukeOut" class="drO" style="margin-top:4px;max-height:220px;overflow:auto"></div>
@@ -823,14 +823,14 @@ body:has(#left:not(.lpClosed):not(.lpMin)) #guChips{display:none!important}
   <div class="sec" data-tab="local"><div class="sec-t">🔎 THE PEOPLE OF AEGIS <span id="poaStat"></span></div>
     <div class="warp"><a href="https://claude.ai/artifact/R4oWR6iLWREm7mmGq6FCR6" target="_blank" rel="noopener noreferrer">OPEN THE PEOPLE OF AEGIS ↗</a></div>
     <div class="luh"><input id="poaName" type="text" autocomplete="off" spellcheck="false" placeholder="A PERSON'S NAME TO LOOK UP ↵" title="Sends only this name to The People of Aegis, where it waits as a new search behind its passphrase and purpose check"><button id="poaSend" type="button">SEND TO THE PEOPLE OF AEGIS</button></div><div id="poaHo" class="catN"></div>
-    <div class="catN">YOUR PRIVATE RESEARCH APP, LOCKED BEHIND ITS OWN PASSPHRASE. NOVA HERE SEES ONLY CASE TITLES, HOW SURE SHE IS, WHAT CAN BE SEARCHED IN EACH STATE AND WHAT SHE HAS LEARNED. IT RUNS AS ITS OWN MAC APP: OPEN IT FROM ITS ICON (THE 🔎 PEOPLE OF AEGIS BUTTON AT THE TOP SAYS HOW); IN A WEB BROWSER ITS SEARCHES CANNOT RUN. ASK HER "HOW ARE MY CASES?", "WHAT CAN WE SEARCH IN OHIO?" OR "LOOK UP JANE DOE IN THE PEOPLE OF AEGIS". A NAME SENT FROM THE BOX ABOVE OR BY NOVA ARRIVES THERE AS A NEW SEARCH (NOT FROM THE GLOBE'S SEARCH BOX, WHICH ASKS THE MAP SERVICES); NOTHING ELSE CROSSES, AND NOTHING FROM A CASE IS EVER SENT TO THE CAMERAS OR TRACKERS.</div></div>
+    <div class="catN">YOUR PRIVATE RESEARCH APP, LOCKED BEHIND ITS OWN PASSPHRASE. VERONICA HERE SEES ONLY CASE TITLES, HOW SURE SHE IS, WHAT CAN BE SEARCHED IN EACH STATE AND WHAT SHE HAS LEARNED. IT RUNS AS ITS OWN MAC APP: OPEN IT FROM ITS ICON (THE 🔎 PEOPLE OF AEGIS BUTTON AT THE TOP SAYS HOW); IN A WEB BROWSER ITS SEARCHES CANNOT RUN. ASK HER "HOW ARE MY CASES?", "WHAT CAN WE SEARCH IN OHIO?" OR "LOOK UP JANE DOE IN THE PEOPLE OF AEGIS". A NAME SENT FROM THE BOX ABOVE OR BY VERONICA ARRIVES THERE AS A NEW SEARCH (NOT FROM THE GLOBE'S SEARCH BOX, WHICH ASKS THE MAP SERVICES); NOTHING ELSE CROSSES, AND NOTHING FROM A CASE IS EVER SENT TO THE CAMERAS OR TRACKERS.</div></div>
   <div class="sec" data-tab="local"><div class="sec-t">📷 ROAD CAMERAS · VEHICLE COUNTS <span id="rcStat"></span></div>
-    <div class="warp"><select id="rcScope" title="Which cameras to count"><option value="near">NEAR ME (25 MI)</option><option value="state">WHOLE STATE</option></select><select id="rcFindN" title="How many cameras Nova looks at when you ask her to find a vehicle (nearest first). More finds more, but takes longer and, for colour, make or what it carries, sends more small pictures to Claude"><option value="12">SEARCH 12 CAMERAS</option><option value="24">SEARCH 24 CAMERAS</option><option value="40">SEARCH 40 CAMERAS</option><option value="60">SEARCH 60 CAMERAS</option><option value="100">SEARCH 100 CAMERAS</option></select><button id="rcNow" title="Count every camera in the chosen area once (up to 60)">▶ COUNT NOW</button><button id="rcLive" title="Keep counting in the background: one camera every 4 seconds, each at most every 10 minutes">◉ LIVE COUNTING</button></div>
+    <div class="warp"><select id="rcScope" title="Which cameras to count"><option value="near">NEAR ME (25 MI)</option><option value="state">WHOLE STATE</option></select><select id="rcFindN" title="How many cameras Veronica looks at when you ask her to find a vehicle (nearest first). More finds more, but takes longer and, for colour, make or what it carries, sends more small pictures to Claude"><option value="12">SEARCH 12 CAMERAS</option><option value="24">SEARCH 24 CAMERAS</option><option value="40">SEARCH 40 CAMERAS</option><option value="60">SEARCH 60 CAMERAS</option><option value="100">SEARCH 100 CAMERAS</option></select><button id="rcNow" title="Count every camera in the chosen area once (up to 60)">▶ COUNT NOW</button><button id="rcLive" title="Keep counting in the background: one camera every 4 seconds, each at most every 10 minutes">◉ LIVE COUNTING</button></div>
     <div id="rcProg" class="catN" style="margin-top:3px"></div>
     <div id="rcTab" class="drO" style="margin-top:4px;max-height:320px;overflow:auto"></div>
-    <div class="catN">NC DOT TRAFFIC CAMERAS (DRIVENC), USING THE SAME FREE KEY AS NC ROAD INCIDENTS ABOVE, PLUS ANY OTHER STATE YOU LOAD IN ROAD CAMERAS BY STATE BELOW. STILL PICTURES, REFRESHED EVERY FEW MINUTES. A SMALL AI MODEL (YOLOX) COUNTS VEHICLES AND PEOPLE ON THIS MAC: NOTHING IS SENT ANYWHERE. A COUNT IS WHAT THE CAMERAS SEE RIGHT NOW, NOT TRAFFIC VOLUME, AND "TRUCK" INCLUDES PICKUPS AND SEMIS. NEVER LICENSE PLATES, FACES, OR FOLLOWING A VEHICLE BETWEEN CAMERAS. CLICK A COUNTY TO COUNT JUST THAT COUNTY. ASK NOVA: "HOW MANY TRUCKS ON I-40 IN WAKE COUNTY RIGHT NOW?" OR "FIND A RED PICKUP ON I-85 ON THE CAMERAS".</div></div>
+    <div class="catN">NC DOT TRAFFIC CAMERAS (DRIVENC), USING THE SAME FREE KEY AS NC ROAD INCIDENTS ABOVE, PLUS ANY OTHER STATE YOU LOAD IN ROAD CAMERAS BY STATE BELOW. STILL PICTURES, REFRESHED EVERY FEW MINUTES. A SMALL AI MODEL (YOLOX) COUNTS VEHICLES AND PEOPLE ON THIS MAC: NOTHING IS SENT ANYWHERE. A COUNT IS WHAT THE CAMERAS SEE RIGHT NOW, NOT TRAFFIC VOLUME, AND "TRUCK" INCLUDES PICKUPS AND SEMIS. NEVER LICENSE PLATES, FACES, OR FOLLOWING A VEHICLE BETWEEN CAMERAS. CLICK A COUNTY TO COUNT JUST THAT COUNTY. ASK VERONICA: "HOW MANY TRUCKS ON I-40 IN WAKE COUNTY RIGHT NOW?" OR "FIND A RED PICKUP ON I-85 ON THE CAMERAS".</div></div>
   <div class="sec" data-tab="local"><div class="sec-t">📷 ROAD CAMERAS BY STATE <span id="rcsStat"></span></div>
-    <div class="catN">EVERY STATE AT A GLANCE: GREEN = CAMERAS LOADED (THE NUMBER ONLINE), BLUE = READY TO LOAD, AMBER = NEEDS A FREE KEY FROM THAT STATE'S DOT, GREY = NO PUBLIC FEED AEGIS CAN READ YET. CLICK A STATE FOR ITS KEY AND SOURCE. A STATE'S CAMERAS ALSO LOAD BY THEMSELVES WHEN YOU ZOOM IN OVER IT OR ASK NOVA ABOUT IT ("HOW MANY TRUCKS ON I-5 IN CALIFORNIA?").</div>
+    <div class="catN">EVERY STATE AT A GLANCE: GREEN = CAMERAS LOADED (THE NUMBER ONLINE), BLUE = READY TO LOAD, AMBER = NEEDS A FREE KEY FROM THAT STATE'S DOT, GREY = NO PUBLIC FEED AEGIS CAN READ YET. CLICK A STATE FOR ITS KEY AND SOURCE. A STATE'S CAMERAS ALSO LOAD BY THEMSELVES WHEN YOU ZOOM IN OVER IT OR ASK VERONICA ABOUT IT ("HOW MANY TRUCKS ON I-5 IN CALIFORNIA?").</div>
     <div id="rcsGrid" class="rcsG"></div><div id="rcsBox" class="rcsB"></div></div>
   <div class="sec" data-tab="local"><div class="sec-t">POLICE REPORTS NEAR HOME <span id="crStat"></span></div>
     <div class="warp" id="crPer"></div><div class="warp" id="crRad" style="margin-top:3px"></div>
@@ -970,7 +970,7 @@ body:has(#left:not(.lpClosed):not(.lpMin)) #guChips{display:none!important}
   <div class="sec" data-tab="admin" id="hsSec"><div class="sec-t">HEALTH &amp; SPEED</div><div id="hsOut" class="catN">…</div>
     <div class="warp" style="margin-top:6px"><button type="button" id="srcGo">✓ VERIFY EVERY SOURCE NOW</button></div><div id="srcOut" class="catN"></div>
     <label class="catN" style="display:flex;gap:6px;align-items:center;margin-top:6px"><input type="checkbox" id="hsBg"> KEEP FULL SPEED WHILE AEGIS IS HIDDEN OR MINIMISED (USES MORE POWER AND DATA)</label>
-    <div class="catN">MEASURED, NOT ESTIMATED: FRAMES PER SECOND, SLOW FRAMES AND LONG TASKS; EVERY SOURCE'S REQUESTS, FAILURES, TYPICAL RESPONSE TIME AND LAST GOOD ANSWER; SITES PAUSED AFTER FAILING AGAIN AND AGAIN; BACKUP SOURCES AND SAVED COPIES USED; THE PARTS OF AEGIS THAT FAILED WITHOUT SAYING SO; AND THE TIMERS THAT COST THE MOST. WHILE AEGIS IS HIDDEN, QUICK SCREEN REFRESHES PAUSE AND FEEDS SLOW TO AT MOST EVERY 30 SECONDS. ASK NOVA "HOW ARE YOU RUNNING".</div></div>
+    <div class="catN">MEASURED, NOT ESTIMATED: FRAMES PER SECOND, SLOW FRAMES AND LONG TASKS; EVERY SOURCE'S REQUESTS, FAILURES, TYPICAL RESPONSE TIME AND LAST GOOD ANSWER; SITES PAUSED AFTER FAILING AGAIN AND AGAIN; BACKUP SOURCES AND SAVED COPIES USED; THE PARTS OF AEGIS THAT FAILED WITHOUT SAYING SO; AND THE TIMERS THAT COST THE MOST. WHILE AEGIS IS HIDDEN, QUICK SCREEN REFRESHES PAUSE AND FEEDS SLOW TO AT MOST EVERY 30 SECONDS. ASK VERONICA "HOW ARE YOU RUNNING".</div></div>
   <div class="sec" data-tab="admin" id="loadSec"><div class="sec-t">DATA LOAD</div><div id="loadOut" class="catN">…</div>
     <div class="catN">WHAT AEGIS ASKED FOR IN THE LAST 10 MINUTES, BY SOURCE. HEAVY FEEDS LOAD ONLY WHEN THEIR SWITCH IS ON, NEW ONES ONLY FOR THE AREA IN VIEW, AND BIG PICTURES ONLY WHEN YOU ASK. TURN OFF WHAT YOU ARE NOT LOOKING AT TO LIGHTEN IT.</div></div>
   <div class="sec" data-tab="ai"><div class="sec-t">ABOUT THE ANALYST</div><div class="catN">THE ANALYST IS CLAUDE. IT READS THE APP'S LIVE DATA THROUGH TOOLS (INDICATORS, HOME CONDITIONS, WORLD PICTURE, NEWS, TIMELINE, TRACKS, NIGHT LIGHTS) EACH TIME YOU ASK. YOUR ADDRESS AND COORDINATES ARE NEVER SENT: IT ONLY SEES DISTANCES FROM “HOME”. IT CAN BE WRONG, SO CHECK THE FEEDS IT NAMES. THE FIRST QUESTION ASKS YOUR PERMISSION.</div></div>
@@ -1006,12 +1006,12 @@ body:has(#left:not(.lpClosed):not(.lpMin)) #guChips{display:none!important}
 </aside>
 
 <div id="guido" hidden data-st="idle">
-  <canvas id="guCv" title="Nova, your voice guide"></canvas>
+  <canvas id="guCv" title="Veronica, your voice guide"></canvas>
   <div id="guBody">
-    <div id="guHd"><b>NOVA</b><span id="guState"></span><button id="guSet" title="Voice, speed and hands-free listening" aria-label="Nova settings">⚙</button><button id="guMin" title="Fold Nova away" aria-label="Fold Nova away">▾</button></div>
-    <div id="guHeard"></div><div id="guSaid">Hello, I'm Nova. Hold G, or the button, and talk to me. Try "take me on a tour of my house", "fastest route to work", "flights delayed by weather", "live cameras in Charlotte" or "what's 18% of 240".</div>
-    <div class="guRow"><button id="guTalk" title="Hold to talk (or hold the G key). Press while I'm talking to stop me">● HOLD TO TALK</button><input id="guTxt" type="text" autocomplete="off" spellcheck="false" placeholder="…OR TYPE TO NOVA ↵"><button id="guRouteX" hidden title="Take Nova's route and traffic marks off the map">✕ ROUTE</button></div>
-    <div id="guChips" class="guRow" title="Things to ask Nova. Click one"></div>
+    <div id="guHd"><b>VERONICA</b><span id="guState"></span><button id="guSet" title="Voice, speed and hands-free listening" aria-label="Veronica settings">⚙</button><button id="guMin" title="Fold Veronica away" aria-label="Fold Veronica away">▾</button></div>
+    <div id="guHeard"></div><div id="guSaid">Hello, I'm Veronica. Hold G, or the button, and talk to me. Try "take me on a tour of my house", "fastest route to work", "flights delayed by weather", "live cameras in Charlotte" or "what's 18% of 240".</div>
+    <div class="guRow"><button id="guTalk" title="Hold to talk (or hold the G key). Press while I'm talking to stop me">● HOLD TO TALK</button><input id="guTxt" type="text" autocomplete="off" spellcheck="false" placeholder="…OR TYPE TO VERONICA ↵"><button id="guRouteX" hidden title="Take Veronica's route and traffic marks off the map">✕ ROUTE</button></div>
+    <div id="guChips" class="guRow" title="Things to ask Veronica. Click one"></div>
     <div id="guFlt" hidden></div>
     <div id="guPic" hidden><div class="guPh"><b id="guPicT"></b><button id="guPicX" aria-label="Close the picture" title="Close">✕</button></div><div id="guPicI"></div><div id="guPicC" class="guNote"></div></div>
     <div id="guPanel" hidden>
@@ -1025,23 +1025,23 @@ body:has(#left:not(.lpClosed):not(.lpMin)) #guChips{display:none!important}
       <div class="guRow"><button id="guSalty" title="Lets her swear now and then, casually, the way a friend does. Never slurs, never at anyone, and never in warnings or emergencies">SALTY LANGUAGE: OFF</button></div>
       <details id="guWatchD"><summary id="guWatchS">WATCHES</summary><div id="guWatchL"></div></details>
       <details id="guMissD"><summary id="guMissS">WHAT I MISSED (0)</summary><div class="guNote">REQUESTS I COULD NOT WORK OUT. TAP A GUESS, OR PICK THE RIGHT SWITCH, AND I REMEMBER IT. KEPT ON THIS COMPUTER ONLY.</div><div id="guMissL"></div></details>
-      <details id="guMemD"><summary id="guMemS">MEMORY</summary><div class="guNote">WHAT NOVA HAS LEARNED: THINGS YOU TOLD HER, SAVED PLACES, WHAT YOU ASK MOST AND THE LAST FEW EXCHANGES (3 DAYS). KEPT ON THIS COMPUTER ONLY, AND SENT ALONG WITH QUESTIONS THAT GO TO CLAUDE.</div><div id="guMemL"></div>
+      <details id="guMemD"><summary id="guMemS">MEMORY</summary><div class="guNote">WHAT VERONICA HAS LEARNED: THINGS YOU TOLD HER, SAVED PLACES, WHAT YOU ASK MOST AND THE LAST FEW EXCHANGES (3 DAYS). KEPT ON THIS COMPUTER ONLY, AND SENT ALONG WITH QUESTIONS THAT GO TO CLAUDE.</div><div id="guMemL"></div>
         <div class="guRow"><button id="guLearn" title="Keep the recent conversation and what you ask most between sessions">◉ LEARNING: ON</button><button id="guForgetAll">FORGET EVERYTHING</button></div></details>
-      <div class="guRow"><button id="guWake" title="Listen through this Mac's microphone for &quot;Hey Nova&quot;, transcribed on the Mac with whisper.cpp; nothing is sent anywhere">"HEY NOVA": OFF</button><button id="guHide" title="Hide Nova. Bring her back in Settings › Display, sound and units">HIDE NOVA</button><button id="guChat" title="Nova speaks up (at most every 4 minutes) for emergencies, storms with rotation, police activity, drones and big quakes">◉ HEADS-UP: ON</button></div>
+      <div class="guRow"><button id="guWake" title="Listen through this Mac's microphone for &quot;Hey Veronica&quot;, transcribed on the Mac with whisper.cpp; nothing is sent anywhere">"HEY VERONICA": OFF</button><button id="guHide" title="Hide Veronica. Bring her back in Settings › Display, sound and units">HIDE VERONICA</button><button id="guChat" title="Veronica speaks up (at most every 4 minutes) for emergencies, storms with rotation, police activity, drones and big quakes">◉ HEADS-UP: ON</button></div>
       <div id="guWakeSt"></div>
       <div id="guWakeHeard" hidden style="margin-top:4px"><span id="guWakeLast"></span> <button type="button" id="guWakeMine" title="If the listener wrote her name differently when you called her, press this: it learns that spelling">THAT WAS HER NAME</button> <button type="button" id="guWakeForget" title="Forget the spellings you taught">FORGET TAUGHT NAMES</button></div>
-      <details><summary>SETUP FOR "HEY NOVA" (MAC, ONCE)</summary><ol>
+      <details><summary>SETUP FOR "HEY VERONICA" (MAC, ONCE)</summary><ol>
         <li>IN TERMINAL: <code>brew install whisper-cpp ffmpeg</code> (SKIP IF YOU DID IT FOR SCANNER TRANSCRIPTS)</li>
         <li>A SMALL, FAST SPEECH MODEL: <code>mkdir -p ~/whisper-models &amp;&amp; curl -L -o ~/whisper-models/ggml-tiny.en.bin https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-tiny.en.bin</code></li>
-        <li>PRESS "HEY NOVA". THE FIRST TIME, MACOS ASKS TO LET CLAUDE USE THE MICROPHONE: ALLOW IT.</li>
-        <li>SAY "NOVA" (NO "HEY" NEEDED), THEN WHAT YOU WANT, IN ONE BREATH OR AFTER THE CHIME. SHE ANSWERS ABOUT A SECOND AFTER YOU STOP TALKING. THE EARS TURN BLUE WHILE SHE LISTENS. AUDIO STAYS ON YOUR MAC IN 1-SECOND PIECES THAT ARE OVERWRITTEN AS IT GOES.</li></ol></details>
+        <li>PRESS "HEY VERONICA". THE FIRST TIME, MACOS ASKS TO LET CLAUDE USE THE MICROPHONE: ALLOW IT.</li>
+        <li>SAY "VERONICA" (NO "HEY" NEEDED), THEN WHAT YOU WANT, IN ONE BREATH OR AFTER THE CHIME. SHE ANSWERS ABOUT A SECOND AFTER YOU STOP TALKING. THE EARS TURN BLUE WHILE SHE LISTENS. AUDIO STAYS ON YOUR MAC IN 1-SECOND PIECES THAT ARE OVERWRITTEN AS IT GOES.</li></ol></details>
     </div>
   </div>
 </div>
-<button id="guOpen" hidden title="Bring Nova back">◉ NOVA</button>
+<button id="guOpen" hidden title="Bring Veronica back">◉ VERONICA</button>
 <div id="guWall" hidden><div id="guWallHd"><b id="guWallT"></b><button id="guWallX" aria-label="Close the camera wall" title="Close the camera wall">✕</button></div><div class="guNote">THE LATEST PICTURE FROM EACH CAMERA · ● LIVE = A LIVE VIDEO STREAM · CLICK A PICTURE TO FLY THERE · WINDY.COM</div><div id="guWallG"></div></div>
 <div id="alWrap"><div id="alHd" hidden title="Click to fold the pop-up alerts away or bring them back"></div><div id="alerts"></div></div>
-<div id="keyBox" title="What the shapes and colours on the map mean. Click the header to fold it away"><div id="keyHd"><span>▣ MAP KEY</span><small id="keyTg">▾ HIDE</small></div><div id="legend"><span class="kL">SHAPE = WHAT IT IS</span><span>● SATELLITE</span><span>◆ AIRCRAFT</span><span>■ VESSEL</span><span class="kL">COLOUR = WHO IT IS (AIRCRAFT &amp; SATELLITES)</span><span><i style="background:var(--t0)"></i>COMMERCIAL</span><span><i style="background:var(--t1)"></i>CIVIL GOV · NAV · CREWED</span><span><i style="background:var(--t2)"></i>MILITARY</span><span><i style="background:var(--t3)"></i>RECON SAT · AIR EMERGENCY</span><span><b style="color:#ff2b4e">▲!</b> FLASHING = SQUAWKING 7500 / 7600 / 7700</span><span><b style="color:#fbb315">◆</b> DASHED AMBER RING = UNUSUAL FLIGHT (HOLDING, GO-AROUND, TURN-BACK, DIVERSION, RAPID DESCENT)</span><span class="kL">LINES</span><span><b style="color:#ffd84a">━ ☀</b> / <b style="color:#dfe8ff">━ ☾</b> = WHERE THE ISS OR TIANGONG WILL BE SEEN CROSSING THE SUN / MOON. STAND ON THE LINE AT THE TIME SHOWN (SPACE TAB › TRANSITS)</span><span><b style="color:#38ff8b">◢</b> SWEEPING GREEN WEDGE = RADAR SWEEP EFFECT ONLY (SETTINGS › SWEEP [R])</span><span><b style="color:#ffd84a">◎</b> NUMBERED GOLD RINGS = WHAT NOVA FOUND</span></div>
+<div id="keyBox" title="What the shapes and colours on the map mean. Click the header to fold it away"><div id="keyHd"><span>▣ MAP KEY</span><small id="keyTg">▾ HIDE</small></div><div id="legend"><span class="kL">SHAPE = WHAT IT IS</span><span>● SATELLITE</span><span>◆ AIRCRAFT</span><span>■ VESSEL</span><span class="kL">COLOUR = WHO IT IS (AIRCRAFT &amp; SATELLITES)</span><span><i style="background:var(--t0)"></i>COMMERCIAL</span><span><i style="background:var(--t1)"></i>CIVIL GOV · NAV · CREWED</span><span><i style="background:var(--t2)"></i>MILITARY</span><span><i style="background:var(--t3)"></i>RECON SAT · AIR EMERGENCY</span><span><b style="color:#ff2b4e">▲!</b> FLASHING = SQUAWKING 7500 / 7600 / 7700</span><span><b style="color:#fbb315">◆</b> DASHED AMBER RING = UNUSUAL FLIGHT (HOLDING, GO-AROUND, TURN-BACK, DIVERSION, RAPID DESCENT)</span><span class="kL">LINES</span><span><b style="color:#ffd84a">━ ☀</b> / <b style="color:#dfe8ff">━ ☾</b> = WHERE THE ISS OR TIANGONG WILL BE SEEN CROSSING THE SUN / MOON. STAND ON THE LINE AT THE TIME SHOWN (SPACE TAB › TRANSITS)</span><span><b style="color:#38ff8b">◢</b> SWEEPING GREEN WEDGE = RADAR SWEEP EFFECT ONLY (SETTINGS › SWEEP [R])</span><span><b style="color:#ffd84a">◎</b> NUMBERED GOLD RINGS = WHAT VERONICA FOUND</span></div>
 <div id="legNow"></div><div id="shipLegend"></div></div>
 <div id="zoomBox"><button id="goHome" title="Fly to my home [H]" style="font-size:20px">⌂</button><button id="goUSA" title="Fly to the USA [U]" style="font-size:13px">USA</button><button id="goUA" class="zReg" title="Fly to Ukraine: the front lines and the conflict headlines pinned there">UKRAINE</button><button id="goIR" class="zReg" title="Fly to Iran and the Strait of Hormuz: the conflict headlines pinned there">IRAN / HORMUZ</button><button id="zIn" title="Zoom in (+)">+</button><button id="zOut" title="Zoom out (−)">−</button><button id="z3d" title="Tilt to a 3D horizon view when close [T]" style="font-size:15px">3D</button><span id="zAlt"></span></div>
 <div id="imgCredit">IMAGERY: ESRI, MAXAR, EARTHSTAR GEOGRAPHICS · LABELS: ESRI</div>
@@ -4720,7 +4720,7 @@ function drawCyclones(M){
 }
 
 /* ---- US warnings: NWS severe / extreme alerts, FAA temporary flight restrictions, DHS NTAS ---- */
-// what each warning colour means (the same order as wxCol), for the map key and for Nova
+// what each warning colour means (the same order as wxCol), for the map key and for Veronica
 const WX_KEY = [[/TORNADO/, '#ff2b4e', 'Tornado'], [/HURRICANE|TYPHOON|TROPICAL/, '#ff5ad1', 'Hurricane or tropical storm'], [/SEVERE THUNDER/, '#ff8c2e', 'Severe thunderstorm'], [/FLOOD/, '#38ff8b', 'Flood or coastal flood'],
   [/FIRE|RED FLAG/, '#ff6a2e', 'Fire weather or red flag'], [/WINTER|BLIZZARD|ICE|SNOW|FREEZE|COLD|CHILL/, '#7ad7ff', 'Winter storm, ice, freeze or cold'], [/WIND/, '#d9b36c', 'High wind'], [/HEAT/, '#ffb347', 'Heat'], [/./, '#ffd84a', 'Other warning']];
 const wxKind = ev => WX_KEY.findIndex(k=>k[0].test(String(ev||'').toUpperCase()));
@@ -5457,7 +5457,7 @@ function sstUI(){
 }
 setInterval(()=>{ if (!state.layers.sst) return; const p=$('sstPt'); if (!p) return; const g=mouse.x>=0 ? groundAt(mouse.x, mouse.y) : null, v=g && sstSea(g[0], g[1]);
   const t=!SST.grid ? '' : v!=null ? `UNDER THE POINTER: ${sstTxt(v)}` : 'POINT AT THE SEA TO READ ITS TEMPERATURE'; if (p.textContent!==t) p.textContent=t; }, 300);
-// ---- Nova and Claude ----
+// ---- Veronica and Claude ----
 function sstOver(fMin){ const G=SST.grid; let a=0, w=0, hot=null; if (!G) return null;
   for (let i=0; i<180; i++){ const cw=Math.cos((89.5-i)*DEG); for (let j=0; j<360; j++){ const v=G[i*360+j]; if (!isFinite(v)) continue; w+=cw; if (sstF(v)>=fMin) a+=cw; if (!hot || v>hot.c) hot={ c:v, lat:89.5-i, lon:j-179.5 }; } }
   return { pct:w ? Math.round(a/w*100) : 0, hot }; }
@@ -6091,7 +6091,7 @@ function gdelt(u, sec=25){
    · slow-changing data (heights, place names, NWS grid points, Wikipedia summaries, satellite element sets) is kept on this
      Mac and reused while it is fresh, so a restart doesn't fetch it all again
    · a forecast or element set that can't be fetched is answered from the last good copy if it is recent enough, and that is
-     recorded, so the health panel and Nova can say how old it is
+     recorded, so the health panel and Veronica can say how old it is
    · aircraft look-ups fall back from adsb.lol to adsb.fi (the same kind of feed)
    · each site's requests are timed and counted; a site that keeps failing is paused for a while (1 min, doubling to 30) */
 const JX_FLY = new Map(), JX_MEM = new Map(), JX_LOG = [], JX_STALE = new Map(), JX_BACKUP = { n:0, last:null };
@@ -10397,7 +10397,7 @@ const SW_DESC = {
   'i:sancdet':'Also ring ships detained in a port inspection or with a regulator warning (not sanctions)', 'i:surv':'States and counties by mapped surveillance devices; green = fewest', 'i:ocearch':'Tagged sharks, whales and turtles (OCEARCH)', 'i:buoy':'Wind, waves and water temperature at sea buoys', 'i:tide':'Where NOAA tide stations are',
   'i:moonsites':'Where missions landed on the Moon', 'i:moonfeat':'Named seas, craters and mountains on the Moon', 'i:nfl':'Where the next 49ers game is played',
   '#txOn':'Text messages for the alerts you pick below', '#aiAuto':'Writes the daily brief by itself each morning',
-  '#ovOn':'Pop-up when an aircraft passes over home', '#ovSpeak':'Nova also says the alert out loud', '#lfOn':'Pop-up when a medical helicopter is nearby', '#lfSpeak':'Nova also says the alert out loud' };
+  '#ovOn':'Pop-up when an aircraft passes over home', '#ovSpeak':'Veronica also says the alert out loud', '#lfOn':'Pop-up when a medical helicopter is nearby', '#lfSpeak':'Veronica also says the alert out loud' };
 const TAB_INTRO = {
   sum:'The whole picture in one place: what is happening near home and in the world right now.',
   view:'How the globe looks: map layers, which kinds of objects show, and the clock.',
@@ -12112,7 +12112,7 @@ ${W.rows.map(r=>{ const c=wkChange(r); return `<tr><td>${e(wkLab(r.m))}</td><td 
 <h2>Hazards in the area (7 days)</h2>${list(d.ev.slice(0, 25), x=>`${e(f(x.t))} · ${e(x.title||String(x.kind||'').toUpperCase())}${x.place ? ' · '+e(x.place) : ''}`, 'None reported.')}
 <h2>News in the area (7 days)</h2>${list(d.news.slice(0, 15), x=>`${e(f(x.t))} · ${e(x.title)}${x.indep ? ` <span class="m">(${x.indep} outlets)</span>` : ''}`, 'No located stories.')}
 <h2>Warnings active when this was made</h2>${list(d.iw.slice(0, 15), x=>`${e(['', 'advisory', 'watch', 'warning'][x.sev]||'')}: ${e(x.title)}`, 'None.')}
-${(()=>{ const P=typeof hsWeek==='function' ? hsWeek() : null; if (!P) return ''; return `<h2>AEGIS itself this week</h2><ul><li>${P.fps!=null ? `The globe ran at about ${P.fps} frames a second on average` : 'Frame rate not recorded'}, with ${P.slow.toLocaleString()} slow frames and ${P.long.toLocaleString()} long tasks (${P.longMin} min in all), over ${P.days} day${P.days>1 ? 's' : ''} recorded.</li><li>${P.req.toLocaleString()} requests to data sources, ${P.failPct}% failed${P.worst.length ? '; the least reliable: '+e(P.worst.join(', ')) : ''}.</li><li>${P.quiet.toLocaleString()} quiet failures (handled without a message) and ${P.miss} things Nova couldn't find.</li>${P.costly.length ? `<li>The timers that cost the most time: ${e(P.costly.join(', '))}.</li>` : ''}</ul>`; })()}
+${(()=>{ const P=typeof hsWeek==='function' ? hsWeek() : null; if (!P) return ''; return `<h2>AEGIS itself this week</h2><ul><li>${P.fps!=null ? `The globe ran at about ${P.fps} frames a second on average` : 'Frame rate not recorded'}, with ${P.slow.toLocaleString()} slow frames and ${P.long.toLocaleString()} long tasks (${P.longMin} min in all), over ${P.days} day${P.days>1 ? 's' : ''} recorded.</li><li>${P.req.toLocaleString()} requests to data sources, ${P.failPct}% failed${P.worst.length ? '; the least reliable: '+e(P.worst.join(', ')) : ''}.</li><li>${P.quiet.toLocaleString()} quiet failures (handled without a message) and ${P.miss} things Veronica couldn't find.</li>${P.costly.length ? `<li>The timers that cost the most time: ${e(P.costly.join(', '))}.</li>` : ''}</ul>`; })()}
 <h2>How this was made</h2><p class="m">Counted by AEGIS from live public feeds (ADS-B aircraft, AIS ships, USGS / GDACS / NASA hazards, news, NWS alerts) while it was open on your computer. Averages use the area-history recorder's 10° grid squares that the circle touches; a day needs at least 6 hours of AEGIS running to count. Flight routes come from a callsign database and are unverified; unusual flights are read from each aircraft's track. Generated ${e(new Date(W.now).toString())}.</p>
 </body></html>`;
 }
@@ -12404,8 +12404,8 @@ function scnTele(o){
 }
 document.addEventListener('click', e=>{ const a=e.target.closest && e.target.closest('[data-sdp]'); if (!a) return; e.preventDefault(); const c=SD.calls.find(x=>x.id===+a.dataset.sdp); if (c) sdPlay(c, true); });
 
-/* ==================== NOVA: a talking 3D guide ====================
-   Voice in: hold-to-talk (Claude dictation) or "Hey Nova" heard on this Mac (ffmpeg + whisper.cpp, nothing leaves the computer).
+/* ==================== VERONICA: a talking 3D guide ====================
+   Voice in: hold-to-talk (Claude dictation) or "Hey Veronica" heard on this Mac (ffmpeg + whisper.cpp, nothing leaves the computer).
    Brain: quick local answers for the common asks, Claude with AEGIS's own tools for the rest. Voice out: a Claude voice or a Mac voice. */
 var GUIDO = { on:lsG('aegis.guOn', '1')==='1', voice:lsG('aegis.guVoice', 'claude:buttery'), rate:+lsG('aegis.guRate', '1') || 1, min:lsG('aegis.guMin', '0')==='1',
   state:'idle', said:'', heard:'', msgs:[], busy:false, tour:null, dict:null, dictText:'', ptt:false, R:null, after:null, look:{ x:0, y:0 } };
@@ -12418,7 +12418,7 @@ const guSet = s=>{ GUIDO.state=s; guUI(); };
 async function guAvatar(){
   const cv=$('guCv'); if (!cv || GUIDO.R) return; let R;
   try { R=new THREE.WebGLRenderer({ canvas:cv, antialias:true, alpha:true, powerPreference:'low-power' }); } catch(e){ return; }
-  const W=cv.clientWidth||240, H=cv.clientHeight||285; R.setPixelRatio(Math.min(devicePixelRatio, 2)); R.setSize(W, H, false);
+  const W=cv.clientWidth||288, H=cv.clientHeight||342; R.setPixelRatio(Math.min(devicePixelRatio, 2)); R.setSize(W, H, false);
   R.toneMapping=THREE.ACESFilmicToneMapping; R.toneMappingExposure=1.1; R.outputColorSpace=THREE.SRGBColorSpace;
   const S=new THREE.Scene(), C=new THREE.PerspectiveCamera(28, W/H, 0.1, 50); C.position.set(0, 0.05, 6.6); C.lookAt(0, -0.2, 0);
   try { const { RoomEnvironment }=await import('three/addons/environments/RoomEnvironment.js'); const pm=new THREE.PMREMGenerator(R); S.environment=pm.fromScene(new RoomEnvironment(), 0.04).texture; pm.dispose(); } catch(e){self.QF?.('guAvatar',e)}
@@ -12568,8 +12568,9 @@ function guTalkDown(){   // straight from the click or key press: nothing awaite
 async function guTalkUp(){ if (!GUIDO.ptt) return; GUIDO.ptt=false; const d=GUIDO.dict; try { await d.stop(); } catch(e){} const q=GUIDO.dictText.trim(); GUIDO.dictText=''; if (q) guAsk(q); else guSet('idle'); }
 function guStopDict(){ if (GUIDO.ptt){ GUIDO.ptt=false; try { GUIDO.dict && GUIDO.dict.stop(); } catch(e){} } }
 
-// ---------- voice in: "Hey Nova", heard on this Mac (2-second slices, transcribed locally, overwritten as they go) ----------
-const GU_NOVA_STRONG = /\b(?:(?:hey|hi|ok|okay|hello|yo|good (?:morning|afternoon|evening))[ ,]+)?(?:nova|novah|novas|nova's|knova|noeva|nover|novo|nava|nowa|no[ -]va|noba|nuva|noova|novia|nolva|novva|nhova|nova\.)\b[,.!?]*/i;   // how a small speech model writes "Nova"
+// ---------- voice in: "Hey Veronica", heard on this Mac (2-second slices, transcribed locally, overwritten as they go) ----------
+const GU_VER_STRONG = /\b(?:(?:hey|hi|ok|okay|hello|yo|good (?:morning|afternoon|evening))[ ,]+)?(?:veronica|veronika|veronica's|varonica|vironica|veronicah|beronica|voronica|verronica|veronnica|ronica|veronique)\b[,.!?]*/i;
+const GU_NOVA_STRONG = /\b(?:(?:hey|hi|ok|okay|hello|yo|good (?:morning|afternoon|evening))[ ,]+)?(?:nova|novah|novas|nova's|knova|noeva|nover|novo|nava|nowa|no[ -]va|noba|nuva|noova|novia|nolva|novva|nhova|nova\.)\b[,.!?]*/i;   // how a small speech model writes "Veronica"
 const GU_NOVA_WEAK = /\b(?:hey|hi|ok|okay|hello|yo)[ ,]+(?:noah|nora|nola|novel|nevada|mova|lova|nolan|neva|nevah|noble|nobel|nobu|nobby|novak|nomad|nova scotia)\b[,.!?]*/i;
 const GU_NOVA_BARE = /^[\s,.]*(?:noah|novah|nover|nava)\b[,.!?]*/i;
 async function gwStart(){
@@ -12641,7 +12642,7 @@ async function gwSeg(file){ const t0=performance.now();
   } catch(e){ console.warn('nova wake', e); } finally { GWAKE.busy=false; }
 }
 
-// ---------- what Nova knows about home, in words ----------
+// ---------- what Veronica knows about home, in words ----------
 function guBrief(){
   const H=LU.home, now=Date.now(), near=(la, lo, km)=>H && la!=null && isFinite(la) && gcKm(H.lat, H.lon, la, lo)<=km, B={};
   const w=((typeof IW!=='undefined' && IW.list)||[]).filter(x=>x.scope==='home' && !/^conv:/.test(x.id)).sort((a, b)=>b.sev-a.sev)[0];
@@ -12707,7 +12708,7 @@ function guOverhead(){
 }
 function guScanner(t){
   if (typeof SD==='undefined' || !SD.calls.length) return guSay('Your scanner has not recorded any calls yet.');
-  const words=String(t||'').toUpperCase().split(/\W+/).filter(w=>w.length>3 && !/^(LAST|LATEST|CALL|CALLS|PLAY|SCANNER|RADIO|THE|FROM|WHAT|NOVA)$/.test(w));
+  const words=String(t||'').toUpperCase().split(/\W+/).filter(w=>w.length>3 && !/^(LAST|LATEST|CALL|CALLS|PLAY|SCANNER|RADIO|THE|FROM|WHAT|VERONICA)$/.test(w));
   const c=SD.calls.find(c=>!words.length || words.some(w=>c.text.includes(w))) || SD.calls[0], mins=Math.round((Date.now()-c.t)/60e3);
   GUIDO.after=()=>sdPlay(c, true);
   guSay(`Here's the last call on ${guName(c.tg)}, from ${mins<1 ? 'just now' : mins+' minute'+(mins===1 ? '' : 's')+' ago'}.${c.tx ? ' It said: '+c.tx : ''}`);
@@ -12728,9 +12729,9 @@ function guLocal(q){
   return null;
 }
 
-// ---------- everything else: Claude, with AEGIS's data tools and Nova's own controls ----------
+// ---------- everything else: Claude, with AEGIS's data tools and Veronica's own controls ----------
 function guLayer(name, on){
-  // the same vocabulary Nova uses by voice, so Claude reaches every switch (Duke Energy outages included) by any of its names
+  // the same vocabulary Veronica uses by voice, so Claude reaches every switch (Duke Energy outages included) by any of its names
   if (typeof nvFind==='function'){ const v=nvFind(name); if (v && v.c){ const r=nvSet(v.c, !!on); return { ok:r.ok, layer:v.c.name.toUpperCase(), on:r.now, changed:r.changed }; } if (v && v.opts) return { ok:false, note:'NOT SURE WHICH: '+v.opts.map(c=>c.name).join(' / ') }; }
   const n=String(name||'').toLowerCase(), f=typeof layerFind==='function' ? layerFind(n) : null; const togs=f ? [f.t] : [...document.querySelectorAll('.tog')].filter(t=>t.textContent.toLowerCase().includes(n) || (t.title||'').toLowerCase().includes(n));
   const t=togs.sort((a, b)=>a.textContent.length-b.textContent.length)[0]; if (!t) return { ok:false, note:'NO LAYER BY THAT NAME' };
@@ -12743,7 +12744,7 @@ function guAppControl(i){ const act=String(i && i.action || ''), what=String(i &
   return { ok:false, note:'ACTION MUST BE open OR close' }; }
 const GU_TOOLS = [
   { name:'app_control', description:'Opens a tab (summary, globe, air, sea, space, drones, intel, local, warnings, analyst, sky, settings) or closes things on screen: the side panel with Settings or any tab, the menus, or pop-up cards (what\'s new, area brief, info card, tools…). target "" with close closes everything open. The result says what really closed.', inputSchema:{ type:'object', properties:{ action:{ type:'string', enum:['open', 'close'] }, target:{ type:'string' } }, required:['action'] }, execute:i=>guAppControl(i) },
-  { name:'start_home_tour', description:'Starts Nova\'s guided tour of the area around the user\'s home (weather, aircraft, local reports, scanner, drones, sky, nearest airport). It narrates itself, so after calling it reply with only a few words such as "Here we go."', inputSchema:AI_NO, execute:()=>{ GUIDO.after=()=>guTour(); return { started:true }; } },
+  { name:'start_home_tour', description:'Starts Veronica\'s guided tour of the area around the user\'s home (weather, aircraft, local reports, scanner, drones, sky, nearest airport). It narrates itself, so after calling it reply with only a few words such as "Here we go."', inputSchema:AI_NO, execute:()=>{ GUIDO.after=()=>guTour(); return { started:true }; } },
   { name:'fly_home', description:'Moves the globe camera to the user\'s home.', inputSchema:AI_NO, execute:()=>{ goHome(); return { ok:true }; } },
   { name:'open_tab', description:'Opens a panel of the app: summary, view (globe), air, sea, space, drone, intel, local, warn, ai (analyst), sky, admin (settings).', inputSchema:{ type:'object', properties:{ tab:{ type:'string' } }, required:['tab'] }, execute:i=>{ const t=String(i && i.tab || '').toLowerCase(); try { menuGo(t==='settings' ? 'admin' : t==='analyst' ? 'ai' : t==='globe' ? 'view' : t==='warnings' ? 'warn' : t); return { ok:true }; } catch(e){ return { ok:false }; } } },
   { name:'set_map_layer', description:'Turns any switch on or off: map layers and the ON/OFF buttons in the side panel such as Duke Energy outages ("power outages"), by its name or a nickname, e.g. "street map" (road map instead of satellite photos), "roads on imagery" (roads over the photos), "hi-res imagery", "weather radar", "lightning", "storm cells", "aircraft", "vessels", "satellites", "GPS quality", "blind spots", "wildfires", "jet stream".', inputSchema:{ type:'object', properties:{ layer:{ type:'string' }, on:{ type:'boolean' } }, required:['layer', 'on'] }, execute:i=>guLayer(i.layer, i.on) },
@@ -12828,7 +12829,7 @@ function guUI(){
   $('guNameIn') && $('guNameIn').addEventListener('keydown', e=>{ e.stopPropagation(); if (e.key!=='Enter') return; const v=e.target.value.trim().replace(/[^A-Za-z' -]/g, '').slice(0, 20); e.target.value=''; if (!v) return; GUIDO.name=v.replace(/\b\w/g, c=>c.toUpperCase()); lsS('aegis.guName', GUIDO.name); guNameUI(); guUI(); guSay(`From now on I'm ${GUIDO.name}. Say "${GUIDO.name}" to wake me.`); });
   $('guMood') && $('guMood').addEventListener('change', e=>{ GUIDO.mood=e.target.value; lsS('aegis.guMood', GUIDO.mood); guSay({ friendly:'Friendly it is.', witty:'Dry wit, then. I will try to contain myself.', sarcastic:'Oh good. Sarcasm. My favourite setting, obviously.', flirty:`Ooh, flirty mode. Behave yourself, ${guYou()}.` }[GUIDO.mood] || 'Done.'); });
   $('guLearn') && ($('guLearn').onclick=()=>{ GMEM.learn=!GMEM.learn; if (!GMEM.learn){ GMEM.convo=[]; GMEM.asks={}; } gmSave(); gmUI(); });
-  $('guForgetAll') && ($('guForgetAll').onclick=()=>{ if (!confirm('Forget everything Nova has learned?')) return; gmForget('everything'); guSay('Done. Fresh start.'); });
+  $('guForgetAll') && ($('guForgetAll').onclick=()=>{ if (!confirm('Forget everything Veronica has learned?')) return; gmForget('everything'); guSay('Done. Fresh start.'); });
   $('guMemL') && $('guMemL').addEventListener('click', e=>{ const b=e.target.closest('button'); if (!b) return; if (b.dataset.gmf!=null){ GMEM.facts.splice(+b.dataset.gmf, 1); } else if (b.dataset.gmp){ delete GMEM.places[b.dataset.gmp]; } gmSave(); gmUI(); });
   $('guRouteX') && ($('guRouteX').onclick=()=>{ GROUTE.r=null; TT.incT=0; guRouteUI(); });
   $('guMin') && ($('guMin').onclick=()=>{ GUIDO.min=true; lsS('aegis.guMin', '1'); guUI(); });
@@ -12843,7 +12844,7 @@ function guUI(){
   setTimeout(()=>{ guUI(); if (GUIDO.on && !GUIDO.min) guAvatar(); guDictInit(); if (GWAKE.on && lxOK()) gwStart(); }, 3000);
 }
 
-/* ==================== NOVA, part 2: personality, memory, sums, drives and traffic, flight delays, webcams ====================
+/* ==================== VERONICA, part 2: personality, memory, sums, drives and traffic, flight delays, webcams ====================
    Everything he learns is kept on this computer only (localStorage); what he remembers is sent along with questions to Claude. */
 // ---------- personality ----------
 const GU_MOODS = [['friendly', 'FRIENDLY'], ['witty', 'DRY WIT'], ['sarcastic', 'SARCASTIC'], ['flirty', 'FLIRTY']];
@@ -13036,7 +13037,7 @@ function drawGuRoute(M){
     octx.font='bold 12px "Share Tech Mono",monospace'; octx.textBaseline='middle'; octx.lineWidth=3; octx.strokeText(txt, q[0]+10, q[1]); octx.fillStyle='#eafff1'; octx.fillText(txt, q[0]+10, q[1]); octx.restore(); return q; };
   pin(G.A, G.A.home ? '⌂ START' : '● '+cut(guShort(G.A.name), 24).toUpperCase(), '#9dffc4');
   const q=pin(G.B, `⚑ ${cut(guShort(G.B.label||G.B.name), 28).toUpperCase()} · ${sayDur(f.sec).toUpperCase()}${f.live && f.delay>=120 ? ' (+'+Math.round(f.delay/60)+' MIN TRAFFIC)' : ''}`, '#38ff8b');
-  if (q) M.push({ type:'gu', item:G, col:'#38ff8b', icon:'⚑', title:'NOVA\'S ROUTE: '+cut(guShort(G.B.label||G.B.name), 40).toUpperCase(), sub:`${sayDur(f.sec).toUpperCase()} · ${uDist(f.km)} · ${G.src.toUpperCase()}`, x:q[0], y:q[1] });
+  if (q) M.push({ type:'gu', item:G, col:'#38ff8b', icon:'⚑', title:'VERONICA\'S ROUTE: '+cut(guShort(G.B.label||G.B.name), 40).toUpperCase(), sub:`${sayDur(f.sec).toUpperCase()} · ${uDist(f.km)} · ${G.src.toUpperCase()}`, x:q[0], y:q[1] });
   if (Date.now()-TT.incT<45*60e3) for (const x of TT.inc){ const p=scr(x.lat, x.lon, 1.0008); if (!p) continue; octx.fillStyle=x.mag>=3 ? '#ff2b4e' : x.mag===2 ? '#ff8c2e' : '#ffd84a'; octx.font='13px sans-serif'; octx.fillText('⚠', p[0]-5, p[1]+4);
     M.push({ type:'gu', item:x, col:'#ff8c2e', icon:'⚠', title:(x.what+(x.road ? ' · '+x.road : '')).toUpperCase(), sub:cut(x.desc, 120).toUpperCase(), x:p[0], y:p[1] }); }
 }
@@ -13113,7 +13114,7 @@ async function guCams(place, liveOnly){
   const all=(d.webcams||[]).filter(w=>w.location).map(w=>{ const pl=w.player||{}; return { id:w.webcamId, raw:String(w.title||''), title:String(w.title||'WEBCAM').toUpperCase(), lat:+w.location.latitude, lon:+w.location.longitude,
     city:String(w.location.city||'').toUpperCase(), country:String(w.location.country||'').toUpperCase(), img:ok(((w.images||{}).current||{}).preview), page:ok((w.urls||{}).detail), live:ok(pl.live), player:ok(pl.live) || ok(pl.day) }; }).filter(w=>isFinite(w.lat));
   const live=all.filter(w=>w.live), show=liveOnly && live.length ? live : all;
-  CAM.list=show; CAM.focus={ name:guShort(P.name), live:!!liveOnly, t:Date.now(), all:all.length, nLive:live.length }; CAM.st=`${show.length} IN ${cut(guShort(P.name), 30).toUpperCase()} (NOVA)`;
+  CAM.list=show; CAM.focus={ name:guShort(P.name), live:!!liveOnly, t:Date.now(), all:all.length, nLive:live.length }; CAM.st=`${show.length} IN ${cut(guShort(P.name), 30).toUpperCase()} (VERONICA)`;
   if (!state.intel.cams) guLayer('webcams', true); flyTo(P.lat, P.lon, 0.012); guWall(show);
   trCams(show).then(()=>guWall(show)).catch(()=>{});
   return { place:guShort(P.name), webcams_found:all.length, with_live_video:live.length, showing:show.length, live_only:!!liveOnly, cameras:show.slice(0, 8).map(w=>({ name:w.title.toLowerCase(), live_video:!!w.live })),
@@ -13152,7 +13153,7 @@ async function guAirNear(i){
     note:'closest_approach assumes each aircraft holds its present speed and heading (straight line); minutes_to_closest 0 means it is already moving away.' };
 }
 
-// ---------- Nova's extra tools for Claude ----------
+// ---------- Veronica's extra tools for Claude ----------
 const GU_TOOLS2 = [
   { name:'calculate', description:'Exact arithmetic. Use it for EVERY calculation, conversion, rate or what-if sum rather than working numbers out yourself. Operators + - * / ^ ( ), x% (= x/100), n!; functions sqrt cbrt abs round(x,d) floor ceil min max pow hypot ln log10 log2 exp sin cos tan (radians) sind cosd tand (degrees) asin acos atan atan2 deg rad; constants pi e.',
     inputSchema:{ type:'object', properties:{ expression:{ type:'string' } }, required:['expression'] }, execute:i=>guCalc(i && i.expression) },
@@ -13176,9 +13177,9 @@ const GU_TOOLS2 = [
     inputSchema:{ type:'object', properties:{ name:{ type:'string' }, address:{ type:'string' } }, required:['name', 'address'] }, execute:i=>gmPlace(i.name, i.address) },
   { name:'forget', description:'Forgets saved facts or places matching the words given, or everything when what is "everything".',
     inputSchema:{ type:'object', properties:{ what:{ type:'string' } }, required:['what'] }, execute:i=>gmForget(i && i.what) },
-  { name:'clear_route', description:'Removes Nova\'s route and traffic marks from the map.', inputSchema:AI_NO, execute:()=>{ GROUTE.r=null; TT.incT=0; guRouteUI(); return { ok:true }; } },
+  { name:'clear_route', description:'Removes Veronica\'s route and traffic marks from the map.', inputSchema:AI_NO, execute:()=>{ GROUTE.r=null; TT.incT=0; guRouteUI(); return { ok:true }; } },
 ];
-// at most 16 tools per request: Nova's essentials, then what the question is about, then AEGIS's analyst tools
+// at most 16 tools per request: Veronica's essentials, then what the question is about, then AEGIS's analyst tools
 function guTools(q){
   const t=String(q||'').toLowerCase(), all=[...GU_TOOLS, ...GU_TOOLS2], by=n=>all.find(x=>x.name===n) || AI_TOOLS.find(x=>x.name===n);
   const rel=[['plan_drive', /drive|route|directions|get to|fastest|quickest|commute|how long|eta|road|take me to|way to/], ['traffic_near', /traffic|road|accident|crash|wreck|congest|jam|commute|highway|interstate|\bi-?\d/],
@@ -13213,7 +13214,7 @@ function guTools(q){
 
 // ---------- quick answers for the new skills (no Claude needed) ----------
 function guLocal2(q){
-  const raw=String(q||'').trim().replace(/^(hey|hi|ok|okay|hello)?[ ,]*nova\b[ ,.!]*/i, '').trim(), t=raw.toLowerCase().replace(/[?!.]+$/, '');
+  const raw=String(q||'').trim().replace(/^(hey|hi|ok|okay|hello)?[ ,]*(?:veronica|nova)\b[ ,.!]*/i, '').trim(), t=raw.toLowerCase().replace(/[?!.]+$/, '');
   let m;
   if ((m=/^(?:please )?(?:remember|note|don't forget)(?: that)? (.{3,200})$/i.exec(raw))) return async()=>{ const r=gmRemember(m[1].replace(/[.!]+$/, '')); guSay(r.ok ? 'Got it. I will remember that.'+guQuip('noted') : 'I did not catch what to remember.'); };
   if (/^what do you (remember|know)( about me)?$|^what have you (learned|learnt)( about me)?$/.test(t)) return ()=>{ const F=GMEM.facts.slice(-6).map(f=>f.text), P=Object.keys(GMEM.places);
@@ -13253,8 +13254,8 @@ function guLocal2(q){
   return null;
 }
 
-/* ==================== NOVA, part 3: find anything and show it, space pictures, crime by place, gestures and banter ==================== */
-// ---------- highlights: gold numbered rings on whatever Nova found ----------
+/* ==================== VERONICA, part 3: find anything and show it, space pictures, crime by place, gestures and banter ==================== */
+// ---------- highlights: gold numbered rings on whatever Veronica found ----------
 var GUHL = { list:[], t:0, title:'' };
 function guHilite(items, title){ GUHL.list=items.slice(0, 12); GUHL.t=Date.now(); GUHL.title=title||''; }
 function drawGuHL(M){
@@ -13424,7 +13425,7 @@ const GU_POKE = { friendly:['Hi there!', 'That tickles.', 'Need something?'], wi
   sarcastic:['Do you mind? I\'m working here.', 'Poke me again and I\'ll reroute you through Atlanta traffic.', 'Personal space. Look it up.', 'Oh good, you found the button that is me.', 'I have a thousand satellites to babysit and you want to play.', 'Keep that up and I\'m telling everyone you still use the light theme.', 'Bold move, poking the robot who controls your weather radar.'] };
 function guPoke(){ guGest('hop'); guExpr('surprised', 900); const L=GU_POKE[GUIDO.mood] || GU_POKE.friendly; if (GUIDO.state==='idle' && Date.now()-(GUIDO.lastPoke||0)>2500){ GUIDO.lastPoke=Date.now(); guSay(L[Math.floor(Math.random()*L.length)]); } }
 
-// ---------- heads-up: Nova speaks up for the alerts that matter (optional) ----------
+// ---------- heads-up: Veronica speaks up for the alerts that matter (optional) ----------
 GUIDO.chatty = lsG('aegis.guChatty', '1')==='1'; GUIDO.lastChat=0; const GU_T0=Date.now();
 const GU_IMPORTANT = /SQUAWK|EMERGENCY|DISTRESS|TORNADO|ROTATION|HAIL|POLICE ACTIVITY|CIRCLING|DRONE|EARTHQUAKE|SHOOT|ROAD CLOSED|STORM CELL|HIJACK|MAYDAY/i;
 function guHeadsUp(title){
@@ -13454,7 +13455,7 @@ GU_TOOLS2.push(...GU_TOOLS3);
 
 // ---------- quick answers for these (no Claude needed) ----------
 function guLocal3(q){
-  const t=String(q||'').toLowerCase().replace(/^(hey|hi|ok|okay|hello)?[ ,]*nova\b[ ,.!]*/i, '').replace(/[?!.]+$/, '').trim(); let m;
+  const t=String(q||'').toLowerCase().replace(/^(hey|hi|ok|okay|hello)?[ ,]*(?:veronica|nova)\b[ ,.!]*/i, '').replace(/[?!.]+$/, '').trim(); let m;
   if (/\b(hubble|space|webb|nasa|nebula|galaxy|mars|iss) (pictures?|images?|photos?|pics)\b|\b(pictures?|images?|photos?|pics) (from|of|by) (the )?(hubble|webb|nasa|space|mars|iss)\b/.test(t)){
     const s=(/(hubble|webb|james webb|mars|iss|nebula|galaxy|moon|jupiter|saturn)/.exec(t)||[])[1]||'hubble'; return async()=>{ GUIDO.busy=true; guSet('thinking'); const r=await guSpace(s==='webb' ? 'james webb' : s); GUIDO.busy=false; await guSay(r.error || `Here are NASA's newest ${s} pictures. Click any to open it big.`+guQuip('found')); }; }
   if ((m=/^(?:find|show me|show|where(?:'s| is)|locate|highlight|track|take me to|fly to)\s+(?:the\s+)?(hubble(?: space telescope)?|hst|iss|international space station|space station|tiangong|chinese space station|james webb(?: space telescope| telescope)?|jwst)\b/.exec(t)))
@@ -13472,7 +13473,7 @@ function guLocal3(q){
   return null;
 }
 
-/* ==================== NOVA, part 4: watches, flight pickups, scanner summaries, trip planner, sky tonight ==================== */
+/* ==================== VERONICA, part 4: watches, flight pickups, scanner summaries, trip planner, sky tonight ==================== */
 const guMi = km=>Math.round(km*0.621371), guClock = ms=>new Date(ms).toLocaleTimeString([], { hour:'numeric', minute:'2-digit' });
 function guSatElev(o, la, lo){ const g=gcKm(la, lo, o.lat, o.lon)/RE, h=Math.max(0, o.alt||0); return Math.atan2(Math.cos(g)-RE/(RE+h), Math.sin(g))/DEG; }
 function guSatKey(text){ const t=String(text||'').toLowerCase(); for (const [re, k] of GU_SAT_ALIAS) if (re.test(t)) return k; const m=/\b(starlink[- ]?\d+|noaa ?\d+|goes ?\d+)\b/.exec(t); return m ? m[1].toUpperCase().replace(/ /g, ' ') : ''; }
@@ -13491,8 +13492,8 @@ function gwDesc(w){ const mi=w.miles ? ` within ${w.miles} miles` : '';
     : w.kind==='delay' ? `the FAA reports delays at ${w.target}` : w.kind; }
 function gwFire(w, key, text, lat, lon){
   const k=w.id+'|'+key, last=GW.seen.get(k); if (last && (!w.repeat || Date.now()-last<30*60e3)) return; GW.seen.set(k, Date.now());
-  GUIDO.lastChat=Date.now(); try { intelToast('#ffd84a', '👁', 'NOVA WATCH: '+text.toUpperCase().slice(0, 90), gwDesc(w).toUpperCase(), lat, lon); } catch(e){self.QF?.('gwFire',e)}
-  if (lat!=null) guHilite([{ lat, lon, label:text.slice(0, 40), sub:'Nova watch' }], 'watch');
+  GUIDO.lastChat=Date.now(); try { intelToast('#ffd84a', '👁', 'VERONICA WATCH: '+text.toUpperCase().slice(0, 90), gwDesc(w).toUpperCase(), lat, lon); } catch(e){self.QF?.('gwFire',e)}
+  if (lat!=null) guHilite([{ lat, lon, label:text.slice(0, 40), sub:'Veronica watch' }], 'watch');
   guGest('wave'); guExpr('surprised', 1500); guSay((GUIDO.mood==='sarcastic' ? 'Drop everything. ' : 'Heads up. ')+text.charAt(0).toUpperCase()+text.slice(1));
   if (!w.repeat){ GW.list=GW.list.filter(x=>x.id!==w.id); gwSave(); }
 }
@@ -13574,7 +13575,7 @@ async function gflTick(first){
       F.last={ lat:p.lat, lon:p.lon, alt:p.alt, gs:p.gs, t:now };
       if (p.ground && km!=null && km<10) F.phase='landed'; else if (p.ground) F.phase='ground'; else F.phase = p.vr<-700 && km!=null && km<250 ? 'desc' : 'air';
       F.eta = km!=null && !p.ground && p.gs>80 ? now+(km/(p.gs*1.852))*3600e3+(km>60 ? 8*60e3 : 3*60e3) : F.phase==='landed' ? (F.eta||now) : null;
-      if (p.o) select(p.o); else guHilite([{ lat:p.lat, lon:p.lon, label:`${F.cs} · ${Math.round(p.alt/100)*100} ft`, sub:'Nova is tracking this flight' }], 'flight');
+      if (p.o) select(p.o); else guHilite([{ lat:p.lat, lon:p.lon, label:`${F.cs} · ${Math.round(p.alt/100)*100} ft`, sub:'Veronica is tracking this flight' }], 'flight');
       st={ status:{ landed:'landed', ground:'on the ground', desc:'descending', air:'in the air' }[F.phase], altitude_ft:Math.round(p.alt/100)*100, speed_kt:Math.round(p.gs), miles_to_go:km!=null ? guMi(km) : null, lands_about:F.eta ? guClock(F.eta) : null, over:regionOf(p.lat, p.lon) }; }
     if (F.pickup && F.dest && F.eta && F.phase!=='landed'){ const dm=await gflDrive(F.dest); F.driveMin=dm; F.leaveAt=dm!=null ? F.eta+15*60e3-dm*60e3 : null; if (F.leaveAt) st.leave_by=guClock(F.leaveAt); st.drive_minutes=dm; }
     const say=(k, txt)=>{ if (first || F.said[k]) return; F.said[k]=Date.now(); guGest('wave'); guSay(txt); };
@@ -13674,12 +13675,12 @@ function guSkySay(r){ if (r.error) return r.error; const bits=[];
 
 // ---------- tools for Claude ----------
 GU_TOOLS2.push(
-  { name:'add_watch', description:'Sets up a "tell me when…" watch that Nova checks every 20 seconds and announces out loud. Write what to watch in plain words in request, e.g. "the ISS is overhead", "a shark within 50 miles", "an earthquake over 6", "a storm within 30 minutes", "a police helicopter near home", "a military aircraft within 25 miles", "delays at RDU", "a drone near home". Add "every time" to repeat.',
+  { name:'add_watch', description:'Sets up a "tell me when…" watch that Veronica checks every 20 seconds and announces out loud. Write what to watch in plain words in request, e.g. "the ISS is overhead", "a shark within 50 miles", "an earthquake over 6", "a storm within 30 minutes", "a police helicopter near home", "a military aircraft within 25 miles", "delays at RDU", "a drone near home". Add "every time" to repeat.',
     inputSchema:{ type:'object', properties:{ request:{ type:'string' } }, required:['request'] }, execute:i=>{ const w=gwParse(String(i.request||'').toLowerCase()); if (!w) return { ok:false, note:'NOT A WATCH I KNOW HOW TO RUN' }; gwAdd(w); return { ok:true, watching:gwDesc(w), repeat:!!w.repeat }; } },
-  { name:'list_watches', description:'The watches Nova is running.', inputSchema:AI_NO, execute:()=>({ watches:GW.list.map(w=>gwDesc(w)+(w.repeat ? ' (every time)' : '')) }) },
+  { name:'list_watches', description:'The watches Veronica is running.', inputSchema:AI_NO, execute:()=>({ watches:GW.list.map(w=>gwDesc(w)+(w.repeat ? ' (every time)' : '')) }) },
   { name:'remove_watch', description:'Stops watches whose description contains the words given, or all of them with "all".', inputSchema:{ type:'object', properties:{ what:{ type:'string' } }, required:['what'] },
     execute:i=>{ const q=String(i.what||'').toLowerCase(), n=GW.list.length; GW.list = /^(all|everything)$/.test(q) ? [] : GW.list.filter(w=>!q.split(/\W+/).filter(x=>x.length>2).every(x=>gwDesc(w).toLowerCase().includes(x))); gwSave(); return { removed:n-GW.list.length }; } },
-  { name:'track_flight', description:'Tracks a commercial flight by airline and number (e.g. "Delta 1234", "DL1234", "DAL1234"): where it is, when it lands, and, with pickup true, when to leave home for the airport given the drive. Nova announces take-off, descent, "time to leave" and landing.',
+  { name:'track_flight', description:'Tracks a commercial flight by airline and number (e.g. "Delta 1234", "DL1234", "DAL1234"): where it is, when it lands, and, with pickup true, when to leave home for the airport given the drive. Veronica announces take-off, descent, "time to leave" and landing.',
     inputSchema:{ type:'object', properties:{ flight:{ type:'string' }, pickup:{ type:'boolean' } }, required:['flight'] }, execute:i=>guTrack({ flight:guCallsign(i.flight) || i.flight, pickup:i.pickup }) },
   { name:'stop_tracking_flight', description:'Stops tracking the flight.', inputSchema:AI_NO, execute:()=>{ GFL.f=null; gflSave(); return { ok:true }; } },
   { name:'scanner_summary', description:'What the user\'s own scanner heard in a window ("last night", "today", "this morning", "the last 3 hours"): call counts by talkgroup, busiest hour, keyword counts (crashes, fires, alarms, medical, shots, pursuits…), places heard, and up to 40 transcripts to summarise.',
@@ -13690,7 +13691,7 @@ GU_TOOLS2.push(
 
 // ---------- quick answers (no Claude needed) ----------
 function guLocal4(q){
-  const t=String(q||'').toLowerCase().replace(/^(hey|hi|ok|okay|hello)?[ ,]*nova\b[ ,.!]*/i, '').replace(/[?!.]+$/, '').trim(); let m;
+  const t=String(q||'').toLowerCase().replace(/^(hey|hi|ok|okay|hello)?[ ,]*(?:veronica|nova)\b[ ,.!]*/i, '').replace(/[?!.]+$/, '').trim(); let m;
   if ((m=/^(?:please )?(?:tell|alert|warn|notify|ping|let) me (?:know )?(?:when|if|whenever|the moment|as soon as) (.+)$|^(?:watch|keep an eye out|keep watch) (?:for |on )?(.+)$/.exec(t))){
     const body=m[1]||m[2], cs=guCallsign(body);
     if (cs && /\b(land|lands|landed|arriv|takes? off|depart|leaves?)\b/.test(body)) return async()=>{ GUIDO.busy=true; guSet('thinking'); const r=await guTrack({ flight:cs, pickup:/pick/.test(body) }); GUIDO.busy=false; await guSay(gflSay(r)); };
@@ -13710,13 +13711,13 @@ function guLocal4(q){
   return null;
 }
 
-/* ==================== NOVA, part 5: the view you are looking at, "what's that?", follow cam, Ukraine air-raid alerts, departure boards, storm chaser ==================== */
+/* ==================== VERONICA, part 5: the view you are looking at, "what's that?", follow cam, Ukraine air-raid alerts, departure boards, storm chaser ==================== */
 // ---------- what is on screen ----------
 function guOnScreen(la, lo, r){ if (la==null || !isFinite(la)) return null; const q=scr(la, lo, r||1.0006); return q && q[0]>=0 && q[1]>=60 && q[0]<=W && q[1]<=H ? q : null; }
 GUIDO.ptr=null; try { renderer.domElement.addEventListener('pointermove', e=>{ GUIDO.ptr={ x:e.clientX, y:e.clientY, t:Date.now() }; }, { passive:true }); } catch(e){self.QF?.('guOnScreen',e)}
 const GU_HELI = /heli|rotor|EC1|EC3|AS3|R44|R22|B06|B407|S76|A109|H60|UH|AW1|BK1/i;
 const GU_MTYPE = { buoy:'buoys', ocearch:'tagged animals', event:'hazards (quakes, fires, volcanoes…)', cam:'webcams', crime:'police reports', road:'road incidents', tc:'tropical storms', nws:'weather warnings', tfr:'flight restrictions',
-  transit:'Sun and Moon crossing points', scanpin:'scanner pins', drone:'drones', tide:'tide stations', gu:'Nova marks', cell:'storm cells', news:'news pins', fire:'fire hotspots', aq:'air-quality readings', jam:'GPS-jamming spots', law:'law-enforcement aircraft' };
+  transit:'Sun and Moon crossing points', scanpin:'scanner pins', drone:'drones', tide:'tide stations', gu:'Veronica marks', cell:'storm cells', news:'news pins', fire:'fire hotspots', aq:'air-quality readings', jam:'GPS-jamming spots', law:'law-enforcement aircraft' };
 function guViewSum(){
   const c=guViewCenter(), alt=(camera.position.length()-1)*RE, air=airs.filter(o=>o.live && guOnScreen(o.lat, o.lon)), sea=ships.filter(o=>o.live && guOnScreen(o.lat, o.lon)),
     sat=sats.filter(o=>o.lat!=null && guOnScreen(o.lat, o.lon, 1+Math.max(0, o.alt||0)/RE)), mk={};
@@ -13729,7 +13730,7 @@ function guViewSum(){
 function guViewSay(r){ const A=r.aircraft, bits=[];
   if (A.total) bits.push(`${A.total} aircraft${A.military || A.helicopters ? ' ('+[A.military ? A.military+' military' : '', A.helicopters ? A.helicopters+' helicopter'+(A.helicopters>1 ? 's' : '') : ''].filter(Boolean).join(', ')+')' : ''}`);
   if (r.ships.total) bits.push(`${r.ships.total} ship${r.ships.total>1 ? 's' : ''}`); if (r.satellites_overhead) bits.push(`${r.satellites_overhead} satellite${r.satellites_overhead>1 ? 's' : ''}`);
-  for (const [k, n] of Object.entries(r.markers).sort((a, b)=>b[1]-a[1]).slice(0, 4)) if (!/other|Nova/.test(k)) bits.push(`${n} ${n===1 ? k.replace(/s( \(|$)/, '$1').replace(/ies$/, 'y') : k.replace(/ \(.*\)$/, '')}`);
+  for (const [k, n] of Object.entries(r.markers).sort((a, b)=>b[1]-a[1]).slice(0, 4)) if (!/other|Veronica/.test(k)) bits.push(`${n} ${n===1 ? k.replace(/s( \(|$)/, '$1').replace(/ies$/, 'y') : k.replace(/ \(.*\)$/, '')}`);
   return `You're looking at ${r.center ? guPl(r.center) : 'the globe'} from about ${r.altitude_miles.toLocaleString()} miles up. ${bits.length ? 'In view: '+bits.join(', ')+'.' : 'Nothing tracked is in view.'}${A.emergencies ? ` ${A.emergencies} aircraft in view ${A.emergencies>1 ? 'are' : 'is'} squawking an emergency.` : ''}${r.highest_aircraft ? ` The highest plane is ${r.highest_aircraft.callsign} at ${r.highest_aircraft.altitude_ft} feet.` : ''}`; }
 function guCount(what){
   const w=String(what||'').toLowerCase(), r=guViewSum();
@@ -13857,7 +13858,7 @@ function drawUAA(M){ if (!state.intel.uaa || !UAA.obl.size) return; const ph=(pe
     M.push({ type:'uaa', item:x, col, icon:'🚨', title:`${x.name.toUpperCase()}: ${[...x.types].map(t=>(UA_TYPE[t]||t).toUpperCase()).join(', ')}${x.red ? '' : ' (YELLOW)'}`,
       sub:`${thr ? 'THREATS: '+thr.toUpperCase()+' · ' : ''}${x.threats.filter(t=>t.en || t.msg).slice(0, 2).map(t=>(t.en || t.msg).toUpperCase()).join(' | ')}${x.threats.some(t=>t.en || t.msg) ? ' · ' : ''}${x.whole ? 'WHOLE REGION' : x.parts+' DISTRICT'+(x.parts>1 ? 'S' : '')} · SINCE ${guClock(x.since)} · ALERTS.IN.UA`, x:q[0], y:q[1] }); } }
 function uaUI(){ const k=$('uaKey'), s=$('uaStat'), b=$('uaSay'); if (k) k.placeholder = UAA.key ? 'TOKEN SAVED ····'+UAA.key.slice(-4)+' (EMPTY + SAVE TO REMOVE)' : 'ALERTS.IN.UA TOKEN ↵'; if (s) s.textContent = UAA.key ? (UAA.st || '…') : 'NO TOKEN';
-  if (b){ b.classList.toggle('on', UAA.say); b.textContent = UAA.say ? '◉ NOVA ANNOUNCES NEW ALERTS' : '○ NOVA STAYS QUIET'; } }
+  if (b){ b.classList.toggle('on', UAA.say); b.textContent = UAA.say ? '◉ VERONICA ANNOUNCES NEW ALERTS' : '○ VERONICA STAYS QUIET'; } }
 function uaSave(){ const v=$('uaKey').value.trim(); if (v && !/^[A-Za-z0-9_.:-]{16,200}$/.test(v)){ $('uaStat').textContent='THAT DOES NOT LOOK LIKE A TOKEN'; return; } UAA.key=v; $('uaKey').value=''; UAA.prev=null; UAA.obl=new Map(); UAA.st='';
   if (v) lsS('aegis.uaKey', v); else try { localStorage.removeItem('aegis.uaKey'); } catch(e){} uaUI(); uaPoll(true); }
 $('uaSave') && ($('uaSave').onclick=uaSave); $('uaKey') && $('uaKey').addEventListener('keydown', e=>{ e.stopPropagation(); if (e.key==='Enter') uaSave(); });
@@ -13928,7 +13929,7 @@ GU_TOOLS2.push(
 
 // ---------- quick answers ----------
 function guLocal5(q){
-  const t=String(q||'').toLowerCase().replace(/^(hey|hi|ok|okay|hello)?[ ,]*nova\b[ ,.!]*/i, '').replace(/[?!.]+$/, '').trim(); let m;
+  const t=String(q||'').toLowerCase().replace(/^(hey|hi|ok|okay|hello)?[ ,]*(?:veronica|nova)\b[ ,.!]*/i, '').replace(/[?!.]+$/, '').trim(); let m;
   const inView=/\b(in|on) (the |this |my )?(view|screen|map|picture|display)\b|\bon screen\b|\bi'?m looking at\b|\bin front of me\b|\bhere\b$/;
   if (/^what am i looking at$|^what('s| is) (in |on )(the |this |my )?(view|screen)$|^what('s| is) here$|^describe (the |this |my )?(view|screen)$/.test(t)) return ()=>guSay(guViewSay(guViewSum()));
   if ((m=/^how many (.+?)(?: are there)? (?:are )?(?:in|on) (?:the |this |my )?(?:view|screen|map|display)$|^how many (.+?) (?:can i see|do i see|are visible|are on screen|are in view)$/.exec(t))){ const r=guCount(m[1]||m[2]);
@@ -13946,7 +13947,7 @@ function guLocal5(q){
   return null;
 }
 
-/* ==================== NOVA, part 6: pictures of what she's showing, the dossier on a place, and what's unusual today ==================== */
+/* ==================== VERONICA, part 6: pictures of what she's showing, the dossier on a place, and what's unusual today ==================== */
 // ---------- silhouettes for the picture card (side view) ----------
 const GU_SVG = {
   heli:`<svg viewBox="0 0 220 120" xmlns="http://www.w3.org/2000/svg"><g fill="#cfe9ff" stroke="#3fd0ff" stroke-width="2"><rect x="18" y="18" width="160" height="5" rx="2"/><rect x="95" y="23" width="6" height="12"/><path d="M60 40 Q70 32 110 34 L140 36 Q165 42 168 62 Q166 78 140 80 L80 80 Q58 78 55 60 Z"/><path d="M60 52 L12 50 L8 44 L4 44 L6 60 L60 62 Z"/><circle cx="7" cy="47" r="10" fill="none" stroke-dasharray="4 3"/><path d="M118 40 Q150 42 160 60 L118 60 Z" fill="#08131d"/><path d="M70 90 L160 90 M85 80 L80 90 M135 80 L140 90" fill="none" stroke-width="3"/></g></svg>`,
@@ -13971,7 +13972,7 @@ async function guPic(o, m){
 }
 $('guPicX') && ($('guPicX').onclick=()=>{ $('guPic').hidden=true; });
 
-// ---------- top-view silhouettes on the map for whatever Nova is following or pointing at ----------
+// ---------- top-view silhouettes on the map for whatever Veronica is following or pointing at ----------
 function guSil(k, x, y, hdg, col){ const t=performance.now()/1000; octx.save(); octx.translate(x, y); octx.rotate((hdg||0)*DEG); octx.strokeStyle=col; octx.fillStyle=col; octx.lineWidth=2;
   if (k==='heli'){ octx.globalAlpha=0.25; octx.beginPath(); octx.arc(0, 0, 18, 0, 7); octx.fill(); octx.globalAlpha=1; octx.beginPath(); octx.ellipse(0, 2, 5, 9, 0, 0, 7); octx.fill(); octx.fillRect(-1.2, 10, 2.4, 13); octx.fillRect(-5, 22, 10, 2);
     for (const a of [t*9, t*9+Math.PI/2]){ octx.beginPath(); octx.moveTo(Math.cos(a)*18, Math.sin(a)*18); octx.lineTo(-Math.cos(a)*18, -Math.sin(a)*18); octx.stroke(); } }
@@ -14063,14 +14064,14 @@ GU_TOOLS2.push(
     inputSchema:{ type:'object', properties:{ place:{ type:'string' } } }, execute:i=>guDossier(i) },
   { name:'whats_unusual', description:'What stands out around home right now compared with normal: warnings, unusual flights, emergency squawks, military or low helicopter activity, scanner traffic far above usual, drones, severe storms and nearby earthquakes.', inputSchema:AI_NO, execute:()=>guUnusual() });
 function guLocal6(q){
-  const t=String(q||'').toLowerCase().replace(/^(hey|hi|ok|okay|hello)?[ ,]*nova\b[ ,.!]*/i, '').replace(/[?!.]+$/, '').trim(); let m;
+  const t=String(q||'').toLowerCase().replace(/^(hey|hi|ok|okay|hello)?[ ,]*(?:veronica|nova)\b[ ,.!]*/i, '').replace(/[?!.]+$/, '').trim(); let m;
   if ((m=/\b(?:dossier|lowdown|rundown|intel|scoop|profile|briefing|what'?s (?:special|interesting|cool)) (?:on|about|for|of) (?:my |the )?(.+)$/.exec(t)) || (m=/^(?:tell me about|what should i know about|give me the (?:dossier|lowdown|rundown|intel)(?: on)?) (?:my |the )?(home|house|area|neighbou?rhood|town|place|here|where i am|where i live)$/.exec(t)))
     return async()=>{ GUIDO.busy=true; guSet('thinking'); const p=/^(home|house|area|neighbou?rhood|town|place|here|where i am|where i live|my home)$/.test(m[1]) ? '' : m[1]; const r=await guDossier({ place:p }); GUIDO.busy=false; if (r.error && /^No place matching/.test(r.error) && await aiS()) return guClaude(q); await guSay(guDossierSay(r)); };
   if (/\b(anything|what'?s|is there anything) (unusual|weird|strange|odd|different|out of the ordinary|going on|suspicious)\b|\bwhat stands out\b|\banomal/.test(t)) return ()=>guSay(guUnusualSay(guUnusual()));
   return null;
 }
 
-/* ==================== NOVA, part 7: who is circling, then and now, what was that noise, the neighbourhood timeline, and STORM COMMAND ==================== */
+/* ==================== VERONICA, part 7: who is circling, then and now, what was that noise, the neighbourhood timeline, and STORM COMMAND ==================== */
 const guCap = x=>{ x=String(x||''); return x.charAt(0).toUpperCase()+x.slice(1); };
 const guWrap = d=>((d+540)%360)-180, guAvg = a=>a.reduce((s, x)=>s+x, 0)/(a.length||1);
 const guDT = t=>{ const d=new Date(t), n=new Date(), y=new Date(n.getFullYear(), n.getMonth(), n.getDate()-1); return (d.toDateString()===n.toDateString() ? 'today' : d.toDateString()===y.toDateString() ? 'yesterday' : d.toLocaleDateString([], { weekday:'long' }))+' '+guClock(t); };
@@ -14297,7 +14298,7 @@ function gstShow(R){
     ${sec('RESPONSE ON THE GROUND', [Object.keys(R.response.scanner_storm_calls_3h).length ? '📻 SCANNER (3 H): '+Object.entries(R.response.scanner_storm_calls_3h).map(([k, n])=>`${n} ${up(k)}`).join(' · ') : '', R.response.scanner_usual_per_hour!=null ? `📻 ${R.response.scanner_calls_last_hour} CALLS LAST HOUR (USUAL ${R.response.scanner_usual_per_hour})` : '', R.response.duke_outages_20mi ? `⚡ DUKE: ${R.response.duke_outages_20mi} OUTAGES WITHIN 20 MI${R.response.duke_customers_out ? ', '+R.response.duke_customers_out.toLocaleString()+' CUSTOMERS OUT' : ''}` : '', `🚁 ${R.response.helicopters_airborne_60mi} HELICOPTERS UP WITHIN 60 MI · ${R.response.utility_or_survey_low_flyers} LOW FLYERS WITHIN 40 MI`, R.response.road_incidents ? `🚧 ${R.response.road_incidents} ROAD INCIDENTS` : '', ...R.response.outages.map(o=>'🔌 '+up(o))])}
     ${sec('RECOVERY', R.recovery ? [`${R.recovery.damage_reports_60mi_12h} DAMAGE REPORTS WITHIN 40 MI IN 12 H`, ...R.recovery.examples.map(x=>'· '+up(x)), `SCANNER: ${up(R.recovery.scanner_now)}`] : [])}
     ${R.forecaster ? `<div class="guDs" style="grid-column:1/-1"><b>THE FORECASTER'S VIEW · NWS ${E(R.forecaster.office)} · ${up(R.forecaster.issued)}</b><div class="guDw">${E(R.forecaster.key || 'NO SUMMARY SECTION IN THIS DISCUSSION.')}</div></div>` : ''}</div>`;
-  guGallery('⛈ STORM COMMAND · HOME', [], 'NWS (ALERTS, FORECAST GRID, FORECAST DISCUSSION), SPC OUTLOOKS, NWS RADAR CELLS, AIRPORT WIND REPORTS, IOWA STATE STORM REPORTS, NHC, OPEN-METEO MODEL, YOUR SCANNER AND LIVE AIRCRAFT. NOVA\'S IMPACT ESTIMATES ARE RULES OF THUMB: FOLLOW OFFICIAL WARNINGS.');
+  guGallery('⛈ STORM COMMAND · HOME', [], 'NWS (ALERTS, FORECAST GRID, FORECAST DISCUSSION), SPC OUTLOOKS, NWS RADAR CELLS, AIRPORT WIND REPORTS, IOWA STATE STORM REPORTS, NHC, OPEN-METEO MODEL, YOUR SCANNER AND LIVE AIRCRAFT. VERONICA\'S IMPACT ESTIMATES ARE RULES OF THUMB: FOLLOW OFFICIAL WARNINGS.');
   const g=$('guWallG'); if (g) g.innerHTML=html; }
 function gstSay(R, focus){
   focus=String(focus||''); const b=[];
@@ -14343,7 +14344,7 @@ function drawWind(M){ const W=GST.wind; if (!W.on || !W.list.length) return; oct
     octx.fillText(`${Math.round(s*1.15)}${g ? 'G'+Math.round(g*1.15) : ''}`, q[0]+5, q[1]+9);
     M.push({ type:'wind', item:m, col, icon:'➶', title:`${String(m.name||m.icaoId).toUpperCase()} · WIND ${Math.round(s*1.15)} MPH${g ? ' GUSTING '+Math.round(g*1.15) : ''}`, sub:String(m.rawOb||'').toUpperCase(), x:q[0], y:q[1] }); } octx.restore(); }
 
-// ---------- storm watch: Nova speaks up when the threat to home rises ----------
+// ---------- storm watch: Veronica speaks up when the threat to home rises ----------
 setInterval(async()=>{ const H=LU.home; if (!H || !GUIDO.on) return; const hot=(typeof HSI!=='undefined' && HSI.out && /SLGT|ENH|MDT|HIGH/.test(HSI.out.spc1||'')) || (SC.list||[]).some(c=>gcKm(H.lat, H.lon, c.lat, c.lon)<160) || (intel.wx||[]).some(a=>isFinite(a.lat) && gcKm(H.lat, H.lon, a.lat, a.lon)<80 && GST_WX_HEAVY.test(a.event)) || ((typeof HSI!=='undefined' && HSI.wx && HSI.wx.wind_gusts_10m)||0)>=70;
   if (!hot && Date.now()-GST.t<3*3600e3) return; let R; try { R=await gstFetch(); } catch(e){ return; }
   const keys=[R.threat_level==='high' ? 'high' : '', (R.next72.snow_in||0)>=2 ? 'snow'+Math.round(R.next72.snow_in) : '', R.next72.ice_in>0 ? 'ice' : '', R.outage_risk.level==='high' || R.outage_risk.level==='very high' ? 'out'+R.outage_risk.level : '', ...R.verdict.filter(v=>/TORNADO WARNING|within \d{1,2} min/.test(v))].filter(Boolean);
@@ -14362,7 +14363,7 @@ GU_TOOLS2.push(
   { name:'what_was_that_noise', description:'Works out what the user probably heard in the last few minutes: aircraft that passed (with an estimated loudness at the house), thunder from lightning nearby, sirens from fire/EMS dispatches on the scanner, small earthquakes, drones.', inputSchema:AI_NO, execute:()=>guSound() },
   { name:'neighbourhood_timeline', description:'A timeline of what happened around home in a window ("today", "last night", "this week"): scanner calls with keywords and addresses, police reports, unusual flights, notable flyovers, drones, quakes, warnings, storm reports. Opens a panel.', inputSchema:{ type:'object', properties:{ window:{ type:'string' } } }, execute:i=>guTL(i && i.window) });
 function guLocal7(q){
-  const t=String(q||'').toLowerCase().replace(/^(hey|hi|ok|okay|hello)?[ ,]*nova\b[ ,.!]*/i, '').replace(/[?!.]+$/, '').trim(); let m;
+  const t=String(q||'').toLowerCase().replace(/^(hey|hi|ok|okay|hello)?[ ,]*(?:veronica|nova)\b[ ,.!]*/i, '').replace(/[?!.]+$/, '').trim(); let m;
   if (/\b(who'?s|who is|what'?s|what is|why is|anything|anyone|something) (that |the )?(\w+ )?circling\b|\bcircling (over|near|around) (me|home|the house|us)\b/.test(t)) return async()=>{ GUIDO.busy=true; guSet('thinking'); const r=await guCircling(); GUIDO.busy=false; await guSay(guCirclingSay(r)); };
   if ((m=/\b(then and now|what'?s changed (here|around here|at home|at my house)|how has (home|my house|this place) changed|old (satellite )?(pictures?|photos?|images?) of (home|my house|here)|(home|my house) in ((?:19|20)\d\d))\b/.exec(t))) return async()=>{ GUIDO.busy=true; guSet('thinking'); const y=(/((?:19|20)\d\d)/.exec(t)||[])[1]; const r=await gtnShow({ year:y }); GUIDO.busy=false; await guSay(gtnSay(r)); };
   if (/\bwhat (was|is|'?s) (that|the) (noise|sound|boom|bang|rumble|roar|racket|thunder|buzz|whine|siren)\b|\bwhat did i (just )?hear\b|\bwhy is it (so )?loud\b/.test(t)) return ()=>guSay(guSoundSay(guSound(t)));
@@ -14376,36 +14377,37 @@ function guLocal7(q){
   return null;
 }
 
-// Nova is the default guide
+// Veronica is the default guide
 GUIDO.persona = 'nova'; lsS('aegis.guPersona', 'nova');
-GUIDO.name = lsG('aegis.guName', 'Nova'); if (/^guido$/i.test(GUIDO.name)){ GUIDO.name='Nova'; lsS('aegis.guName', 'Nova'); }
-/* ==================== NOVA, part 8: persona and name, saved places that really save, traffic in the view, the selected object, the open card, and better search ==================== */
+GUIDO.name = lsG('aegis.guName', 'Veronica'); if (/^guido$/i.test(GUIDO.name) || /^nova$/i.test(GUIDO.name) && lsG('aegis.guVer', '')!=='1'){ GUIDO.name='Veronica'; lsS('aegis.guName', 'Veronica'); } lsS('aegis.guVer', '1');
+/* ==================== VERONICA, part 8: persona and name, saved places that really save, traffic in the view, the selected object, the open card, and better search ==================== */
 // ---------- persona and name ----------
-function guN(){ return String(GUIDO.name || 'Nova').trim() || 'Nova'; }
+function guN(){ return String(GUIDO.name || 'Veronica').trim() || 'Veronica'; }
 const guEsc = s=>String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 function guLev(a, b){ a=a.toLowerCase(); b=b.toLowerCase(); const d=[...Array(b.length+1).keys()]; for (let i=1; i<=a.length; i++){ let p=d[0]; d[0]=i; for (let j=1; j<=b.length; j++){ const t=d[j]; d[j]=Math.min(d[j]+1, d[j-1]+1, p+(a[i-1]===b[j-1] ? 0 : 1)); p=t; } } return d[b.length]; }
 function guWakeMatch(t){   // returns { index, len } of the name (with any greeting) in a transcript, or null
   const n=guN();
   for (const w of GWAKE.mine || []){ const mm=new RegExp(`\\b(?:(?:hey|hi|ok|okay|hello|yo)[ ,]+)?${guEsc(w)}\\b[,.!?]*`, 'i').exec(t); if (mm) return { index:mm.index, len:mm[0].length }; }   // spellings you taught
+  if (/^veronica$/i.test(n)){ const m=GU_VER_STRONG.exec(t); if (m) return { index:m.index, len:m[0].length }; }
   if (/^nova$/i.test(n)){ const m=GU_NOVA_STRONG.exec(t) || GU_NOVA_WEAK.exec(t) || GU_NOVA_BARE.exec(t); if (m) return { index:m.index, len:m[0].length };
     const g=/\b(?:hey|hi|ok|okay|hello|yo)[ ,]+([a-z']{3,7})\b[,.!?]*/i.exec(t); if (g && /^[nm]/i.test(g[1]) && !/^(?:now|no|not|nope|nah|new|next|nice|more|may|maybe|man|mom|my|me|mine|none|noon|nobody|name|need|neat|near|nor|move|mover|mona|nana)$/i.test(g[1]) && guLev(g[1].replace(/'s$/i, ''), 'nova')<=2) return { index:g.index, len:g[0].length }; }   // "hey" and then something close to her name
   const re=new RegExp(`\\b(?:(?:hey|hi|ok|okay|hello|yo|good (?:morning|afternoon|evening))[ ,]+)?${guEsc(n)}\\b[,.!?]*`, 'i'), m=re.exec(t); if (m) return { index:m.index, len:m[0].length };
   if (n.length>=4){ const w=/[A-Za-z']+/g; let x; while ((x=w.exec(t))){ if (Math.abs(x[0].length-n.length)<=1 && guLev(x[0], n)<=1){ const pre=/(?:hey|hi|ok|okay|hello)[ ,]+$/i.exec(t.slice(0, x.index)); const st=pre ? x.index-pre[0].length : x.index; return { index:st, len:x.index+x[0].length-st+((/^[,.!?]+/.exec(t.slice(x.index+x[0].length))||[''])[0].length) }; } } }
   return null; }
-function guStripName(q){ const n=guN(); return String(q||'').replace(new RegExp(`^\\s*(?:(?:hey|hi|hello|ok|okay|yo)[ ,]+)?(?:${guEsc(n)}${/^nova$/i.test(n) ? '|novah|knova|nover|nava' : ''})\\b[ ,.!?]*`, 'i'), '').trim() || String(q||'').trim(); }
+function guStripName(q){ const n=guN(); return String(q||'').replace(new RegExp(`^\\s*(?:(?:hey|hi|hello|ok|okay|yo)[ ,]+)?(?:${guEsc(n)}${/^nova$/i.test(n) ? '|novah|knova|nover|nava' : /^veronica$/i.test(n) ? '|veronika|varonica|vironica|beronica|voronica|ronica' : ''}|nova|novah|knova)\\b[ ,.!?]*`, 'i'), '').trim() || String(q||'').trim(); }
 const GU_FEMALE_VOICES = [/^Ava \((Premium|Enhanced)\)/i, /^Zoe \((Premium|Enhanced)\)/i, /^Samantha \((Enhanced|Premium)\)/i, /^Allison \((Enhanced|Premium)\)/i, /^Ava\b/i, /^Samantha\b/i, /^Allison\b/i, /^Susan\b/i, /^Karen\b/i, /^Moira\b/i, /^Tessa\b/i, /Google US English/i, /female/i];
 function guPickFemale(){ let vs=[]; try { vs=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang)); } catch(e){} for (const re of GU_FEMALE_VOICES){ const v=vs.find(x=>re.test(x.name)); if (v) return 'sys:'+v.name; } return 'claude:airy'; }
 function guNameUI(){ const N=guN().toUpperCase(), b=document.querySelector('#guHd b'); if (b && b.textContent!==N) b.textContent=N; const o=$('guOpen'); if (o) o.textContent='◉ '+N;
   const bk=$('guBack'); if (bk) bk.textContent=N+' VOICE GUIDE'; const ni=$('guNameIn'); if (ni && document.activeElement!==ni) ni.placeholder=guN()+' (TYPE A NEW NAME ↵)'; }
 function guApplyPersona(p, keepName){ GUIDO.persona='nova'; lsS('aegis.guPersona', GUIDO.persona);
-  if (!keepName){ GUIDO.name = 'Nova'; lsS('aegis.guName', GUIDO.name); }
+  if (!keepName){ GUIDO.name = 'Veronica'; lsS('aegis.guName', GUIDO.name); }
   if (GUIDO.persona==='nova'){ if (!GUIDO.voice.startsWith('sys:') || !/Ava|Zoe|Samantha|Allison|Susan|Karen|Moira|Tessa/i.test(GUIDO.voice)){ lsS('aegis.guVoiceHim', GUIDO.voice); GUIDO.voice=guPickFemale(); lsS('aegis.guVoice', GUIDO.voice); } GUIDO.rate=0.95; lsS('aegis.guRate', '0.95'); }
   else { const v=lsG('aegis.guVoiceHim', ''); if (v){ GUIDO.voice=v; lsS('aegis.guVoice', v); } GUIDO.rate=1; lsS('aegis.guRate', '1'); }
   try { guVoices(); } catch(e){self.QF?.('guApplyPersona',e)} guNameUI(); guRebuild(); guUI(); }
 function guRebuild(){ const old=$('guCv'); if (!old) return; const A=GUIDO.R; GUIDO.R=null; try { A && A.R && A.R.dispose(); } catch(e){self.QF?.('guRebuild',e)} const cv=old.cloneNode(false); old.replaceWith(cv); cv.addEventListener('click', ()=>guPoke()); if (GUIDO.on && !GUIDO.min) guAvatar(); }
-// Nova: pearl shell, rose-gold trim, lavender eyes with lashes, a soft smile, blush, and a sleek ponytail that streams back when she flies
+// Veronica: pearl shell, rose-gold trim, lavender eyes with lashes, a soft smile, blush, and a sleek ponytail that streams back when she flies
 function guFemme(X){ const { S, head, bot, body, shell, metal, eL, eR, mouth, antG, arms, outer, core, jet, glow, chest, chestG, thr, nozzle, plume }=X;
-  shell.color.setHex(0xfbf1f5); metal.color.setHex(0xdba08e); metal.roughness=0.22; if (antG) antG.visible=false;
+  shell.color.setHex(0xd59a6e); shell.clearcoat=Math.min(shell.clearcoat||0, 0.5);   /* tan, a little less glossy so it reads as tan */ metal.color.setHex(0xdba08e); metal.roughness=0.22; if (antG) antG.visible=false;
   const prof=[]; for (let i=0;i<=40;i++){ const a=i/40*Math.PI, y=-Math.cos(a)*0.95; prof.push(new THREE.Vector2(Math.sin(a)*0.86*(1-0.2*Math.max(0, -y))*(1-0.04*Math.exp(-((y+0.35)**2)/0.02)), y)); }
   body.geometry.dispose(); body.geometry=new THREE.LatheGeometry(prof, 96);
   const hairM=new THREE.MeshPhysicalMaterial({ color:0x2a1030, roughness:0.32, metalness:0.05, clearcoat:1, clearcoatRoughness:0.1, sheen:0.6, sheenColor:new THREE.Color(0x8c4fa8) });
@@ -14420,11 +14422,18 @@ function guFemme(X){ const { S, head, bot, body, shell, metal, eL, eR, mouth, an
   const tip=new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.34, 20), hairM); tip.position.set(0, -0.95, -0.36); tip.rotation.x=Math.PI+0.42; tail.add(tip);
   const lashM=new THREE.MeshBasicMaterial({ color:0xffc7f0, toneMapped:false });
   for (const [e, side] of [[eL, -1], [eR, 1]]) for (let k=0; k<3; k++){ const l=new THREE.Mesh(new THREE.CapsuleGeometry(0.011, 0.07, 3, 8), lashM); l.position.set(side*(0.03+k*0.026), 0.115-k*0.018, 0.012); l.rotation.z=side*(-0.5-k*0.32); e.add(l); }
-  // big, red, shiny lips: a full lower lip, and an upper lip in two halves for the bow (they move with her speech: the whole mouth is scaled as she talks)
+  // big, red, shiny lips in a smile: a full lower lip curved up at the corners, a thinner upper lip resting on it, rounded corners
+  // (they move with her speech: the whole mouth is scaled as she talks)
   const lipM=new THREE.MeshPhysicalMaterial({ color:0xc4001c, emissive:0x7a0012, roughness:0.1, metalness:0.05, clearcoat:1, clearcoatRoughness:0.04, sheen:0.4, sheenColor:new THREE.Color(0xff6a8a) });
-  mouth.geometry.dispose(); mouth.geometry=new THREE.SphereGeometry(1, 32, 16).scale(0.19, 0.085, 0.06); mouth.rotation.set(0, 0, 0); mouth.position.set(0, -0.13, 0.9); mouth.material=lipM;
-  for (const sx of [-1, 1]){ const u=new THREE.Mesh(new THREE.SphereGeometry(1, 32, 16).scale(0.115, 0.062, 0.052), lipM); u.position.set(sx*0.08, 0.088, 0.003); u.rotation.z=sx*-0.26; mouth.add(u); }
-  const shine=new THREE.Mesh(new THREE.SphereGeometry(1, 16, 8).scale(0.06, 0.014, 0.012), new THREE.MeshBasicMaterial({ color:0xffd6e0, transparent:true, opacity:0.8, toneMapped:false })); shine.position.set(0.05, -0.035, 0.055); mouth.add(shine);
+  const smile=(r, tube, arc)=>new THREE.TorusGeometry(r, tube, 16, 48, arc).rotateZ(-Math.PI/2-arc/2).translate(0, r, 0).scale(1, 1, 0.85), LA=Math.PI*0.62, LR=0.21;
+  mouth.geometry.dispose(); mouth.geometry=smile(LR, 0.058, LA); mouth.rotation.set(0, 0, 0); mouth.position.set(0, -0.2, 0.9); mouth.material=lipM;
+  const up=new THREE.Mesh(smile(0.25, 0.04, Math.PI*0.5), lipM); up.position.set(0, 0.085, 0.004); mouth.add(up);
+  for (const sx of [-1, 1]){ const a=-Math.PI/2+sx*LA/2, cn=new THREE.Mesh(new THREE.SphereGeometry(0.058, 20, 12), lipM); cn.scale.set(1, 1, 0.85); cn.position.set(LR*Math.cos(a), LR+LR*Math.sin(a), 0); mouth.add(cn); }   // rounded, upturned corners
+  const shine=new THREE.Mesh(new THREE.SphereGeometry(1, 16, 8).scale(0.06, 0.013, 0.012), new THREE.MeshBasicMaterial({ color:0xffd6e0, transparent:true, opacity:0.8, toneMapped:false })); shine.position.set(0.045, 0.012, 0.05); mouth.add(shine);
+  // two antennas off the top of her head, leaning out, with glowing pink tips
+  for (const sx of [-1, 1]){ const g=new THREE.Group(); g.position.set(sx*0.3, 0.9, -0.04); g.rotation.set(-0.08, 0, -sx*0.38); head.add(g);
+    const st=new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.024, 0.42, 12), metal); st.position.y=0.21; g.add(st);
+    const tp=new THREE.Mesh(new THREE.SphereGeometry(0.06, 20, 14), new THREE.MeshBasicMaterial({ color:0xff6ec7, toneMapped:false })); tp.position.y=0.45; g.add(tp); const tg=glow(0xff6ec7, 0.4); tg.position.y=0.45; g.add(tg); }
   for (const sx of [-1, 1]){ const b=glow(0xff7fc4, 0.3); b.material.opacity=0.38; b.position.set(sx*0.36, -0.02, 0.83); head.add(b); }
   for (const a of arms) a.scale.set(0.86, 1, 0.86);
   // a woman's figure under the head: a neck, shoulders, a full bust in a bra, a narrow waist and hips over the hover jet
@@ -14435,16 +14444,18 @@ function guFemme(X){ const { S, head, bot, body, shell, metal, eL, eR, mouth, an
   const P=[[0.001, -0.2], [0.2, -0.205], [0.33, -0.235], [0.37, -0.3], [0.355, -0.4], [0.32, -0.5], [0.255, -0.6], [0.235, -0.66], [0.27, -0.74], [0.34, -0.83], [0.36, -0.9], [0.33, -0.96], [0.001, -0.97]];
   const torso=new THREE.Mesh(new THREE.LatheGeometry(P.map(([r, y])=>new THREE.Vector2(r, y)), 72), shell); torso.scale.set(1, 1, 0.78); fig.add(torso);
   // the bust, in a bra: pink cups over the lower part, a band underneath and straps up to the shoulders
-  const bra=new THREE.MeshPhysicalMaterial({ color:0xe8559a, roughness:0.32, clearcoat:0.9, clearcoatRoughness:0.2, side:THREE.DoubleSide });
-  const BR=0.195, CR=BR*1.04;   // twice the volume of the last size
-  for (const sx of [-1, 1]){ const b=new THREE.Mesh(new THREE.SphereGeometry(BR, 40, 24), shell); b.position.set(sx*0.17, -0.42, 0.24); b.scale.set(1, 0.95, 0.78); fig.add(b);
-    const cup=new THREE.Mesh(new THREE.SphereGeometry(CR, 40, 18, 0, Math.PI*2, Math.PI*0.36, Math.PI*0.64), bra); cup.position.copy(b.position); cup.scale.copy(b.scale); fig.add(cup);
-    const rim=new THREE.Mesh(new THREE.TorusGeometry(CR*Math.sin(Math.PI*0.36), 0.009, 8, 56), metal); rim.rotation.x=Math.PI/2; rim.position.set(b.position.x, b.position.y+CR*0.95*Math.cos(Math.PI*0.36), b.position.z); rim.scale.set(1, 0.78, 1); fig.add(rim);
-    const a=new THREE.Vector3(sx*0.19, -0.29, 0.33), z=new THREE.Vector3(sx*0.21, -0.205, 0.07), d=z.clone().sub(a), st=new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, d.length(), 8), bra);
+  const bra=new THREE.MeshPhysicalMaterial({ color:0x111116, roughness:0.28, metalness:0.1, clearcoat:1, clearcoatRoughness:0.12, sheen:0.5, sheenColor:new THREE.Color(0x553355), side:THREE.DoubleSide });   // black, with a soft sheen
+  const BR=0.245, CR=BR*1.04;
+  for (const sx of [-1, 1]){ const b=new THREE.Mesh(new THREE.SphereGeometry(BR, 40, 24), shell); b.position.set(sx*0.188, -0.41, 0.27); b.scale.set(1, 0.95, 0.78);   /* set a little closer together */ fig.add(b);
+    const cup=new THREE.Mesh(new THREE.SphereGeometry(CR, 40, 18, 0, Math.PI*2, Math.PI*0.43, Math.PI*0.57), bra);   /* a lower neckline */ cup.position.copy(b.position); cup.scale.copy(b.scale); fig.add(cup);
+    const rim=new THREE.Mesh(new THREE.TorusGeometry(CR*Math.sin(Math.PI*0.43), 0.009, 8, 56), metal); rim.rotation.x=Math.PI/2; rim.position.set(b.position.x, b.position.y+CR*0.95*Math.cos(Math.PI*0.43), b.position.z); rim.scale.set(1, 0.78, 1); fig.add(rim);
+    const a=new THREE.Vector3(sx*0.22, -0.27, 0.38), z=new THREE.Vector3(sx*0.21, -0.205, 0.07), d=z.clone().sub(a), st=new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, d.length(), 8), bra);
     st.position.copy(a).add(z).multiplyScalar(0.5); st.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); fig.add(st); }
-  const band=new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.022, 10, 72), bra); band.rotation.x=Math.PI/2; band.position.y=-0.585; band.scale.set(1, 0.8, 1); fig.add(band);
+  { const cr=new THREE.MeshStandardMaterial({ color:0x5a3424, roughness:0.8, transparent:true, opacity:0.9 }), a=new THREE.Vector3(0, -0.36, 0.385), z=new THREE.Vector3(0, -0.255, 0.325), d=z.clone().sub(a), ln=new THREE.Mesh(new THREE.CapsuleGeometry(0.012, d.length(), 4, 8), cr);
+    ln.position.copy(a).add(z).multiplyScalar(0.5); ln.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); fig.add(ln); }   /* definition at the cleavage: a soft crease where the two meet */
+  const band=new THREE.Mesh(new THREE.TorusGeometry(0.255, 0.022, 10, 72), bra); band.rotation.x=Math.PI/2; band.position.y=-0.63; band.scale.set(1, 0.8, 1); fig.add(band);
   const belt=new THREE.Mesh(new THREE.TorusGeometry(0.236, 0.016, 10, 64), metal); belt.rotation.x=Math.PI/2; belt.position.y=-0.66; belt.scale.set(1, 0.78, 1); fig.add(belt);
-  const heart=new THREE.Mesh(new THREE.CircleGeometry(0.035, 24), new THREE.MeshBasicMaterial({ color:0xff7fc4, toneMapped:false })); heart.position.set(0, -0.625, 0.2); fig.add(heart); const hg=glow(0xff7fc4, 0.22); hg.position.set(0, -0.625, 0.225); fig.add(hg);
+  const heart=new THREE.Mesh(new THREE.CircleGeometry(0.035, 24), new THREE.MeshBasicMaterial({ color:0xff7fc4, toneMapped:false })); heart.position.set(0, -0.76, 0.2); fig.add(heart); const hg=glow(0xff7fc4, 0.22); hg.position.set(0, -0.76, 0.225); fig.add(hg);
   for (const [k, sx] of arms.map((a, i)=>[a, i ? 1 : -1])){ k.position.set(sx*0.4, -0.27, 0); k.scale.set(0.6, 1.05, 0.6); }
   // a short flared skirt at the hips, in the rose-gold trim
   const skirt=new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.44, 0.2, 64, 1, true), new THREE.MeshPhysicalMaterial({ color:0xf3b6d2, roughness:0.35, clearcoat:0.8, side:THREE.DoubleSide })); skirt.position.y=-0.87; skirt.scale.set(1, 1, 0.82); fig.add(skirt);
@@ -14577,7 +14588,7 @@ function guLocal8(q){
 
 if (GUIDO.persona==='nova' && lsG('aegis.guNovaV', '')!=='1'){ lsS('aegis.guNovaV', '1'); lsS('aegis.guPersona', 'nova'); if (!/Ava|Zoe|Samantha|Allison|Susan|Karen|Moira|Tessa/i.test(GUIDO.voice)){ lsS('aegis.guVoiceHim', GUIDO.voice); GUIDO.voice=guPickFemale(); lsS('aegis.guVoice', GUIDO.voice); GUIDO.rate=0.95; lsS('aegis.guRate', '0.95'); }
   try { speechSynthesis.addEventListener('voiceschanged', function once(){ if (GUIDO.persona==='nova' && (GUIDO.voice==='claude:airy' || !/Ava|Zoe|Samantha|Allison|Susan|Karen|Moira|Tessa/i.test(GUIDO.voice))){ const v=guPickFemale(); if (v!=='claude:airy'){ GUIDO.voice=v; lsS('aegis.guVoice', v); try { guVoices(); } catch(e){self.QF?.('guLocal8',e)} } } speechSynthesis.removeEventListener('voiceschanged', once); }); } catch(e){} }
-{ const sd=$('guSaid'); if (sd && /^Hello, I'm Nova\./.test(sd.textContent)) sd.textContent=sd.textContent.replace("Hello, I'm Nova.", `Hello, I'm ${guN()}.`); }
+{ const sd=$('guSaid'); if (sd && /^Hello, I'm Veronica\./.test(sd.textContent)) sd.textContent=sd.textContent.replace("Hello, I'm Veronica.", `Hello, I'm ${guN()}.`); }
 /* ==================== GUIDE, part 9: a permanent home with travel mode for everything else, Duke Energy outages, and webcams along a road ==================== */
 // ---------- a permanent home: "set my home to …" changes it; finding your location starts travel mode instead ----------
 async function guSetHome(q){
@@ -14716,7 +14727,7 @@ function guLocal9(q){
   return null;
 }
 
-// ---------- what you like to be called, and Nova's flirty side ----------
+// ---------- what you like to be called, and Veronica's flirty side ----------
 GUIDO.you = lsG('aegis.guYou', 'Big Poppa');
 function guYou(){ return GUIDO.you || (GUIDO.persona==='nova' ? 'handsome' : 'boss'); }
 Object.defineProperty(GU_MOOD_TXT, 'flirty', { enumerable:true, get:()=>`Your manner: flirty, playful and affectionate, like a charming companion with a soft spot for the user. Light teasing, warm compliments and a wink in your voice. Flirt in nearly every answer: a teasing line, a compliment or a little wink, woven in naturally after the useful part. Call the user "${guYou()}" often (most answers, never twice in one answer). Keep it classy and PG-13: suggestive at most, never explicit, sexual or crude. The useful answer always comes first and the facts stay exact. Drop the flirting completely for warnings, emergencies, people in danger or anything upsetting.` });
@@ -15265,7 +15276,7 @@ $('rcTab') && $('rcTab').addEventListener('click', e=>{ const r=e.target.closest
   if (f){ const c=RC.byId.get(f.dataset.rcfly); if (c){ flyTo(c.lat, c.lon, 0.004); setTimeout(()=>openIntel({ type:'rcam', item:c, col:'#7ad7ff', icon:'📷', title:`${c.road || 'ROAD'} CAMERA · ${String(c.name).toUpperCase()}`, sub:'' }), 600); } } });
 setInterval(()=>{ if ($('left') && $('left').dataset.tab==='local') rcUI(); }, 3000);
 
-// ---- Nova: counts and finding things on the cameras ----
+// ---- Veronica: counts and finding things on the cameras ----
 const RC_WHAT = [[/\b(semis?|tractor[- ]trailers?|18[- ]wheelers?|big rigs?|lorr(?:y|ies)|trucks?|pickups?|pick[- ]?up trucks?)\b/, 'truck'], [/\b(bus|buses|busses)\b/, 'bus'], [/\b(motorcycles?|motorbikes?|bikers?)\b/, 'motorcycle'],
   [/\b(bicycles?|bikes?|cyclists?)\b/, 'bicycle'], [/\b(people|persons?|pedestrians?|walkers?|someone|anyone)\b/, 'person'], [/\b(cars?|suvs?|sedans?|vans?)\b/, 'car'], [/\b(vehicles?|traffic)\b/, 'veh']];
 const rcWhat = t=>{ for (const [re, k] of RC_WHAT) if (re.test(t)) return k; return null; };
@@ -15504,7 +15515,7 @@ function cardSurv(m, row, L2){
   row('SOURCE', 'OPENSTREETMAP CONTRIBUTORS (MAN_MADE=SURVEILLANCE), VIA OVERPASS', 1);
 }
 document.addEventListener('click', e=>{ const b=e.target.closest && e.target.closest('[data-svco]'); if (!b) return; b.disabled=true; b.textContent='COUNTING…'; svPickState(b.dataset.svco).then(()=>{ b.disabled=false; b.textContent='▶ RANK ITS COUNTIES'; }); });
-// ---- Nova and Claude ----
+// ---- Veronica and Claude ----
 async function svAnswer(stIn){
   const st=stIn ? (usSt(stIn) || [])[0] || (RC_STN[String(stIn).toUpperCase()] ? String(stIn).toUpperCase() : null) : null;
   if (stIn && !st) return { error:`I don't know the state "${stIn}".` };
@@ -15532,8 +15543,8 @@ GU_TOOLS2.push({ name:'send_to_people_of_aegis', description:'Sends a person\'s 
 GU_TOOLS2.push({ name:'least_surveillance', description:'Ranks US states, or the counties of one state, by how many surveillance devices are mapped per 1,000 km² in OpenStreetMap (CCTV cameras, licence-plate readers, gunshot detectors), fewest first, and shows them on the map. A low number can mean nobody has mapped there yet. Places only, never people.',
   inputSchema:{ type:'object', properties:{ state:{ type:'string', description:'A US state name or code for its counties; leave out to rank the states' } } }, execute:async i=>svAnswer(i && i.state || '') });
 
-// ---------- one Nova across AEGIS and The People of Aegis: a small shared folder on the Mac (~/.aegis-work/nova) ----------
-// AEGIS writes who you are to Nova (nickname, persona, what she has learned); The People of Aegis writes its case list,
+// ---------- one Veronica across AEGIS and The People of Aegis: a small shared folder on the Mac (~/.aegis-work/nova) ----------
+// AEGIS writes who you are to Veronica (nickname, persona, what she has learned); The People of Aegis writes its case list,
 // what can be searched in each state and its lessons (never addresses or phone numbers). Each reads the other's.
 const POA_URL = 'https://claude.ai/artifact/R4oWR6iLWREm7mmGq6FCR6';
 var NOVA_SH = { last:'', people:null, t:0, err:'' };
@@ -15545,7 +15556,7 @@ async function novaShare(){
     const body=JSON.stringify({ app:'AEGIS', you:GUIDO.you || '', persona:GUIDO.persona, name:guN(), mood:GUIDO.mood, facts:(GMEM.facts || []).slice(-30).map(f=>f.text) });
     if (body!==NOVA_SH.last){ try { await DESKAPI.fs.mkdir(dir, { recursive:true }); } catch(e){self.QF?.('novaShare',e)} await DESKAPI.fs.writeFile(dir+'/aegis.json', body.replace(/^\{/, `{"updated":${Date.now()},`), 'utf8'); NOVA_SH.last=body; }
     const f=dir+'/people.json'; if (await DESKAPI.fs.exists(f)){ const b=await DESKAPI.fs.readFile(f); NOVA_SH.people=JSON.parse(typeof b==='string' ? b : new TextDecoder().decode(b)); NOVA_SH.t=Date.now(); }
-    NOVA_SH.err=''; } catch(e){ NOVA_SH.err=String(e && e.message || e).slice(0, 80); aeErr('shared Nova memory', e); }
+    NOVA_SH.err=''; } catch(e){ NOVA_SH.err=String(e && e.message || e).slice(0, 80); aeErr('shared Veronica memory', e); }
   poaUI();
 }
 setInterval(novaShare, 120e3); setTimeout(novaShare, 12000);
@@ -15604,7 +15615,7 @@ function poaPop(show){
     p.innerHTML=`<button type="button" id="poaPopX">✕</button><b class="h">THE PEOPLE OF AEGIS</b>It runs as its own Mac app, beside AEGIS:<ol>
       <li>Open it from its icon: the Dock, Launchpad or Applications › <b>The People of Aegis</b>.</li>
       <li>Not installed yet? In the Claude desktop app, open The People of Aegis from your artifacts, press <b>⋯</b> and choose <b>Install as app</b>.</li>
-      <li>Unlock it once on this Mac. After that Nova here sees your case titles, and names you send from the Local tab wait there.</li></ol>
+      <li>Unlock it once on this Mac. After that Veronica here sees your case titles, and names you send from the Local tab wait there.</li></ol>
       <a href="${POA_URL}" target="_blank" rel="noopener noreferrer">Open the web page instead ↗</a><small>In a web browser it opens, but its searches cannot run and it cannot share with AEGIS.</small>`;
     document.body.appendChild(p); $('poaPopX').onclick=e=>{ e.stopPropagation(); p.hidden=true; };
     document.addEventListener('click', e=>{ if (!p.hidden && !p.contains(e.target) && !e.target.closest('#poaBtn')) p.hidden=true; });
@@ -15637,7 +15648,7 @@ function layerFind(q, strict){   // the switch a spoken or typed name means: its
 function layerSet(f, on){ const was=f.t.classList.contains('on'), want=on==='flip' ? !was : !!on; if (was!==want) f.t.click(); const now=f.t.classList.contains('on'); return { name:f.name, was, want, now, changed:was!==now, ok:now===want }; }
 const GU_TAB_WORDS = { summary:'sum', globe:'view', map:'view', air:'air', aircraft:'air', sea:'sea', ships:'sea', space:'space', satellites:'space', drone:'drone', drones:'drone', intel:'intel', local:'local',
   warnings:'warn', warning:'warn', alerts:'warn', analyst:'ai', sky:'sky', settings:'admin', setting:'admin' };
-// ---- Nova's vocabulary: everything she can switch, open or close, the many ways people say it, and the words you teach her ----
+// ---- Veronica's vocabulary: everything she can switch, open or close, the many ways people say it, and the words you teach her ----
 // Switches are the map's own toggles plus any ON/OFF button in the side panel (Duke Energy outages, heads-up, alerts…), named
 // after their section. A request is read for what to do (on, off, flip, open, close) wherever those words sit, then matched to a
 // control by its words, nicknames, close spellings (speech slips) and what you have taught her. Unsure: she asks, and remembers.
@@ -15714,7 +15725,7 @@ function nvAsk(phrase, on, opts){ NV.pick={ phrase:layerNorm(phrase), on, opts:o
   const list=opts.map(c=>c.name); return `Did you mean ${list.length>1 ? list.slice(0, -1).join(', ')+' or '+list[list.length-1] : list[0]}? Tap one or say it, and I'll remember what you call it.`; }
 function nvPickDone(){ NV.pick=null; const el=$('guChips'); if (el){ el.classList.remove('pick'); try { guChips(); } catch(e){self.QF?.('nvPickDone',e)} } }
 const nvSaid = (r, how)=>r.ok ? (r.changed ? `Done: ${r.name} is ${r.now ? 'on' : 'off'}.${how||''}${how || !(GUIDO.mood==='flirty' || GUIDO.salty) ? '' : guQuip('done')}` : `${r.name.charAt(0).toUpperCase()+r.name.slice(1)} was already ${r.now ? 'on' : 'off'}.${how||''}`) : `I pressed ${r.name}, but it stayed ${r.now ? 'on' : 'off'}. It may need a key or the desktop app.`;
-// ---- Nova, part 2: she remembers what she just did (undo, "turn it back on", "the same for ships"), does several things at once,
+// ---- Veronica, part 2: she remembers what she just did (undo, "turn it back on", "the same for ships"), does several things at once,
 // keeps views you save, searches the whole app before giving up, asks Claude what you meant when she can't tell, and keeps a list of
 // what she missed so one tap teaches her ----
 NV.hist=[]; NV.last=null; NV.lastOpts=null; NV.grp=0;
@@ -16107,7 +16118,7 @@ function loadSum(min=10){ const t0=Date.now()-min*60e3, by=new Map(); for (const
 function loadUI(){ const o=$('loadOut'); if (!o || o.offsetParent===null) return; const s=loadSum(); o.innerHTML=`<div>${s.requests.toLocaleString()} REQUESTS · ${(s.kb/1024).toFixed(1)} MB IN THE LAST 10 MINUTES</div>`+s.hosts.slice(0, 12).map(x=>`<div class="catN" style="margin:0">${esc(x.host)} · ${x.requests} · ${x.kb.toLocaleString()} KB</div>`).join(''); }
 setInterval(loadUI, 5000);
 
-// ==================== Nova: all of the above, by voice ====================
+// ==================== Veronica: all of the above, by voice ====================
 function guLocal19(q){ const t=String(q||'').toLowerCase().replace(/[?!.]+$/, '').replace(/^(?:hey\s+)?nova[, ]+/, '').replace(/^(?:please|can you|could you|would you)\s+/, '').trim(); let m;
   // weatherView
   const wvW=/\b(temperature|temp|precipitation|precip|rain(?:fall)?|moisture|humidity|water vapou?r|pressure)\s+(?:forecast\s+)?(?:map|layer|forecast)\b|\bgfs\b|\bweather ?view\b/.exec(t);
@@ -16176,7 +16187,7 @@ const WRK_FAMOUS = [
   { n:'SS America', w:'SS America (1939)', lat:28.346077, lon:-14.180442, v:'remains in the surf (most of it has broken up)', where:'Fuerteventura, Canary Islands' } ];
 const wrkVid = n=>`https://www.youtube.com/results?search_query=${encodeURIComponent(n+' wreck dive')}`;
 const wrkVis = a=>/showing/i.test(a.CATWRK||'') ? (/mast/i.test(a.CATWRK) ? 'masts show above water' : 'hull shows above water') : a.WATLEV===2 ? 'always dry' : a.WATLEV===4 ? 'covers and uncovers with the tide' : a.WATLEV===5 ? 'awash' : a.WATLEV===1 ? 'partly above water' : a.VALSOU!=null ? `${a.VALSOU} m down` : 'shallow';
-// a second ask while a load is running waits for that load, so Nova answers with what it found
+// a second ask while a load is running waits for that load, so Veronica answers with what it found
 function wrkPoll(force){ if (WRK.busy && WRK.p) return WRK.p; return WRK.p=wrkPoll0(force); }
 async function wrkPoll0(force){ if (!state.layers.wrecks) return; const alt=camera.position.length()-1; if (alt>0.25){ WRK.list=[]; WRK.key=''; WRK.st='ZOOM IN TO A STRETCH OF COAST (UNDER ABOUT 600 MILES ACROSS)'; return wrkUI(); }
   let B=svBBox(); if (!B) return; if (B[2]-B[0]>4){ const c=(B[0]+B[2])/2; B[0]=c-2; B[2]=c+2; } if (B[3]-B[1]>5){ const c=(B[1]+B[3])/2; B[1]=c-2.5; B[3]=c+2.5; }
@@ -16252,7 +16263,7 @@ GU_TOOLS2.push({ name:'shipwrecks', description:'Shipwrecks you can see from abo
   inputSchema:{ type:'object', properties:{ action:{ type:'string', enum:['in_view', 'famous', 'go', 'dive_video', 'near'] }, name:{ type:'string' }, within_miles:{ type:'number' }, place:{ type:'string' } }, required:['action'] },
   execute:async i=>{ const a=i && i.action; if (a==='near'){ let at=null; if (i.place){ const g=await aiResolvePlace(i.place); if (!g || g.error) return { error:'Could not find '+i.place }; at={ lat:g.lat, lon:g.lon, name:g.name || i.place }; } return wrkNear(i.within_miles, at); } if (a==='go'){ const f=wrkFind(i.name); return f ? wrkGo(f) : { error:'Not in the famous list: '+WRK_FAMOUS.map(x=>x.n).join(', ') }; } if (a==='dive_video'){ const f=wrkFind(i.name), n=f ? f.n : String(i.name||'').trim(); if (!n) return { error:'Which wreck?' }; window.open(wrkVid(n), '_blank', 'noopener'); return { ok:true, opened:wrkVid(n) }; }
     if (a==='famous') return { famous:WRK_FAMOUS.map(x=>({ name:x.n, where:x.where, seen_from_above:x.v })) }; const tg=document.querySelector('.tog[data-l="wrecks"]'); if (tg && !state.layers.wrecks) tg.click(); await wrkPoll(true); return Object.assign(wrkSum(), { status:WRK.st }); } });
-/* ==================== HEALTH & SPEED · DATA AGE · NOVA'S ROUTER · REPLAY · THE DETECTOR'S OWN THREAD ====================
+/* ==================== HEALTH & SPEED · DATA AGE · VERONICA'S ROUTER · REPLAY · THE DETECTOR'S OWN THREAD ====================
    Everything here measures or explains: nothing is estimated where it can be counted. */
 const hsAge = ms=>{ ms=Math.max(0, ms); return ms<90e3 ? Math.round(ms/1000)+' S' : ms<90*60e3 ? Math.round(ms/60e3)+' MIN' : ms<48*3600e3 ? (Math.round(ms/360e3)/10)+' H' : Math.round(ms/864e5)+' DAYS'; };
 const hsAgeSay = ms=>ms<90e3 ? Math.round(ms/1000)+' seconds' : ms<90*60e3 ? Math.round(ms/60e3)+' minutes' : ms<48*3600e3 ? Math.round(ms/3600e3)+' hours' : Math.round(ms/864e5)+' days';
@@ -16293,7 +16304,7 @@ function hsHTML(){ const S=hsSpeed(), Q=hsQuiet(10), Src=hsSources(), T=hsTimers
     +`<div class="iwH" style="margin-top:6px">QUIET FAILURES · LAST 10 MIN</div>`+(Q.length ? Q.slice(0, 8).map(x=>`<div class="catN" style="margin:0">${esc(x.part)} · ${x.times}× · ${esc(cut(x.last || '', 90))}</div>`).join('') : '<div class="catN" style="margin:0;color:#7dffb0">NONE: NOTHING FAILED WITHOUT SAYING SO.</div>')
     +`<div class="iwH" style="margin-top:6px">SOURCES</div>`+(Src.length ? `<table class="iwT" style="width:100%"><tr><th>SITE</th><th>ASKED</th><th>FAILED</th><th>TYPICAL</th><th>LAST GOOD</th></tr>${Src.slice(0, 18).map(x=>`<tr><td style="word-break:break-all">${esc(x.site)}${x.paused_min ? ` <b style="color:#ff6a6a">PAUSED ${x.paused_min} MIN</b>` : ''}${x.saved_copy_age_min!=null ? ` <b style="color:#ffd84a">SAVED COPY (${x.saved_copy_age_min} MIN OLD)</b>` : ''}</td><td>${x.asked}</td><td style="color:${!x.failed ? '#7dffb0' : x.fail_pct>=50 ? '#ff6a6a' : '#ffd84a'}">${x.failed}${x.failed ? ' · '+x.fail_pct+'%' : ''}${x.why ? '<br><span class="m">'+esc(x.why)+'</span>' : ''}</td><td>${x.typical_ms!=null ? x.typical_ms+' MS' : '—'}</td><td>${x.last_good_ago_s!=null ? hsAge(x.last_good_ago_s*1000)+' AGO' : '—'}</td></tr>`).join('')}</table>` : '<div class="catN" style="margin:0">NO REQUESTS YET.</div>')
     +`<div class="iwH" style="margin-top:6px">TIMERS · MOST COSTLY (${S.timers} RUNNING)</div>`+T.map(x=>`<div class="catN" style="margin:0">${esc(cut(x.name, 70))} · EVERY ${x.every_s} S · ${x.runs} RUNS · ${x.avg_ms} MS EACH · ${x.skipped} SKIPPED WHILE HIDDEN${x.errors ? ` · <span style="color:#ff6a6a">${x.errors} ERRORS</span>` : ''}</div>`).join('')
-    +(HS.conf.length ? `<div class="iwH" style="margin-top:6px">NOVA · QUESTIONS MORE THAN ONE FEATURE COULD ANSWER</div>`+HS.conf.slice(-5).reverse().map(x=>`<div class="catN" style="margin:0">"${esc(cut(x.q, 60))}" → ${esc(x.chose)} (ALSO ${esc(x.others.join(', '))})</div>`).join('') : ''); }
+    +(HS.conf.length ? `<div class="iwH" style="margin-top:6px">VERONICA · QUESTIONS MORE THAN ONE FEATURE COULD ANSWER</div>`+HS.conf.slice(-5).reverse().map(x=>`<div class="catN" style="margin:0">"${esc(cut(x.q, 60))}" → ${esc(x.chose)} (ALSO ${esc(x.others.join(', '))})</div>`).join('') : ''); }
 setInterval(hsUI, 5000);
 // ---------- the self-check says it too ----------
 { const c0=guSelfCheck; guSelfCheck=async function(){ const r=await c0(); r.quiet_failures=hsQuiet(10).slice(0, 5); r.paused_sources=hsSources().filter(x=>x.paused_min).map(x=>x.site); r.saved_copies=[...JX_STALE.entries()].filter(([, v])=>Date.now()-v.t<15*60e3).map(([h, v])=>({ site:h, minutes_old:Math.round(v.age/60e3), age_ms:v.age })); r.speed=hsSpeed(); return r; };
@@ -16319,9 +16330,9 @@ function hsWrapTools(){ const all=[...GU_TOOLS, ...GU_TOOLS2, ...(typeof AI_TOOL
       try { if (r && typeof r==='object' && !Array.isArray(r)){ const L=JX_LOG.filter(x=>x.t>=t0); if (L.length){ const by={}; for (const x of L){ const b=by[x.h] || (by[x.h]={ answered:0, failed:0 }); x.ok ? b.answered++ : b.failed++; if (x.how==='saved') b.saved_copy_minutes_old=Math.round(x.age/60e3); if (x.how==='kept') b.kept_copy_minutes_old=Math.round(x.age/60e3); if (x.how==='backup') b.used_backup_source=true; } r._sources=by; } r._as_of=new Date().toISOString(); } } catch(e){ QF('hsWrapTools', e); }
       return r; }; } }
 
-// ---------- Nova's router: every quick-answer part is asked, the most specific one wins, a true tie is asked about ----------
+// ---------- Veronica's router: every quick-answer part is asked, the most specific one wins, a true tie is asked about ----------
 // The parts are tried in the same order as before. A part with its own subject words (below) beats an earlier, more general
-// part when the question uses those words and the general part's don't. Two parts with equally good subject words: Nova asks.
+// part when the question uses those words and the general part's don't. Two parts with equally good subject words: Veronica asks.
 function nvRouteList(){ const F={ guLocal18:typeof guLocal18==='function' && guLocal18, guLocal20:typeof guLocal20==='function' && guLocal20, guLocal19:typeof guLocal19==='function' && guLocal19, guLocal21:typeof guLocal21==='function' && guLocal21, guLocal22:typeof guLocal22==='function' && guLocal22,
     guLocal17:typeof guLocal17==='function' && guLocal17, guLocal16:typeof guLocal16==='function' && guLocal16, guLocal15:typeof guLocal15==='function' && guLocal15, guLocal14:typeof guLocal14==='function' && guLocal14, guLocal13:typeof guLocal13==='function' && guLocal13,
     guLocal12:typeof guLocal12==='function' && guLocal12, guLocal11:typeof guLocal11==='function' && guLocal11, guLocal10:typeof guLocal10==='function' && guLocal10, guLocal9:typeof guLocal9==='function' && guLocal9, guLocal8:typeof guLocal8==='function' && guLocal8,
@@ -16603,7 +16614,7 @@ function guLocal13(q){
   if ((m=/^(?:what|which) (?:records|data|information|things) can (?:we|you|i|nova) (?:search|get|find|look up) in ([a-z .]{2,24})$|^what can (?:we|you|i) search in ([a-z .]{2,24})$|^(?:search )?coverage (?:for|in) ([a-z .]{2,24})$/.exec(t))){ const r=poaCoverSay(m[1] || m[2] || m[3]); if (r) return ()=>guSay(r); }
   return null;
 }
-GU_TOOLS2.push({ name:'people_of_aegis', description:'The owner\'s private research app "The People of Aegis": the open case titles with how sure Nova is of each, what can be searched in each US state (reach and automatic percentages), and what Nova has learned there. Details of cases stay in that app.', inputSchema:{ type:'object', properties:{ state:{ type:'string' } } },
+GU_TOOLS2.push({ name:'people_of_aegis', description:'The owner\'s private research app "The People of Aegis": the open case titles with how sure Veronica is of each, what can be searched in each US state (reach and automatic percentages), and what Veronica has learned there. Details of cases stay in that app.', inputSchema:{ type:'object', properties:{ state:{ type:'string' } } },
   execute:i=>{ const P=NOVA_SH.people; if (!P) return { note:'Not shared yet: the owner opens The People of Aegis once on this Mac.' }; const s=i && i.state ? usSt(i.state) : null;
     return { open_cases:P.cases.filter(c=>c.open).map(c=>({ title:c.title, states:c.states, sure_percent:c.identity, findings:c.findings })), coverage:s ? Object.assign({ state:s[1] }, P.coverage[s[0]]) : undefined, lessons:(P.lessons || []).slice(-10), link:POA_URL }; } });
 
@@ -16646,43 +16657,44 @@ $('guBack') && ($('guBack').onclick=()=>{ GUIDO.on=!GUIDO.on; GUIDO.min=false; l
    group to the top of CHANGELOG the next time something ships. */
 const CHANGELOG = [
   { date:'2026-12-21', items:[
+    'Your guide is now Veronica: four clear syllables the speech model rarely mishears, so she wakes when you call her and not for words that sound like it. Say "Veronica…" or "Hey Veronica" (her old name still works at the start of a request). New look: red smiling lips, two antennas, a light tan, a fuller figure in a black bra, and a fifth bigger on screen.',
     'Zoomed-in US radar no longer looks like blocky grey static: the faintest returns (under about 10 dBZ, mostly clear-air echo, insects, birds and ground clutter, not rain) are left out. Show them again with RADAR LIGHT RETURNS in Display, sound and units; RADAR CLOSE-UP: SMOOTH there softens the radar\'s 1 km squares.',
-    'Nova is another quarter bigger on screen, with a bigger bust and big, red, shiny lips. Camera searches ("find a white pickup on I-85") now look at 40 cameras instead of 12, nearest first: change it in the Local tab under Road cameras, or just say "check 60 cameras" or "check all the cameras" (up to 150). Claude checks the best matches in batches, and Nova says how many cameras there were.',
-    'Nova is about a quarter bigger on screen, with a fuller figure in a pink bra. She no longer makes up results: shipwreck questions get the real shipwreck search (now also "within 60 miles of me" or "near Wilmington"), and an answer that reports a search when none ran is sent back to check for real, or to say she can\'t.',
+    'Veronica is another quarter bigger on screen, with a bigger bust and big, red, shiny lips. Camera searches ("find a white pickup on I-85") now look at 40 cameras instead of 12, nearest first: change it in the Local tab under Road cameras, or just say "check 60 cameras" or "check all the cameras" (up to 150). Claude checks the best matches in batches, and Veronica says how many cameras there were.',
+    'Veronica is about a quarter bigger on screen, with a fuller figure in a pink bra. She no longer makes up results: shipwreck questions get the real shipwreck search (now also "within 60 miles of me" or "near Wilmington"), and an answer that reports a search when none ran is sent back to check for real, or to say she can\'t.',
     'Zoomed in close, map markers (shipwrecks, your home, cameras, buoys and the rest) stay pinned to the ground when you drag the view. They used to float about 100 m up, so they slid against the land.',
-    'Your guide is Nova, and only Nova: the old male persona and its name are gone everywhere in the app (a guide still named after it becomes Nova; you can still give her any name you like). Her figure is fuller in the chest.',
+    'Your guide is Veronica, and only Veronica: the old male persona and its name are gone everywhere in the app (a guide still named after it becomes Veronica; you can still give her any name you like). Her figure is fuller in the chest.',
     'Pictures on the wall open large when you click them, with ◀ ▶ to step through and SHOW ON MAP. For camera searches the vehicle that matched is outlined in yellow, with a close-up beside it, so you can judge it yourself.',
-    'Camera search by make and model: "find a gray Ford Explorer on I-85", "any white F-150 towing a boat". Like colour, it is a kind of vehicle (many share it); Claude checks the make and model as far as small, far-off pictures allow, and Nova says it is a best guess. Nova now finds tagged animals by name ("show me Saltarina"), says honestly how long ago each last pinged, and the shore search leaves out tags silent for over a year. Nova has a woman\'s figure.',
+    'Camera search by make and model: "find a gray Ford Explorer on I-85", "any white F-150 towing a boat". Like colour, it is a kind of vehicle (many share it); Claude checks the make and model as far as small, far-off pictures allow, and Veronica says it is a best guess. Veronica now finds tagged animals by name ("show me Saltarina"), says honestly how long ago each last pinged, and the shore search leaves out tags silent for over a year. Veronica has a woman\'s figure.',
     'FIXED: "find a white car with a dog on I-85" went to Claude instead of the road-camera search, because roads with two-digit numbers (I-85, I-40) were not recognised, and Claude was not offered the camera search tool, so it refused. Both fixed; "is there…" and "any…" work too.',
-    'MAP KEY: a WARNING AREAS section lists what each shaded colour in view means (light blue winter weather, tan high wind, orange-red fire weather, green flood, orange severe thunderstorm, red tornado, pink tropical, dashed purple flight restrictions) with how many are in view; markers in ON THE MAP NOW show their colours. Ask Nova "what are the blue areas". Your home now flashes red, green and blue.',
+    'MAP KEY: a WARNING AREAS section lists what each shaded colour in view means (light blue winter weather, tan high wind, orange-red fire weather, green flood, orange severe thunderstorm, red tornado, pink tropical, dashed purple flight restrictions) with how many are in view; markers in ON THE MAP NOW show their colours. Ask Veronica "what are the blue areas". Your home now flashes red, green and blue.',
     'FIXED: "SANCTIONED SHIPS" ringed every ship on OpenSanctions\' maritime list, but three-quarters of those are not sanctioned: of 21,244 vessels, 5,521 are sanctioned, 7,724 were detained in a port safety inspection, 896 are a suspected shadow fleet, and 6,363 have no risk tag at all. Now red = sanctioned, orange = suspected shadow fleet, and port detentions (yellow) only with the new PORT-DETAINED SHIPS switch. Only real sanctions raise an alert, and every ship card says which list it is on.',
     'FIXED: "the biggest storm in the US" kept landing on Mauna Kea, Hawaii: the Kohala radar sees the mountain as a 51 dBZ "storm" with a false tornado signature that never moves. Strong but shallow, stationary, nearly waterless echoes, and echoes that sit on one spot poll after poll, are now treated as ground clutter and left out (the status line counts them).',
-    'Nova can answer "what are the blue markers", "what are those arrows": she reads what is drawn in the view and what each colour means, and the map key has a new ON THE MAP NOW section for the layers that are on. Shipwreck and weather-station marks can now be clicked. Ocean-current arrows no longer drift onto land. "Sharks within 500 feet of the shore", "whales near the coast": tagged animals by distance to the nearest coastline (honest about the mile or so of uncertainty). "How many buoys are you tracking" gives the real count (about 770 stations: 250 moored buoys, the rest coastal stations). Card pictures that fail say why instead of showing a black box, and try Wikimedia\'s other picture address first.',
+    'Veronica can answer "what are the blue markers", "what are those arrows": she reads what is drawn in the view and what each colour means, and the map key has a new ON THE MAP NOW section for the layers that are on. Shipwreck and weather-station marks can now be clicked. Ocean-current arrows no longer drift onto land. "Sharks within 500 feet of the shore", "whales near the coast": tagged animals by distance to the nearest coastline (honest about the mile or so of uncertainty). "How many buoys are you tracking" gives the real count (about 770 stations: 250 moored buoys, the rest coastal stations). Card pictures that fail say why instead of showing a black box, and try Wikimedia\'s other picture address first.',
     'FROM YOUR HEALTH & SPEED PANEL: with "airline flights only" on, AEGIS looked up the route of every airline flight in view (1,657 look-ups in 10 minutes, one download each): now at most 40 a minute, nearest first. A site that says "too many requests" is paused at once (1 minute, doubling), and one that refuses AEGIS is left alone longer each time (up to 6 hours). Sites whose HTTP/2 is broken (the FCC county look-up) are asked again over HTTP/1.1. Camera records with no picture address are skipped instead of counted as failures, and the ship feed waits for the view before choosing its box.',
     '♥ HEALTH & SPEED (Admin tab): frames per second, slow frames, long tasks, memory and start time, measured; every source with its requests, failures, typical response time and last good answer; sites paused after failing again and again; backups and saved copies used; the timers that cost the most; and the parts of AEGIS that failed without saying so (272 places that used to fail silently now report it). Ask "how are you running".',
     'FASTER AND LIGHTER: one scheduler runs every timer. While AEGIS is hidden or minimised, quick screen refreshes pause and feeds slow to at most every 30 seconds (a switch in Health & Speed keeps full speed). Slow timers start at staggered moments. The same request asked twice at once is fetched once. Heights, place names, NWS grid points and Wikipedia summaries are kept on your Mac and reused while fresh. The vehicle detector counts on its own thread, so the globe keeps moving. The star catalogue is its own file.',
-    'MORE DEPENDABLE: aircraft look-ups fall back from adsb.lol to adsb.fi; GDACS\'s quakes stand in when USGS is down; a forecast that can\'t be fetched comes from the last good copy (up to 3 hours old), and Nova says how old it is. Every card with a report time shows its age and is greyed and marked STALE when older than usual for that feed. Claude\'s tool answers now list the sources used and whether a backup or saved copy was used.',
-    'NOVA\'S ROUTER: every quick-answer part is asked and the most specific one wins, so a question about shipwrecks, buoys or GOES isn\'t taken by a more general part; when two fit equally she asks which you mean ("the second one" works).',
+    'MORE DEPENDABLE: aircraft look-ups fall back from adsb.lol to adsb.fi; GDACS\'s quakes stand in when USGS is down; a forecast that can\'t be fetched comes from the last good copy (up to 3 hours old), and Veronica says how old it is. Every card with a report time shows its age and is greyed and marked STALE when older than usual for that feed. Claude\'s tool answers now list the sources used and whether a backup or saved copy was used.',
+    'VERONICA\'S ROUTER: every quick-answer part is asked and the most specific one wins, so a question about shipwrecks, buoys or GOES isn\'t taken by a more general part; when two fit equally she asks which you mean ("the second one" works).',
     '⟲ REPLAY (Globe tab): the last 48 hours from the area-history recorder as a heat grid over the globe (aircraft, military aircraft, ships, hazards, news, GPS jamming), with a slider and play. "What changed here" compares the view with this time yesterday and the usual. Your weekly report now has a section on AEGIS itself.',
     '✓ VERIFY EVERY SOURCE (Admin › Health & Speed): asks each of 44 data sources AEGIS reads for a sample answer (sample places, never home) and checks it still has the fields AEGIS uses: OK, CHANGED FORMAT, MOVED, REFUSED, KEY REFUSED or DOWN. Your saved keys are checked too (only the result is shown). It runs by itself once a day; say "verify every source".',
     'FIXED: NWS warnings issued for counties and forecast zones (most winter storm, high wind and flood warnings) were left off the national warnings map, because they come without an outline of their own: today that was 90 of 110. They are now drawn from the county outlines AEGIS ships. Marine-only warnings, which have no county, are counted.',
-    'FIXED: buoy readings carried the time AEGIS downloaded them, not the time the buoy measured them, so their age read as fresh. A missing call in some versions of the desktop app could stop AEGIS starting (the dock icon); now it is skipped. Nova answers "what can you do" and "show the night lights" without Claude. The weatherView tool no longer fails when Claude leaves out the map.',
+    'FIXED: buoy readings carried the time AEGIS downloaded them, not the time the buoy measured them, so their age read as fresh. A missing call in some versions of the desktop app could stop AEGIS starting (the dock icon); now it is skipped. Veronica answers "what can you do" and "show the night lights" without Claude. The weatherView tool no longer fails when Claude leaves out the map.',
     'FIXED: river gauges (floods). NOAA\'s server now times out on the whole country at once, so AEGIS asks region by region, home\'s region first, and keeps a region\'s last good answer if it fails.',
-    'FIXED: Nova\'s saved name was not loaded at start (a comment had swallowed that line), and the night-lights outage indicator failed whenever it fired.' ]},
+    'FIXED: Veronica\'s saved name was not loaded at start (a comment had swallowed that line), and the night-lights outage indicator failed whenever it fired.' ]},
   { date:'2026-12-20', items:[
     '⛴ SHIPWRECKS FROM ABOVE (Sea tab): wrecks on NOAA\'s nautical charts in your view that show above water, dry out, are awash or lie in 6 m or less (US waters), plus 13 famous wrecks you can see from satellite worldwide (SS Maheno, Peter Iredale, Navagio Beach, SS Ayrfield, USS Arizona, SS Sapona, the Key Largo wrecks…). LOOK CLOSE flies a mile up over the high-resolution photos; DIVE VIDEOS opens a search for the wreck. Ask "take me to the SS Maheno" or "dive videos of the Sapona".',
     'NOAA weatherView on the globe (Globe tab): the GFS model\'s temperature, precipitation, moisture and pressure, now to 5 days ahead in 3-hour steps, one at a time. "Show the temperature forecast for tomorrow", "in 24 hours", "back 6 hours".',
     '🛰 SATELLITE VIEWER (Space tab): GOES-19 East and GOES-18 West in full disk, the US, mesoscale and regional sectors, 11 products, 2-hour loops and any picture from the last 10 days. Pictures of what you are looking at: Landsat 8/9 and Sentinel-2 at 30 m (NASA HLS), daily VIIRS and MODIS, Terrascope (Europe), Copernicus with your free instance; latest clear picture, day by day, and a time-lapse. Vantor (formerly Maxar) open-data disaster pictures. Save any picture to your Mac. Links to Copernicus Browser, Worldview, EOSDA LandViewer, SkyFi, Nimbo and more for this view.',
     'Hourly surface observations (Globe tab): every station\'s METAR in the area you are looking at, coloured by temperature with the wind. "Where is it coldest in view?"',
     '🌊 DEEP-SEA LIVE (Sea tab): whether NOAA Ship Okeanos Explorer is at sea and streaming its dives, with the streams, plus Nautilus and Falkor (too); research ships on the ship feed ringed on the map.',
-    'Ask in either units: feet, miles, °F, mph ("imperial" or "standard") or metres, kilometres, °C ("metric"), and Nova answers in the same. The ocean depth is read in the middle of your view (say "at home" for home).',
+    'Ask in either units: feet, miles, °F, mph ("imperial" or "standard") or metres, kilometres, °C ("metric"), and Veronica answers in the same. The ocean depth is read in the middle of your view (say "at home" for home).',
     'DATA LOAD (Settings): requests and data per source in the last 10 minutes.',
   ] },
   { date:'2026-12-19 (evening)', items:[
-    'Ask Nova "how deep is the ocean at my location" (home, which travel mode moves with you) or "what is the depth here" (the middle of the map). On land she gives the height above sea level.',
+    'Ask Veronica "how deep is the ocean at my location" (home, which travel mode moves with you) or "what is the depth here" (the middle of the map). On land she gives the height above sea level.',
     'Buoys by their readings: "show me buoys with wind over 25 knots", "water temperature above 80", "waves over 10 feet near me", "air temperature below 40". She rings them on the map and names the top one with its distance from you.',
     '"What storms could hit my location?": hurricanes forecast to pass within about 300 miles or whose cone covers you, radar storm cells heading your way with an arrival time, weather warnings and lightning around you, wherever travel mode says you are.',
-    'After Nova asks you something ("Did you mean…?"), hands-free listening stays open for a few seconds, so you answer without saying her name again. Quiet ends it.',
+    'After Veronica asks you something ("Did you mean…?"), hands-free listening stays open for a few seconds, so you answer without saying her name again. Quiet ends it.',
     'She remembers what she just did: "undo", "turn it back on", "the other one", "do the same for ships", "ships too".',
     'Several at once: "turn off the planes and ships and turn on the radar". "Only show the radar" turns the other map layers off ("undo" brings them back). Saved views: "save this as my morning view", then "morning view"; "what views do I have"; "delete my morning view".',
     'She searches the whole app before giving up: "where is the tide stations setting", "how do I turn off Duke outages", "what does the jet stream switch do". When a switch name fails she tries the closest section, then (with Claude) asks Claude which control you meant and learns it.',
@@ -16690,68 +16702,68 @@ const CHANGELOG = [
   ] },
   { date:'2026-12-19 (later)', items:[
     'Road camera cards say why a picture did not come (the agency refused it, sent a web page, the camera is offline, no answer), with OPEN THE PICTURE and the DOT map to look by hand, instead of a black box. Picture addresses with spaces or brackets are now asked for the way servers expect.',
-    'Going to a place now lands 30 miles up, so you see where it sits among roads and terrain. Change it in the Globe tab (10, 20, 30 or 50 miles), or tell Nova "land 20 miles up" or "zoom out more by default".',
+    'Going to a place now lands 30 miles up, so you see where it sits among roads and terrain. Change it in the Globe tab (10, 20, 30 or 50 miles), or tell Veronica "land 20 miles up" or "zoom out more by default".',
     'Planned drives list NC DOT crashes, closures and roadwork within about a mile of the route, marked on the map. Police reports are not available to any app: Google and Waze share them only with government partners.',
-    'Nova flirts much more often in FLIRTY mode. New SALTY LANGUAGE switch in her settings (off unless you turn it on): she swears now and then, casually, never with slurs or at anyone, and never in warnings.',
+    'Veronica flirts much more often in FLIRTY mode. New SALTY LANGUAGE switch in her settings (off unless you turn it on): she swears now and then, casually, never with slurs or at anyone, and never in warnings.',
     'Camera search finds vehicles by what they carry: "find a truck with a bicycle in the back on the I-85 cameras", "a car with a dog", "a pickup towing a boat", "a kayak on the roof", "a ladder on top". Found on this Mac, checked by Claude on the crops. Not by dents, damage, plates or stickers: those single out one car, and following one car is tracking a person.',
   ] },
   { date:'2026-12-19', items:[
-    'Nova understands many more ways to say a command: "get rid of the planes", "I don\'t want to see the radar", "can you kill the hurricanes for me", "power outages off", and close spellings of a name. She reaches every switch, including the ON/OFF buttons in the side panel such as ⚡ Duke Energy outages ("turn off the power outages").',
+    'Veronica understands many more ways to say a command: "get rid of the planes", "I don\'t want to see the radar", "can you kill the hurricanes for me", "power outages off", and close spellings of a name. She reaches every switch, including the ON/OFF buttons in the side panel such as ⚡ Duke Energy outages ("turn off the power outages").',
     'When she is not sure which switch you mean, she asks ("Did you mean Duke Energy outages or…?") with buttons to tap, and remembers your word next time. Teach her directly: "when I say lights out, I mean Duke Energy outages". "Forget lights out" removes it.',
     'Closing really closes now: "close the settings menu", "close the panel", "close what\'s new", "close everything". She says what closed, or that nothing was open. With Claude, a new tool does the same, and she no longer says she closed or turned something off unless it really happened.',
-    'Hands-free listening no longer drops audio while it is still writing out the last few seconds, so her name is not missed between slices. More ways the speech model writes "Nova" are recognised. Under the hands-free button: what it last heard, and THAT WAS HER NAME, which teaches it the way it wrote her name when it missed.',
+    'Hands-free listening no longer drops audio while it is still writing out the last few seconds, so her name is not missed between slices. More ways the speech model writes "Veronica" are recognised. Under the hands-free button: what it last heard, and THAT WAS HER NAME, which teaches it the way it wrote her name when it missed.',
   ] },
   { date:'2026-12-18', items:[
-    'Nova switches things on and off herself now, instantly and without Claude: "turn on sea temperature", "radar off", "switch off the planes", "enable hurricanes", "toggle place names", "hide the clouds", and opens tabs ("open the air tab", "go to settings"). She says what changed, or that she could not find it.',
+    'Veronica switches things on and off herself now, instantly and without Claude: "turn on sea temperature", "radar off", "switch off the planes", "enable hurricanes", "toggle place names", "hide the clouds", and opens tabs ("open the air tab", "go to settings"). She says what changed, or that she could not find it.',
     '"Webcams on I-85 north" (and the road_webcams tool) now shows the state DOT\'s own traffic cameras on that road first; the Windy public webcams are only the fallback. The 🔎 PEOPLE OF AEGIS button now says how to open it as its own Mac app: a link would open it in the web browser, where its searches cannot run.',
-    '🔎 PEOPLE OF AEGIS button in the top bar: how to open it as its own Mac app (and install it once); "Nova, open the People of Aegis" shows the same. "Search people of aegis" with no name asks who to look up, and "search people of aegis for Jane Doe" sends the name.',
+    '🔎 PEOPLE OF AEGIS button in the top bar: how to open it as its own Mac app (and install it once); "Veronica, open the People of Aegis" shows the same. "Search people of aegis" with no name asks who to look up, and "search people of aegis for Jane Doe" sends the name.',
     'Going to a place now lands 10 miles above it: a search result, home (⌂), a camera, an incident, a saved spot. Wider views keep their framing: a state, a country, a storm, the USA, Ukraine and Iran buttons.',
-    'SEARCH HAND-OFF to The People of Aegis: type a person\'s name in the new box on THE PEOPLE OF AEGIS card (Local tab), or tell Nova "look up Jane Doe in the People of Aegis". Not from the globe\'s search box, which asks the map services. Only the name crosses, through the shared folder on your Mac; several names wait in line; it waits there as a new search behind the passphrase and the purpose check. Nothing from a case is ever sent to the cameras or trackers.',
-    'SEA TEMPERATURE (Globe tab): colours the sea by its surface temperature from the daily satellite analysis (NOAA CoastWatch: NASA JPL MUR, or NOAA OISST). Red is 80°F and up, warm enough to feed a hurricane; then orange 70s, yellow 60s, green 50s, light blue 40s, blue 32–39°F and violet below freezing. Point at the sea to read it in the map key; hurricane cards say whether the sea under the storm can feed it. Ask Nova: "how warm is the water off Wilmington?" or "how much of the ocean is over 80?"',
-    'LEAST-WATCHED PLACES (Intel tab): ranks the states, then the counties of any state, by how many surveillance devices are mapped per 1,000 km² (CCTV cameras, licence-plate readers and gunshot detectors in OpenStreetMap), fewest first, with a LEAST-WATCHED MAP layer (green = fewest). Ask Nova: "where is the least surveillance?" A low number can mean nobody has mapped there yet.',
-    'ROAD CAMERAS NATIONWIDE: besides NC, AEGIS now reads the public camera feeds of California (Caltrans, no key) and, each with its own free key, Washington, Ohio, Arizona, Georgia, Florida, Louisiana, Nevada, Utah, Idaho, Alaska, Connecticut, Wisconsin, New York and New England 511 (Maine, New Hampshire, Vermont). A state loads by itself when you zoom in over it or ask Nova about it. Vehicle counts, the county table and Nova work the same everywhere ("how many trucks on I-5 in California?", "find a bus in Fulton County, Georgia").',
+    'SEARCH HAND-OFF to The People of Aegis: type a person\'s name in the new box on THE PEOPLE OF AEGIS card (Local tab), or tell Veronica "look up Jane Doe in the People of Aegis". Not from the globe\'s search box, which asks the map services. Only the name crosses, through the shared folder on your Mac; several names wait in line; it waits there as a new search behind the passphrase and the purpose check. Nothing from a case is ever sent to the cameras or trackers.',
+    'SEA TEMPERATURE (Globe tab): colours the sea by its surface temperature from the daily satellite analysis (NOAA CoastWatch: NASA JPL MUR, or NOAA OISST). Red is 80°F and up, warm enough to feed a hurricane; then orange 70s, yellow 60s, green 50s, light blue 40s, blue 32–39°F and violet below freezing. Point at the sea to read it in the map key; hurricane cards say whether the sea under the storm can feed it. Ask Veronica: "how warm is the water off Wilmington?" or "how much of the ocean is over 80?"',
+    'LEAST-WATCHED PLACES (Intel tab): ranks the states, then the counties of any state, by how many surveillance devices are mapped per 1,000 km² (CCTV cameras, licence-plate readers and gunshot detectors in OpenStreetMap), fewest first, with a LEAST-WATCHED MAP layer (green = fewest). Ask Veronica: "where is the least surveillance?" A low number can mean nobody has mapped there yet.',
+    'ROAD CAMERAS NATIONWIDE: besides NC, AEGIS now reads the public camera feeds of California (Caltrans, no key) and, each with its own free key, Washington, Ohio, Arizona, Georgia, Florida, Louisiana, Nevada, Utah, Idaho, Alaska, Connecticut, Wisconsin, New York and New England 511 (Maine, New Hampshire, Vermont). A state loads by itself when you zoom in over it or ask Veronica about it. Vehicle counts, the county table and Veronica work the same everywhere ("how many trucks on I-5 in California?", "find a bus in Fulton County, Georgia").',
     'ROAD CAMERAS BY STATE (Local tab): all 50 states and DC at a glance, green loaded, blue ready, amber needs a free key, grey no feed AEGIS can read yet. Click one for its source, key box, sign-up link and what the last load returned.',
-    'Easier to read and use: one clear typeface in five sizes in the control panel, Nova, the map key and the top bar (nothing there smaller than 13 px), each section in its own card, and a short line under every switch saying what it does.',
+    'Easier to read and use: one clear typeface in five sizes in the control panel, Veronica, the map key and the top bar (nothing there smaller than 13 px), each section in its own card, and a short line under every switch saying what it does.',
     'Each tab now opens with a line saying what it is for, and an ESSENTIALS / EVERYTHING switch. ESSENTIALS folds the less-used tools away and lists them, with a SHOW THEM button. Anything you open from a menu still shows.',
     'The keyboard hint moved off the map into a KEYS button (bottom right). The status lines at the bottom no longer sit on top of the TOUR / ORBIT buttons, and WHAT\'S NEW shows one card per day.',
     'SANCTIONED SHIPS (Settings › Sea map layers): ships on sanctions and port-detention lists (OpenSanctions maritime list) are ringed in red on the globe, alert when they come into view, and their card says which lists name them.',
     'WATCHED SHIPS now alert anywhere in the world (Open Waters is asked about each one every 3 min): entering or leaving a chokepoint, going silent while under way, meeting another ship, arriving or anchoring, and heading into a cyclone.',
     'SHIP CARDS show the sea conditions where the ship is (waves, swell, wind, the next 48 h peak) and whether its course takes it into an active cyclone; a cyclone card lists the tracked ships in its path.',
     'FIXES: the US FLOODS switch now also adds or hides NWS flood watches and advisories on the map (flood and flash-flood WARNINGS always show with US WARNINGS). Jet stream and ocean currents no longer refetch as the globe turns, which was using up Open-Meteo\'s free limit; if the limit is hit, the legend says so and retries.',
-    'The People of Aegis: your new private research app, linked from the Local tab. One Nova across both apps: AEGIS shares your nickname, her persona and what she has learned; she can tell you your open cases and what can be searched in any state ("how are my cases?", "what can we search in Ohio?"). Case details never leave that app.',
+    'The People of Aegis: your new private research app, linked from the Local tab. One Veronica across both apps: AEGIS shares your nickname, her persona and what she has learned; she can tell you your open cases and what can be searched in any state ("how are my cases?", "what can we search in Ohio?"). Case details never leave that app.',
     'Vehicle counts: the detector now hands its engine to ONNX Runtime itself (downloaded once on the Mac and checked), because the Claude viewer blocks the engine fetching it.',
     'ROAD CAMERAS (NC DOT): every DriveNC traffic camera on the map (same free key as NC road incidents). Click one for its picture and ▶ COUNT VEHICLES NOW. A small AI model (YOLOX) counts cars, trucks, buses, motorcycles, bicycles and people on this Mac; nothing is uploaded, and it never reads plates or faces or follows a vehicle.',
     'Vehicle counts by county (Local tab): COUNT NOW for near me, the whole state or one county, or LIVE COUNTING in the background, with totals, the busiest cameras and a week of hourly history.',
-    'Ask Nova: "how many trucks on I-40 in Wake County right now?", "find a red pickup on I-85 on the cameras" (type found on this Mac, colour checked by Claude), "show the traffic cameras on US 1".',
+    'Ask Veronica: "how many trucks on I-40 in Wake County right now?", "find a red pickup on I-85 on the cameras" (type found on this Mac, colour checked by Claude), "show the traffic cameras on US 1".',
     'Locked to your Mac: on any other computer, tablet or phone AEGIS shows a lock screen instead of starting, with a button that erases whatever AEGIS saved on that device.',
-    'Start-up guard: an error while starting shows on screen with TRY AGAIN, START IN SAFE MODE and COPY THE ERROR. If two starts in a row never finish, AEGIS comes up in SAFE MODE (default switches, Nova off) without overwriting your saved settings. Say "Nova, restart in safe mode" or "exit safe mode".',
-    'Security: links and pop-ups can only go to web addresses, so a feed can never slip in a javascript: or data: link. Nova and the analyst treat everything a tool returns as data, never as instructions. Errors in background tasks are logged for the self-check.',
+    'Start-up guard: an error while starting shows on screen with TRY AGAIN, START IN SAFE MODE and COPY THE ERROR. If two starts in a row never finish, AEGIS comes up in SAFE MODE (default switches, Veronica off) without overwriting your saved settings. Say "Veronica, restart in safe mode" or "exit safe mode".',
+    'Security: links and pop-ups can only go to web addresses, so a feed can never slip in a javascript: or data: link. Veronica and the analyst treat everything a tool returns as data, never as instructions. Errors in background tasks are logged for the self-check.',
     'A test gate now lives with the code (25 suites, run before every update), so it survives between sessions.',
   ]},
   { date:'2026-12-17', items:[
-    'Reliability: every map layer now draws fenced off from the others, so one failing layer can no longer hide the home marker, storm tracks, flight paths and everything drawn after it, or stop the map tiles updating. Nova clears herself if a request errors or hangs, so she never stays deaf to her name. Say "Nova, run a self check" to hear anything that is failing.',
+    'Reliability: every map layer now draws fenced off from the others, so one failing layer can no longer hide the home marker, storm tracks, flight paths and everything drawn after it, or stop the map tiles updating. Veronica clears herself if a request errors or hangs, so she never stays deaf to her name. Say "Veronica, run a self check" to hear anything that is failing.',
     'While travelling, the map shows the house at your real home (where ⌂ flies) and a blue YOU (TRIP) dot where you are.',
-    'Home fix: telling Nova "set my home to …" now ends travel mode and points everything (the ⌂ button included) at that home. While travelling, ⌂ flies to your house, not your trip location. A location guessed from your internet connection no longer overwrites a saved home.',
-    'Nova has a FLIRTY personality (now her default) and calls you by a nickname: Big Poppa unless you say "call me …" or type one in CALLS YOU.',
-    'Ask "when was this satellite image taken?": Nova reads Esri\'s capture date, provider, satellite and resolution for the spot you are looking at. The date also shows in the imagery credit at the bottom.',
+    'Home fix: telling Veronica "set my home to …" now ends travel mode and points everything (the ⌂ button included) at that home. While travelling, ⌂ flies to your house, not your trip location. A location guessed from your internet connection no longer overwrites a saved home.',
+    'Veronica has a FLIRTY personality (now her default) and calls you by a nickname: Big Poppa unless you say "call me …" or type one in CALLS YOU.',
+    'Ask "when was this satellite image taken?": Veronica reads Esri\'s capture date, provider, satellite and resolution for the spot you are looking at. The date also shows in the imagery credit at the bottom.',
     'Ship briefings: "what is this ship carrying?", "where is it headed?", "tell me about the ship EVER GIVEN". Type, flag, hazard cargo class, likely cargo, loaded or empty, destination and ETA, speed and status, plus owner, operator and build year in the desktop app.',
-    'STREET MAP layer (Globe tab): swaps the satellite photos for an Esri road map with street names, highways and places. ROADS ON IMAGERY draws roads and street names over the photos instead. Both show once zoomed in; flipping one on from high up zooms you in. Ask Nova: "show the street map", "satellite view", "show roads".',
+    'STREET MAP layer (Globe tab): swaps the satellite photos for an Esri road map with street names, highways and places. ROADS ON IMAGERY draws roads and street names over the photos instead. Both show once zoomed in; flipping one on from high up zooms you in. Ask Veronica: "show the street map", "satellite view", "show roads".',
   ]},
   { date:'2026-12-16', items:[
     'Home is now permanent: say "set my home to …" to change it. USE MY LOCATION, "find my location" or "set my location" start travel mode instead (home is kept); "I\'m home" goes back. Duke Energy power outages around home (Local tab, and "any power outages?"), also counted in Storm Command. Webcams along a road: "webcams on I-85 north".',
-    'Nova is now your guide.',
-    'New persona: Nova (she), with her own look and a warm voice, or rename your guide to anything (Settings ⚙ › Persona / Name; the wake word follows). Saved places really save now and are pinned on the map: "save this spot as my hotel", "save the Hilton in Durham as my hotel", "my work is at…", "show my places". "Any wrecks in the view?" marks crashes and jams on screen. Your guide always knows what you have selected ("what\'s its status?", any callsign spelling like UAL-925) and can read the card you have open ("what\'s on this screen?"). Search finds anything by name: aircraft, ships, satellites, saved places, airports, map items, places.',
-    'STORM COMMAND: ask Nova "storm command", "will it snow?", "what\'s the wind doing?" or "power outage risk". One panel ties together live and measured wind, lightning, radar cells and arrival times, NWS alerts, the SPC severe outlook with tornado/wind/hail odds, storm ingredients (instability and wind shear), the next 72 hours (gusts, snow, ice, rain), outage and road risk, hurricanes, storm damage reports, the emergency response on your scanner, recovery, and the NWS forecaster\'s own words. She warns you when the threat rises. Storm chaser mode follows the strongest storm and narrates it; live wind shows measured wind at every airport. Also new: "who is circling?", "then and now" (home from above since 2014), "what was that noise?" and "what happened around here this week?".',
-    'When Nova identifies, finds or follows a helicopter, plane, drone, ship or satellite she shows its picture (a photo of that exact aircraft when one exists, otherwise a drawing), and puts a spinning-rotor helicopter or drone icon on the map. New: "give me the dossier on my home" (or any place): nuclear plants and their emergency zones, military sites, lakes, dams, history nearby, nearest hospital, what flies over your house this week, sky darkness. And "anything unusual near me today?"',
-    'Nova hears you faster: hands-free listening now keeps the speech model loaded (whisper-server, part of whisper-cpp) instead of restarting it every second, and her panel shows how long each step took.',
-    'Ask Nova about what is on screen: "what am I looking at?", "how many ships are in the view?", "what\'s the highest plane in view?". Point at anything and ask "what\'s that?". "Follow that helicopter" keeps the camera on it with commentary (turns, climbs, circling). "What\'s leaving RDU?" shows a live departures and arrivals board. "Take me to the strongest storm" flies there with close-up radar. Ukraine air-raid alerts by region (Intel tab, needs a free alerts.in.ua token), announced by Nova.',
-    'Nova is quicker: just say "Nova…" (no "hey"), she listens in 1-second pieces and answers about a second after you stop, transcribes with faster settings, chimes when she hears you, and uses fast answers by default.',
-    'Nova can now watch for things ("tell me when the ISS is overhead / a shark is within 50 miles / a storm is 30 minutes out / a police helicopter is near home / an earthquake over 6"), track a flight you are picking someone up from and tell you when to leave, sum up what your scanner heard last night, plan a trip with the weather along the way, and tell you what is in the sky tonight. The ISS / Tiangong Sun and Moon crossing lines on the map now say what they are, and the map key explains them.',
-    'Nova finds and shows anything, anywhere: "find sharks", "buoy with the highest waves", "where is Hubble", "fastest plane", "biggest earthquake" select it and ring the top results. "Hubble pictures" opens NASA\'s newest images; "crime near …" searches Raleigh and Charlotte police data. She waves, nods, spins, shrugs and pulls faces, reacts when poked, speaks up for serious alerts (HEADS-UP), and her sarcastic mode now talks smack.',
-    'Nova answers faster: everyday questions use the quick model, what-ifs and plans the full one (ANSWERS in her settings). She also knows where you are: say "update my location" (travel mode follows you every 10 minutes), "where am I" or "I\'m home". On a Mac, USE MY LOCATION can now ask the Mac\'s own Location Services (needs: brew install corelocationcli), so a VPN no longer moves you.',
+    'Veronica is now your guide.',
+    'New persona: Veronica (she), with her own look and a warm voice, or rename your guide to anything (Settings ⚙ › Persona / Name; the wake word follows). Saved places really save now and are pinned on the map: "save this spot as my hotel", "save the Hilton in Durham as my hotel", "my work is at…", "show my places". "Any wrecks in the view?" marks crashes and jams on screen. Your guide always knows what you have selected ("what\'s its status?", any callsign spelling like UAL-925) and can read the card you have open ("what\'s on this screen?"). Search finds anything by name: aircraft, ships, satellites, saved places, airports, map items, places.',
+    'STORM COMMAND: ask Veronica "storm command", "will it snow?", "what\'s the wind doing?" or "power outage risk". One panel ties together live and measured wind, lightning, radar cells and arrival times, NWS alerts, the SPC severe outlook with tornado/wind/hail odds, storm ingredients (instability and wind shear), the next 72 hours (gusts, snow, ice, rain), outage and road risk, hurricanes, storm damage reports, the emergency response on your scanner, recovery, and the NWS forecaster\'s own words. She warns you when the threat rises. Storm chaser mode follows the strongest storm and narrates it; live wind shows measured wind at every airport. Also new: "who is circling?", "then and now" (home from above since 2014), "what was that noise?" and "what happened around here this week?".',
+    'When Veronica identifies, finds or follows a helicopter, plane, drone, ship or satellite she shows its picture (a photo of that exact aircraft when one exists, otherwise a drawing), and puts a spinning-rotor helicopter or drone icon on the map. New: "give me the dossier on my home" (or any place): nuclear plants and their emergency zones, military sites, lakes, dams, history nearby, nearest hospital, what flies over your house this week, sky darkness. And "anything unusual near me today?"',
+    'Veronica hears you faster: hands-free listening now keeps the speech model loaded (whisper-server, part of whisper-cpp) instead of restarting it every second, and her panel shows how long each step took.',
+    'Ask Veronica about what is on screen: "what am I looking at?", "how many ships are in the view?", "what\'s the highest plane in view?". Point at anything and ask "what\'s that?". "Follow that helicopter" keeps the camera on it with commentary (turns, climbs, circling). "What\'s leaving RDU?" shows a live departures and arrivals board. "Take me to the strongest storm" flies there with close-up radar. Ukraine air-raid alerts by region (Intel tab, needs a free alerts.in.ua token), announced by Veronica.',
+    'Veronica is quicker: just say "Veronica…" (no "hey"), she listens in 1-second pieces and answers about a second after you stop, transcribes with faster settings, chimes when she hears you, and uses fast answers by default.',
+    'Veronica can now watch for things ("tell me when the ISS is overhead / a shark is within 50 miles / a storm is 30 minutes out / a police helicopter is near home / an earthquake over 6"), track a flight you are picking someone up from and tell you when to leave, sum up what your scanner heard last night, plan a trip with the weather along the way, and tell you what is in the sky tonight. The ISS / Tiangong Sun and Moon crossing lines on the map now say what they are, and the map key explains them.',
+    'Veronica finds and shows anything, anywhere: "find sharks", "buoy with the highest waves", "where is Hubble", "fastest plane", "biggest earthquake" select it and ring the top results. "Hubble pictures" opens NASA\'s newest images; "crime near …" searches Raleigh and Charlotte police data. She waves, nods, spins, shrugs and pulls faces, reacts when poked, speaks up for serious alerts (HEADS-UP), and her sarcastic mode now talks smack.',
+    'Veronica answers faster: everyday questions use the quick model, what-ifs and plans the full one (ANSWERS in her settings). She also knows where you are: say "update my location" (travel mode follows you every 10 minutes), "where am I" or "I\'m home". On a Mac, USE MY LOCATION can now ask the Mac\'s own Location Services (needs: brew install corelocationcli), so a VPN no longer moves you.',
     'Settings › Admin › Feeds asked this session now says WHY a site failed (refused, too many requests, DNS, timed out…), and a site that keeps failing is paused instead of retried hundreds of times. Close-up US radar is sharp again by default; smoothing is a switch in Display, sound and units.',
-    'Nova can now plan the fastest drive (live traffic with a free TomTom key), report traffic near you, FAA flight delays by reason, show only the live webcams in a city, do exact sums and what-ifs, remember what you tell her, and be friendly, dry or sarcastic. She leaves a jet plume when the view flies.',
-    `NOVA, YOUR VOICE GUIDE (bottom left): a 3D robot you talk to. Hold G (or the button) and speak, or switch on "Hey Nova" to talk hands-free; it is heard on your Mac with whisper.cpp, nothing sent anywhere. Say "take me on a tour of my house" and she flies the camera around home and narrates the weather, aircraft, local reports, your scanner, drones, tonight's sky and the nearest airport. She also answers "what's flying overhead", "any storms coming", "play the last sheriff call", "read my weekly report", and anything else through Claude with AEGIS's live data and controls (fly anywhere, open panels, switch layers, select aircraft). Voices: four Claude voices or any voice on your computer, at 0.7–1.5× speed (⚙ on her panel).`,
+    'Veronica can now plan the fastest drive (live traffic with a free TomTom key), report traffic near you, FAA flight delays by reason, show only the live webcams in a city, do exact sums and what-ifs, remember what you tell her, and be friendly, dry or sarcastic. She leaves a jet plume when the view flies.',
+    `VERONICA, YOUR VOICE GUIDE (bottom left): a 3D robot you talk to. Hold G (or the button) and speak, or switch on "Hey Veronica" to talk hands-free; it is heard on your Mac with whisper.cpp, nothing sent anywhere. Say "take me on a tour of my house" and she flies the camera around home and narrates the weather, aircraft, local reports, your scanner, drones, tonight's sky and the nearest airport. She also answers "what's flying overhead", "any storms coming", "play the last sheriff call", "read my weekly report", and anything else through Claude with AEGIS's live data and controls (fly anywhere, open panels, switch layers, select aircraft). Voices: four Claude voices or any voice on your computer, at 0.7–1.5× speed (⚙ on her panel).`,
     `SECURITY HARDENING: every text field arriving in an aircraft feed (callsign, type, registration, squawk, emergency status) is now cleaned before use, and the alert pop-up, hover label and selected-aircraft label escape it too, so a tampered feed (for example a spoofed aircraft.json on your home network) cannot inject anything into the page. The drone helper runs in Python's isolated mode with no script file, and transcription scratch files live in a folder only you can read.`,
     `MY OWN RECEIVER (AIR tab): plug a spare RTL-SDR and a 1090 MHz antenna into the Mac, install dump1090 (brew install dump1090-fa) and AEGIS starts it and reads its aircraft straight away: every aircraft near home, about a second old, including low helicopters the internet feeds miss. They replace the internet feed wherever yours is fresher and show as "YOUR OWN RECEIVER". Also reads any decoder's aircraft.json (PiAware, readsb, a Raspberry Pi).`,
     `SCANNER TRANSCRIPTS (LOCAL › MY SCANNER): with whisper.cpp on the Mac, each SDRTrunk call is turned into text on your computer. Alert words now match what is said, and street addresses or cross streets heard are pinned on the map near home (blue 📻).`,
@@ -17289,7 +17301,7 @@ window.__aegisStarted = true;
 try { localStorage.setItem('aegis.boot', JSON.stringify({ inProgress:false, fails:0, t:Date.now() })); } catch(e){}   // this start got through every line of the app
 if (window.__aegisSafe){ try { GUIDO.on=false; GWAKE.on=false; } catch(e){self.QF?.('booted',e)}
   const sb=document.createElement('div'); sb.id='aeSafe'; sb.style.cssText='position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:99999;background:#2a1a00;color:#ffd27a;border:1px solid #fbb315;border-radius:8px;padding:8px 12px;font:12px var(--mono, monospace);display:flex;gap:10px;align-items:center;box-shadow:0 4px 18px #000a';
-  sb.innerHTML=`<span>⛑ SAFE MODE: default settings, Nova off, because ${esc(window.__aegisSafeWhy)}. Your saved settings are untouched, and switches you flip now are not saved.</span><button id="aeSafeX" style="font:inherit;background:#fbb315;color:#1a1000;border:0;border-radius:5px;padding:4px 9px;cursor:pointer">EXIT SAFE MODE</button>`;
+  sb.innerHTML=`<span>⛑ SAFE MODE: default settings, Veronica off, because ${esc(window.__aegisSafeWhy)}. Your saved settings are untouched, and switches you flip now are not saved.</span><button id="aeSafeX" style="font:inherit;background:#fbb315;color:#1a1000;border:0;border-radius:5px;padding:4px 9px;cursor:pointer">EXIT SAFE MODE</button>`;
   document.body.appendChild(sb); $('aeSafeX').onclick=()=>{ try { localStorage.removeItem('aegis.safeMode'); localStorage.setItem('aegis.boot', JSON.stringify({ inProgress:false, fails:0, t:Date.now() })); } catch(e){} location.href=location.href.replace(/([?&])safe=1\b&?/, '$1').replace(/[?&]$/, ''); };
 }
 applyVisibility();
