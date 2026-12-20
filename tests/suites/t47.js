@@ -62,10 +62,16 @@ __G.mm = () => ['find a gray ford explorer on i85', 'any white f-150 towing a bo
 __G.mmRoute = () => { const out={}; for (const q of ['find a gray ford explorer on i85', 'find a gray Ford Explorer on I-85', 'any white f-150 towing a boat on i-40']) out[q]={ part:__G.route(q.toLowerCase()), tool:guTools(q).slice(0, 8).map(x=>x.name).includes('find_on_road_cameras') }; return out; };
 __G.mmFind = async (withClaude) => { const k={ e:rcEnsure, p:rcPickCams, i:rcImage, d:rcdDetect, f:rcFlat, a:aiS, g:rcGallery }; let asked='';
   const cv=document.createElement('canvas'); cv.width=320; cv.height=240; const im=new Image(); im.src=cv.toDataURL(); await im.decode();
-  rcEnsure=async()=>({}); rcPickCams=()=>({ cams:[{ id:'c1', name:'I-85 at Exit 1', road:'I-85', lat:35, lon:-80 }], where:'on I-85' }); rcImage=async()=>im; rcFlat=()=>false; rcdDetect=async()=>[{ cls:2, sc:0.9, x:40, y:40, w:80, h:50 }]; rcGallery=()=>{};
+  rcEnsure=async()=>({}); rcPickCams=()=>({ cams:[{ id:'c1', name:'I-85 at Exit 1', road:'I-85', lat:35, lon:-80 }], where:'on I-85' }); rcImage=async()=>im; rcFlat=()=>false; rcdDetect=async()=>[{ cls:2, sc:0.9, x:40, y:40, w:80, h:50 }]; rcGallery=(...a)=>{ window.__rcG=a; k.g(...a); };
   aiS=async()=>withClaude ? Object.assign(async (p)=>{ asked=p; return { text:'1' }; }, { limits:async()=>({ images:true }) }) : null;
   try { const r=await rcFind('find a gray ford explorer on i85'); return { r, say:rcFindSay(r), asked }; } finally { rcEnsure=k.e; rcPickCams=k.p; rcImage=k.i; rcdDetect=k.d; rcFlat=k.f; aiS=k.a; rcGallery=k.g; } };
 // tagged animals by name, said honestly
 __G.oceName = async () => { const o0=OCE.list; OCE.list=[{ id:9, name:'Saltarina', species:'Blacktip Shark', lat:-0.49, lon:-90.3, t:Date.now()-4663*864e5, length:'5 ft' }, { id:10, name:'Breton', species:'White Shark', lat:43, lon:-66, t:Date.now()-3600e3 }]; OCE.t=Date.now();
   try { const a=await guFree('saltarina', true), b=await guFree('saltarena', true), c=__G.route('show me saltarina'); return { a:a.kind, say:a.results && a.results[0].description, b:b.kind, c }; } finally { OCE.list=o0; } };
 __G.shoreRecent = async () => { OCE.list=[{ id:1, name:'Old Shark', species:'White Shark', lat:35.22, lon:-75.53, t:Date.now()-900*864e5 }, { id:2, name:'New Shark', species:'White Shark', lat:35.22, lon:-75.53, t:Date.now()-2*864e5 }]; await coastLoad(); return { recent:animalsNearShore({ kind:'shark', km:3 }).map(x=>x.name), ever:animalsNearShore({ kind:'shark', km:3, all_time:true }).map(x=>x.name) }; };
+
+// the picture viewer: click a picture on the wall, it opens large with the match close-up
+__G.viewer = async () => { const a=window.__rcG; if (!a) return { err:'no gallery' }; const m=a[3]; const first=m && [...m.values()][0];
+  const im=document.querySelector('#guWallG img[data-gi]'); if (im) im.click(); await new Promise(r=>setTimeout(r, 300)); const lb=document.getElementById('guLb');
+  const r={ matchImg:!!(first && /^data:image\/jpeg/.test(first.img)), crops:first ? first.crops.length : 0, open:!!(lb && !lb.hidden), title:lb ? document.getElementById('guLbT').textContent : '', zoom:lb ? document.querySelectorAll('#guLbZ img').length : 0, go:!!(lb && lb.querySelector('[data-lbgo]')), sub:lb ? document.getElementById('guLbS').textContent : '' };
+  document.dispatchEvent(new KeyboardEvent('keydown', { key:'Escape' })); r.closed=!!(lb && lb.hidden); return r; };

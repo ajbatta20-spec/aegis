@@ -13364,9 +13364,24 @@ function guImg(im, url){ if (!url) return; if (!/^https?:/i.test(url)){ im.src=u
 function guGallery(title, items, note){
   const box=$('guWall'), g=$('guWallG'); if (!box || !g) return; $('guWallT').textContent=title; const nt=box.querySelector('.guNote'); if (nt) nt.textContent=note||'';
   g.innerHTML=items.slice(0, 24).map((w, k)=>`<div class="guCam">${w.img ? `<img alt="" data-gi="${k}">` : '<div class="guNo">NO PICTURE</div>'}<div class="guCt">${esc(cut(w.title, 90))}</div><div class="guCl">${esc(w.sub||'')} ${(w.links||[]).map(([t, u])=>`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(t)}</a>`).join(' ')}</div></div>`).join('');
-  g.querySelectorAll('img[data-gi]').forEach(im=>{ const w=items[+im.dataset.gi]; guImg(im, w.img); im.onclick=()=>{ const u=(w.links||[])[0]; if (u) window.open(u[1], '_blank', 'noopener'); }; });
+  g.querySelectorAll('img[data-gi]').forEach(im=>{ const w=items[+im.dataset.gi]; guImg(im, w.img); im.style.cursor='zoom-in'; im.title='Click to see it large'; im.onclick=()=>guLightbox(items, +im.dataset.gi, g); });
   box.hidden=false;
 }
+// a picture from the wall, large: the full picture (with the match outlined, for camera searches), a close-up of the match,
+// what it is, ◀ ▶ through the others, SHOW ON MAP, links; Esc or ✕ closes it
+function guLightbox(items, k, wall){ let lb=$('guLb');
+  if (!lb){ lb=document.createElement('div'); lb.id='guLb'; lb.style.cssText='position:fixed;inset:0;z-index:60;background:rgba(0,6,4,.9);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px;font-family:var(--mono);color:#d8f5e2';
+    lb.innerHTML='<div style="display:flex;gap:10px;align-items:center;width:min(1100px,96vw)"><b id="guLbT" style="flex:1;font-size:15px;letter-spacing:.08em;color:#9fe3ff"></b><button type="button" id="guLbP" title="Previous (←)">◀</button><button type="button" id="guLbN" title="Next (→)">▶</button><button type="button" id="guLbX" title="Close (Esc)" style="font-size:18px">✕</button></div>'
+      +'<div style="display:flex;gap:12px;align-items:flex-start;margin-top:10px;width:min(1100px,96vw);flex-wrap:wrap"><img id="guLbI" alt="" style="flex:1 1 640px;max-width:100%;max-height:72vh;object-fit:contain;border:1px solid rgba(157,255,196,.35);border-radius:6px;background:#000"><div id="guLbZ" style="flex:0 0 260px;display:flex;flex-direction:column;gap:8px"></div></div>'
+      +'<div id="guLbS" style="width:min(1100px,96vw);margin-top:8px;font-size:13px;line-height:1.5"></div><div id="guLbB" class="warp" style="width:min(1100px,96vw);margin-top:6px"></div>';
+    document.body.appendChild(lb); $('guLbX').onclick=()=>{ lb.hidden=true; };
+    document.addEventListener('keydown', e=>{ if (lb.hidden) return; if (e.key==='Escape'){ lb.hidden=true; e.stopPropagation(); } else if (e.key==='ArrowRight') $('guLbN').click(); else if (e.key==='ArrowLeft') $('guLbP').click(); }, true); }
+  const show=i=>{ k=(i+items.length)%items.length; const w=items[k], th=wall && wall.querySelector(`img[data-gi="${k}"]`);
+    $('guLbT').textContent=`${w.title || ''}${items.length>1 ? `  ·  ${k+1} OF ${items.length}` : ''}`; const I=$('guLbI'); I.src=(th && th.src) || w.img || ''; if (!I.src) I.removeAttribute('src');
+    $('guLbZ').innerHTML=(w.zoom || []).map((z, j)=>`<div style="font-size:11px;color:#ffd84a;letter-spacing:.08em">${w.zoomLabel || 'CLOSE-UP'}${(w.zoom || []).length>1 ? ' '+(j+1) : ''}</div><img alt="" src="${esc(z)}" style="width:100%;border:2px solid #ffd84a;border-radius:4px;image-rendering:auto;background:#000">`).join('');
+    $('guLbS').textContent=w.sub || ''; const B=$('guLbB'); B.innerHTML=(w.go ? '<button type="button" data-lbgo="1">⌖ SHOW ON MAP</button> ' : '')+(w.links || []).map(([t, u])=>`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(t)} ↗</a>`).join(' ');
+    const gb=B.querySelector('[data-lbgo]'); if (gb) gb.onclick=()=>{ lb.hidden=true; try { w.go(); } catch(e){ QF('guLightbox go', e); } }; };
+  $('guLbP').onclick=()=>show(k-1); $('guLbN').onclick=()=>show(k+1); $('guLbP').hidden=$('guLbN').hidden=items.length<2; show(k); lb.hidden=false; }
 
 // ---------- crime reports by place (the police open-data feeds AEGIS knows: Raleigh, Charlotte-Mecklenburg) ----------
 async function guCrime(i){
@@ -15255,9 +15270,19 @@ function rcPickCams(t, max){
   return { cams:L.slice(0, max), total:L.length, where:place, st:county ? county[1] : st || hs || 'NC' };
 }
 const rcNoun = (k, n)=>({ truck:n===1 ? 'truck' : 'trucks', bus:n===1 ? 'bus' : 'buses', motorcycle:n===1 ? 'motorcycle' : 'motorcycles', bicycle:n===1 ? 'bicycle' : 'bicycles', person:n===1 ? 'person' : 'people', car:n===1 ? 'car' : 'cars', veh:n===1 ? 'vehicle' : 'vehicles' }[k]);
-function rcGallery(title, cams, note){
-  guGallery(title, cams.map(c=>{ const r=RC.res.get(c.id); return { img:r && r.annot ? r.annot : rcSnapUrl(c), title:`${c.road ? c.road+' · ' : ''}${c.name}`, sub:r ? (r.veh!=null ? rcSumTxt(r) : r.err) : '', links:c.video ? [['LIVE VIDEO', c.video]] : [] }; }), note);
+function rcGallery(title, cams, note, match){
+  guGallery(title, cams.map(c=>{ const r=RC.res.get(c.id), m=match && match.get(c.id); return { img:m && m.img || (r && r.annot ? r.annot : rcSnapUrl(c)), title:`${c.road ? c.road+' · ' : ''}${c.name}`, sub:(m ? 'OUTLINED IN YELLOW: WHAT MATCHED. ' : '')+(r ? (r.veh!=null ? rcSumTxt(r) : r.err) : ''), zoom:m ? m.crops : null, zoomLabel:'THE MATCH, CLOSE UP',
+    links:c.video ? [['LIVE VIDEO', c.video]] : [], go:()=>{ flyTo(c.lat, c.lon, 0.004); setTimeout(()=>openIntel({ type:'rcam', item:c, col:'#7ad7ff', icon:'📷', title:`${c.road || 'ROAD'} CAMERA · ${String(c.name).toUpperCase()}`, sub:'' }), 600); } }; }), note);
 }
+// the camera picture with the matched vehicle outlined, and a close-up of it, for the wall and the viewer
+function rcMatchPics(P){ const out=new Map();
+  for (const x of P){ if (!x.im || !x.b) continue; let e=out.get(x.c.id);
+    if (!e){ const W=x.im.naturalWidth, H=x.im.naturalHeight, cv=document.createElement('canvas'); cv.width=W; cv.height=H; const g=cv.getContext('2d'); g.drawImage(x.im, 0, 0); e={ cv, g, crops:[] }; out.set(x.c.id, e); }
+    const b=x.b, p=Math.max(3, Math.round(Math.min(b.w, b.h)*0.12)); e.g.strokeStyle='#ffd84a'; e.g.lineWidth=Math.max(2, Math.round(e.cv.width/220)); e.g.strokeRect(b.x-p, b.y-p, b.w+2*p, b.h+2*p);
+    e.g.font=`bold ${Math.max(11, Math.round(e.cv.width/45))}px sans-serif`; e.g.fillStyle='#ffd84a'; e.g.fillText('MATCH', b.x-p, Math.max(12, b.y-p-4));
+    if (x.cv && e.crops.length<3) try { e.crops.push(x.cv.toDataURL('image/jpeg', 0.9)); } catch(err){ QF('rcMatchPics crop', err); } }
+  for (const [k, e] of out){ try { out.set(k, { img:e.cv.toDataURL('image/jpeg', 0.9), crops:e.crops }); } catch(err){ QF('rcMatchPics', err); out.delete(k); } }
+  return out; }
 async function rcAskCount(t){
   const E=await rcEnsure(rcTargetSt(t)); if (E.error) return { error:E.error };
   const what=rcWhat(t) || 'veh', P=rcPickCams(t, 15); if (!P.cams.length) return { error:`I don't see any working DOT cameras ${P.where}.` };
@@ -15303,7 +15328,7 @@ async function rcFind(t){
     for (const b of boxes.filter(b=>targets.has(b.cls)).slice(0, F ? 5 : 3)){ const pad=F && F.k==='tow' ? 0.7 : F ? 0.3 : 0.15, x0=Math.max(0, b.x-b.w*pad), y0=Math.max(0, b.y-b.h*pad), w=Math.min(im.naturalWidth-x0, b.w*(1+2*pad)), h=Math.min(im.naturalHeight-y0, b.h*(1+2*pad));   // a trailer behind it needs a wider crop
       const bike=F && F.k==='bicycle' && boxes.some(o=>o.cls===1 && lap(o, b)>0.3);   // the detector itself sees a bicycle on this vehicle
       if (w<12 || h<12) continue; const cv=document.createElement('canvas'), s=Math.min(1, 256/Math.max(w, h)); cv.width=Math.round(w*s*2); cv.height=Math.round(h*s*2); cv.getContext('2d').drawImage(im, x0, y0, w, h, 0, 0, cv.width, cv.height);
-      cands.push({ c, sc:b.sc + (bike ? 1 : 0), cv, bike }); } } catch(e){self.QF?.('rcFind',e)} } };
+      cands.push({ c, sc:b.sc + (bike ? 1 : 0), cv, bike, b, im }); } } catch(e){self.QF?.('rcFind',e)} } };
   await Promise.all([work(), work()]);
   if (!cands.length) return { found:0, what:desc, where:P.where, checked:P.cams.length };
   cands.sort((a, b)=>b.sc-a.sc); let picked=cands, checkedColour=false, checkedFeat=false;
@@ -15320,7 +15345,7 @@ async function rcFind(t){
         const nums=String(r.text||'').match(/\d+/g)||[]; picked=nums.map(n=>top[+n-1]).filter(Boolean); checkedColour=true; } catch(e){ aeErr('camera search check', e); } } }
   if (MM && !checkedColour) return { error:`Looking for ${guA(desc)} ${desc} needs Claude to look at the pictures, so it works in the installed app with Claude switched on. Without it I can only find vehicles by type.`, what:desc };
   for (const x of picked) hits.add(x.c);
-  if (hits.size) rcGallery(`🔎 ${desc.toUpperCase()} · ${P.where.toUpperCase()}`, [...hits].slice(0, 12), checkedColour ? 'FOUND ON THIS MAC, THEN CHECKED BY CLAUDE FOR TYPE AND COLOUR. STILL PICTURES, A FEW MINUTES OLD.' : 'FOUND ON THIS MAC BY TYPE. STILL PICTURES, A FEW MINUTES OLD.');
+  if (hits.size) rcGallery(`🔎 ${desc.toUpperCase()} · ${P.where.toUpperCase()}`, [...hits].slice(0, 12), (checkedColour || checkedFeat) ? 'FOUND ON THIS MAC, THEN CHECKED BY CLAUDE. CLICK A PICTURE TO SEE IT LARGE, WITH THE MATCH OUTLINED AND A CLOSE-UP. STILL PICTURES, A FEW MINUTES OLD.' : 'FOUND ON THIS MAC BY TYPE. CLICK A PICTURE TO SEE IT LARGE. STILL PICTURES, A FEW MINUTES OLD.', rcMatchPics(picked));
   return { found:hits.size, what:desc, where:P.where, checked:P.cams.length, colour_checked:checkedColour, colour_unchecked:!checkedColour && RC_COLOURS.test(desc0), make_model:MM ? MM.phrase+' (a best guess from small pictures)' : null, feature:F ? F.desc : null, feature_checked:F ? (checkedFeat ? 'by Claude' : 'by the detector only') : null, cameras:[...hits].slice(0, 6).map(rcSpoken), note:F ? 'Road cameras are small, far-off still pictures: a dog in a window or a bike on a rack is often too small to see, so nothing found does not mean it is not there.' : undefined };
 }
 function rcFindSay(r){ if (r.error) return r.error;
@@ -16563,6 +16588,7 @@ $('guBack') && ($('guBack').onclick=()=>{ GUIDO.on=!GUIDO.on; GUIDO.min=false; l
    group to the top of CHANGELOG the next time something ships. */
 const CHANGELOG = [
   { date:'2026-12-21', items:[
+    'Pictures on the wall open large when you click them, with ◀ ▶ to step through and SHOW ON MAP. For camera searches the vehicle that matched is outlined in yellow, with a close-up beside it, so you can judge it yourself.',
     'Camera search by make and model: "find a gray Ford Explorer on I-85", "any white F-150 towing a boat". Like colour, it is a kind of vehicle (many share it); Claude checks the make and model as far as small, far-off pictures allow, and Nova says it is a best guess. Nova now finds tagged animals by name ("show me Saltarina"), says honestly how long ago each last pinged, and the shore search leaves out tags silent for over a year. Nova has a woman\'s figure.',
     'FIXED: "find a white car with a dog on I-85" went to Claude instead of the road-camera search, because roads with two-digit numbers (I-85, I-40) were not recognised, and Claude was not offered the camera search tool, so it refused. Both fixed; "is there…" and "any…" work too.',
     'MAP KEY: a WARNING AREAS section lists what each shaded colour in view means (light blue winter weather, tan high wind, orange-red fire weather, green flood, orange severe thunderstorm, red tornado, pink tropical, dashed purple flight restrictions) with how many are in view; markers in ON THE MAP NOW show their colours. Ask Nova "what are the blue areas". Your home now flashes red, green and blue.',
