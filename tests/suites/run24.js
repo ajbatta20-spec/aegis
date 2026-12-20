@@ -20,5 +20,5 @@ const { chromium } = require('playwright');
   console.log('ASK UAL =>', J(await E(()=>__G.ask("UAL-925, what's it status?"))));
   console.log('CARD', J(await E(()=>__G.card()))); console.log('ASK screen =>', J(await E(()=>__G.ask("What's the information on this screen?"))));
   for (const q of ['find KRDU', 'find hotel', 'where is N55PD', 'find the asdfghjk']) console.log('ASK', q, '=>', J(await E(q=>__G.ask(q), q)));
-  console.log('PERSONA back', J(await E(()=>__G.persona('guido'))));
+  console.log('PERSONA again', J(await E(()=>__G.persona('nova'))));
   console.log('ERRORS', errs); await b.close(); })();

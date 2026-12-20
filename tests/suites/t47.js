@@ -75,3 +75,7 @@ __G.viewer = async () => { const a=window.__rcG; if (!a) return { err:'no galler
   const im=document.querySelector('#guWallG img[data-gi]'); if (im) im.click(); await new Promise(r=>setTimeout(r, 300)); const lb=document.getElementById('guLb');
   const r={ matchImg:!!(first && /^data:image\/jpeg/.test(first.img)), crops:first ? first.crops.length : 0, open:!!(lb && !lb.hidden), title:lb ? document.getElementById('guLbT').textContent : '', zoom:lb ? document.querySelectorAll('#guLbZ img').length : 0, go:!!(lb && lb.querySelector('[data-lbgo]')), sub:lb ? document.getElementById('guLbS').textContent : '' };
   document.dispatchEvent(new KeyboardEvent('keydown', { key:'Escape' })); r.closed=!!(lb && lb.hidden); return r; };
+// one guide, Nova: no trace of the old name anywhere a person can see it, and a saved old name turns into Nova
+__G.onlyNova = () => { const seen=[document.body.innerText, ...[...document.querySelectorAll('[title],[placeholder],[aria-label]')].map(e=>[e.title, e.placeholder, e.getAttribute('aria-label')].join(' ')), ...[...document.querySelectorAll('details, .guNote, #guPanel *')].map(e=>e.textContent)].join(' ');
+  const ch=(typeof CHANGELOG!=='undefined' ? JSON.stringify(CHANGELOG) : ''); const tools=(typeof guTools==='function' ? JSON.stringify(guTools('find sharks').map(t=>t.description)) : '');
+  return { visible:/guido/i.test(seen), changelog:/guido/i.test(ch), tools:/guido/i.test(tools), persona:GUIDO.persona, name:guN(), picker:!!document.getElementById('guPersona') }; };

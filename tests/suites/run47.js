@@ -55,5 +55,6 @@ const { chromium } = require('playwright');
   const f0=await E(()=>__G.mmFind(false)); ok('…and without Claude it says it needs Claude, instead of guessing from the type alone', /needs Claude to look at the pictures/.test(f0.say), f0.say);
   const on=await E(()=>__G.oceName()); ok('tagged animals by name, close spellings too, and said honestly ("Saltarina": 13 years ago)', on.a==='tagged animal' && on.b==='tagged animal' && on.c==='guLocal22' && /^Saltarina is a blacktip shark tagged by OCEARCH, 5 ft\. Its last position was 13 years ago/.test(on.say) && /only where it was then/.test(on.say), on);
   const sr=await E(()=>__G.shoreRecent()); ok('near the shore: tags silent for over a year are left out unless asked for all time', JSON.stringify(sr.recent)===JSON.stringify(['New Shark']) && sr.ever.length===2, sr);
+  const nv=await E(()=>__G.onlyNova()); ok('one guide, Nova: the old name is nowhere on screen, in the changelog or in her tools, and there is no persona picker', !nv.visible && !nv.changelog && !nv.tools && nv.persona==='nova' && nv.name==='Nova' && !nv.picker, nv);
   ok('no uncaught errors', errs.length===0, errs);
   console.log(`RESULT ${pass} PASS, ${fail} FAIL`); await b.close(); })();

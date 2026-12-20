@@ -7,7 +7,7 @@ __G.setup = () => { setHome(35.72, -79.18, 'Pittsboro, North Carolina'); liveAir
   TT.key='abcdefghijklmnopqrstuvwxyz123456'; AI.s=null; aiS=async()=>null; flyTo(35.72, -79.18, 0.02); return 'ok'; };
 __G.ask = async (q) => { GUIDO.said=''; await guAsk(q); for (let k=0; k<120 && (GUIDO.state!=='idle' || GUIDO.busy); k++) await new Promise(r=>setTimeout(r, 100)); return { said:GUIDO.said, sel:state.selected && String(state.selected.name).trim(), places:Object.keys(GMEM.places) }; };
 __G.ptr = () => { fly=null; GUIDO.ptr={ x:W/2+40, y:H/2+30, t:Date.now() }; return groundAt(GUIDO.ptr.x, GUIDO.ptr.y); };
-__G.wake = () => { const out=[]; for (const n of ['Guido', 'Nova']){ GUIDO.name=n; for (const t of ['Nova, what is the weather', 'hey nova find sharks', 'Noba, find sharks', 'the nova scotia ferry', 'Guido, find sharks', 'Gido find sharks', 'the video was great']) out.push(n+' | '+t+' => '+JSON.stringify(guWakeMatch(t))); } return out; };
+__G.wake = () => { const out=[]; for (const n of ['Nova']){ GUIDO.name=n; for (const t of ['Nova, what is the weather', 'hey nova find sharks', 'Noba, find sharks', 'the nova scotia ferry', 'the video was great']) out.push(n+' | '+t+' => '+JSON.stringify(guWakeMatch(t))); } return out; };
 __G.persona = async p => { guApplyPersona(p); await new Promise(r=>setTimeout(r, 2500)); return [GUIDO.persona, guN(), GUIDO.voice, document.querySelector('#guHd b').textContent, !!GUIDO.R, !!(GUIDO.R && GUIDO.R.tail)]; };
 __G.sel = name => { const o=airs.find(a=>String(a.name).trim()===name); select(o); return !!o; };
 __G.card = () => { closeCard(); deselect(); openIntel({ type:'tfr', item:{ lat:38.96, lon:-77.37 }, col:'#f00', icon:'⛔', title:'NO DRONES · NEW DOMINION', sub:'' }); return guCardText(); };
