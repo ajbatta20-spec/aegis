@@ -52,3 +52,11 @@ __G.routes = () => ['how accurate are your predictions', 'any scanner trends', '
   'what\'s the forecast', 'how\'s traffic near home', 'are there delays at rdu', 'any storms coming'].map(q=>[q, __G.route(q).includes('guLocal23')]);
 __G.tools = () => { const n=x=>guTools(x).slice(0, 8).map(t=>t.name); return { storm:n('when will the rain get here'), out:n('will we lose power'), acc:n('how accurate are your forecasts'), names:GU_TOOLS2.filter(t=>/forecast|odds|unusual_today|outlook|trends|scorecard|all_predictions/.test(t.name)).map(t=>t.name) }; };
 __G.panel = async () => { await predUI(true); const el=document.getElementById('pdOut'); return el ? el.innerText : null; };
+// "fly me to …": a flight Nova makes sends her zipping off toward the place; a flight she did not make does not
+__G.zip = async () => { GUIDO.on=true; GUIDO.min=false; guUI(); await new Promise(r=>setTimeout(r, 800)); const cv=document.getElementById('guCv'); cv.style.transform='';
+  flyTo(35.9, -78.6, 0.3); await new Promise(r=>setTimeout(r, 120)); const plain=cv.style.transform;
+  GUIDO.zipT=Date.now(); flyTo(48.85, 2.35, 0.3); await new Promise(r=>setTimeout(r, 150)); const out=cv.style.transform, leaning=!!(GUIDO.R && GUIDO.R.zip);
+  await new Promise(r=>setTimeout(r, 3000)); const back=cv.style.transform, op=cv.style.opacity;
+  GUIDO.zipT=0; GUIDO.said=''; const keep=aiResolvePlace; aiResolvePlace=async()=>({ lat:48.85, lon:2.35, name:'Paris, France' }); let armed=false; const f0=guFree;
+  try { guFree=async q=>{ armed=!!GUIDO.zipT; return f0(q); }; await guAsk('fly me to paris'); } catch(e){} finally { aiResolvePlace=keep; guFree=f0; }
+  return { plain, out, leaning, back, op, armed:armed || GUIDO.zipT===0 && !!GUIDO.heard, three:typeof THREE!=='undefined' || !!document.querySelector('canvas') }; };

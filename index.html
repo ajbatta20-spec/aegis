@@ -672,14 +672,14 @@ body:has(#left:not(.lpClosed):not(.lpMin)) #guChips{display:none!important}
   document.addEventListener('click', guardLink, true); document.addEventListener('auxclick', guardLink, true);
   var wo=window.open; window.open=function(u){ if (u!=null && u!=='' && !/^(https?:|blob:|about:blank|mailto:)/i.test(String(u).trim())){ window.__aeLog('blocked pop-up', 'refused '+String(u).split(':')[0]+':'); return null; } return wo.apply(window, arguments); };
   /* watchdog: the app needs network access for Three.js + imagery */
-  setTimeout(function(){ if (!window.__aegisStarted && !window.__aegisLocked){ var l=document.getElementById('bootlog'); if (l && !document.getElementById('aeBootBtns')){ l.textContent += '\n> ERROR: RENDER CORE FAILED TO LOAD.\n> This page needs internet access to fetch Three.js (unpkg.com) and Earth imagery.'; bootErr('the 3D engine did not load'); } } }, 9000);
+  setTimeout(function(){ if (!window.__aegisStarted && !window.__aegisLocked){ var l=document.getElementById('bootlog'); if (l && !document.getElementById('aeBootBtns')){ l.textContent += '\n> ERROR: RENDER CORE FAILED TO LOAD.\n> The 3D engine ships with AEGIS (lib/three); if this keeps happening, press TRY AGAIN, or COPY THE ERROR and send it to me.'; bootErr('the 3D engine did not load'); } } }, 9000);
 })();
 </script>
 <script type="application/json" id="claude-artifacts-manifest">{"permissions": ["full-access", "menu-bar", "notifications"]}</script>
 <script type="importmap">
 { "imports": {
-  "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
-  "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+  "three": "./lib/three/three.module.min.js",
+  "three/addons/": "./lib/three/addons/"
 } }
 </script>
 </head>
@@ -12522,6 +12522,7 @@ function guFrame(now){
   const want=fly ? 1 : clamp(rel*0.6, 0, 1); A.thr+=(want-A.thr)*(want>A.thr ? 0.15 : 0.05); const th=A.thr, fl=0.9+Math.sin(t*37)*0.05+Math.random()*0.09;
   A.plume.scale.set(0.8+th*0.3, (0.26+th*0.56)*fl, 0.8+th*0.3); A.outer.material.opacity=0.4+th*0.4; A.core.material.opacity=0.55+th*0.4;
   A.jet.scale.setScalar(1.2+th*0.9); A.jet.material.opacity=Math.min(1, A.jet.material.opacity+th*0.3); A.bot.rotation.x+=(th*0.2-A.bot.rotation.x)*0.1;
+  if (A.zip){ A.thr=1; A.bot.rotation.z=-A.zip.dx*0.55*Math.min(1, (now-A.zip.t0)/250); }   // leaning into the zip
   A.plume.getWorldPosition(A.gv); A.gd.set(0, -1, 0).applyQuaternion(A.bot.quaternion); A.emit+=dt*(5+th*45);
   while (A.emit>=1){ A.emit--; const p=A.parts.find(x=>x.life<=0); if (!p) break; p.life=p.max=0.3+Math.random()*0.35; p.s.position.copy(A.gv).addScaledVector(A.gd, 0.06);
     p.v.copy(A.gd).multiplyScalar(1.1+th*1.8+Math.random()*0.5); p.v.x+=(Math.random()-0.5)*0.35; p.v.z+=(Math.random()-0.5)*0.35; p.s.visible=true; }
@@ -12772,7 +12773,8 @@ ${sel ? 'The user has this selected right now: '+sel+' When they say "it", "this
 const GU_CLAIM = /\b(i (?:just )?(?:searched|checked|looked(?: it)? up|ran (?:a|the)|scanned|pulled up|found)|(?:found|there (?:are|is|were|was)|shows?|showing) (?:no|zero|none|\d[\d,]*)\b|nothing (?:within|near|nearby|in (?:the|your)|around|showed up|came up|turned up)|no (?:\w+ ){0,3}(?:within|nearby|near (?:you|home|me|here)|in (?:the|your) (?:view|area))|\d[\d,]* (?:\w+ ){0,3}(?:within \d|in view|nearby|near (?:you|home)))/i;
 async function guAsk(q){ try { return await guAsk0(q); } catch(e){ aeErr('guide', e); GUIDO.busy=false; if (GUIDO.state!=='idle') guSet('idle'); try { await guSay('Sorry, that one tripped me up. Try asking again.'); } catch(_){} } }
 async function guAsk0(q){
-  q=String(q||'').trim(); if (!q) return; GUIDO.heard=q; q=guStripName(q); guStopDict(); guUI(); gmNote(gmTopic(q)); GUIDO.qUnits=typeof guUnitQ==='function' ? guUnitQ(q) : null;
+  q=String(q||'').trim(); if (!q) return; GUIDO.heard=q; q=guStripName(q);
+  if (/\b(?:fly|zip|zoom|jet|whisk|take|bring|head|go|travel|rocket)\b(?: me| us)?(?: (?:over|off|out|down|up|on))? to\b|\bshow me\b/i.test(q)) GUIDO.zipT=Date.now();   /* if this ends in a flight, she zips off that way */ guStopDict(); guUI(); gmNote(gmTopic(q)); GUIDO.qUnits=typeof guUnitQ==='function' ? guUnitQ(q) : null;
   GUIDO.lastAct=Date.now();
   // every quick-answer part is asked; the most specific wins (see nvRoute)
   const loc2=nvRoute(q); if (loc2) return loc2();
@@ -14411,6 +14413,19 @@ function guApplyPersona(p, keepName){ GUIDO.persona='nova'; lsS('aegis.guPersona
   if (GUIDO.persona==='nova'){ if (!GUIDO.voice.startsWith('sys:') || !/Ava|Zoe|Samantha|Allison|Susan|Karen|Moira|Tessa/i.test(GUIDO.voice)){ lsS('aegis.guVoiceHim', GUIDO.voice); GUIDO.voice=guPickFemale(); lsS('aegis.guVoice', GUIDO.voice); } GUIDO.rate=0.95; lsS('aegis.guRate', '0.95'); }
   else { const v=lsG('aegis.guVoiceHim', ''); if (v){ GUIDO.voice=v; lsS('aegis.guVoice', v); } GUIDO.rate=1; lsS('aegis.guRate', '1'); }
   try { guVoices(); } catch(e){self.QF?.('guApplyPersona',e)} guNameUI(); guRebuild(); guUI(); }
+// "fly me to …": she shoots off the screen toward the place, jet at full burn, and swoops back in from the other side as the view arrives
+function guZip(lat, lon){ const cv=$('guCv'), A=GUIDO.R; if (!cv || !GUIDO.on || GUIDO.min || !cv.offsetParent) return false;
+  try { if (matchMedia('(prefers-reduced-motion: reduce)').matches) return false; } catch(e){}
+  let dx=0, dy=0; const q=scr(lat, lon), c=groundAt(W/2, H/2);
+  if (q){ dx=q[0]-W/2; dy=q[1]-H/2; } if (Math.hypot(dx, dy)<20 && c){ const b=bearing(c[0], c[1], lat, lon)*DEG; dx=Math.sin(b); dy=-Math.cos(b); } if (!dx && !dy){ dx=1; dy=-0.25; }
+  const n=Math.hypot(dx, dy); dx/=n; dy/=n; const far=Math.max(innerWidth, innerHeight)*1.15; if (A) A.zip={ t0:performance.now(), dx, dy };
+  cv.style.transition='none'; cv.style.transform=''; cv.style.opacity='1';
+  requestAnimationFrame(()=>{ cv.style.transition='transform .8s cubic-bezier(.6,0,.9,.35), opacity .8s ease-in'; cv.style.transform=`translate(${Math.round(dx*far)}px, ${Math.round(dy*far)}px) rotate(${Math.round(dx*28)}deg) scale(.45)`; cv.style.opacity='0'; });
+  clearTimeout(GUIDO.zipBack); GUIDO.zipBack=setTimeout(()=>{ cv.style.transition='none'; cv.style.transform=`translate(${Math.round(-dx*far*0.55)}px, ${Math.round(-dy*far*0.55)}px) rotate(${Math.round(-dx*18)}deg) scale(.6)`;
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{ cv.style.transition='transform .95s cubic-bezier(.12,.75,.3,1), opacity .5s'; cv.style.transform=''; cv.style.opacity='1'; }));
+    setTimeout(()=>{ if (GUIDO.R) GUIDO.R.zip=null; cv.style.transition=''; }, 1000); }, 1700);
+  return { dx:+dx.toFixed(2), dy:+dy.toFixed(2) }; }
+{ const f0=flyTo; flyTo=function(lat, lon, alt, exact){ f0(lat, lon, alt, exact); if (GUIDO.zipT && Date.now()-GUIDO.zipT<25e3 && isFinite(lat)){ GUIDO.zipT=0; try { guZip(lat, lon); } catch(e){ QF('nova zip', e); } } }; }
 function guRebuild(){ const old=$('guCv'); if (!old) return; const A=GUIDO.R; GUIDO.R=null; try { A && A.R && A.R.dispose(); } catch(e){self.QF?.('guRebuild',e)} const cv=old.cloneNode(false); old.replaceWith(cv); cv.addEventListener('click', ()=>guPoke()); if (GUIDO.on && !GUIDO.min) guAvatar(); }
 // Nova: pearl shell, rose-gold trim, lavender eyes with lashes, a soft smile, blush, and a sleek ponytail that streams back when she flies
 function guFemme(X){ const { S, head, bot, body, shell, metal, eL, eR, mouth, antG, arms, outer, core, jet, glow, chest, chestG, thr, nozzle, plume }=X;
@@ -14429,11 +14444,18 @@ function guFemme(X){ const { S, head, bot, body, shell, metal, eL, eR, mouth, an
   const tip=new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.34, 20), hairM); tip.position.set(0, -0.95, -0.36); tip.rotation.x=Math.PI+0.42; tail.add(tip);
   const lashM=new THREE.MeshBasicMaterial({ color:0xffc7f0, toneMapped:false });
   for (const [e, side] of [[eL, -1], [eR, 1]]) for (let k=0; k<3; k++){ const l=new THREE.Mesh(new THREE.CapsuleGeometry(0.011, 0.07, 3, 8), lashM); l.position.set(side*(0.03+k*0.026), 0.115-k*0.018, 0.012); l.rotation.z=side*(-0.5-k*0.32); e.add(l); }
-  // big, red, shiny lips: a full lower lip, and an upper lip in two halves for the bow (they move with her speech: the whole mouth is scaled as she talks)
+  // big, red, shiny lips in a smile: a full lower lip curved up at the corners, a thinner upper lip resting on it, rounded corners
+  // (they move with her speech: the whole mouth is scaled as she talks)
   const lipM=new THREE.MeshPhysicalMaterial({ color:0xc4001c, emissive:0x7a0012, roughness:0.1, metalness:0.05, clearcoat:1, clearcoatRoughness:0.04, sheen:0.4, sheenColor:new THREE.Color(0xff6a8a) });
-  mouth.geometry.dispose(); mouth.geometry=new THREE.SphereGeometry(1, 32, 16).scale(0.19, 0.085, 0.06); mouth.rotation.set(0, 0, 0); mouth.position.set(0, -0.13, 0.9); mouth.material=lipM;
-  for (const sx of [-1, 1]){ const u=new THREE.Mesh(new THREE.SphereGeometry(1, 32, 16).scale(0.115, 0.062, 0.052), lipM); u.position.set(sx*0.08, 0.088, 0.003); u.rotation.z=sx*-0.26; mouth.add(u); }
-  const shine=new THREE.Mesh(new THREE.SphereGeometry(1, 16, 8).scale(0.06, 0.014, 0.012), new THREE.MeshBasicMaterial({ color:0xffd6e0, transparent:true, opacity:0.8, toneMapped:false })); shine.position.set(0.05, -0.035, 0.055); mouth.add(shine);
+  const smile=(r, tube, arc)=>new THREE.TorusGeometry(r, tube, 16, 48, arc).rotateZ(-Math.PI/2-arc/2).translate(0, r, 0).scale(1, 1, 0.85), LA=Math.PI*0.62, LR=0.21;
+  mouth.geometry.dispose(); mouth.geometry=smile(LR, 0.058, LA); mouth.rotation.set(0, 0, 0); mouth.position.set(0, -0.2, 0.9); mouth.material=lipM;
+  const up=new THREE.Mesh(smile(0.25, 0.04, Math.PI*0.5), lipM); up.position.set(0, 0.085, 0.004); mouth.add(up);
+  for (const sx of [-1, 1]){ const a=-Math.PI/2+sx*LA/2, cn=new THREE.Mesh(new THREE.SphereGeometry(0.058, 20, 12), lipM); cn.scale.set(1, 1, 0.85); cn.position.set(LR*Math.cos(a), LR+LR*Math.sin(a), 0); mouth.add(cn); }   // rounded, upturned corners
+  const shine=new THREE.Mesh(new THREE.SphereGeometry(1, 16, 8).scale(0.06, 0.013, 0.012), new THREE.MeshBasicMaterial({ color:0xffd6e0, transparent:true, opacity:0.8, toneMapped:false })); shine.position.set(0.045, 0.012, 0.05); mouth.add(shine);
+  // two antennas off the top of her head, leaning out, with glowing pink tips
+  for (const sx of [-1, 1]){ const g=new THREE.Group(); g.position.set(sx*0.3, 0.9, -0.04); g.rotation.set(-0.08, 0, -sx*0.38); head.add(g);
+    const st=new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.024, 0.42, 12), metal); st.position.y=0.21; g.add(st);
+    const tp=new THREE.Mesh(new THREE.SphereGeometry(0.06, 20, 14), new THREE.MeshBasicMaterial({ color:0xff6ec7, toneMapped:false })); tp.position.y=0.45; g.add(tp); const tg=glow(0xff6ec7, 0.4); tg.position.y=0.45; g.add(tg); }
   for (const sx of [-1, 1]){ const b=glow(0xff7fc4, 0.3); b.material.opacity=0.38; b.position.set(sx*0.36, -0.02, 0.83); head.add(b); }
   for (const a of arms) a.scale.set(0.86, 1, 0.86);
   // a woman's figure under the head: a neck, shoulders, a full bust in a bra, a narrow waist and hips over the hover jet
@@ -14445,11 +14467,11 @@ function guFemme(X){ const { S, head, bot, body, shell, metal, eL, eR, mouth, an
   const torso=new THREE.Mesh(new THREE.LatheGeometry(P.map(([r, y])=>new THREE.Vector2(r, y)), 72), shell); torso.scale.set(1, 1, 0.78); fig.add(torso);
   // the bust, in a bra: pink cups over the lower part, a band underneath and straps up to the shoulders
   const bra=new THREE.MeshPhysicalMaterial({ color:0xe8559a, roughness:0.32, clearcoat:0.9, clearcoatRoughness:0.2, side:THREE.DoubleSide });
-  const BR=0.195, CR=BR*1.04;   // twice the volume of the last size
-  for (const sx of [-1, 1]){ const b=new THREE.Mesh(new THREE.SphereGeometry(BR, 40, 24), shell); b.position.set(sx*0.17, -0.42, 0.24); b.scale.set(1, 0.95, 0.78); fig.add(b);
+  const BR=0.21, CR=BR*1.04;
+  for (const sx of [-1, 1]){ const b=new THREE.Mesh(new THREE.SphereGeometry(BR, 40, 24), shell); b.position.set(sx*0.18, -0.43, 0.25); b.scale.set(1, 0.95, 0.78); fig.add(b);
     const cup=new THREE.Mesh(new THREE.SphereGeometry(CR, 40, 18, 0, Math.PI*2, Math.PI*0.36, Math.PI*0.64), bra); cup.position.copy(b.position); cup.scale.copy(b.scale); fig.add(cup);
     const rim=new THREE.Mesh(new THREE.TorusGeometry(CR*Math.sin(Math.PI*0.36), 0.009, 8, 56), metal); rim.rotation.x=Math.PI/2; rim.position.set(b.position.x, b.position.y+CR*0.95*Math.cos(Math.PI*0.36), b.position.z); rim.scale.set(1, 0.78, 1); fig.add(rim);
-    const a=new THREE.Vector3(sx*0.19, -0.29, 0.33), z=new THREE.Vector3(sx*0.21, -0.205, 0.07), d=z.clone().sub(a), st=new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, d.length(), 8), bra);
+    const a=new THREE.Vector3(sx*0.2, -0.28, 0.345), z=new THREE.Vector3(sx*0.21, -0.205, 0.07), d=z.clone().sub(a), st=new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, d.length(), 8), bra);
     st.position.copy(a).add(z).multiplyScalar(0.5); st.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); fig.add(st); }
   const band=new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.022, 10, 72), bra); band.rotation.x=Math.PI/2; band.position.y=-0.585; band.scale.set(1, 0.8, 1); fig.add(band);
   const belt=new THREE.Mesh(new THREE.TorusGeometry(0.236, 0.016, 10, 64), metal); belt.rotation.x=Math.PI/2; belt.position.y=-0.66; belt.scale.set(1, 0.78, 1); fig.add(belt);
@@ -16926,6 +16948,7 @@ $('guBack') && ($('guBack').onclick=()=>{ GUIDO.on=!GUIDO.on; GUIDO.min=false; l
    group to the top of CHANGELOG the next time something ships. */
 const CHANGELOG = [
   { date:'2026-12-21', items:[
+    'AEGIS no longer needs unpkg.com to start: the 3D engine (Three.js 0.160.0) now ships with the app, so a hiccup at that site cannot stop it loading with "RENDER CORE FAILED TO LOAD". Nova smiles now, has two antennas, a slightly fuller figure, and when you ask her to fly you somewhere ("fly me to Paris") she zips off in that direction and swoops back in when you arrive.',
     'The picture viewer closes again: ✕, Esc, a click on the dark background, or tell Nova "close the picture" or "close the window". It used to stay on screen.',
     'PREDICTIONS (Local tab, and Nova): how unusual today is (0 to 100, with what is driving it), storm arrival odds with a time range (each radar cell run forward 400 times with its own wobble), power-outage risk over the next 48 hours (forecast gusts and ice, Duke outages, trees down on your scanner, and what past storms did here), a flight-delay outlook for your airport or a flight you track (FAA, the airport forecast, storms near the field), traffic versus normal for each road from the camera counts (totals only) and when it should ease, and scanner trends (a burst of calls on one topic or one road). Every forecast is checked afterwards against what really happened: ask Nova "how accurate are your predictions?". They start weak and get better over two to four weeks.',
     'Zoomed-in US radar no longer looks like blocky grey static: the faintest returns (under about 10 dBZ, mostly clear-air echo, insects, birds and ground clutter, not rain) are left out. Show them again with RADAR LIGHT RETURNS in Display, sound and units; RADAR CLOSE-UP: SMOOTH there softens the radar\'s 1 km squares.',

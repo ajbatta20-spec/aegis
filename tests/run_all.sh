@@ -21,7 +21,7 @@ cp "$HERE/eslint.config.mjs" "$W/lint/" 2>/dev/null
 AEGIS_ESLINT="$W/lint" python3 "$HERE/preflight.py" "$ROOT/index.html" || { echo "PRE-FLIGHT FAILED: fix the wiring above first"; exit 1; }
 node -e "require('playwright')" 2>/dev/null || { echo "Playwright is not installed: npm i -g playwright && npx playwright install chromium"; exit 2; }
 export T_MODEL="$M" T_SITE="$SITE" T_ORT="$W/deps/ort/package/dist" T_THREE="$W/deps/three/package" T_SATJS="$W/deps/satjs/package/dist" T_FIX="$HERE/fixtures" T_OUT="$W/out" NO_PROXY=127.0.0.1,localhost
-ln -sfn "$ROOT/data" "$SITE/data"; ln -sfn "$ROOT/tex" "$SITE/tex"
+ln -sfn "$ROOT/data" "$SITE/data"; ln -sfn "$ROOT/tex" "$SITE/tex"; ln -sfn "$ROOT/lib" "$SITE/lib"
 # build the pages
 python3 - "$ROOT/index.html" "$HERE" "$SITE" <<'PY' || exit 2
 import json, subprocess, sys
