@@ -79,3 +79,8 @@ __G.viewer = async () => { const a=window.__rcG; if (!a) return { err:'no galler
 __G.onlyNova = () => { const seen=[document.body.innerText, ...[...document.querySelectorAll('[title],[placeholder],[aria-label]')].map(e=>[e.title, e.placeholder, e.getAttribute('aria-label')].join(' ')), ...[...document.querySelectorAll('details, .guNote, #guPanel *')].map(e=>e.textContent)].join(' ');
   const ch=(typeof CHANGELOG!=='undefined' ? JSON.stringify(CHANGELOG) : ''); const tools=(typeof guTools==='function' ? JSON.stringify(guTools('find sharks').map(t=>t.description)) : '');
   return { visible:/guido/i.test(seen), changelog:/guido/i.test(ch), tools:/guido/i.test(tools), persona:GUIDO.persona, name:guN(), picker:!!document.getElementById('guPersona') }; };
+// zoomed in close, a marker sits on the ground: drawn where the ground under it is, so it does not slide when the view is dragged
+__G.pinned = async () => { zoomTarget=null; camera.position.setLength(1+320/RE/1000); await new Promise(r=>setTimeout(r, 600));
+  const g=groundAt(W/2+120, H/2+90); if (!g) return { err:'no ground' }; const q=scr(g[0], g[1], 1.0008);
+  const v=new THREE.Vector3(); latLonToVec(g[0], g[1], 1+1e-9, v); rotY(v, state.gmst||0, v); const s=projW(v);
+  return { lift_m:+(0.0008*liftK*RE*1000).toFixed(1), off_px:q && s ? +Math.hypot(q[0]-s[0], q[1]-s[1]).toFixed(1) : null }; };

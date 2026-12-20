@@ -3007,7 +3007,7 @@ function updateZoom(dt){
   controls.minDistance = 1 + lo*0.9;
   if (zoomTarget != null && zoomTarget < 1+lo) zoomTarget = 1+lo;
   else if (zoomTarget == null && d < 1+lo*0.98) zoomTarget = 1+lo;
-  liftK = clamp(alt/0.02, 0.02, 1);
+  liftK = clamp(Math.pow(alt/0.02, 1.5), 4e-4, 1);   // keeps falling as you zoom in, to about 2 m at the bottom: a marker lifted 100 m slid against the ground when you dragged a close-up view
   if (Math.abs(liftK-liftShips) > liftShips*0.02){ liftShips = liftK; for (const v of ships) v.moved = true; }   // parked ships are only re-placed when flagged
   controls.rotateSpeed = 0.5*Math.max(f, 0.00002);  // dragging moves the ground at the same speed at any height
   controls.autoRotateSpeed = 0.25*f;
@@ -16584,6 +16584,7 @@ $('guBack') && ($('guBack').onclick=()=>{ GUIDO.on=!GUIDO.on; GUIDO.min=false; l
    group to the top of CHANGELOG the next time something ships. */
 const CHANGELOG = [
   { date:'2026-12-21', items:[
+    'Zoomed in close, map markers (shipwrecks, your home, cameras, buoys and the rest) stay pinned to the ground when you drag the view. They used to float about 100 m up, so they slid against the land.',
     'Your guide is Nova, and only Nova: the old male persona and its name are gone everywhere in the app (a guide still named after it becomes Nova; you can still give her any name you like). Her figure is fuller in the chest.',
     'Pictures on the wall open large when you click them, with ◀ ▶ to step through and SHOW ON MAP. For camera searches the vehicle that matched is outlined in yellow, with a close-up beside it, so you can judge it yourself.',
     'Camera search by make and model: "find a gray Ford Explorer on I-85", "any white F-150 towing a boat". Like colour, it is a kind of vehicle (many share it); Claude checks the make and model as far as small, far-off pictures allow, and Nova says it is a best guess. Nova now finds tagged animals by name ("show me Saltarina"), says honestly how long ago each last pinged, and the shore search leaves out tags silent for over a year. Nova has a woman\'s figure.',

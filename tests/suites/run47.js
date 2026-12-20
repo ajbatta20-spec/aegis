@@ -56,5 +56,6 @@ const { chromium } = require('playwright');
   const on=await E(()=>__G.oceName()); ok('tagged animals by name, close spellings too, and said honestly ("Saltarina": 13 years ago)', on.a==='tagged animal' && on.b==='tagged animal' && on.c==='guLocal22' && /^Saltarina is a blacktip shark tagged by OCEARCH, 5 ft\. Its last position was 13 years ago/.test(on.say) && /only where it was then/.test(on.say), on);
   const sr=await E(()=>__G.shoreRecent()); ok('near the shore: tags silent for over a year are left out unless asked for all time', JSON.stringify(sr.recent)===JSON.stringify(['New Shark']) && sr.ever.length===2, sr);
   const nv=await E(()=>__G.onlyNova()); ok('one guide, Nova: the old name is nowhere on screen, in the changelog or in her tools, and there is no persona picker', !nv.visible && !nv.changelog && !nv.tools && nv.persona==='nova' && nv.name==='Nova' && !nv.picker, nv);
+  const pn=await E(()=>__G.pinned()); ok('zoomed in close (camera ~320 m up), a map marker is drawn within 3 px of the ground under it (it was ~100 m up and slid when dragged)', pn.lift_m<=3 && pn.off_px!=null && pn.off_px<3, pn);
   ok('no uncaught errors', errs.length===0, errs);
   console.log(`RESULT ${pass} PASS, ${fail} FAIL`); await b.close(); })();
