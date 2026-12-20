@@ -1107,9 +1107,16 @@ if (DESKAPI && DESKAPI.childProcess){
   DESK = deskState === 'granted';
   // each newly published version starts at "prompt" again: if you already chose GO LIVE, ask straight away instead of making you click again
   let wantLive = false; try { wantLive = localStorage.getItem('aegis.live') === '1'; } catch(e){}
-  if (!DESK && deskState === 'prompt' && wantLive && document.visibilityState === 'visible') DESK = await deskProbe(DESKAPI, 60000);
+  // ...but never hold the start-up for the answer: give it 3 seconds (an access already allowed answers at once), then start
+  // without live data and switch over by itself, with one reload, when you say yes in Claude
+  if (!DESK && deskState === 'prompt' && wantLive && document.visibilityState === 'visible'){ window.__aegisStage='asking the Mac app for live access';
+    const ask=deskProbe(DESKAPI, 15*60e3); DESK = await Promise.race([ask, new Promise(r=>setTimeout(()=>r(false), 3000))]);
+    if (!DESK){ window.__deskAsk=ask; ask.then(ok=>{ window.__deskAsk=null; if (!ok){ try { deskButton(DESKAPI, 'prompt'); } catch(e){} return; }
+      let again=false; try { again=sessionStorage.getItem('aegis.liveSwap')==='1'; sessionStorage.setItem('aegis.liveSwap', '1'); sessionStorage.setItem('aegis.reload', '1'); localStorage.setItem('aegis.live', '1'); } catch(e){}
+      if (!again) location.reload(); else try { deskButton(DESKAPI, 'reload'); } catch(e){} }); } }
   if (DESK) try { sessionStorage.removeItem('aegis.reload'); localStorage.setItem('aegis.live','1'); } catch(e){}
 } else if (DESKAPI && DESKAPI.install){ try { deskState = 'install:' + await DESKAPI.install.state(); } catch(e){self.QF?.('deskProbe',e)} }
+window.__aegisStage='setting up the globe';
 const desk = { curl:'curl', tmp:'', par:true, run:0, q:[], mem:{ mil:[], milT:0, pts:new Map(), trails:new Map(), extra:new Map(), world:[], worldT:0, worldWait:0, worldBusy:false, worldErr:null } };
 const DESK_UA = 'AEGIS-desktop/1.0 (personal globe viewer; https://claude.ai/artifact/9MKDLaBcYZxYVnEAAzHLFR)';
 if (DESK){
@@ -1890,6 +1897,7 @@ function deskButton(api, st){
   const help = ()=>intelToast('#38ff8b','ⓘ','HOW TO GET LIVE AIRCRAFT', 'Live data needs the AEGIS app on a Windows, Mac or Linux computer. Open this page in the Claude desktop app (not a web browser or phone), click ⇩ INSTALL AS APP here or "Install as app" in the page menu, then open AEGIS from your apps and allow it to run programs.');
   const openHelp = ()=>intelToast('#38ff8b','◉','OPEN THE AEGIS APP', 'Live data only runs in the installed AEGIS app, not in this page. AEGIS is installed on this computer: open it from your Dock, Applications folder or Start menu (the green globe icon), and allow it to run programs if asked.');
   if (st === 'checking') return show('… CHECKING FOR THE DESKTOP APP', help);
+  if (st === 'asking') return show('… LIVE DATA: SAY YES IN CLAUDE', ()=>intelToast('#38ff8b', '◉', 'LIVE DATA IS WAITING FOR YOUR OK', 'This new version of AEGIS asked Claude for full access (it needs it to fetch live aircraft, ships and the rest). Look for the Claude window or dialog asking about AEGIS and allow it. AEGIS switches to live data by itself as soon as you do; everything else already works.'));
   if (!api) return show('ⓘ LIVE DATA: HOW', help);
   if (api.childProcess){   // inside the installed app
     if (st === 'reload') show('◉ GO LIVE (RELOAD)', ()=>location.reload());
@@ -1922,7 +1930,7 @@ function deskButton(api, st){
       if (r!=='opened' && r!=='cancelled') openHelp(); });
   else show('ⓘ LIVE DATA: HOW', help);
 }
-deskButton(DESKAPI, deskLate ? 'checking' : deskState);
+deskButton(DESKAPI, deskLate ? 'checking' : window.__deskAsk ? 'asking' : deskState);
 if (deskLate) DESKP.then(async api=>{   // Claude answered after the page had started
   if (!api) return deskButton(null, 'none');
   if (api.childProcess){
@@ -2293,20 +2301,23 @@ if (!ARTIFACT && location.protocol.startsWith('http')){
 }
 if (DESK){ liveAir = true; aisState = 'digitraffic'; }
 liveSea = liveAir && aisState !== 'no-key';   // Open Waters AIS, relayed by the helper for a window around where you look
-boot('CONNECTING TO CELESTRAK GP CATALOGUE…', 14);
+boot('CONNECTING TO CELESTRAK GP CATALOGUE…', 14); window.__aegisStage='loading the satellite catalogue';
 {
-  let [ctActive, ctMil] = await Promise.all([loadGroup('active'), loadGroup('military')]);
+  const ctCap=(p, ms)=>Promise.race([p, new Promise(r=>setTimeout(()=>r(null), ms))]);   // a slow CelesTrak must not hold the start: at most 25 s, then 20 s for the category lists
+  let [ctActive, ctMil] = await ctCap(Promise.all([loadGroup('active'), loadGroup('military')]), 25000) || [null, null];
   if (!ctActive){
     // CelesTrak refuses a repeat download of the same list from one address within ~2 h (HTTP 403).
     // Fall back to its smaller category lists, which together cover the same satellites.
     boot('FULL CATALOGUE THROTTLED — ASSEMBLING FROM CATEGORY LISTS…', 17);
-    const parts = await Promise.all(CT_GROUPS.map(loadGroup));
+    const parts = await ctCap(Promise.all(CT_GROUPS.map(loadGroup)), 20000) || [];
     const seen = new Map(); let t = Date.now(), any=false;
     for (const part of parts){ if (!part) continue; any=true; t=Math.min(t, part.t); for (const o of part.data) seen.set(o.NORAD_CAT_ID, o); }
     if (any) ctActive = { data:[...seen.values()], t, src:'LIVE · BY CATEGORY' };
   }
   if (ctActive){
-    try { satjs = await import('https://cdn.jsdelivr.net/npm/satellite.js@7.2.0/+esm'); } catch(e){ console.warn('satellite.js unavailable', e); }
+    window.__aegisStage='loading the satellite maths';   // at most 15 s: without it the satellites are listed but not moved
+    try { satjs = await Promise.race([import('https://cdn.jsdelivr.net/npm/satellite.js@7.2.0/+esm'), new Promise((_, no)=>setTimeout(()=>no(new Error('timed out')), 15000))]); } catch(e){ console.warn('satellite.js unavailable', e); }
+    window.__aegisStage='setting up the globe';
     const milIds = new Set((ctMil ? ctMil.data : []).map(o=>o.NORAD_CAT_ID));
     for (const o of ctActive.data){
       const ep = Date.parse(String(o.EPOCH).slice(0,23)+'Z');
@@ -16964,6 +16975,7 @@ $('guBack') && ($('guBack').onclick=()=>{ GUIDO.on=!GUIDO.on; GUIDO.min=false; l
    group to the top of CHANGELOG the next time something ships. */
 const CHANGELOG = [
   { date:'2026-12-21', items:[
+    'Fixed the slow start in the Mac app: after each update Claude asks again for AEGIS\'s full access, and AEGIS used to sit on the start screen for up to a minute waiting for that answer (five slow starts then put it in safe mode). Now it starts straight away and the top button says "LIVE DATA: SAY YES IN CLAUDE" until you allow it; then it switches to live data by itself.',
     'Fixed: AEGIS could stop at "RENDER CORE FAILED TO LOAD" in the Mac app when the Mac took more than 9 seconds to answer at start-up, even though nothing was wrong. It now shows what it is waiting for ("STILL STARTING: WAITING FOR THE MAC APP TO ANSWER") and carries on; it only stops for a real failure, tries the other copy of the 3D engine by itself first, and COPY THE ERROR includes the details.',
     'AEGIS no longer needs unpkg.com to start: the 3D engine (Three.js 0.160.0) now ships with the app, so a hiccup at that site cannot stop it loading with "RENDER CORE FAILED TO LOAD". Nova smiles now, has two antennas, a slightly fuller figure, and when you ask her to fly you somewhere ("fly me to Paris") she zips off in that direction and swoops back in when you arrive.',
     'The picture viewer closes again: ✕, Esc, a click on the dark background, or tell Nova "close the picture" or "close the window". It used to stay on screen.',

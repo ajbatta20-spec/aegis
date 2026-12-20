@@ -70,5 +70,20 @@ const { chromium } = require('playwright');
     const r=await q.evaluate(()=>({ log:(document.getElementById('bootlog')||{}).textContent||'', btns:[...document.querySelectorAll('#aeBootBtns button')].map(x=>x.textContent), src:window.__threeSrc }));
     ok('bundled engine missing: it tries unpkg.com by itself, then says plainly what failed, with the details to copy', seen.some(u=>/three@0\.160\.0/.test(u)) && r.src==='unpkg.com' && /could not be loaded/.test(r.log) && /engine: unpkg\.com · code running: no/.test(r.log) && r.btns.length===3, { seen:seen.slice(0, 2), r });
     await c3.close(); }
+  // after an update Claude asks again for full access: AEGIS starts at once, says it is waiting for the OK, and goes live (one reload) when given
+  { const c4=await b.newContext({ viewport:{ width:1200, height:800 } }), q=await c4.newPage();
+    await q.addInitScript(()=>{ if (!sessionStorage.getItem('loads')){ try { localStorage.clear(); } catch(e){} localStorage.setItem('aegis.live', '1'); }
+      sessionStorage.setItem('loads', String(+(sessionStorage.getItem('loads')||0)+1)); const T0=+(sessionStorage.getItem('t0') || (sessionStorage.setItem('t0', String(Date.now())), Date.now()));
+      const api={ childProcess:{ spawn:()=>{ const L={}, p={ on:(ev, f)=>{ (L[ev]=L[ev]||[]).push(f); return p; } }; setTimeout(()=>(L.exit||[]).forEach(f=>f(0)), Math.max(500, T0+25000-Date.now())); return p; } },
+        permissions:{ state:async()=>'prompt', request:async()=>({}) }, os:{ platform:async()=>'darwin', tmpdir:async()=>'/tmp' } };
+      window.claude={ use:async()=>api }; });
+    await c4.route(u=>!/^http:\/\/127\.0\.0\.1/.test(u.href), r=>r.abort());
+    const t0=Date.now(); await q.goto('http://127.0.0.1:8765/pred.html'); await q.waitForFunction(()=>window.__aegisStarted, null, { timeout:30000 }).catch(()=>{}); const tStart=(Date.now()-t0)/1000;
+    const first=await q.evaluate(()=>({ started:!!window.__aegisStarted, btn:(document.getElementById('liveBtn')||{}).textContent||'', err:!!document.getElementById('aeBootBtns') }));
+    await q.waitForTimeout(Math.max(0, 33000-(Date.now()-t0))); await q.waitForFunction(()=>window.__aegisStarted, null, { timeout:30000 }).catch(()=>{});
+    const later=await q.evaluate(()=>({ loads:+sessionStorage.getItem('loads'), swap:sessionStorage.getItem('aegis.liveSwap'), started:!!window.__aegisStarted }));
+    await q.waitForTimeout(5000); const loads2=await q.evaluate(()=>+sessionStorage.getItem('loads'));
+    ok('Claude asking again for access: AEGIS starts within seconds, says "LIVE DATA: SAY YES IN CLAUDE", then goes live with one reload when allowed (no loop)', first.started && tStart<15 && /SAY YES IN CLAUDE/.test(first.btn) && !first.err && later.loads===2 && later.swap==='1' && later.started && loads2===2, { tStart, first, later, loads2 });
+    await c4.close(); }
   ok('no uncaught errors', errs.length===0, errs);
   console.log(`RESULT ${pass} PASS, ${fail} FAIL`); await b.close(); })();
