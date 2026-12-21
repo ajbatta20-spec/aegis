@@ -358,3 +358,29 @@ __G.round10 = async () => { const out={}, zt=zoomTarget, fl=fly, pins=STX.pins, 
       for (let tm=0; tm<=1150; tm+=16){ A.last=0; A.gest={ kind:'jump', turns:1, t0, dur:1150 }; guFrame(t0+tm); mx=Math.max(mx, Math.abs(A.hip.userData.jig.value.x)); } out.jigMax=+mx.toFixed(4); A.gest=null; }
     catch(e){ out.err2=String(e && e.message || e); } finally { A.R.render=r0; window.requestAnimationFrame=raf; } }
   return out; };
+
+// round 11: the plain requests go where they should however they are worded; Claude cannot fly the map somewhere the user did not name; taught commands
+__G.round11 = async () => { const out={}, gh=goHome, gt=guTrick, gs=guSay, gg=guGest, ft=flyTo, heard=GUIDO.heard, ia=GUIDO.inAsk, list=GMAC.list, gap=GMAC.gap, log=[], said=[];
+  try { goHome=()=>{ log.push('home'); }; guTrick=k=>{ log.push('trick:'+k); }; guSay=x=>{ said.push(String(x)); }; guGest=k=>{ log.push('gest:'+k); }; GMAC.list=[]; GMAC.gap=0;
+    const by=q=>{ log.length=0; const f=gmacTeach(q) ? null : guIntent(guStripName(q)); if (f) f(); return log.join(','); };
+    out.home=['go to home', 'home', 'go to my house', 'show me home', 'back home', 'take me home', 'where is home', 'Veronica, go home please', 'my house'].map(by);
+    out.moves=[['jump', 'trick:jump'], ['jump up and down', 'trick:jump'], ['let me see you jump', 'trick:jump'], ['hop', 'trick:jump'], ['dance for me baby', 'trick:dance'], ['shake your booty', 'trick:shimmy'], ['spin', 'gest:turn'], ['wave at me', 'gest:wave'], ['take a bow', 'trick:bow'], ['blow me a kiss', 'trick:kiss']].map(([q, want])=>by(q)===want);
+    out.notHers=['jump to raleigh', 'spin the globe', 'the bow of the ship', 'show me the home depot', 'how far is home', 'what is the weather at home', 'take me to paris', 'flip the map'].map(q=>!guIntent(q));
+    out.zoomNotHome=guZoomCmd('go back home')===null && typeof guZoomCmd('zoom out')==='function';
+    // Claude may only go where the user named
+    GUIDO.inAsk=Date.now(); GUIDO.heard='jump'; const g1=guGoGuard('Jumeirah, Dubai'); GUIDO.heard='take me to paris'; const g2=guGoGuard('Paris, France'); GUIDO.heard='what is the capital of japan show me'; const g3=guGoGuard('Tokyo');
+    log.length=0; GUIDO.heard='is anyone home'; const g4=guGoGuard('Home, Washington'); out.guard={ blocked:!!(g1 && g1.error && g1.map_moved===false), named:g2===null, asked:g3===null, home:!!(g4 && g4.flew_to==='home') && log.join()==='home' };
+    const pl=await aiResolvePlace('home'); out.placeHome=!!(LU.home && pl && pl.name==='home' && Math.abs(pl.lat-LU.home.lat)<1e-9);
+    // teaching
+    said.length=0; let f=gmacTeach('when I say bedtime, do: go home, then blow me a kiss'); out.teachFn=typeof f==='function'; f && f(); out.learned=GMAC.list.length===1 && GMAC.list[0].say==='bedtime' && GMAC.list[0].steps.join('|')==='go home|blow me a kiss'; out.learnSay=said.join(' ');
+    out.kept=JSON.parse(localStorage.getItem('aegis.guMacros')||'[]').length===1; out.finds=!!gmacFind('Bedtime, please') && !gmacFind('bed');
+    log.length=0; await gmacRun(gmacFind('bedtime')); out.ran=log.join(',');
+    f=gmacTeach('when I say lights out I mean street map'); out.switchLeft=f===null; f=gmacTeach('crib means go home'); out.means=typeof f==='function'; f && f(); out.crib=!!gmacFind('crib');
+    f=gmacTeach('when I say jump, do: jump'); f && f(); log.length=0; await gmacRun(gmacFind('jump')); out.selfSafe=log.join(',')==='trick:jump';
+    said.length=0; f=gmacTeach('what have I taught you'); f && f(); out.listSay=/bedtime/.test(said.join(' ')) && /crib/.test(said.join(' '));
+    f=gmacTeach('forget bedtime'); f && f(); out.forgot=!gmacFind('bedtime') && !!gmacFind('crib'); out.forgetOther=gmacTeach('forget what planes means')===null;
+    const tools=[...GU_TOOLS, ...GU_TOOLS2], r1=await tools.find(x=>x.name==='teach_command').execute({ say:'Morning', steps:['go home', 'say good morning'] }), r2=await tools.find(x=>x.name==='taught_commands').execute({}); out.tool=!!(r1 && r1.ok && r2 && r2.commands.some(c=>c.say==='morning'));
+    gmacUI(); out.ui=$('guMacL') ? $('guMacL').querySelectorAll('[data-cs]').length : -1; out.uiN=GMAC.list.length; out.bad=!!gmacAdd('stop', 'go home').error && !!gmacAdd('x', '').error;
+  } catch(e){ out.err=String(e && e.stack || e).slice(0, 300); }
+  finally { goHome=gh; guTrick=gt; guSay=gs; guGest=gg; flyTo=ft; GUIDO.heard=heard; GUIDO.inAsk=ia; GMAC.list=list; GMAC.gap=gap; try { lsS('aegis.guMacros', list); gmacUI(); } catch(e){} }
+  const A=GUIDO.R; out.hand=A ? +A.arms[1].userData.hand.scale.x.toFixed(3) : null; return out; };
