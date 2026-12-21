@@ -12821,7 +12821,7 @@ async function guAvatar(){
   const parts=[]; for (let k=0; k<40; k++){ const p=glow(0x8fe6ff, 0.2); p.visible=false; S.add(p); parts.push({ s:p, life:0, max:1, v:new THREE.Vector3() }); }
   const shadow=new THREE.Mesh(new THREE.PlaneGeometry(1.6, 0.5), new THREE.MeshBasicMaterial({ map:glowTex, color:0x000000, transparent:true, opacity:0.55, depthWrite:false })); shadow.position.set(0, -1.9, 0); shadow.rotation.x=-Math.PI/2.4; S.add(shadow);
   const FX = GUIDO.persona==='nova' && typeof guFemme==='function' ? guFemme({ S, head, bot, body, shell, metal, eL, eR, mouth, antG, arms, outer, core, jet, glow, chest, chestG, thr, nozzle, plume, visor, vRim, seam }) : {};
-  GUIDO.R={ R, S, C, bot, head, eyes, eL, eR, gL, gR, mouth, ears, arms, tipG, jet, shadow, plume, outer, core, parts, tail:FX.tail||null, bust:FX.bust||null, hip:FX.hip||null, eyeK:FX.eyeK||1, thr:0, emit:0, pt:0, cam:null, gv:new THREE.Vector3(), gd:new THREE.Vector3(), blink:0, nextBlink:performance.now()+2500, glance:{ x:0, y:0, t:0 }, amp:0, last:0 };
+  GUIDO.R={ R, S, C, bot, head, eyes, eL, eR, gL, gR, mouth, ears, arms, tipG, jet, shadow, plume, outer, core, parts, tail:FX.tail||null, bust:FX.bust||null, hip:FX.hip||null, twin:FX.twin||null, eyeK:FX.eyeK||1, thr:0, emit:0, pt:0, cam:null, gv:new THREE.Vector3(), gd:new THREE.Vector3(), blink:0, nextBlink:performance.now()+2500, glance:{ x:0, y:0, t:0 }, amp:0, last:0 };
   requestAnimationFrame(guFrame);
 }
 function guFrame(now){
@@ -12862,7 +12862,7 @@ function guFrame(now){
     else if (k==='turn'){ const a=0.12, u=gp<a ? gp*gp/(2*a) : gp>1-a ? gp-a/2-(gp-(1-a))*(gp-(1-a))/(2*a) : gp-a/2; spin=u/(1-a)*Math.PI*2*(G.turns||1); }   /* a slow, even turn all the way round: eased in and out, no hop */
     // her tricks. tb is seconds into the trick, in is a soft start and finish, sm eases 0 to 1
     else { const tb=(now-G.t0)/1000, inn=Math.min(1, gp*6, (1-gp)*6), sm=x=>{ x=clamp(x, 0, 1); return x*x*(3-2*x); };
-      if (k==='jump'){ const u=gp<0.22 ? -0.1*Math.sin(gp/0.22*Math.PI) : gp<0.86 ? 0.38*Math.sin((gp-0.22)/0.64*Math.PI) : -0.05*Math.sin((gp-0.86)/0.14*Math.PI), up=sm((gp-0.18)/0.2)*(1-sm((gp-0.7)/0.25)); hop=u; aR=2.5*up; aL=-2.5*up; both({ ab:2.45*up, el:0.3+0.25*up, tw:0.5*up, wx:-0.2*up, fl:0.15*up, fc:0.4-0.34*up }); }   /* a dip, a leap with both arms up, a soft landing */
+      if (k==='jump'){ const u=gp<0.22 ? -0.1*Math.sin(gp/0.22*Math.PI) : gp<0.86 ? 0.32*Math.sin((gp-0.22)/0.64*Math.PI) : -0.05*Math.sin((gp-0.86)/0.14*Math.PI), up=sm((gp-0.18)/0.2)*(1-sm((gp-0.7)/0.25)); hop=u; aR=2.5*up; aL=-2.5*up; both({ ab:2.45*up, el:0.3+0.25*up, tw:0.5*up, wx:-0.2*up, fl:0.15*up, fc:0.4-0.34*up }); }   /* a dip, a leap with both arms up, a soft landing */
       else if (k==='twirl'){ spin=sm(gp)*Math.PI*4; aR=1.3*inn; aL=-1.3*inn; hop=e*0.12; tz+=0.1*inn; both({ ab:1.2*inn, el:0.35, tw:0.5*inn, wx:-0.25*inn, fl:0.1*inn, fc:0.1 }); }   /* two quick turns, arms out */
       else if (k==='dance'){ const b=tb*Math.PI*2*1.9;   /* a little under two beats a second */
         hop=Math.abs(Math.sin(b/2))*0.1*inn; sway=Math.sin(b/2)*0.15*inn; dx=Math.sin(b/2)*0.13*inn; aR=(1.25+Math.sin(b)*0.85)*inn; aL=-(1.25+Math.sin(b+Math.PI)*0.85)*inn; aRx=Math.sin(b/2)*0.3*inn; aLx=-Math.sin(b/2)*0.3*inn;
@@ -12875,7 +12875,7 @@ function guFrame(now){
       else if (k==='kiss'){ const a=sm(gp/0.3)*(1-sm((gp-0.45)/0.2)), out=sm((gp-0.45)/0.25)*(1-sm((gp-0.85)/0.15)); aR=0.15*a+0.95*out; aRx=-2.2*a-1.45*out; goX=-0.08*a; tz+=0.12*out; Object.assign(PA[1], { ab:-0.3*a+0.3*out, fl:1.65*a+1.2*out, tw:-0.5*a+0.2*out, el:0.3+0.72*a+0.05*out, wx:0.3*a-0.6*out, pr:0.4*a-1.3*out, fc:0.3+0.35*a-0.28*out }); }   /* her fingers to her lips, then the hand opens out toward you */   /* her hand comes up to her lips, then sweeps out toward you */ } }
   else if (G) A.gest=null;
   if (!A.hip){ A.arms[1].rotation.z=0.16+aR; A.arms[0].rotation.z=-0.16+aL; A.arms[1].rotation.x+=aRx; A.arms[0].rotation.x+=aLx; }   /* the robot's stick arms */
-  A.bot.position.y+=hop+(A.hip ? 0.1 : 0); A.bot.position.x=dx; A.bot.rotation.z+=sway; A.bot.rotation.y=spin;
+  A.bot.position.y+=hop+(A.hip ? 0.17 : 0);   /* she stands a little higher in her frame, to leave room for her legs */ A.bot.position.x=dx; A.bot.rotation.z+=sway; A.bot.rotation.y=spin;
   if (A.hip){   // natural movement, all of it turns of joints. Her hips tip the other way from her shoulders as she sways, and turn a little
     const sp=st==='speaking' ? 1.5 : 1, hz=-Math.sin(t*0.9)*0.055*sp+hipZ, hy=Math.sin(t*0.62+0.7)*0.07*sp+hipY; A.hip.rotation.z=hz; A.hip.rotation.y=hy; A.hip.position.x=-hz*0.22;
     // Her arms. Each joint has somewhere it is heading (a gesture's pose, or resting: hanging easy, swinging against her hips,
@@ -12899,8 +12899,9 @@ function guFrame(now){
   const want=fly ? 1 : clamp(rel*0.6, 0, 1); A.thr+=(want-A.thr)*(want>A.thr ? 0.15 : 0.05); const th=A.thr, fl=0.9+Math.sin(t*37)*0.05+Math.random()*0.09;
   A.plume.scale.set(0.8+th*0.3, (0.26+th*0.56)*fl, 0.8+th*0.3); A.outer.material.opacity=0.4+th*0.4; A.core.material.opacity=0.55+th*0.4;
   A.jet.scale.setScalar(1.2+th*0.9); A.jet.material.opacity=Math.min(1, A.jet.material.opacity+th*0.3); A.bot.rotation.x-=A.flip||0; A.bot.rotation.x+=(th*0.2-A.bot.rotation.x)*0.1; A.bot.rotation.x+=flip; A.flip=flip;   /* a flip or a bow is laid over her lean, and taken off again before the lean eases */
+  if (A.twin && A.twin.plume){ A.twin.plume.scale.copy(A.plume.scale); if (A.twin.jet) A.twin.jet.scale.copy(A.jet.scale); }   /* her second jet burns with the first */
   A.plume.getWorldPosition(A.gv); A.gd.set(0, -1, 0).applyQuaternion(A.bot.quaternion); A.emit+=dt*(5+th*45);
-  while (A.emit>=1){ A.emit--; const p=A.parts.find(x=>x.life<=0); if (!p) break; p.life=p.max=0.3+Math.random()*0.35; p.s.position.copy(A.gv).addScaledVector(A.gd, 0.06);
+  while (A.emit>=1){ A.emit--; const p=A.parts.find(x=>x.life<=0); if (!p) break; p.life=p.max=0.3+Math.random()*0.35; if (A.twin && A.twin.plume) ((A.emitN=(A.emitN||0)+1)%2 ? A.twin.plume : A.plume).getWorldPosition(A.gv); p.s.position.copy(A.gv).addScaledVector(A.gd, 0.06);
     p.v.copy(A.gd).multiplyScalar(1.1+th*1.8+Math.random()*0.5); p.v.x+=(Math.random()-0.5)*0.35; p.v.z+=(Math.random()-0.5)*0.35; p.s.visible=true; }
   for (const p of A.parts){ if (p.life<=0) continue; p.life-=dt; if (p.life<=0){ p.s.visible=false; continue; } const k=1-p.life/p.max;
     p.s.position.addScaledVector(p.v, dt); p.s.scale.setScalar(0.1+k*0.32); p.s.material.opacity=(1-k)*(0.3+th*0.55); p.s.material.color.setHex(A.tail ? (k<0.3 ? 0xffe6f6 : 0xff7fd0) : (k<0.3 ? 0xe4fbff : 0x4fa8ff)); }
@@ -15048,6 +15049,12 @@ function guFemme(X){ const { S, head, bot, body, shell, metal, eL, eR, mouth, an
     P.needsUpdate=true; body.geometry.computeVertexNormals(); }
   if (chest) chest.visible=false; if (chestG) chestG.visible=false;
   const fig=new THREE.Group(); bot.add(fig);
+  // several small shapes that never move against each other are joined into one piece to draw (each piece drawn costs time)
+  const join=(g, mat)=>{ g.updateMatrixWorld(true); const inv=new THREE.Matrix4().copy(g.matrixWorld).invert(), parts=[]; let n=0;
+    g.traverse(o=>{ if (!o.isMesh) return; const q=o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone(); q.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld)); parts.push(q); n+=q.attributes.position.count; });
+    const pos=new Float32Array(n*3), nor=new Float32Array(n*3); let at=0; for (const q of parts){ pos.set(q.attributes.position.array, at); nor.set(q.attributes.normal.array, at); at+=q.attributes.position.count*3; q.dispose(); }
+    const one=new THREE.BufferGeometry(); one.setAttribute('position', new THREE.BufferAttribute(pos, 3)); one.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); g.clear(); g.add(new THREE.Mesh(one, mat)); return g; };
+  const shG=new THREE.Group(), fairG=new THREE.Group(); fig.add(shG); fig.add(fairG);   /* the shapes that round her shoulders; the shapes that ease her rear into her hips */
   const neck=new THREE.Mesh(new THREE.CylinderGeometry(0.087, 0.11, 0.17, 24), shell); neck.position.y=-0.15; fig.add(neck);   /* thicker again */
   const P=[[0.06, -0.15], [0.1, -0.185], [0.17, -0.21], [0.245, -0.236], [0.305, -0.275], [0.348, -0.335],   /* her shoulders slope down from her neck, not a flat shelf */ [0.355, -0.4], [0.32, -0.5], [0.255, -0.6], [0.235, -0.67], [0.238, -0.71]];
   // her body is turned in two parts that overlap at the waist, so her hips can move on their own (see the end of this function)
@@ -15079,13 +15086,17 @@ function guFemme(X){ const { S, head, bot, body, shell, metal, eL, eR, mouth, an
     const gem=new THREE.Mesh(new THREE.SphereGeometry(0.0078, 14, 10), new THREE.MeshPhysicalMaterial({ color:0xff5fa8, emissive:0x7a1040, roughness:0.05, clearcoat:1 })); gem.position.set(0, -0.037, 0.021); ring.add(gem); }
   // real arms in place of the robot's rods: a shoulder, an upper arm that narrows to the elbow, a forearm bent a little forward,
   // a wrist and a hand with fingers and a thumb
-  for (const sx of [-1, 1]){ const yk=new THREE.Mesh(new THREE.SphereGeometry(1, 24, 16).scale(0.175, 0.07, 0.118), shell); yk.position.set(sx*0.29, -0.292, -0.005); yk.rotation.z=-sx*0.52; fig.add(yk); }   /* the slope from her neck down to each shoulder: a slope, not a shelf */
+  for (const sx of [-1, 1]){ const yk=new THREE.Mesh(new THREE.SphereGeometry(1, 24, 16).scale(0.175, 0.07, 0.118), shell); yk.position.set(sx*0.29, -0.292, -0.005); yk.rotation.z=-sx*0.52; shG.add(yk); }   /* the slope from her neck down to each shoulder: a slope, not a shelf */
+  for (const sx of [-1, 1]){ const ball=new THREE.Mesh(new THREE.SphereGeometry(0.139, 28, 20), shell); ball.position.set(sx*0.452, -0.338, 0); ball.scale.set(1, 0.96, 0.95); shG.add(ball);   /* the round of her shoulder: it stays put and the arm turns inside it, so there is never a seam between arm and body */
+    const fr=new THREE.Mesh(new THREE.SphereGeometry(1, 22, 16).scale(0.13, 0.11, 0.1), shell); fr.position.set(sx*0.37, -0.36, 0.035); shG.add(fr);
+    const bk=new THREE.Mesh(new THREE.SphereGeometry(1, 22, 16).scale(0.12, 0.1, 0.065), shell); bk.position.set(sx*0.36, -0.365, -0.04); shG.add(bk); }
+  join(shG, shell);   /* the shoulder eased into her chest in front and her back behind */
   // Each arm is two smooth turned shapes (shoulder to elbow, elbow to wrist) so there are no ball joints showing. The hand is
   // one piece with the wrist: the forearm runs into a rounded palm, each finger is rooted inside the palm's edge (no gaps) and
   // has a knuckle and a slight curl, and the thumb grows out of a pad at the side.
-  const palmGeo=(()=>{ const sh=new THREE.Shape(), q=[[-0.05, 0.004], [0.05, 0.004], [0.074, -0.03], [0.085, -0.085], [0.084, -0.135], [0.066, -0.158], [-0.066, -0.158], [-0.084, -0.135], [-0.085, -0.085], [-0.074, -0.03]];
+  const palmGeo=(()=>{ const sh=new THREE.Shape(), q=[[-0.044, 0.002], [0.044, 0.002], [0.066, -0.03], [0.075, -0.085], [0.074, -0.13], [0.056, -0.15], [-0.056, -0.15], [-0.074, -0.13], [-0.075, -0.085], [-0.066, -0.03]];
     sh.moveTo(q[0][0], q[0][1]); sh.splineThru(q.slice(1).map(v=>new THREE.Vector2(v[0], v[1]))); sh.closePath();
-    const g=new THREE.ExtrudeGeometry(sh, { depth:0.018, bevelEnabled:true, bevelThickness:0.016, bevelSize:0.012, bevelSegments:5, curveSegments:20 }); g.translate(0, 0, -0.009); return g; })();
+    const g=new THREE.ExtrudeGeometry(sh, { depth:0.004, bevelEnabled:true, bevelThickness:0.026, bevelSize:0.021, bevelSegments:9, curveSegments:24 }); g.translate(0, 0, -0.002); return g; })();   /* a wide, deep bevel: the palm is a soft pad with no flat edge */
   for (const [k, sx] of arms.map((a, i)=>[a, i ? 1 : -1])){ k.position.set(sx*0.458, -0.345, 0); k.scale.setScalar(1.1); for (const c of k.children) c.visible=false;   /* arms and hands 10% bigger again */
     const add=(g, par, x, y, z)=>{ const m=new THREE.Mesh(g, shell); m.position.set(x||0, y||0, z||0); (par||k).add(m); return m; };
     const turn=pts=>new THREE.LatheGeometry(pts.map(([r, y])=>new THREE.Vector2(r, y)), 28);   /* listed bottom to top, so the surface faces outward */
@@ -15105,9 +15116,10 @@ function guFemme(X){ const { S, head, bot, body, shell, metal, eL, eR, mouth, an
       const one=new THREE.BufferGeometry(); one.setAttribute('position', new THREE.BufferAttribute(pos, 3)); one.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); g.clear(); g.add(new THREE.Mesh(one, shell)); return g; };
     const tx=sx;   /* the thumb's side of the hand before it is turned: after the turn the thumb points forward */
     { const g=part(hand); add(new THREE.SphereGeometry(1, 20, 16).scale(0.052, 0.066, 0.041), g, 0, -0.03, 0);            // the wrist runs into the hand: no step, no cuff
-      add(palmGeo, g, 0, 0, 0); add(new THREE.SphereGeometry(1, 16, 12).scale(0.034, 0.056, 0.03), g, tx*0.066, -0.062, 0.012).rotation.z=tx*0.35;   // the palm, and the pad the thumb grows from
-      for (let f=0; f<4; f++) add(new THREE.SphereGeometry(0.0215, 12, 10), g, tx*(1.5-f)*0.0415, -0.146, 0.002); bake(g); }   /* a knuckle under each finger, so a bent finger still meets the hand */
-    const F=[[0.056, 0.047, 0.0195], [0.064, 0.051, 0.0205], [0.059, 0.048, 0.0195], [0.046, 0.039, 0.0175]], fp=part(hand, 0, -0.146, 0.002), fd=part(fp, 0, -0.064, 0);   // index (thumb side) to little finger; the two hinges
+      add(palmGeo, g, 0, 0, 0); add(new THREE.SphereGeometry(1, 16, 12).scale(0.036, 0.058, 0.033), g, tx*0.066, -0.062, 0.012).rotation.z=tx*0.35;   // the palm, and the pad the thumb grows from
+      add(new THREE.SphereGeometry(1, 20, 14).scale(0.072, 0.082, 0.034), g, 0, -0.078, -0.01); add(new THREE.SphereGeometry(1, 18, 12).scale(0.06, 0.07, 0.028), g, -tx*0.012, -0.085, 0.014);   // the back of her hand domed, the heel of her palm full
+      for (let f=0; f<4; f++) add(new THREE.SphereGeometry(0.0235, 14, 12), g, tx*(1.5-f)*0.0415, -0.146, 0.002); bake(g); }   /* a knuckle under each finger, so a bent finger still meets the hand */
+    const F=[[0.056, 0.047, 0.0208], [0.064, 0.051, 0.0218], [0.059, 0.048, 0.0208], [0.046, 0.039, 0.019]], fp=part(hand, 0, -0.146, 0.002), fd=part(fp, 0, -0.064, 0);   // index (thumb side) to little finger; the two hinges
     { const g=part(fp); F.forEach(([l1, l2, r], f)=>{ const q=part(g, tx*(1.5-f)*0.0415, f===0 || f===3 ? 0.006 : 0, 0); q.rotation.z=tx*(1.5-f)*0.045; add(new THREE.CapsuleGeometry(r, l1, 4, 10), q, 0, -l1/2-r*0.2, 0); }); bake(g); }
     { const g=part(fd); F.forEach(([l1, l2, r], f)=>{ const q=part(g, tx*(1.5-f)*(0.0415+0.003), (f===0 || f===3 ? 0.006 : 0)-(l1+r*0.35)+0.064, 0); q.rotation.z=tx*(1.5-f)*0.045; add(new THREE.SphereGeometry(r*1.04, 10, 8), q, 0, 0, 0); add(new THREE.CapsuleGeometry(r*0.93, l2, 4, 10), q, 0, -l2/2-r*0.15, 0); }); bake(g); }
     const thb=part(hand, tx*0.084, -0.082, 0.018); thb.rotation.set(-0.15, 0, tx*0.72);
@@ -15118,19 +15130,30 @@ function guFemme(X){ const { S, head, bot, body, shell, metal, eL, eR, mouth, an
     const bot2=new THREE.Mesh(new THREE.LatheGeometry(bp.map(([r, y])=>new THREE.Vector2(r, y)), 72), bra); bot2.scale.set(1, 1, 0.79); fig.add(bot2);
     const wb=new THREE.Mesh(new THREE.TorusGeometry(0.303, 0.012, 8, 72), bra); wb.rotation.x=Math.PI/2; wb.position.y=-0.862; wb.scale.set(1, 0.79, 1); fig.add(wb);
     for (const sx of [-1, 1]){   // each side: a rounded form in her skin, lifted and set back, with the bottom of the two-piece over most of it
-      const g=new THREE.Mesh(new THREE.SphereGeometry(0.212, 40, 28), shell); g.position.set(sx*0.14, -0.99, -0.235); g.scale.set(1, 1.05, 1); g.rotation.z=sx*0.1; fig.add(g);
-      const cv=new THREE.Mesh(new THREE.SphereGeometry(0.217, 40, 24, 0, Math.PI*2, 0, Math.PI*0.66), bra); cv.position.copy(g.position); cv.scale.copy(g.scale); cv.rotation.set(-0.45, 0, sx*0.34); fig.add(cv);
+      const g=new THREE.Mesh(new THREE.SphereGeometry(0.212, 40, 28), shell); g.position.set(sx*0.152, -0.985, -0.185); g.scale.set(1.15, 1.06, 0.9); g.rotation.z=sx*0.1; fig.add(g);   /* wider and flatter than a ball, so it reaches her hip at the side instead of standing off it */
+      // the turn from hip to rear, filled in: one shape at the side and one above, in the black of the bottom, so there is no sharp step where the round form met the hip
+      { const f1=new THREE.Mesh(new THREE.SphereGeometry(1, 28, 20).scale(0.125, 0.105, 0.165), bra); f1.position.set(sx*0.25, -0.978, -0.125); fairG.add(f1);   /* kept inside the line of her hips and below her waistband, so it only shows from behind */
+        const f2=new THREE.Mesh(new THREE.SphereGeometry(1, 28, 18).scale(0.2, 0.055, 0.14), bra); f2.position.set(sx*0.14, -0.93, -0.155); fairG.add(f2); }
+      const cv=new THREE.Mesh(new THREE.SphereGeometry(0.217, 40, 24, 0, Math.PI*2, 0, Math.PI*0.66), bra); cv.rotation.set(-0.45, 0, sx*0.24); g.add(cv);   /* it rides on the form beneath it, the same shape a little larger, so its edge is a clean line all the way round */
       const trim=new THREE.Mesh(new THREE.TorusGeometry(0.217*Math.sin(Math.PI*0.66), 0.0065, 6, 48), metal); trim.rotation.x=Math.PI/2; trim.position.y=0.217*Math.cos(Math.PI*0.66); cv.add(trim);   /* a fine trim along the edge of the cut */
       const dm=new THREE.Mesh(new THREE.SphereGeometry(1, 12, 8).scale(0.017, 0.022, 0.004), new THREE.MeshStandardMaterial({ color:0x7a5444, roughness:1 })); dm.position.set(sx*0.085, -0.79, -0.208); fig.add(dm);   /* a dimple at the small of her back */
 }
-    { const cr=new THREE.Mesh(new THREE.CapsuleGeometry(0.012, 0.28, 4, 8), new THREE.MeshStandardMaterial({ color:0x0a0a0c, roughness:0.8 })); cr.position.set(0, -0.99, -0.41); cr.rotation.x=0.12; fig.add(cr);
+    join(fairG, bra);
+    { const cr=new THREE.Mesh(new THREE.CapsuleGeometry(0.012, 0.28, 4, 8), new THREE.MeshStandardMaterial({ color:0x0a0a0c, roughness:0.8 })); cr.position.set(0, -0.99, -0.352); cr.rotation.x=0.12; fig.add(cr);
       const sp=new THREE.Mesh(new THREE.CapsuleGeometry(0.009, 0.3, 4, 8), new THREE.MeshStandardMaterial({ color:0xa27866, roughness:0.9 })); sp.position.set(0, -0.6, -0.196); sp.rotation.x=-0.1; fig.add(sp);   /* the line of her spine */
       for (const sx of [-1, 1]){ const st=new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.12, 6), metal); st.position.set(sx*0.2, -0.875, -0.2); st.rotation.set(0.5, 0, sx*0.9); fig.add(st); } }   /* side ties */ }   /* inside the line of her hips from the front, rounded out behind */
-  // the tops of her legs: a thigh each side below her hips, so her rear has something to round into; they end in the hover jet's collar
-  for (const sx of [-1, 1]){ const th=new THREE.Mesh(new THREE.LatheGeometry([[0.001, -0.4], [0.09, -0.4], [0.12, -0.372], [0.131, -0.28], [0.151, -0.16], [0.167, -0.06], [0.17, 0], [0.156, 0.06], [0.1, 0.11], [0.001, 0.13]].map(([r, y])=>new THREE.Vector2(r, y)), 36), shell);
-    th.position.set(sx*0.166, -1.075, -0.02); th.rotation.z=-sx*0.045; th.scale.set(1, 1, 1.06); fig.add(th);
-    }   /* no drawn line where each cheek meets its thigh: the two shapes meeting is the line, and it is skin */
-  if (thr){ thr.scale.set(1.14, 1, 0.84); thr.position.y=-1.47; } if (nozzle){ nozzle.scale.set(1.14, 0.84, 1); nozzle.position.y=-1.552; } if (plume) plume.position.y=-1.555; if (jet) jet.position.y-=0.39;   /* her hover jet sits below her thighs, wide enough to take them */
+  // Her legs to just above the knee, and a small hover jet on the end of each (it was one wide jet under both). The first leg wears
+  // the original jet's parts, made smaller; the second wears copies. The flame and glow of each sit in a holder that sets their
+  // size, because the frame loop sizes the flame itself as she speeds up.
+  const twin={ plume:null, jet:null };
+  for (const sx of [-1, 1]){ const th=new THREE.Mesh(new THREE.LatheGeometry([[0.001, -0.53], [0.08, -0.53], [0.102, -0.5], [0.112, -0.42], [0.127, -0.3], [0.149, -0.17], [0.166, -0.06], [0.17, 0], [0.156, 0.06], [0.1, 0.11], [0.001, 0.13]].map(([r, y])=>new THREE.Vector2(r, y)), 36), shell);
+    th.position.set(sx*0.166, -1.075, -0.02); th.rotation.z=-sx*0.04; th.scale.set(1, 1, 1.06); fig.add(th);
+    const first=sx<0, unit=new THREE.Group(); unit.position.set(0, -0.5, 0); th.add(unit);
+    const T=first ? thr : thr && thr.clone(), N=first ? nozzle : nozzle && nozzle.clone(), P=first ? plume : plume && plume.clone(true), J=first ? jet : jet && jet.clone();
+    if (T){ T.scale.set(0.44, 0.78, 0.415); T.position.set(0, 0, 0); unit.add(T); } if (N){ N.scale.set(0.44, 0.415, 1); N.position.set(0, -0.064, 0); unit.add(N); }
+    if (P){ const h=new THREE.Group(); h.position.set(0, -0.066, 0); h.scale.setScalar(0.5); unit.add(h); P.position.set(0, 0, 0); h.add(P); }
+    if (J){ const h=new THREE.Group(); h.position.set(0, -0.2, 0); h.scale.setScalar(0.55); unit.add(h); J.position.set(0, 0, 0); h.add(J); }
+    if (!first){ twin.plume=P; twin.jet=J; } }   /* no drawn line where each cheek meets its thigh: the two shapes meeting is the line, and it is skin */
   outer.material.color.setHex(0xff9fe0); core.material.color.setHex(0xfff0fa); jet.material.color.setHex(0xff8fd6);
   // A waist joint: everything below her waist (hips, the bottom of her two-piece, her rear, her navel and its ring, the hover jet)
   // hangs from one point at the waist, so her hips can tip and turn against her shoulders. Moving it is a rotation a frame: it
@@ -15139,7 +15162,7 @@ function guFemme(X){ const { S, head, bot, body, shell, metal, eL, eR, mouth, an
   { bot.updateMatrixWorld(true); const wy=fig.localToWorld(new THREE.Vector3(0, -0.7, 0)).y, bx=new THREE.Box3(), cv=new THREE.Vector3();
     for (const c of fig.children.slice()){ if (c===hip || c===torso || c===bust) continue; bx.setFromObject(c); if (bx.isEmpty()) continue; if (bx.getCenter(cv).y<wy) hip.attach(c); }
     for (const c of [thr, nozzle, plume, jet]) if (c && c.parent===bot) hip.attach(c); }
-  return { tail, bust, hip, eyeK:1.5 }; }
+  return { tail, bust, hip, twin, eyeK:1.5 }; }
 
 // ---------- saved places: name anything, from an address, the spot you point at, the middle of the view, or the selected object ----------
 const GP_ICON = [[/home|house/, '⌂'], [/work|office|job/, '💼'], [/hotel|motel|inn|resort|airbnb/, '🏨'], [/rest (stop|area)|parking|park and ride/, '🅿'], [/restaurant|food|diner|cafe|coffee|bar|pub/, '🍴'], [/gas|fuel|charg/, '⛽'], [/school|college|university/, '🎓'],
@@ -17379,6 +17402,7 @@ $('guBack') && ($('guBack').onclick=()=>{ GUIDO.on=!GUIDO.on; GUIDO.min=false; l
    group to the top of CHANGELOG the next time something ships. */
 const CHANGELOG = [
   { date:'2026-12-21', items:[
+    'Veronica: a hover jet on each leg (it was one wide jet under both), with her legs running to just above the knee; her rear eases into her hips instead of standing off them; rounder hands with a soft padded palm; a round at each shoulder joint that the arm turns inside, so shoulder and arm run together.',
     'Veronica: her shoulders slope down from her neck and round off, instead of a square shelf; under her rear is plain skin (the fold and crease lines drawn there read as strands and are gone).',
     'Starting after an update: AEGIS no longer mistakes a slow start for a failed one. After you press ALLOW, AEGIS reloads itself and waits for Claude, and both that reload and the wait used to be counted as failed starts, so an update could put it into safe mode with a "3D engine did not load" message and nothing actually wrong. Now a start only counts as failed if it hits an error or runs two and a half minutes; while it waits it says so. Veronica: her palms face in toward her body, and her fingers are jointed, loose at rest, open for a wave, closed on her hips, easing a beat after her wrist.',
     'Veronica: her arms now move from real joints (the shoulder lifts and swings, the forearm turns about the upper arm, the elbow bends, the wrist follows a beat behind) and every joint eases to where it is going, so nothing snaps. Arms and hands 10% bigger, thighs below her hips, "Who\'s Yo Pappa?" with its question mark, and new lines when you click her.',
