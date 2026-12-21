@@ -14951,6 +14951,9 @@ function guFemme(X){ const { S, head, bot, body, shell, metal, eL, eR, mouth, an
   // the robot's glass visor is put away: her face shows
   if (visor) visor.visible=false; if (vRim) vRim.visible=false; if (seam) seam.visible=false;
   /* no mask and no cat ears: her own face, in glasses (below) */
+  // Her light. The robot's is a green and a cyan rim light and almost no light from below, which put a green streak in her hair and
+  // left the lower half of her face (which is turned downward) darker than the rest of her. Hers is warm, with a soft fill from below.
+  S.traverse(o=>{ if (o.isHemisphereLight){ o.groundColor.setHex(0x8a7566); o.intensity=0.75; } else if (o.isPointLight){ if (o.color.getHex()===0x38ff8b){ o.color.setHex(0xffcf9a); o.intensity=3.5; } else { o.color.setHex(0xdcecff); o.intensity=3; } } });
   shell.color.setHex(0xba8762);   /* a warm tan, from the reference picture */ shell.emissive=new THREE.Color(0xba8762); shell.emissiveIntensity=0.3;   /* a soft fill, so her chin and the underside of her jaw are the colour of her face, not a shadow */ shell.clearcoat=Math.min(shell.clearcoat||0, 0.5);   /* tan, a little less glossy so it reads as tan */ metal.color.setHex(0xdba08e); metal.roughness=0.22; if (antG) antG.visible=false;
   const prof=[]; for (let i=0;i<=40;i++){ const a=i/40*Math.PI, y=-Math.cos(a)*0.95; prof.push(new THREE.Vector2(Math.sin(a)*0.86*(1-0.2*Math.max(0, -y))*(1-0.04*Math.exp(-((y+0.35)**2)/0.02)), y)); }
   body.geometry.dispose(); body.geometry=new THREE.LatheGeometry(prof, 96);
@@ -14958,9 +14961,9 @@ function guFemme(X){ const { S, head, bot, body, shell, metal, eL, eR, mouth, an
   // ridges that break up the shine into streaks), in the dark brown of the reference photo, with a soft sheen instead of a gloss
   const hairTex=(bump)=>{ const c=document.createElement('canvas'); c.width=1024; c.height=16; const g=c.getContext('2d'); let sd=7; const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
     g.fillStyle=bump ? '#808080' : '#ffffff'; g.fillRect(0, 0, 1024, 16);
-    for (let x=0; x<1024; ){ const w=1+Math.floor(rnd()*3), v=rnd(); g.fillStyle=bump ? `rgb(${[0, 0, 0].map(()=>Math.round(70+v*150)).join(',')})` : `rgb(${Math.round(95+v*120)},${Math.round(92+v*116)},${Math.round(90+v*114)})`; g.fillRect(x, 0, w, 16); x+=w; }
+    for (let x=0; x<1024; ){ const w=1+Math.floor(rnd()*3), v=rnd(); g.fillStyle=bump ? `rgb(${[0, 0, 0].map(()=>Math.round(70+v*150)).join(',')})` : `rgb(${Math.round(168+v*87)},${Math.round(150+v*100)},${Math.round(128+v*112)})`;   /* light, warm strands: the colour of each lock comes from its material */ g.fillRect(x, 0, w, 16); x+=w; }
     const t=new THREE.CanvasTexture(c); t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(3, 1); t.anisotropy=8; if (!bump) t.colorSpace=THREE.SRGBColorSpace; return t; };
-  const hairM=new THREE.MeshStandardMaterial({ color:0x24211f, map:hairTex(false), bumpMap:hairTex(true), bumpScale:0.8, roughness:0.5, metalness:0.05 }), hairP=new THREE.MeshStandardMaterial({ color:0x161413, roughness:0.55 });   /* hairP: the same hair without the strand pattern, for thin pieces where it would run the wrong way */   // near-black, with a cool sheen, as in the reference picture
+  const hairM=new THREE.MeshStandardMaterial({ color:0xc47a48, map:hairTex(false), bumpMap:hairTex(true), bumpScale:0.8, roughness:0.46, metalness:0.05 }), hairP=new THREE.MeshStandardMaterial({ color:0x9a5a32, roughness:0.55 });   /* copper with golden-blonde ribbons, a little deeper at the roots (the hair colour of the pictures you sent) */   /* hairP: the same hair without the strand pattern, for thin pieces where it would run the wrong way */   // near-black, with a cool sheen, as in the reference picture
   // ---- her hair: real locks, not a shell ----
   // About 170 separate flat locks. Each starts at a centre part on top of her head, runs over the scalp and falls to her shoulders,
   // in three layers of different length with the ends flicking out, so the outline is broken and light catches each lock. A curtain
@@ -14978,7 +14981,7 @@ function guFemme(X){ const { S, head, bot, body, shell, metal, eL, eR, mouth, an
         const w=(w0+(w1-w0)*t)*(t>0.82 ? Math.max(0.08, (1-t)/0.18) : 1)*(t<0.08 ? 0.35+t*8 : 1);
         for (let j=0; j<=R; j++){ const an=j/R*Math.PI*2, c=Math.cos(an)*0.5, d=Math.sin(an); pos.push(q.x+(Nn.x*c+Bn.x*d)*w, q.y+(Nn.y*c+Bn.y*d)*w, q.z+(Nn.z*c+Bn.z*d)*w); uv.push(j/R*0.12+(i%2)*0, t); } }
       for (let i=0; i<N; i++) for (let j=0; j<R; j++){ const p0=base+i*(R+1)+j, p1=p0+R+1; idx.push(p0, p1, p0+1, p1, p1+1, p0+1); } };
-    const mats=[hairM, hairM.clone(), hairM.clone()]; mats[1].color.setHex(0x2c2826); mats[2].color.setHex(0x1b1918); for (const m of mats) m.side=THREE.DoubleSide;   /* three near-black shades, so neighbouring locks differ a little */
+    const mats=[hairM, hairM.clone(), hairM.clone()]; mats[1].color.setHex(0xe9bd7c); mats[2].color.setHex(0xa9633a); for (const m of mats) m.side=THREE.DoubleSide;   /* three shades in turn: copper, golden blonde, deep copper, so the blonde runs through it in ribbons */
     for (let i=0; i<150; i++){ const side=i%2 ? 1 : -1, layer=i%3, ph=side*(0.6+Math.pow(rnd(), 0.9)*(Math.PI-0.6)), k=1.045+layer*0.028+rnd()*0.012, back=Math.abs(ph)>2.2;
       const end=-0.62-layer*0.17-rnd()*0.2-(back ? 0.06 : 0), wob=(rnd()-0.5)*0.22, flick=0.05+rnd()*0.13, z0=0.5*Math.cos(ph)+(rnd()-0.5)*0.12, pts=[new THREE.Vector3(side*0.012, B*k*Math.sqrt(Math.max(0.05, 1-(z0/(A*k))**2))+0.004, z0)];
       for (const th of [0.4, 0.76, 1.12, 1.48]) pts.push(on(th, ph+wob*0.15*th, k+(th>1 ? 0.015 : 0)));
@@ -15200,7 +15203,7 @@ function guFemme(X){ const { S, head, bot, body, shell, metal, eL, eR, mouth, an
     // that side faces in toward her body, thumb forward, the way a hand hangs. It is drawn as two pieces: the palm (with the
     // wrist run into it), and her fingers and thumb. Each finger has three bones and the thumb two, every one tapering and
     // turning at its own joint; the piece is re-shaped from those joints whenever her hand opens or closes.
-    const hand=new THREE.Group(); hand.position.set(0, -0.285, 0); hand.rotation.order='YXZ'; hand.rotation.y=-sx*1.15; fore.add(hand); k.userData.fore=fore; k.userData.hand=hand; k.userData.sx=sx;
+    const hand=new THREE.Group(); hand.position.set(0, -0.285, 0); hand.rotation.order='YXZ'; hand.rotation.y=-sx*1.15; hand.scale.setScalar(1.15); fore.add(hand);   /* hands 15% bigger */ k.userData.fore=fore; k.userData.hand=hand; k.userData.sx=sx;
     const part=(par, x, y, z)=>{ const g=new THREE.Group(); g.position.set(x||0, y||0, z||0); (par||hand).add(g); return g; };
     const bake=g=>{ g.updateMatrixWorld(true); const inv=new THREE.Matrix4().copy(g.matrixWorld).invert(), parts=[]; let n=0;   /* every mesh under g becomes one piece to draw */
       g.traverse(o=>{ if (!o.isMesh) return; const q=o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone(); q.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld)); parts.push(q); n+=q.attributes.position.count; });
@@ -15208,7 +15211,7 @@ function guFemme(X){ const { S, head, bot, body, shell, metal, eL, eR, mouth, an
       const one=new THREE.BufferGeometry(); one.setAttribute('position', new THREE.BufferAttribute(pos, 3)); one.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); g.clear(); g.add(new THREE.Mesh(one, shell)); return g; };
     const tx=sx;   /* the thumb's side of the hand before it is turned: after the turn the thumb points forward */
     const FB=f=>[tx*(1.5-f)*0.037, -0.148+FY[f], 0.001];
-    { const g=part(hand); add(new THREE.SphereGeometry(1, 20, 16).scale(0.041, 0.06, 0.035), g, 0, -0.024, 0);            // the wrist runs into the hand: no step, no cuff
+    { const g=part(hand); add(new THREE.SphereGeometry(1, 20, 16).scale(0.036, 0.056, 0.031), g, 0, -0.022, 0);            // the wrist runs into the hand: no step, no cuff
       add(palmOf(tx), g, 0, 0, 0); for (let f=0; f<4; f++) add(new THREE.SphereGeometry(1, 12, 10).scale(0.018, 0.02, 0.015), g, FB(f)[0], FB(f)[1]+0.006, -0.006); bake(g); }   /* a soft knuckle on the back of her hand over each finger */
     const fp=part(hand), fd=part(hand), thb=part(hand); fp.rotation.x=-0.3; fd.rotation.x=-0.35; thb.rotation.set(-0.15, 0, tx*0.72);   /* these hold how far her fingers and thumb are bent (the frame loop sets them); pose() below shapes what is drawn from them */
     const segs=[]; let count=0; const piece=(q, id)=>{ if (q.index) q=q.toNonIndexed(); segs.push({ id, p:q.attributes.position.array, n:q.attributes.normal.array }); count+=q.attributes.position.count; };
@@ -15276,6 +15279,8 @@ function guFemme(X){ const { S, head, bot, body, shell, metal, eL, eR, mouth, an
     hip.userData.skin=hipSkin; hip.userData.rest=new THREE.Matrix4().makeTranslation(0, 0.8, 0);   /* the frame loop keeps hipSkin in step with her hips */
     for (const c of fig.children.slice()){ if (c===hip || c===torso || c===bust || c===lowerSkin) continue; bx.setFromObject(c); if (bx.isEmpty()) continue; if (bx.getCenter(cv).y<wy) hip.attach(c); }
     for (const c of [thr, nozzle, plume, jet]) if (c && c.parent===bot) hip.attach(c); }
+  { const faceM=shell.clone(); faceM.emissiveIntensity=0.4; faceM.color.multiplyScalar(0.92); faceM.clearcoat=0.3;   /* a little more of its own colour and a little less from the light: even from forehead to chin, and the same tone as her body */
+    head.traverse(o=>{ if (o.isMesh && o.material===shell) o.material=faceM; }); }
   return { tail, bust, hip, twin, eyeK:1.5 }; }
 
 // ---------- saved places: name anything, from an address, the spot you point at, the middle of the view, or the selected object ----------
@@ -17516,6 +17521,7 @@ $('guBack') && ($('guBack').onclick=()=>{ GUIDO.on=!GUIDO.on; GUIDO.min=false; l
    group to the top of CHANGELOG the next time something ships. */
 const CHANGELOG = [
   { date:'2026-12-21', items:[
+    'Veronica: copper hair with golden-blonde ribbons running through it, a little deeper at the roots (the hair colour of the pictures you sent). She is now lit in warm light of her own, with a soft fill from below: the robot\'s green rim light put a green streak in her hair and left the lower half of her face darker than the rest of her. Her face is the same tone as her body from forehead to chin. Hands 15% bigger.',
     'Veronica, re-shaped to your reference pictures. Her hips, rear and the tops of her thighs are now one continuous surface (they were separate shapes pushed together, which is where the ledges, the overhang across the front of her shorts and the bulge between her legs came from). Front: a long flat stomach drawn in to a narrow waist, running smoothly down into her thighs with no fold across them. Behind: a full, round rear whose two sides press together in a thin line, the small of her back curving in above it, and a flat upper back sloping gently up into her neck (it had a ridge across the top, a dip under it and a hump each side). Her waist now bends as one skin when her hips sway, so no line crosses her stomach. Low-rise red shorts with white reindeer, cut high on the leg (up to her hip at each side, curving up a little over each side of her rear), with the middle fully covered and a clean hem; in front it is a triangle that comes to a point between her legs. Her legs now run smoothly into the boosters: each booster starts flush with her leg, carries its taper on to a narrow throat and opens into the bell in one curve (it was a collar wider than her leg). Tan skin. Her hands are rebuilt: a rounded palm, and slim tapering fingers with three joints each that curl one after another instead of moving as a flat block.',
     'Veronica: a hover jet on each leg (it was one wide jet under both), with her legs running to just above the knee; her rear eases into her hips instead of standing off them; rounder hands with a soft padded palm; a round at each shoulder joint that the arm turns inside, so shoulder and arm run together.',
     'Veronica: her shoulders slope down from her neck and round off, instead of a square shelf; under her rear is plain skin (the fold and crease lines drawn there read as strands and are gone).',
