@@ -12893,7 +12893,12 @@ function guFrame(now){
  A.head.rotation.z+=(tz-A.head.rotation.z)*0.15;
   if (A.bust){   // a soft spring: it lags her body's up-and-down a little and settles in a bounce or two
     const y=A.bot.position.y, raw=(now-(A.jT||now-33))/1000, slow=raw>0.12, d=Math.min(0.05, Math.max(0.005, raw)); A.jT=now; const v=slow ? 0 : (y-(A.jY ?? y))/d, acc=slow ? 0 : clamp((v-(A.jV||0))/d, -40, 40); A.jY=y; A.jV=v;   /* a slow frame (she is drawn less often while the globe moves) gives no kick */
-    A.ja=(A.ja||0)+(-8.5*acc-82*(A.jo||0)-4*(A.ja||0))*d; A.jo=clamp((A.jo||0)+A.ja*d, -0.062, 0.062); A.bust.position.y=A.jo; A.bust.position.z=A.jo*0.3; }   /* softer and a little livelier */
+    A.ja=(A.ja||0)+(-8.5*acc-82*(A.jo||0)-4*(A.ja||0))*d; A.jo=clamp((A.jo||0)+A.ja*d, -0.062, 0.062); A.bust.position.y=A.jo; A.bust.position.z=A.jo*0.3;   /* softer and a little livelier */
+    // her rear has a spring of its own: a little heavier and slower than her bust, kicked by the same up-and-down and by her hips swinging
+    if (A.hip && A.hip.userData.jig){ const hz=A.hip.rotation.z, hv=slow ? 0 : clamp((hz-(A.kZ ?? hz))/d, -3, 3); A.kZ=hz;
+      A.ka=(A.ka||0)+(-7*acc-60*(A.ko||0)-3.2*(A.ka||0))*d; A.ko=clamp((A.ko||0)+A.ka*d, -0.05, 0.05);   /* up and down, from her whole body moving */
+      A.kb=(A.kb||0)+(-3.5*hv-70*(A.kc||0)-3.5*(A.kb||0))*d; A.kc=clamp((A.kc||0)+A.kb*d, -0.03, 0.03);   /* and from her hips swinging */
+      A.hip.userData.jig.value.set(A.ko+Math.abs(A.kc)*0.5, A.ko*0.35+A.kc*0.6); } }
   A.head.rotation.y+=goY; A.head.rotation.x+=goX; A.goY=goY; A.goX=goX;
   // thrust: how fast the globe view is moving, in view-heights per second (so it reads the same at any zoom)
   const dt=A.pt ? Math.min(0.1, (now-A.pt)/1000) : 0.033; A.pt=now; const cp=camera.position;
@@ -13104,12 +13109,55 @@ function guScanner(t){
 }
 function guDrones(){ const B=guBrief(); if (typeof RID!=='undefined' && !RID.proc && lxOK()){ GUIDO.after=()=>ridStart(); return guSay('I will start listening for drones now. Give it a minute.'); } guSay(B.drones); }
 function guWeekly(){ try { const W=wkData(); if (!W) return guSay('Set your home first, and I can read you the weekly report.'); guSay('Here is your week. '+wkShort(W).map(guSent).join(' ')); } catch(e){ guSay('The weekly report is not ready yet.'); } }
+// ---------- zooming by asking: "zoom in", "closer", "zoom in on that", "zoom in on the selected plane", "zoom in on Raleigh", "zoom all the way in", "zoom out" ----------
+// "That" is, in order: the thing that is selected (click it first), else the spot the mouse pointer is resting on, else the middle of the view.
+function guHeightSay(alt){ const km=alt*6371, ft=km*3280.84; return ft<12000 ? sayAlt(Math.round(ft/50)*50)+' up' : sayDist(km)+' up'; }
+function guZoomDo(dir, amt, at){ const cur=zoomTarget ?? camera.position.length(); if (nearMoonBand(cur)){ zoomBy(dir==='in' ? 0.5 : 2); return { ok:true, at_moon:true }; }
+  const alt=Math.max(cur-1, minAlt()), lo=minAlt(), stuck=dir==='in' && alt<=lo*1.08;
+  const want=dir==='in' ? (amt==='max' ? lo : clamp(alt*(amt==='lot' ? 0.2 : amt==='little' ? 0.7 : 0.4), lo, 60)) : (amt==='max' ? 2.4 : clamp(alt*(amt==='lot' ? 5 : amt==='little' ? 1.45 : 2.5), lo, 60));
+  if (at && at.lat!=null) flyTo(at.lat, at.lon, want, true); else { zoomTarget=1+want; state.followDist=-1; }
+  return { ok:true, height:guHeightSay(want), height_km:+(want*6371).toFixed(2), already_closest:stuck, closest:want<=lo*1.001, closest_note:want<=lo*1.001 ? 'This is the closest the camera goes ('+guHeightSay(lo)+'): the map photos get no sharper below this.' : undefined }; }
+function guZoomSay(r, dir, what){ if (r.at_moon) return guSay(dir==='in' ? 'Closer to the Moon.' : 'Backing off from the Moon.');
+  if (r.already_closest) return guSay(`That's as close as I can take you: ${r.height}. The map photos get no sharper below this. For a sharper picture, turn on SHARPER MAP in Settings, Display.`);
+  return guSay(dir==='in' ? `${what ? 'Zooming in on '+what : 'Closer'}: ${r.height}.${r.closest ? ' That\'s as close as I go.' : ''}` : `Backing out to ${r.height}.`); }
+function guZoomCmd(t){ let s=t.replace(/^(?:(?:hey |ok |okay )?veronica )?(?:please |now |ok |okay )?(?:(?:can|could|will|would) you )?(?:please )?/, '').replace(/ (?:please|for me|now|will you|would you)$/g, '');
+  if (/\b(default|land|lands|landing|by default)\b/.test(s)) return null;
+  const out=/^(?:zoom|back|pull|move|go|come) (?:(?:way|right|all the way|a little|a bit|a lot|further|farther) )*(?:out|back|up|away)\b|^(?:farther|further)(?: out| away| back)?\b|^(?:zoom|pull) (?:way )?out\b/.test(s);
+  const inn=!out && (/^(?:zoom|enhance|magnify)\b/.test(s) || /^(?:(?:get|go|move|come|push|take (?:me|us)|bring (?:me|us)) )?(?:(?:in|a little|a bit|a lot|much|way|even|right) )*(?:closer|nearer|tighter|in close|in tight)\b/.test(s));
+  if (!inn && !out) return null; if (/\b(moon|sun|mars|planet|picture|photo|image|camera feed|webcam)\b/.test(s) && !/\bon (?:the )?moon\b/.test(s)) return null;
+  const dir=out ? 'out' : 'in', amt=/\b(all the way|as (?:far|close|much|tight) as (?:you can|possible|it goes)|max(?:imum)?|fully|right in|right out|whole (?:world|earth|globe))\b/.test(s) ? 'max' : /\b(a lot|lots|way|much|far|more and more|a bunch|big)\b/.test(s) ? 'lot' : /\b(a little|a bit|a tad|a touch|slightly|bit|little|tiny)\b/.test(s) ? 'little' : 'normal';
+  const m=dir==='in' && /\b(?:in on|on to|onto|on|into|in to|to|at|toward|towards) (.+)$/.exec(s); let what=m ? m[1].replace(/^(?:the|a|an|my|our) /, '').trim() : '';
+  if (/^(?:it|there|here)$|^(?:that|this|these|those)\b|^(?:spot|point|place|area|one|thing|selected|selection|pointer|cursor|mouse|where i(?:'m| am) pointing)\b/.test(what) || (m && !what)) what='*';
+  if (/^(?:home|house|place|my house|my home)$/.test(what) && LU.home) return ()=>guZoomSay(guZoomDo('in', amt==='normal' ? 'lot' : amt, LU.home), 'in', 'home');
+  if (what && what!=='*' && /\b(?:latest|last|newest|most recent)\b.*\b(?:call|calls|dispatch|incident)\b/.test(what)) return guCallGoCmd('go to the '+what);
+  if (what && what!=='*') return async()=>{ GUIDO.busy=true; let pl; try { pl=await aiResolvePlace(what); } catch(e){ pl={ error:1 }; } GUIDO.busy=false;
+    if (!pl || pl.error) return guSay(`I couldn't find "${what}" to zoom in on. Click it on the map (or rest the pointer on it) and say "zoom in on that".`);
+    const span=pl.bbox && pl.bbox.length===4 ? Math.max(Math.abs(pl.bbox[1]-pl.bbox[0]), Math.abs(pl.bbox[3]-pl.bbox[2])) : 0, alt=isFinite(span) && span>0 ? clamp(span/40, minAlt()*2, 0.3) : 0.0003;
+    flyTo(pl.lat, pl.lon, amt==='max' ? minAlt() : alt, true); guSay(`Zooming in on ${guName(pl.name)}: ${guHeightSay(amt==='max' ? minAlt() : alt)}.`); };
+  return ()=>{ let at=null, name='';
+    if (what==='*'){ if (state.selected){ name=String(state.selected.name||'that').trim(); }
+      else { const g=mouse.x>=0 ? groundAt(mouse.x, mouse.y) : null; if (g){ at={ lat:g[0], lon:g[1] }; name='that spot'; } } }
+    const r=guZoomDo(dir, amt, at); if (what==='*' && !name && !r.already_closest) return guSay(`Closer: ${r.height}. To zoom in on one thing, click it first (or rest the pointer on it) and say "zoom in on that".`);
+    guZoomSay(r, dir, name); }; }
+// ---------- "go to the latest police call", "show me the last fire call on the map", "where was that last call": flies to the newest scanner call she could place ----------
+const GU_CALL_GO = /^(?:(?:hey |ok |okay )?veronica )?(?:please |now )?(?:(?:can|could|will|would) you )?(?:(?:go|fly|take (?:me|us)|zoom(?: in)?|jump|head|bring (?:me|us)|show(?: me| us)?|find|map|where (?:is|was|are|were)|put up|pull up) )(?:to |on |in on |up )?(?:the |that |those |my |me )*(?:(latest|last|newest|most recent|recent) )?(?:(police|sheriff|sheriffs|cop|law|deputy|trooper|patrol|fire|ems|medical|medic|ambulance|rescue|911|scanner|radio|dispatch|emergency) )?(call|calls|dispatch|dispatches|incident|incidents)(?: (?:on|to) (?:the )?map| location| came from| from| was| were| at)*$/;
+function guCallKind(w){ return /police|sheriff|cop|law|deputy|trooper|patrol/.test(w||'') ? [/POLICE|\bPD\b|SHERIFF|\bSO\b|\bLAW\b|DEPUT|TROOP|PATROL|\bSHP\b|\bHP\b/i, 'police'] : /fire/.test(w||'') ? [/FIRE|\bFD\b|ENGINE|LADDER/i, 'fire'] : /ems|medic|ambul|rescue/.test(w||'') ? [/EMS|MEDIC|RESCUE|AMBUL/i, 'medical'] : [null, '']; }
+function guCallGo(kindWord, many){ const now=Date.now(), [rx, kn]=guCallKind(kindWord), all=(typeof STX!=='undefined' ? STX.pins : []).filter(p=>now-p.t<6*3600e3 && isFinite(p.lat)), L=rx ? all.filter(p=>rx.test(p.tg||'')) : all;
+  if (!L.length){ const last=typeof SD!=='undefined' && SD.calls && SD.calls[0];
+    return { error:!last ? 'The scanner has not recorded any calls yet.' : all.length && rx ? `No ${kn} call in the last six hours gave an address I could place. ${all.length} other call${all.length===1 ? ' is' : 's are'} on the map.` : 'No call in the last six hours gave an address I could place on the map. I can only pin a call when the dispatcher says a street address or a crossing and it is written out (the scanner transcript has to be on).', pinned:all.length }; }
+  if (many && L.length>1){ const S=L.slice(0, 8), la=S.reduce((a, p)=>a+p.lat, 0)/S.length, lo=S.reduce((a, p)=>a+p.lon, 0)/S.length, far=Math.max(...S.map(p=>gcKm(la, lo, p.lat, p.lon)));
+    flyTo(la, lo, clamp(far*2.6/6371, 0.0012, 0.05), true); return { ok:true, shown:S.length, kind:kn, calls:S.map(p=>({ minutes_ago:Math.round((now-p.t)/60e3), talkgroup:p.tg, address:p.a, said:p.tx })) }; }
+  const p=L[0]; flyTo(p.lat, p.lon, 0.0006, true); return { ok:true, kind:kn, minutes_ago:Math.round((now-p.t)/60e3), talkgroup:p.tg, address:p.a, said:p.tx, lat:+p.lat.toFixed(4), lon:+p.lon.toFixed(4), note:'The camera is flying there. The pin flashes yellow while the call is under half an hour old.' }; }
+function guCallGoCmd(t){ const m=GU_CALL_GO.exec(t); if (!m) return null; const many=/s$|dispatches/.test(m[3]) && !/^where (?:is|was)/.test(t);
+  return ()=>{ const r=guCallGo(m[2]||'', many); if (r.error) return guSay(r.error);
+    if (r.shown) return guSay(`Here are the last ${r.shown} ${r.kind ? r.kind+' ' : ''}calls I could place. The newest was ${r.calls[0].minutes_ago<1 ? 'just now' : r.calls[0].minutes_ago+' minute'+(r.calls[0].minutes_ago===1 ? '' : 's')+' ago'}${r.calls[0].address ? ' at '+guName(r.calls[0].address) : ''}.`);
+    guSay(`The latest ${r.kind ? r.kind+' ' : ''}call I could place was ${r.minutes_ago<1 ? 'just now' : r.minutes_ago+' minute'+(r.minutes_ago===1 ? '' : 's')+' ago'}${r.talkgroup ? ' on '+guName(r.talkgroup) : ''}${r.address ? ', at '+guName(r.address) : ''}.${r.said ? ' It said: '+r.said : ''}`); }; }
 function guLocal(q){ let m0;
   const t=q.toLowerCase().replace(/[^a-z0-9' ]+/g, ' ').replace(/\s+/g, ' ').trim(), bare=t.replace(/\b(hey|hi|hello|ok|okay|nova|good (morning|afternoon|evening)|please|thanks|thank you)\b/g, '').replace(new RegExp('\\b'+String(guN()).toLowerCase().replace(/[^a-z' ]/g, '')+'\\b', 'g'), '').trim();
   if (/^(stop|quiet|shush|be quiet|cancel|enough|that's all|pause|never mind)$/.test(bare)) return ()=>{ guHush(); guSet('idle'); };
   if (/\b(tour|show me around|look around|walk me through)\b/.test(t) && /\b(house|home|neighbou?rhood|area|place|around)\b/.test(t)) return ()=>guTour();
   if (/\b(fly|go|take|zip|bring|head|jet|send|beam|rocket|launch)\b.*\b(to|on|at) (the )?moon\b|^(the )?moon( please)?$|\bfly me to the moon\b/.test(t) && !/\b(rise|set|phase|tonight|when)\b/.test(t)) return ()=>{ moonSelect(); guGest('spin'); guExpr('happy', 3000); guSay(['Buckle up, we\'re going to the Moon!', 'Fly me to the Moon? Gladly. Hold on tight.', 'Next stop, the Moon. Enjoy the view.'][Math.floor(Math.random()*3)]); };
-  { const tc=guTurnCmd(t) || guTrickCmd(t) || guFewCmd(t) || guAwayCmd(t) || guHomeMapCmd(t) || guMeasCmd(t); if (tc) return tc; }
+  { const tc=guTurnCmd(t) || guTrickCmd(t) || guFewCmd(t) || guAwayCmd(t) || guHomeMapCmd(t) || guMeasCmd(t) || guCallGoCmd(t) || guZoomCmd(t); if (tc) return tc; }
   if ((m0=/\b(?:make|get)\s+(?:yourself|you|veronica|her)\s+(?:a (?:little|bit|lot) |much |way )?(bigger|larger|huge|smaller|tinier|normal size)\b|\b(?:be|go|get)\s+(bigger|larger|smaller)\b/.exec(t)) && (m0[1]=m0[1]||m0[2])) return ()=>{ const i=GU_SIZES.indexOf(GUIDO.size||1.15), up=/bigger|larger|huge/.test(m0[1]), j=/normal/.test(m0[1]) ? 1 : clamp(i+(up ? 1 : -1), 0, GU_SIZES.length-1);
     if (j===i){ guSay(up ? "That's as big as I get." : "That's as small as I get."); return; } guSize(GU_SIZES[j]); guSay(up ? 'Bigger it is.' : /normal/.test(m0[1]) ? 'Back to normal size.' : 'Smaller it is.'); };
   if (/\b(translate|in english|what does (?:that|this|it) say)\b/.test(t) && /\b(this|that|it|card|window|screen|camera|label|one)\b/.test(t) && !/\b(map|place|town|city|here)\b/.test(t) && card.m) return async()=>{ cardTrGo(true, true); GUIDO.busy=true; guSet('thinking');
@@ -13581,6 +13629,11 @@ async function guAirNear(i){
 
 // ---------- Veronica's extra tools for Claude ----------
 const GU_TOOLS2 = [
+  { name:'zoom_view', description:'Zooms the globe camera in or out. Use for "zoom in", "closer", "zoom in on that", "zoom out", "zoom all the way in". direction: "in" or "out". amount: "little", "normal", "lot" or "max". on: leave empty to zoom where the view is (it keeps following a selected object), "pointer" for the spot under the mouse pointer, or "home". For a named place use goto_location instead. Returns the new height, and already_closest:true only when the camera really was at its closest already (never tell the user the zoom is maxed out unless that is true).', inputSchema:{ type:'object', properties:{ direction:{ type:'string' }, amount:{ type:'string' }, on:{ type:'string' } }, required:['direction'] },
+    execute:i=>{ const dir=/out/i.test(i && i.direction || '') ? 'out' : 'in', amt=/max|all/i.test(i && i.amount || '') ? 'max' : /lot|much|far/i.test(i && i.amount || '') ? 'lot' : /little|bit|small/i.test(i && i.amount || '') ? 'little' : 'normal', on=String(i && i.on || '').toLowerCase();
+      let at=null; if (/home|house/.test(on) && LU.home) at=LU.home; else if (/pointer|mouse|cursor|that|spot/.test(on) && !state.selected){ const g=mouse.x>=0 ? groundAt(mouse.x, mouse.y) : null; if (g) at={ lat:g[0], lon:g[1] }; }
+      return guZoomDo(dir, amt, at); } },
+  { name:'goto_scanner_call', description:'Flies the map to the newest call from the user\'s own scanner that could be placed on the map (a call is pinned only when a street address or crossing was heard and transcribed). kind: optional "police", "fire" or "medical". many:true shows the last several at once. Returns how long ago, the talkgroup, the address and what was said, or an error saying why there is nothing to show.', inputSchema:{ type:'object', properties:{ kind:{ type:'string' }, many:{ type:'boolean' } } }, execute:i=>guCallGo(String(i && i.kind || '').toLowerCase(), !!(i && i.many)) },
   { name:'calculate', description:'Exact arithmetic. Use it for EVERY calculation, conversion, rate or what-if sum rather than working numbers out yourself. Operators + - * / ^ ( ), x% (= x/100), n!; functions sqrt cbrt abs round(x,d) floor ceil min max pow hypot ln log10 log2 exp sin cos tan (radians) sind cosd tand (degrees) asin acos atan atan2 deg rad; constants pi e.',
     inputSchema:{ type:'object', properties:{ expression:{ type:'string' } }, required:['expression'] }, execute:i=>guCalc(i && i.expression) },
   { name:'plan_drive', description:'Fastest driving route between two places, drawn on the map, with up to two alternatives. With the user\'s TomTom key it uses live traffic and returns the traffic delay and slowdowns; otherwise normal-traffic times from OpenStreetMap. on_route lists North Carolina DOT crashes, closures and roadwork within about a mile of the route. Police reports are not available from any service (Google and Waze keep them for government partners): say so if asked. destination and origin can be a saved place name ("work"), "home", an address or a place. origin defaults to home.',
@@ -14970,24 +15023,28 @@ function guFemme(X){ const { S, head, bot, body, shell, metal, eL, eR, mouth, an
   // fringe sweeps from the part out to her temples. Underneath is only a dark close-fitting base so no scalp shows between locks.
   { const base=new THREE.Mesh(new THREE.SphereGeometry(0.885, 48, 24, 0, Math.PI*2, 0, 0.74), hairP);   /* stops above her forehead */ base.scale.set(1, 1.03, 1); head.add(base);
     const base2=new THREE.Mesh(new THREE.SphereGeometry(0.89, 48, 20, Math.PI-0.55, Math.PI+1.1, 0.85, 1.05), hairP); head.add(base2);
-    const under=new THREE.Mesh(new THREE.CylinderGeometry(0.84, 0.74, 0.85, 40, 1, true, Math.PI*0.5, Math.PI), hairP.clone()); under.material.side=THREE.DoubleSide; under.position.set(0, -0.42, -0.08); head.add(under); }
+    const under=new THREE.Mesh(new THREE.CylinderGeometry(0.84, 0.74, 0.85, 40, 1, true, Math.PI*0.5+0.55, Math.PI-1.1), hairP.clone()); under.material.side=THREE.DoubleSide; under.position.set(0, -0.42, -0.08); head.add(under); }
   for (const c of head.children) if (Math.abs(Math.abs(c.position.x)-0.9)<0.16 && Math.abs(c.position.y-0.02)<0.02 && Math.abs(c.position.z)<0.05) c.visible=false;   /* the robot's ear discs and rings: she has hair there */
   { let sd=5; const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647, A=0.86, B=0.95;
     const on=(th, ph, k)=>new THREE.Vector3(A*Math.sin(th)*Math.sin(ph)*k, B*Math.cos(th)*k, A*Math.sin(th)*Math.cos(ph)*k);   // a point on her head: th down from the crown, ph round from the front
     // one lock: a flattened tube along the points, wide at the root, narrowing to a tip
     const bk=[0, 1, 2].map(()=>({ pos:[], uv:[], idx:[] }));   // every lock of one shade goes into one shape, so her hair is 3 things to draw and not 190
-    const lockGeo=(pts, w0, w1, mi)=>{ const cu=new THREE.CatmullRomCurve3(pts), N=12, R=5, K=bk[mi], base=K.pos.length/3, pos=K.pos, uv=K.uv, idx=K.idx, T=new THREE.Vector3(), O=new THREE.Vector3(), Bn=new THREE.Vector3(), Nn=new THREE.Vector3();
+    const lockGeo=(pts, w0, w1, mi, N=12)=>{ const cu=new THREE.CatmullRomCurve3(pts), R=5, K=bk[mi], base=K.pos.length/3, pos=K.pos, uv=K.uv, idx=K.idx, T=new THREE.Vector3(), O=new THREE.Vector3(), Bn=new THREE.Vector3(), Nn=new THREE.Vector3();
       for (let i=0; i<=N; i++){ const t=i/N, q=cu.getPoint(t); cu.getTangent(t, T).normalize(); O.set(q.x, 0, q.z); if (O.lengthSq()<1e-4) O.set(0, 0, 1); O.normalize(); Bn.crossVectors(T, O); if (Bn.lengthSq()<1e-6) Bn.set(1, 0, 0); Bn.normalize(); Nn.crossVectors(Bn, T).normalize();
         const w=(w0+(w1-w0)*t)*(t>0.82 ? Math.max(0.08, (1-t)/0.18) : 1)*(t<0.08 ? 0.35+t*8 : 1);
         for (let j=0; j<=R; j++){ const an=j/R*Math.PI*2, c=Math.cos(an)*0.5, d=Math.sin(an); pos.push(q.x+(Nn.x*c+Bn.x*d)*w, q.y+(Nn.y*c+Bn.y*d)*w, q.z+(Nn.z*c+Bn.z*d)*w); uv.push(j/R*0.12+(i%2)*0, t); } }
       for (let i=0; i<N; i++) for (let j=0; j<R; j++){ const p0=base+i*(R+1)+j, p1=p0+R+1; idx.push(p0, p1, p0+1, p1, p1+1, p0+1); } };
     const mats=[hairM, hairM.clone(), hairM.clone()]; mats[1].color.setHex(0xe9bd7c); mats[2].color.setHex(0xa9633a); for (const m of mats) m.side=THREE.DoubleSide;   /* three shades in turn: copper, golden blonde, deep copper, so the blonde runs through it in ribbons */
     for (let i=0; i<150; i++){ const side=i%2 ? 1 : -1, layer=i%3, ph=side*(0.6+Math.pow(rnd(), 0.9)*(Math.PI-0.6)), k=1.045+layer*0.028+rnd()*0.012, back=Math.abs(ph)>2.2;
-      const end=-0.62-layer*0.17-rnd()*0.2-(back ? 0.06 : 0), wob=(rnd()-0.5)*0.22, flick=0.05+rnd()*0.13, z0=0.5*Math.cos(ph)+(rnd()-0.5)*0.12, pts=[new THREE.Vector3(side*0.012, B*k*Math.sqrt(Math.max(0.05, 1-(z0/(A*k))**2))+0.004, z0)];
+      // Long hair, down to the middle of her back, in loose waves. From her head each lock sweeps back behind her shoulder, then
+      // hangs, swinging gently from side to side and in and out as it goes down (neighbouring locks nearly in step, so the waves
+      // show as waves), and thinning to a point.
+      const end=-1.3-layer*0.2-rnd()*0.45, wob=(rnd()-0.5)*0.16, z0=0.5*Math.cos(ph)+(rnd()-0.5)*0.12, pts=[new THREE.Vector3(side*0.012, B*k*Math.sqrt(Math.max(0.05, 1-(z0/(A*k))**2))+0.004, z0)];
       for (const th of [0.4, 0.76, 1.12, 1.48]) pts.push(on(th, ph+wob*0.15*th, k+(th>1 ? 0.015 : 0)));
-      const yT=B*Math.cos(1.48)*k, r=A*k*1.0;
-      for (const q of [0.3, 0.6, 0.85, 1]){ const y=yT+(end-yT)*q, rr=r*(1-0.1*Math.sin(q*Math.PI))+(q>0.8 ? flick*(q-0.8)/0.2 : 0), p2=ph+wob*q; pts.push(new THREE.Vector3(rr*Math.sin(p2), y, rr*Math.cos(p2)-0.05*q)); }
-      lockGeo(pts, 0.11+rnd()*0.05, 0.06, i%3); }
+      const yT=B*Math.cos(1.48)*k, r=A*k, phB=side*Math.max(Math.abs(ph), 2.0+rnd()*0.75), wav=ph*0.7+layer*0.5+rnd()*0.5, nW=1.9+rnd()*0.5;
+      for (let q=0.125; q<=1.001; q+=0.125){ const y=yT+(end-yT)*q, sw=q*q*(3-2*q), back2=Math.min(1, q*2.4), p2=ph+(phB-ph)*back2*back2*(3-2*back2)+wob*q+0.11*(0.35+0.65*q)*Math.sin(Math.PI*2*(q*nW)+wav),
+          rr=r*(1-0.16*sw)+0.05*(0.3+0.7*q)*Math.cos(Math.PI*2*(q*nW)+wav); pts.push(new THREE.Vector3(rr*Math.sin(p2), y, rr*Math.cos(p2)+0.12*sw)); }   /* drawn in a little toward her back as it falls */
+      lockGeo(pts, 0.11+rnd()*0.05, 0.05, i%3, 26); }
     for (let i=0; i<24; i++){ const side=i%2 ? 1 : -1, ph=side*(0.05+rnd()*0.52), k=1.05+rnd()*0.03, out=0.34+rnd()*0.28, lo=1.18+rnd()*0.34;   // the fringe
       const z0=0.3+rnd()*0.22, pts=[new THREE.Vector3(side*0.012, B*k*Math.sqrt(Math.max(0.05, 1-(z0/(A*k))**2))+0.004, z0), on(0.62, ph*0.6, k), on(0.86, ph+side*out*0.3, k+0.01), on(Math.min(lo, 1.08), ph+side*out*0.72, k+0.02), on(lo, ph+side*out, k+0.03)];
       lockGeo(pts, 0.085+rnd()*0.035, 0.04, i%3); }
@@ -15004,16 +15061,16 @@ function guFemme(X){ const { S, head, bot, body, shell, metal, eL, eR, mouth, an
   // and arched brows. Her glasses sit in front: thin dark upswept frames with clear lenses
   { const scl=new THREE.MeshStandardMaterial({ color:0xfbfbf8, roughness:0.25 }), iris=new THREE.MeshStandardMaterial({ color:0x4a2e1c, roughness:0.35 }), ring=new THREE.MeshBasicMaterial({ color:0x1c100a }), pup=new THREE.MeshBasicMaterial({ color:0x080606 }), glint=new THREE.MeshBasicMaterial({ color:0xffffff, toneMapped:false });
     const lidM=new THREE.MeshStandardMaterial({ color:0x3a2a28, roughness:0.6 }), dark=new THREE.MeshBasicMaterial({ color:0x120c0c }), browM=new THREE.MeshStandardMaterial({ color:0x1b1614, roughness:0.7 });   /* smoky lids, dark brows */
-    for (const [e, side] of [[eL, -1], [eR, 1]]){ e.geometry=new THREE.SphereGeometry(1, 24, 16).scale(0.098, 0.056, 0.03); e.material=scl; e.rotateZ(side*0.14);   /* the outer corner a little higher */ e.scale.set(1.5, 1.5, 1.5); e.position.set(side*0.265, 0.12, 0.815);   /* an eye's width apart */   /* larger eyes (the frame loop keeps the height in step: eyeK) */
+    for (const [e, side] of [[eL, -1], [eR, 1]]){ e.geometry=new THREE.SphereGeometry(1, 24, 16).scale(0.088, 0.071, 0.03);   /* rounder: taller, a little less wide */ e.material=scl; e.rotateZ(side*0.14);   /* the outer corner a little higher */ e.scale.set(1.5, 1.5, 1.5); e.position.set(side*0.265, 0.12, 0.815);   /* an eye's width apart */   /* larger eyes (the frame loop keeps the height in step: eyeK) */
       const rg=new THREE.Mesh(new THREE.CircleGeometry(0.046, 28), ring); rg.position.set(0, -0.004, 0.0302); e.add(rg); const ir=new THREE.Mesh(new THREE.CircleGeometry(0.041, 28), iris); ir.position.set(0, -0.004, 0.0314); e.add(ir);
       const pu=new THREE.Mesh(new THREE.CircleGeometry(0.019, 20), pup); pu.position.set(0, -0.004, 0.0326); e.add(pu);
       const gl=new THREE.Mesh(new THREE.CircleGeometry(0.011, 12), glint); gl.position.set(0.015, 0.012, 0.0338); e.add(gl); const g2=new THREE.Mesh(new THREE.CircleGeometry(0.005, 10), glint); g2.position.set(-0.014, -0.016, 0.0338); e.add(g2);
       // the upper lid, lowered over the top third of the eye, in shadow
-      const lid=new THREE.Mesh(new THREE.SphereGeometry(1, 24, 12, 0, Math.PI*2, 0, Math.PI*0.4).scale(0.103, 0.062, 0.037), lidM); e.add(lid);
-      const line=new THREE.Mesh(new THREE.TorusGeometry(1, 0.11, 6, 28, Math.PI).scale(0.1, 0.0185, 0.03), dark); line.position.set(0, 0.0185, 0.031); e.add(line);   /* liner along the lid's edge */
-      const wing=new THREE.Mesh(new THREE.ConeGeometry(0.011, 0.075, 8), dark); wing.position.set(side*0.118, 0.03, 0.012); wing.rotation.z=side*-1.05; e.add(wing);   /* flicked up at the outer corner */
-      for (let k=0; k<4; k++){ const l=new THREE.Mesh(new THREE.CapsuleGeometry(0.0055, 0.05+k*0.008, 3, 6), dark); l.position.set(side*(0.03+k*0.026), 0.05-k*0.004, 0.03); l.rotation.z=side*(-0.35-k*0.28); e.add(l); } }
-    for (const side of [-1, 1]){ const pts=[]; for (let k=0; k<=10; k++){ const u=k/10, x=side*(0.13+u*0.3), y=0.262+Math.sin(u*Math.PI*0.8)*0.032-u*0.004; pts.push(new THREE.Vector3(x, y, Math.sqrt(Math.max(0.01, 0.7396*(1-(y/0.95)**2)-x*x))+0.004)); }
+      const lid=new THREE.Mesh(new THREE.SphereGeometry(1, 24, 12, 0, Math.PI*2, 0, Math.PI*0.36).scale(0.093, 0.077, 0.037), lidM); e.add(lid);
+      const line=new THREE.Mesh(new THREE.TorusGeometry(1, 0.11, 6, 28, Math.PI).scale(0.084, 0.02, 0.03), dark); line.position.set(0, 0.033, 0.031); e.add(line);   /* liner along the lid's edge */
+      const wing=new THREE.Mesh(new THREE.ConeGeometry(0.011, 0.075, 8), dark); wing.position.set(side*0.104, 0.04, 0.012); wing.rotation.z=side*-1.05; e.add(wing);   /* flicked up at the outer corner */
+      for (let k=0; k<4; k++){ const l=new THREE.Mesh(new THREE.CapsuleGeometry(0.0055, 0.05+k*0.008, 3, 6), dark); l.position.set(side*(0.026+k*0.023), 0.064-k*0.005, 0.03); l.rotation.z=side*(-0.35-k*0.28); e.add(l); } }
+    for (const side of [-1, 1]){ const pts=[]; for (let k=0; k<=10; k++){ const u=k/10, x=side*(0.13+u*0.3), y=0.284+Math.sin(u*Math.PI*0.8)*0.032-u*0.004; pts.push(new THREE.Vector3(x, y, Math.sqrt(Math.max(0.01, 0.7396*(1-(y/0.95)**2)-x*x))+0.004)); }
       const br=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 20, 0.019, 6), browM); head.add(br); }   // arched brows
     // glasses
     const frame=new THREE.MeshPhysicalMaterial({ color:0x16090c, roughness:0.25, clearcoat:1 }), lens=new THREE.MeshPhysicalMaterial({ color:0xcfe6ff, transparent:true, opacity:0.1, roughness:0.05, clearcoat:1, depthWrite:false });
@@ -15065,14 +15122,14 @@ function guFemme(X){ const { S, head, bot, body, shell, metal, eL, eR, mouth, an
   // next to it. d is the angle round from straight behind her (0 at the back, pi at the front); ph the angle round from the front.
   const sm=x=>{ x=x<0 ? 0 : x>1 ? 1 : x; return x*x*(3-2*x); };
   const turned=(pts, add, o)=>{ o=o||{}; const segs=o.segs||96, zs=0.78, W=segs+1; let C=new THREE.SplineCurve(pts.map(([r, y])=>new THREE.Vector2(r, y))).getPoints(o.rings||56); if (o.yMax!=null) C=C.filter(c=>c.y<=o.yMax); if (o.yMin!=null) C=C.filter(c=>c.y>=o.yMin);
-    const rings=C.length-1, pos=new Float32Array((rings+1)*W*3), uv=new Float32Array((rings+1)*W*2), idx=[], rad=o.tuck ? new Float32Array((rings+1)*W) : null, tk=rad ? new Float32Array((rings+1)*W) : null, ex=o.attr ? new Float32Array((rings+1)*W) : null;
-    for (let i=0; i<=rings; i++) for (let j=0; j<W; j++){ const ph=(j%segs)/segs*Math.PI*2, d=Math.abs(Math.atan2(Math.sin(ph-Math.PI), Math.cos(ph-Math.PI))), r=Math.max(0.0005, C[i].x+(add ? add(C[i].y, d, ph, C[i].x) : 0)), k=(i*W+j)*3; if (rad){ rad[i*W+j]=r; tk[i*W+j]=o.tuck(C[i].y, d); } if (ex) ex[i*W+j]=o.attr[1](C[i].y, d, r*Math.sin(ph), r*Math.cos(ph)*zs); pos[k]=r*Math.sin(ph); pos[k+1]=C[i].y; pos[k+2]=r*Math.cos(ph)*zs; uv[(i*W+j)*2]=j/segs; uv[(i*W+j)*2+1]=1-i/rings; }
+    const rings=C.length-1, pos=new Float32Array((rings+1)*W*3), uv=new Float32Array((rings+1)*W*2), idx=[], rad=o.tuck ? new Float32Array((rings+1)*W) : null, tk=rad ? new Float32Array((rings+1)*W) : null, AT=(o.attrs || (o.attr ? [o.attr] : [])).map(a=>({ n:a[0], f:a[1], v:new Float32Array((rings+1)*W) }));
+    for (let i=0; i<=rings; i++) for (let j=0; j<W; j++){ const ph=(j%segs)/segs*Math.PI*2, d=Math.abs(Math.atan2(Math.sin(ph-Math.PI), Math.cos(ph-Math.PI))), r=Math.max(0.0005, C[i].x+(add ? add(C[i].y, d, ph, C[i].x) : 0)), k=(i*W+j)*3; if (rad){ rad[i*W+j]=r; tk[i*W+j]=o.tuck(C[i].y, d); } for (const a of AT) a.v[i*W+j]=a.f(C[i].y, d, r*Math.sin(ph), r*Math.cos(ph)*zs); pos[k]=r*Math.sin(ph); pos[k+1]=C[i].y; pos[k+2]=r*Math.cos(ph)*zs; uv[(i*W+j)*2]=j/segs; uv[(i*W+j)*2+1]=1-i/rings; }
     for (let i=0; i<rings; i++) for (let j=0; j<segs; j++){ const a=i*W+j, b=a+1, c=a+W, e=c+1; idx.push(a, c, b, b, c, e); }
-    const g=new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); if (ex) g.setAttribute(o.attr[0], new THREE.BufferAttribute(ex, 1)); g.setIndex(idx); g.computeVertexNormals();
+    const g=new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); for (const a of AT) g.setAttribute(a.n, new THREE.BufferAttribute(a.v, 1)); g.setIndex(idx); g.computeVertexNormals();
     const N=g.attributes.normal; for (let i=0; i<=rings; i++){ const a=i*W, b=a+segs, x=N.getX(a)+N.getX(b), y=N.getY(a)+N.getY(b), z=N.getZ(a)+N.getZ(b), l=Math.hypot(x, y, z)||1; N.setXYZ(a, x/l, y/l, z/l); N.setXYZ(b, x/l, y/l, z/l); }   /* the first and last columns are the same place: give them the same shading, so no seam shows */
     if (rad) for (let q=0; q<rad.length; q++) if (tk[q]>0){ const f=Math.max(0, rad[q]-tk[q])/rad[q]; pos[q*3]*=f; pos[q*3+2]*=f; }   /* drawn in after the shading was worked out from the full shape */
     return g; };
-  const neck=new THREE.Mesh(new THREE.CylinderGeometry(0.087, 0.11, 0.17, 24), shell); neck.position.y=-0.15; fig.add(neck);   /* thicker again */
+  const neck=new THREE.Mesh(new THREE.CylinderGeometry(0.096, 0.121, 0.17, 24), shell); neck.position.y=-0.15; fig.add(neck);   /* 10% larger again */
   const P=[[0.06, -0.15], [0.1, -0.185], [0.17, -0.21], [0.245, -0.236], [0.305, -0.275], [0.348, -0.335],   /* her shoulders slope down from her neck, not a flat shelf */ [0.335, -0.4], [0.288, -0.5], [0.236, -0.6], [0.203, -0.7], [0.1915, -0.77], [0.19, -0.8], [0.194, -0.84], [0.208, -0.88]];   /* a long, slim stomach, drawn well in to her waist */
   // Her body is turned in two parts that overlap at the waist, so her hips can move on their own (see the end of this function).
   // Where they overlap the two follow exactly the same curve and are shaded as that one surface; then each one's edge is drawn in
@@ -15101,10 +15158,10 @@ function guFemme(X){ const { S, head, bot, body, shell, metal, eL, eR, mouth, an
   const torso=new THREE.Mesh(turned(P, shFill, { rings:64, tuck:y=>0.007*sm((-0.8-y)/0.03) }), shell.clone()); torso.material.side=THREE.DoubleSide; fig.add(torso);
   // Her hips sway and turn on their own. Her skin does not slide at the waist when they do: from just above her waist down to
   // just below it, each point of her skin follows her hips a little more (worked out on the graphics card), so it bends there.
-  const hipSkin={ value:new THREE.Matrix4() };
-  torso.material.onBeforeCompile=sh=>{ sh.uniforms.uHip=hipSkin;
-    sh.vertexShader='uniform mat4 uHip;\n'+sh.vertexShader.replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\n float hipW=1.0-smoothstep(-0.9, -0.7, position.y);\n objectNormal=normalize(mix(objectNormal, mat3(uHip)*objectNormal, hipW));')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\n transformed=mix(transformed, (uHip*vec4(transformed, 1.0)).xyz, hipW);'); };
+  const hipSkin={ value:new THREE.Matrix4() }, jigU={ value:new THREE.Vector2() };   /* jigU: how far her rear is bouncing just now (up and down, in and out); each point moves by that times how much of her rear is there */
+  torso.material.onBeforeCompile=sh=>{ sh.uniforms.uHip=hipSkin; sh.uniforms.uJig=jigU;
+    sh.vertexShader='uniform mat4 uHip;\nuniform vec2 uJig;\nattribute float jig;\n'+sh.vertexShader.replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\n float hipW=1.0-smoothstep(-0.9, -0.7, position.y);\n objectNormal=normalize(mix(objectNormal, mat3(uHip)*objectNormal, hipW));')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\n transformed.y+=uJig.x*jig; transformed.z-=uJig.y*jig;\n transformed=mix(transformed, (uHip*vec4(transformed, 1.0)).xyz, hipW);'); };
   // Her hips, her rear and the tops of her thighs are one surface, so nothing is attached and no line shows where one shape meets
   // another.
   // Her thighs (the legs themselves are added further down, and use these same numbers): where each is, how thick at each height,
@@ -15121,14 +15178,14 @@ function guFemme(X){ const { S, head, bot, body, shell, metal, eL, eR, mouth, an
   // eases away gently upward (to her back) and outward (to her hip). So each side is one round swell measured outward from its
   // fullest point, with a steep edge toward the middle and below and a soft edge above and outside. Its lower edge is then a
   // curve that rises toward her hip, not a straight line across.
-  const LB={ th:0 };   /* set by lowerBody for the point it has just worked out: 1 where her skin there is her thigh */
-  const lowerBody=(y, d, ph, R)=>{ LB.th=0; const b=lumbar(y, d)+abs(y, d)+flat(y, d)+belly(y, d, R), y0=-1.19, d0=0.42; if (y>-0.84) return b;
+  const LB={ th:0, f:0 };   /* set by lowerBody for the point it has just worked out: 1 where her skin there is her thigh */
+  const lowerBody=(y, d, ph, R)=>{ LB.th=0; LB.f=0; const b=lumbar(y, d)+abs(y, d)+flat(y, d)+belly(y, d, R), y0=-1.19, d0=0.42; if (y>-0.84) return b;
     let f=0; if (y>=y0-0.24){ const full=(u, v)=>{ const rho=Math.hypot(u, v); if (rho<1e-4) return 1; const a=Math.max(0, -u/rho), c=Math.max(0, -v/rho), crisp=Math.min(1, a*a+c*c*(1-sm((u+0.15)/0.6)));   /* the fold underneath is only under her rear: round toward her hip it fades out softly, so no edge runs round her side */
         return crisp*(rho<1 ? Math.pow(1-Math.pow(rho, 2.2), 0.55) : 0)+(1-crisp)*Math.exp(-Math.pow(rho*1.6, 2)); };
       const v=(y-y0)/(y>y0 ? 0.36 : 0.235); let u=(d-d0)/(d<d0 ? d0 : 0.85); if (u<0) u=-Math.pow(-u, 4.5);   /* each side stays full almost to the middle, so the two press together in a thin line */
       f=full(u, v);
       if (u<0){ const top=full(0, v), open=0.08+0.27*sm((-1.04-y)/0.16)+0.65*sm((-1.31-y)/0.07); f=top-open*(top-f); }   /* the line is faint at the top, deeper lower down, and the two sides part only at the very bottom */
-      f*=sm((-0.84-y)/0.1); f*=1-sm((u+0.05)/0.5)*(1-sm((y+1.41)/0.22)); }   /* toward her hip the swell also thins steadily going down, to nothing before the leg takes over: no shelf at her side */
+      f*=sm((-0.84-y)/0.1); f*=1-sm((u+0.05)/0.5)*(1-sm((y+1.41)/0.22)); LB.f=f; }   /* toward her hip the swell also thins steadily going down, to nothing before the leg takes over: no shelf at her side */
     if (y>-1.16) return b+0.2*f;
     // Below her hips her skin is her thighs: everything except her rear is held just inside the thigh shape (gradually, from the
     // widest part of her hips down), and her rear is added on top of that. So her front runs into her thighs, the middle between
@@ -15144,7 +15201,7 @@ function guFemme(X){ const { S, head, bot, body, shell, metal, eL, eR, mouth, an
     base-=Math.max(0, base-Math.max(rt-0.004, bridge))*Math.max(sm((yV-y)/0.12)*(1-sm((fr-1.9)/0.4)), sm((-1.33-y)/0.06));   /* (behind and at her sides it happens lower down, under her rear) */
     const r=smax(base+0.2*f, rt+0.0015, 0.006+0.012*sm((1.1-fr)/0.4));   /* a soft crease where they meet in front; only a hair at her sides, where the two are nearly the same */ if (y<-1.33 && rt>0.06) LB.th=1-sm((r-rt-0.0015)/0.006);   /* how much this point is her thigh: all of it, down to none where her rear stands clear of it */
     return r-R; };
-  const lowerSkin=new THREE.Mesh(turned(PH, lowerBody, { segs:160, rings:96, yMin:-1.425, tuck:y=>0.007*sm((y+0.8)/0.03)+LB.th*0.012*sm((-1.397-y)/0.012) }), torso.material)   /* where the legs take over, her skin is drawn in under them after the shading is worked out, so no line shows there */; lowerSkin.frustumCulled=false; fig.add(lowerSkin);   /* both sides drawn, so what is behind her front never shows through it */
+  const lowerSkin=new THREE.Mesh(turned(PH, lowerBody, { segs:160, rings:96, yMin:-1.425, attrs:[['jig', ()=>LB.f]], tuck:y=>0.007*sm((y+0.8)/0.03)+LB.th*0.012*sm((-1.397-y)/0.012) }), torso.material)   /* where the legs take over, her skin is drawn in under them after the shading is worked out, so no line shows there */; lowerSkin.frustumCulled=false; fig.add(lowerSkin);   /* both sides drawn, so what is behind her front never shows through it */
   // the bust, in a bra: pink cups over the lower part, a band underneath and straps up to the shoulders
   const bra=new THREE.MeshPhysicalMaterial({ color:0x111116, roughness:0.28, metalness:0.1, clearcoat:1, clearcoatRoughness:0.12, sheen:0.5, sheenColor:new THREE.Color(0x553355), side:THREE.DoubleSide });   // black, with a soft sheen
   const BR=0.265, CR=BR*1.04, bust=new THREE.Group(); fig.add(bust);   /* her bust moves as one piece, with a little bounce of its own when she moves (see the frame loop) */
@@ -15171,7 +15228,7 @@ function guFemme(X){ const { S, head, bot, body, shell, metal, eL, eR, mouth, an
   // real arms in place of the robot's rods: a shoulder, an upper arm that narrows to the elbow, a forearm bent a little forward,
   // a wrist and a hand with fingers and a thumb
   for (const sx of [-1, 1]){ const yk=new THREE.Mesh(new THREE.SphereGeometry(1, 24, 16).scale(0.175, 0.07, 0.118), shell); yk.position.set(sx*0.29, -0.292, -0.005); yk.rotation.z=-sx*0.52; shG.add(yk); }   /* the slope from her neck down to each shoulder: a slope, not a shelf */
-  for (const sx of [-1, 1]){ const ball=new THREE.Mesh(new THREE.SphereGeometry(0.139, 28, 20), shell); ball.position.set(sx*0.452, -0.338, 0); ball.scale.set(1, 0.96, 0.95); shG.add(ball);   /* the round of her shoulder: it stays put and the arm turns inside it, so there is never a seam between arm and body */
+  for (const sx of [-1, 1]){ const ball=new THREE.Mesh(new THREE.SphereGeometry(0.129, 28, 20), shell); ball.position.set(sx*0.452, -0.338, 0); ball.scale.set(1, 0.96, 0.95); shG.add(ball);   /* the round of her shoulder: it stays put and the arm turns inside it, so there is never a seam between arm and body */
     }
   join(shG, shell);   /* the shoulder eased into her chest in front and her back behind */
   // Each arm is two smooth turned shapes (shoulder to elbow, elbow to wrist) so there are no ball joints showing. The hand is
@@ -15195,7 +15252,7 @@ function guFemme(X){ const { S, head, bot, body, shell, metal, eL, eR, mouth, an
   for (const [k, sx] of arms.map((a, i)=>[a, i ? 1 : -1])){ k.position.set(sx*0.458, -0.345, 0); k.scale.setScalar(1.1); for (const c of k.children) c.visible=false;   /* arms and hands 10% bigger again */
     const add=(g, par, x, y, z)=>{ const m=new THREE.Mesh(g, shell); m.position.set(x||0, y||0, z||0); (par||k).add(m); return m; };
     const turn=pts=>new THREE.LatheGeometry(pts.map(([r, y])=>new THREE.Vector2(r, y)), 28);   /* listed bottom to top, so the surface faces outward */
-    add(turn([[0.085, -0.32], [0.0857, -0.29], [0.09, -0.235], [0.102, -0.165], [0.115, -0.095], [0.122, -0.03], [0.12, 0.012], [0.106, 0.052], [0.08, 0.082], [0.044, 0.099], [0.001, 0.103]]), k);   // shoulder and upper arm, one shape
+    add(turn([[0.085, -0.32], [0.0855, -0.29], [0.0887, -0.235], [0.0974, -0.165], [0.1069, -0.095], [0.112, -0.03], [0.1104, 0.012], [0.0975, 0.052], [0.0736, 0.082], [0.0405, 0.099], [0.001, 0.103]]), k);   // shoulder and upper arm, one shape
     add(new THREE.SphereGeometry(0.085, 24, 16), k, 0, -0.32, 0);                                               // elbow: exactly as wide as the arm above and below it, so the bend is smooth
     const fore=new THREE.Group(); fore.position.set(0, -0.32, 0); fore.rotation.order='YXZ'; fore.rotation.set(-0.3, 0, sx*-0.06); k.add(fore);   /* the forearm first turns about the upper arm, then bends at the elbow */
     add(turn([[0.001, -0.325], [0.022, -0.322], [0.036, -0.306], [0.043, -0.28], [0.05, -0.23], [0.066, -0.15], [0.082, -0.075], [0.0857, -0.03], [0.085, 0]]), fore);   // forearm, narrowing all the way to the wrist
@@ -15203,7 +15260,7 @@ function guFemme(X){ const { S, head, bot, body, shell, metal, eL, eR, mouth, an
     // that side faces in toward her body, thumb forward, the way a hand hangs. It is drawn as two pieces: the palm (with the
     // wrist run into it), and her fingers and thumb. Each finger has three bones and the thumb two, every one tapering and
     // turning at its own joint; the piece is re-shaped from those joints whenever her hand opens or closes.
-    const hand=new THREE.Group(); hand.position.set(0, -0.285, 0); hand.rotation.order='YXZ'; hand.rotation.y=-sx*1.15; hand.scale.setScalar(1.15); fore.add(hand);   /* hands 15% bigger */ k.userData.fore=fore; k.userData.hand=hand; k.userData.sx=sx;
+    const hand=new THREE.Group(); hand.position.set(0, -0.285, 0); hand.rotation.order='YXZ'; hand.rotation.y=-sx*1.15; hand.scale.setScalar(1.265); fore.add(hand);   /* hands 15% bigger, then 10% again */ k.userData.fore=fore; k.userData.hand=hand; k.userData.sx=sx;
     const part=(par, x, y, z)=>{ const g=new THREE.Group(); g.position.set(x||0, y||0, z||0); (par||hand).add(g); return g; };
     const bake=g=>{ g.updateMatrixWorld(true); const inv=new THREE.Matrix4().copy(g.matrixWorld).invert(), parts=[]; let n=0;   /* every mesh under g becomes one piece to draw */
       g.traverse(o=>{ if (!o.isMesh) return; const q=o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone(); q.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld)); parts.push(q); n+=q.attributes.position.count; });
@@ -15211,7 +15268,7 @@ function guFemme(X){ const { S, head, bot, body, shell, metal, eL, eR, mouth, an
       const one=new THREE.BufferGeometry(); one.setAttribute('position', new THREE.BufferAttribute(pos, 3)); one.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); g.clear(); g.add(new THREE.Mesh(one, shell)); return g; };
     const tx=sx;   /* the thumb's side of the hand before it is turned: after the turn the thumb points forward */
     const FB=f=>[tx*(1.5-f)*0.037, -0.148+FY[f], 0.001];
-    { const g=part(hand); add(new THREE.SphereGeometry(1, 20, 16).scale(0.036, 0.056, 0.031), g, 0, -0.022, 0);            // the wrist runs into the hand: no step, no cuff
+    { const g=part(hand); add(new THREE.SphereGeometry(1, 20, 16).scale(0.0328, 0.052, 0.0282), g, 0, -0.02, 0);            // the wrist runs into the hand: no step, no cuff
       add(palmOf(tx), g, 0, 0, 0); for (let f=0; f<4; f++) add(new THREE.SphereGeometry(1, 12, 10).scale(0.018, 0.02, 0.015), g, FB(f)[0], FB(f)[1]+0.006, -0.006); bake(g); }   /* a soft knuckle on the back of her hand over each finger */
     const fp=part(hand), fd=part(hand), thb=part(hand); fp.rotation.x=-0.3; fd.rotation.x=-0.35; thb.rotation.set(-0.15, 0, tx*0.72);   /* these hold how far her fingers and thumb are bent (the frame loop sets them); pose() below shapes what is drawn from them */
     const segs=[]; let count=0; const piece=(q, id)=>{ if (q.index) q=q.toNonIndexed(); segs.push({ id, p:q.attributes.position.array, n:q.attributes.normal.array }); count+=q.attributes.position.count; };
@@ -15251,9 +15308,9 @@ function guFemme(X){ const { S, head, bot, body, shell, metal, eL, eR, mouth, an
   // covered all the way.
   { const hem=(d, x)=>{ const f=Math.PI-d; if (f<=Math.PI/2) return -1.44+0.243*(1-Math.exp(-Math.abs(x)/0.13));   /* in front: a triangle. The edge runs up and out from the middle to her hip at each side, steeply at first; the point goes down between her legs */
       return -1.21-0.185*sm((Math.PI/2-d)/0.75)+0.07*Math.exp(-Math.pow((d-0.62)/0.3, 2))-0.4*(1-sm((d-0.1)/0.12)); };   /* behind: down from her hip, curving up a little over each side of her rear, and the middle covered all the way */
-    shortsM.onBeforeCompile=sh=>{ sh.vertexShader='attribute float hemv;\nvarying float vHem;\n'+sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vHem=hemv;');
+    shortsM.onBeforeCompile=sh=>{ sh.uniforms.uJig=jigU; sh.vertexShader='attribute float hemv;\nattribute float jig;\nuniform vec2 uJig;\nvarying float vHem;\n'+sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vHem=hemv; transformed.y+=uJig.x*jig; transformed.z-=uJig.y*jig;');
       sh.fragmentShader='varying float vHem;\n'+sh.fragmentShader.replace('#include <clipping_planes_fragment>', 'if (vHem<0.0) discard;\n#include <clipping_planes_fragment>'); };
-    const bot2=new THREE.Mesh(turned(PH, (y, d, ph, R)=>lowerBody(y, d, ph, R)+0.004, { yMax:-1.035, yMin:-1.425, segs:160, rings:96, attr:['hemv', (y, d, x)=>y-hem(d, x)] }), shortsM); bot2.userData.suit=true; fig.add(bot2);   /* they start low, well under her navel */
+    const bot2=new THREE.Mesh(turned(PH, (y, d, ph, R)=>lowerBody(y, d, ph, R)+0.004, { yMax:-1.075, yMin:-1.425, segs:160, rings:96, attrs:[['hemv', (y, d, x)=>y-hem(d, x)], ['jig', ()=>LB.f]] }), shortsM); bot2.userData.suit=true; fig.add(bot2);   /* they start low, well under her navel */
   }
   // Her legs to just above the knee, and a small hover jet on the end of each (it was one wide jet under both). The first leg wears
   // the original jet's parts, made smaller; the second wears copies. The flame and glow of each sit in a holder that sets their
@@ -15276,10 +15333,10 @@ function guFemme(X){ const { S, head, bot, body, shell, metal, eL, eR, mouth, an
   // costs nothing to draw.
   const hip=new THREE.Group(); hip.position.set(0, -0.8, 0); fig.add(hip);
   { bot.updateMatrixWorld(true); const wy=fig.localToWorld(new THREE.Vector3(0, -0.84, 0)).y, bx=new THREE.Box3(), cv=new THREE.Vector3();
-    hip.userData.skin=hipSkin; hip.userData.rest=new THREE.Matrix4().makeTranslation(0, 0.8, 0);   /* the frame loop keeps hipSkin in step with her hips */
+    hip.userData.skin=hipSkin; hip.userData.jig=jigU; hip.userData.rest=new THREE.Matrix4().makeTranslation(0, 0.8, 0);   /* the frame loop keeps hipSkin in step with her hips */
     for (const c of fig.children.slice()){ if (c===hip || c===torso || c===bust || c===lowerSkin) continue; bx.setFromObject(c); if (bx.isEmpty()) continue; if (bx.getCenter(cv).y<wy) hip.attach(c); }
     for (const c of [thr, nozzle, plume, jet]) if (c && c.parent===bot) hip.attach(c); }
-  { const faceM=shell.clone(); faceM.emissiveIntensity=0.4; faceM.color.multiplyScalar(0.92); faceM.clearcoat=0.3;   /* a little more of its own colour and a little less from the light: even from forehead to chin, and the same tone as her body */
+  { const faceM=shell.clone(); faceM.color.multiplyScalar(0.38); faceM.emissive.setHex(0xd0a078); faceM.emissiveIntensity=1.02; faceM.clearcoat=0.12;   /* her face takes about half its brightness from the light and gives the rest itself: measured, her chin was much darker than her forehead and her body, because it curves down and away from the light */   /* a little more of its own colour and a little less from the light: even from forehead to chin, and the same tone as her body */
     head.traverse(o=>{ if (o.isMesh && o.material===shell) o.material=faceM; }); }
   return { tail, bust, hip, twin, eyeK:1.5 }; }
 
@@ -17521,6 +17578,9 @@ $('guBack') && ($('guBack').onclick=()=>{ GUIDO.on=!GUIDO.on; GUIDO.min=false; l
    group to the top of CHANGELOG the next time something ships. */
 const CHANGELOG = [
   { date:'2026-12-21', items:[
+    'ZOOM BY ASKING: "zoom in", "closer", "zoom in a lot", "zoom all the way in", "zoom out". "Zoom in on that" goes to whatever is selected (click it first), or else the spot the pointer is resting on. "Zoom in on Raleigh" (or any place) goes there, close. She only says she is as close as she can go when the camera really is at its closest. Before this she had no zoom command at all, so the request went to Claude, which had nothing to zoom with.',
+    'LATEST CALL ON THE MAP: "go to the latest police call", "show me the last fire call on the map", "show the latest calls on the map". She flies to the newest call she could place and tells you how long ago, the talkgroup, the address and what was said. A call is placed only when a street address or crossing was heard and written out, and she says so when there is none.',
+    'Veronica: long, wavy hair down to the middle of her back; rounder eyes; a neck 10% larger; upper arms 8% slimmer; hands 10% bigger again; shorts a touch lower. Her rear has a spring of its own and moves when she jumps, dances or swings her hips. Her face is now lit evenly: measured, her chin was far darker than her forehead and her body, and it now matches her arms and stomach.',
     'Veronica: copper hair with golden-blonde ribbons running through it, a little deeper at the roots (the hair colour of the pictures you sent). She is now lit in warm light of her own, with a soft fill from below: the robot\'s green rim light put a green streak in her hair and left the lower half of her face darker than the rest of her. Her face is the same tone as her body from forehead to chin. Hands 15% bigger.',
     'Veronica, re-shaped to your reference pictures. Her hips, rear and the tops of her thighs are now one continuous surface (they were separate shapes pushed together, which is where the ledges, the overhang across the front of her shorts and the bulge between her legs came from). Front: a long flat stomach drawn in to a narrow waist, running smoothly down into her thighs with no fold across them. Behind: a full, round rear whose two sides press together in a thin line, the small of her back curving in above it, and a flat upper back sloping gently up into her neck (it had a ridge across the top, a dip under it and a hump each side). Her waist now bends as one skin when her hips sway, so no line crosses her stomach. Low-rise red shorts with white reindeer, cut high on the leg (up to her hip at each side, curving up a little over each side of her rear), with the middle fully covered and a clean hem; in front it is a triangle that comes to a point between her legs. Her legs now run smoothly into the boosters: each booster starts flush with her leg, carries its taper on to a narrow throat and opens into the bell in one curve (it was a collar wider than her leg). Tan skin. Her hands are rebuilt: a rounded palm, and slim tapering fingers with three joints each that curl one after another instead of moving as a flat block.',
     'Veronica: a hover jet on each leg (it was one wide jet under both), with her legs running to just above the knee; her rear eases into her hips instead of standing off them; rounder hands with a soft padded palm; a round at each shoulder joint that the arm turns inside, so shoulder and arm run together.',

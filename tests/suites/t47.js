@@ -337,3 +337,24 @@ __G.round9 = async () => { const out={}, A=GUIDO.R, raf=window.requestAnimationF
     updateFeedLabel(); const fs=$('feedSrc'); out.feed={ title:/SATELLITES: [\s\S]*AIRCRAFT: [\s\S]*SHIPS: /.test(fs.title) }; fs.click(); out.feed.box=!!$('feedFull') && /AIRCRAFT: /.test($('feedFull').textContent); $('feedFull') && $('feedFull').click(); out.feed.closed=!$('feedFull');
     return out; }
   finally { if (A){ window.requestAnimationFrame=raf; A.R.render=r0; A.gest=null; A.last=0; } groundAt=ga; STX.pins=pins; state.selected=sel; state.follow=false; camera.position.copy(cp); mouse.x=mx.x; mouse.y=mx.y; measClear(); const b=$('feedFull'); if (b) b.remove(); } };
+
+// round 10: zooming by asking, going to the latest scanner call, long hair, the spring in her rear, bigger hands
+__G.round10 = async () => { const out={}, zt=zoomTarget, fl=fly, pins=STX.pins, gs=guSay, said=[], raf=window.requestAnimationFrame;
+  try { guSay=x=>{ said.push(String(x)); };
+    zoomTarget=1.5; fly=null; let f=guLocal('zoom in'); out.zin=typeof f==='function'; f && f(); out.afterIn=+(zoomTarget-1).toFixed(3);
+    f=guLocal('zoom out a lot'); f && f(); out.afterOut=+(zoomTarget-1).toFixed(3);
+    f=guLocal('zoom all the way in'); f && f(); out.max=Math.abs((zoomTarget-1)-minAlt())<1e-9;
+    said.length=0; f=guLocal('closer'); f && f(); out.stuckSay=/as close as/.test(said.join(' ')); out.dflt=guZoomCmd('zoom out more by default')===null; out.trick=guZoomCmd('do a twirl')===null;
+    zoomTarget=1.5; const tool=[...GU_TOOLS, ...GU_TOOLS2].find(x=>x.name==='zoom_view'), r=await tool.execute({ direction:'in' }); out.tool={ ok:r.ok, stuck:!!r.already_closest, km:r.height_km };
+    const now=Date.now(); STX.pins=[{ lat:35.7, lon:-78.8, a:'5 OAK RD', tg:'Test Fire', t:now-60e3, tx:'smoke showing' }, { lat:35.6, lon:-78.9, a:'100 MAIN ST', tg:'Test PD Dispatch', t:now-120e3, tx:'units respond' }];
+    said.length=0; fly=null; f=guLocal('go to the latest police call'); out.callFn=typeof f==='function'; f && f(); out.callFly=fly ? [+fly.lat.toFixed(1), +fly.lon.toFixed(1)] : null; out.callSay=said.join(' ');
+    fly=null; f=guLocal('show me the latest fire call on the map'); f && f(); out.fireFly=fly ? +fly.lat.toFixed(1) : null;
+    fly=null; f=guLocal('zoom in on the latest police call'); f && f(); out.zoomCall=fly ? +fly.lat.toFixed(1) : null;
+    STX.pins=[]; said.length=0; f=guLocal('go to the latest police call'); f && f(); out.noneSay=said.join(' ');
+  } catch(e){ out.err=String(e && e.message || e); } finally { guSay=gs; zoomTarget=zt; fly=fl; STX.pins=pins; }
+  const A=GUIDO.R; if (A){ let lo=9; A.head.traverse(o=>{ if (o.isMesh && o.material && o.material.map && o.geometry.attributes.uv && o.geometry.index && o.geometry.attributes.position.count>3000){ o.geometry.computeBoundingBox(); lo=Math.min(lo, o.geometry.boundingBox.min.y); } }); out.hairLow=+lo.toFixed(2);
+    let jig=0; A.bot.traverse(o=>{ if (o.isMesh && o.geometry.attributes.jig) jig++; }); out.jigMeshes=jig; out.hand=+A.arms[1].userData.hand.scale.x.toFixed(3);
+    const r0=A.R.render; try { A.R.render=function(){}; window.requestAnimationFrame=()=>0; const t0=performance.now()+90000; let mx=0;
+      for (let tm=0; tm<=1150; tm+=16){ A.last=0; A.gest={ kind:'jump', turns:1, t0, dur:1150 }; guFrame(t0+tm); mx=Math.max(mx, Math.abs(A.hip.userData.jig.value.x)); } out.jigMax=+mx.toFixed(4); A.gest=null; }
+    catch(e){ out.err2=String(e && e.message || e); } finally { A.R.render=r0; window.requestAnimationFrame=raf; } }
+  return out; };
