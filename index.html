@@ -650,13 +650,19 @@ body:has(#left:not(.lpClosed):not(.lpMin)) #guChips{display:none!important}
   if (!mac && !navigator.webdriver) window.aeLock(pf);
   // ---- 2. starts that never finish: safe mode after two ----
   var b={}; try { b=JSON.parse(get('aegis.boot')||'{}')||{}; } catch(e){ b={}; }
-  var fails=b.inProgress ? (b.fails||0)+1 : 0;
+  // A start that did not finish counts as a failure only if it hit an error, or ran for two and a half minutes without finishing.
+  // A start you reloaded or closed while it was still working (waiting for Claude's access prompt, or for the first data) is not a
+  // failure: it used to count as one, so two slow starts after an update put AEGIS into safe mode with nothing wrong. Four
+  // unfinished starts in a row with no error seen still lead to safe mode, in case it is freezing before it can say why.
+  var bad=!!(b.inProgress && (b.err || (b.hb && b.t && b.hb-b.t>150e3))), soft=b.inProgress && !bad ? (b.soft||0)+1 : 0;
+  var fails=b.inProgress ? (b.fails||0)+(bad ? 1 : 0) : 0; if (soft>=4) fails=Math.max(fails, 2);
   window.__aegisSafe = !window.__aegisLocked && (/[?&]safe=1\b/.test(location.search) || get('aegis.safeMode')==='1' || fails>=2);
   if (window.__aegisSafe) window.__swOff = true;   // safe mode never writes over the saved switches
   window.__aegisSafeWhy = get('aegis.safeMode')==='1' ? 'you chose to start in safe mode' : fails>=2 ? 'the last '+fails+' starts did not finish' : 'safe mode was asked for';
-  if (!window.__aegisLocked) put('aegis.boot', JSON.stringify({ inProgress:true, fails:fails, t:Date.now() }));
+  var bootRec={ inProgress:true, fails:fails, soft:soft, t:Date.now() }, bootSave=function(){ if (!window.__aegisLocked && !window.__aegisStarted) put('aegis.boot', JSON.stringify(bootRec)); };
+  bootSave(); var bootHb=setInterval(function(){ if (window.__aegisStarted){ clearInterval(bootHb); return; } bootRec.hb=Date.now(); bootSave(); }, 10000);   /* how long this start has been running, for the next one to read */
   // ---- 3 + 4. errors ----
-  var bootErr=function(msg){ if (window.__aegisStarted || window.__aegisLocked) return; var l=document.getElementById('bootlog'); if (!l || document.getElementById('aeBootBtns')) return;
+  var bootErr=function(msg){ if (window.__aegisStarted || window.__aegisLocked) return; bootRec.err=true; bootSave(); var l=document.getElementById('bootlog'); if (!l || document.getElementById('aeBootBtns')) return;
     l.textContent += '\n> ERROR WHILE STARTING: '+String(msg).slice(0, 220);
     var w=document.createElement('div'); w.id='aeBootBtns'; w.style.cssText='margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;justify-content:center';
     var mk=function(t, f){ var x=document.createElement('button'); x.textContent=t; x.style.cssText='font:12px ui-monospace,Menlo,Consolas,monospace;background:#03140c;color:#9dffc4;border:1px solid #2bd47a;border-radius:5px;padding:7px 11px;cursor:pointer'; x.onclick=f; w.appendChild(x); };
@@ -676,7 +682,14 @@ body:has(#left:not(.lpClosed):not(.lpMin)) #guChips{display:none!important}
   document.addEventListener('click', guardLink, true); document.addEventListener('auxclick', guardLink, true);
   var wo=window.open; window.open=function(u){ if (u!=null && u!=='' && !/^(https?:|blob:|about:blank|mailto:)/i.test(String(u).trim())){ window.__aeLog('blocked pop-up', 'refused '+String(u).split(':')[0]+':'); return null; } return wo.apply(window, arguments); };
   /* watchdog: the app needs network access for Three.js + imagery */
-  setTimeout(function(){ if (!window.__aegisStarted && !window.__aegisLocked){ var l=document.getElementById('bootlog'); if (l && !document.getElementById('aeBootBtns')){ l.textContent += '\n> ERROR: RENDER CORE FAILED TO LOAD.\n> This page needs internet access to fetch Three.js (unpkg.com) and Earth imagery.'; bootErr('the 3D engine did not load'); } } }, 30000);   // the Mac app may take up to 12 s to answer, then up to 10 s more for its permissions
+  // After 30 seconds without a finished start: if the app's code never began to run, the 3D engine really did not load, and that
+  // is an error. If the code is running, the start is only slow (usually Claude is asking for access after an update and waiting
+  // for ALLOW, or the first data is slow): say so and keep waiting. Only after three minutes is it treated as stuck.
+  var slowN=0, slowT=setInterval(function(){ if (window.__aegisStarted || window.__aegisLocked){ clearInterval(slowT); return; } slowN++; var l=document.getElementById('bootlog'); if (!l || document.getElementById('aeBootBtns')){ clearInterval(slowT); return; }
+    if (slowN===2 && !window.__modT0){ clearInterval(slowT); l.textContent += '\n> ERROR: RENDER CORE FAILED TO LOAD.\n> This page needs internet access to fetch Three.js (unpkg.com) and Earth imagery.'; bootErr('the 3D engine did not load'); return; }
+    if (slowN===2) l.textContent += '\n> STILL STARTING. IF CLAUDE IS ASKING FOR ACCESS, PRESS ALLOW. NOTHING IS WRONG YET.';
+    else if (slowN>2 && slowN<12 && slowN%2===0) l.textContent += '\n> STILL STARTING ('+(slowN*15)+' S)…';
+    else if (slowN>=12){ clearInterval(slowT); bootErr('the start has taken more than three minutes'); } }, 15000);
 })();
 </script>
 <script type="application/json" id="claude-artifacts-manifest">{"permissions": ["full-access", "menu-bar", "notifications"]}</script>
@@ -12837,11 +12850,11 @@ function guFrame(now){
   const G=A.gest, gp=G ? (now-G.t0)/G.dur : 1; let goY=0, goX=0, aR=0, aL=0, hop=0, spin=0, flip=0, sway=0, dx=0, aRx=0, aLx=0, hipZ=0, hipY=0, elb=0, tz=X==='skeptical' ? 0.13 : 0;
   // her arms, joint by joint: ab = lifted out to the side, fl = swung forward, tw = the forearm turned outward about the upper arm,
   // el = the elbow bent, wx / wz = the wrist bent back / tipped sideways, pr = the palm turned. A gesture sets where each joint is heading
-  const PA=[0, 1].map(()=>({ ab:null, fl:null, tw:null, el:null, wx:null, wz:null, pr:null })), both=(o)=>{ Object.assign(PA[0], o); Object.assign(PA[1], o); };
+  const PA=[0, 1].map(()=>({ ab:null, fl:null, tw:null, el:null, wx:null, wz:null, pr:null, fc:null })), both=(o)=>{ Object.assign(PA[0], o); Object.assign(PA[1], o); };
   if (G && gp<1){ const e=Math.sin(gp*Math.PI), k=G.kind;
-    if (k==='wave'){ aR=2.4*Math.min(1, e*2.2)+Math.sin(gp*Math.PI*9)*0.35*e; const u=Math.min(1, e*2.4), w=Math.sin(gp*Math.PI*7); Object.assign(PA[1], { ab:1.3*u, fl:0.12*u, tw:1.5*u, el:(1.5+w*0.42)*u, wz:Math.sin(gp*Math.PI*7-1.0)*0.35*u, pr:-1.1*u, wx:-0.1*u }); }   /* upper arm out, forearm up, the forearm rocking from the elbow and the hand following a beat behind */
-    else if (k==='point'){ aR=1.45*Math.min(1, e*2.5); goY=0.35*e; const u=Math.min(1, e*2.5); Object.assign(PA[1], { ab:0.55*u, fl:1.15*u, tw:0.1*u, el:0.12, wx:0.05, pr:-0.4*u }); }
-    else if (k==='shrug'){ aR=0.9*e; aL=-0.9*e; tz+=0.18*e; both({ ab:0.32*e, fl:0.25*e, tw:1.0*e, el:1.35*e, wx:-0.55*e, pr:-1.2*e }); }   /* elbows in, forearms out, palms up */
+    if (k==='wave'){ aR=2.4*Math.min(1, e*2.2)+Math.sin(gp*Math.PI*9)*0.35*e; const u=Math.min(1, e*2.4), w=Math.sin(gp*Math.PI*7); Object.assign(PA[1], { ab:1.3*u, fl:0.12*u, tw:1.5*u, el:(1.5+w*0.42)*u, wz:Math.sin(gp*Math.PI*7-1.0)*0.35*u, pr:0.42*u, wx:-0.1*u, fc:0.04 }); }   /* upper arm out, forearm up, the forearm rocking from the elbow and the hand following a beat behind */
+    else if (k==='point'){ aR=1.45*Math.min(1, e*2.5); goY=0.35*e; const u=Math.min(1, e*2.5); Object.assign(PA[1], { ab:0.55*u, fl:1.15*u, tw:0.1*u, el:0.12, wx:0.05, pr:0.42*u, fc:0.45 }); }
+    else if (k==='shrug'){ aR=0.9*e; aL=-0.9*e; tz+=0.18*e; both({ ab:0.32*e, fl:0.25*e, tw:1.0*e, el:1.35*e, wx:-0.55*e, pr:-1.2*e, fc:0.1 }); }   /* elbows in, forearms out, palms up */
     else if (k==='nod'){ goX=Math.sin(gp*Math.PI*4)*0.2*(1-gp); }
     else if (k==='shake'){ goY=Math.sin(gp*Math.PI*6)*0.32*(1-gp); }
     else if (k==='hop'){ hop=e*0.38; }
@@ -12849,17 +12862,17 @@ function guFrame(now){
     else if (k==='turn'){ const a=0.12, u=gp<a ? gp*gp/(2*a) : gp>1-a ? gp-a/2-(gp-(1-a))*(gp-(1-a))/(2*a) : gp-a/2; spin=u/(1-a)*Math.PI*2*(G.turns||1); }   /* a slow, even turn all the way round: eased in and out, no hop */
     // her tricks. tb is seconds into the trick, in is a soft start and finish, sm eases 0 to 1
     else { const tb=(now-G.t0)/1000, inn=Math.min(1, gp*6, (1-gp)*6), sm=x=>{ x=clamp(x, 0, 1); return x*x*(3-2*x); };
-      if (k==='jump'){ const u=gp<0.22 ? -0.1*Math.sin(gp/0.22*Math.PI) : gp<0.86 ? 0.38*Math.sin((gp-0.22)/0.64*Math.PI) : -0.05*Math.sin((gp-0.86)/0.14*Math.PI), up=sm((gp-0.18)/0.2)*(1-sm((gp-0.7)/0.25)); hop=u; aR=2.5*up; aL=-2.5*up; both({ ab:2.45*up, el:0.3+0.25*up, tw:0.5*up, wx:-0.2*up, fl:0.15*up }); }   /* a dip, a leap with both arms up, a soft landing */
-      else if (k==='twirl'){ spin=sm(gp)*Math.PI*4; aR=1.3*inn; aL=-1.3*inn; hop=e*0.12; tz+=0.1*inn; both({ ab:1.2*inn, el:0.35, tw:0.5*inn, wx:-0.25*inn, fl:0.1*inn }); }   /* two quick turns, arms out */
+      if (k==='jump'){ const u=gp<0.22 ? -0.1*Math.sin(gp/0.22*Math.PI) : gp<0.86 ? 0.38*Math.sin((gp-0.22)/0.64*Math.PI) : -0.05*Math.sin((gp-0.86)/0.14*Math.PI), up=sm((gp-0.18)/0.2)*(1-sm((gp-0.7)/0.25)); hop=u; aR=2.5*up; aL=-2.5*up; both({ ab:2.45*up, el:0.3+0.25*up, tw:0.5*up, wx:-0.2*up, fl:0.15*up, fc:0.4-0.34*up }); }   /* a dip, a leap with both arms up, a soft landing */
+      else if (k==='twirl'){ spin=sm(gp)*Math.PI*4; aR=1.3*inn; aL=-1.3*inn; hop=e*0.12; tz+=0.1*inn; both({ ab:1.2*inn, el:0.35, tw:0.5*inn, wx:-0.25*inn, fl:0.1*inn, fc:0.1 }); }   /* two quick turns, arms out */
       else if (k==='dance'){ const b=tb*Math.PI*2*1.9;   /* a little under two beats a second */
         hop=Math.abs(Math.sin(b/2))*0.1*inn; sway=Math.sin(b/2)*0.15*inn; dx=Math.sin(b/2)*0.13*inn; aR=(1.25+Math.sin(b)*0.85)*inn; aL=-(1.25+Math.sin(b+Math.PI)*0.85)*inn; aRx=Math.sin(b/2)*0.3*inn; aLx=-Math.sin(b/2)*0.3*inn;
         tz+=Math.sin(b/2)*0.14*inn; goY=Math.sin(b/4)*0.25*inn; spin=sm((gp-0.42)/0.2)*Math.PI*2; hipZ=-Math.sin(b/2)*0.24*inn; hipY=Math.sin(b/2+0.8)*0.3*inn; elb=(0.45+Math.sin(b)*0.3)*inn;
-        for (let i=0; i<2; i++){ const ph=b+i*Math.PI; Object.assign(PA[i], { ab:(0.85+Math.sin(ph)*0.45)*inn, fl:(0.25+Math.sin(ph/2+0.6)*0.35)*inn, tw:(0.9+Math.sin(ph)*0.3)*inn, el:(1.25+Math.sin(ph+0.9)*0.45)*inn, wz:Math.sin(ph-0.8)*0.35*inn, wx:-0.2*inn, pr:-0.5*inn }); } }   /* side to side on the beat, arms going, one turn in the middle */
+        for (let i=0; i<2; i++){ const ph=b+i*Math.PI; Object.assign(PA[i], { ab:(0.85+Math.sin(ph)*0.45)*inn, fl:(0.25+Math.sin(ph/2+0.6)*0.35)*inn, tw:(0.9+Math.sin(ph)*0.3)*inn, el:(1.25+Math.sin(ph+0.9)*0.45)*inn, wz:Math.sin(ph-0.8)*0.35*inn, wx:-0.2*inn, pr:-0.5*inn, fc:0.35+Math.sin(ph-1.4)*0.3 }); } }   /* side to side on the beat, arms going, one turn in the middle */
       else if (k==='flip'){ flip=-sm((gp-0.12)/0.76)*Math.PI*2; hop=(gp<0.12 ? -0.08*Math.sin(gp/0.12*Math.PI) : 0.3*Math.sin((gp-0.12)/0.88*Math.PI*2)*(gp<0.56 ? 1 : 0.4)-0.7*Math.pow(Math.sin((gp-0.12)/0.88*Math.PI), 2)); aR=1.1*inn; aL=-1.1*inn; both({ ab:1.05*inn, el:0.4, tw:0.3*inn, fl:0.2*inn }); }   /* a back flip: she turns over about her head, so she drops as she goes over to stay in her frame */
-      else if (k==='bow'){ flip=0.55*e; aR=0.7*e; aL=-0.7*e; goX=0.25*e; hop=-0.05*e; both({ ab:0.75*e, fl:-0.35*e, el:0.25, tw:0.6*e, wx:-0.3*e }); }   /* arms swept out and back */
-      else if (k==='shimmy'){ const q=Math.sin(tb*Math.PI*9); sway=q*0.07*inn; dx=q*0.03*inn; aR=(0.5+q*0.18)*inn; aL=-(0.5-q*0.18)*inn; tz+=q*0.05*inn; hipY=-q*0.14*inn; elb=0.5*inn; for (let i=0; i<2; i++){ const d=(i ? 1 : -1)*q; Object.assign(PA[i], { ab:(0.5+d*0.12)*inn, fl:(0.3+d*0.2)*inn, el:1.15*inn, tw:0.7*inn, wz:d*0.3*inn, pr:-0.6*inn }); } }
-      else if (k==='wiggle'){ const q=Math.sin(tb*Math.PI*5); sway=-q*0.05*inn; dx=q*0.04*inn; hop=Math.abs(q)*0.04*inn; aR=0.4*inn; aL=-0.4*inn; hipZ=q*0.3*inn; hipY=Math.sin(tb*Math.PI*5+1.2)*0.22*inn; elb=0.6*inn; for (let i=0; i<2; i++) Object.assign(PA[i], { ab:0.42*inn, fl:-0.1*inn, el:1.2*inn, tw:-0.75*inn, wx:0.5*inn, pr:0.5*inn }); }   /* hands on her hips */
-      else if (k==='kiss'){ const a=sm(gp/0.3)*(1-sm((gp-0.45)/0.2)), out=sm((gp-0.45)/0.25)*(1-sm((gp-0.85)/0.15)); aR=0.15*a+0.95*out; aRx=-2.2*a-1.45*out; goX=-0.08*a; tz+=0.12*out; Object.assign(PA[1], { ab:-0.3*a+0.3*out, fl:1.65*a+1.2*out, tw:-0.5*a+0.2*out, el:0.3+0.72*a+0.05*out, wx:0.3*a-0.6*out, pr:0.4*a-1.3*out }); }   /* her fingers to her lips, then the hand opens out toward you */   /* her hand comes up to her lips, then sweeps out toward you */ } }
+      else if (k==='bow'){ flip=0.55*e; aR=0.7*e; aL=-0.7*e; goX=0.25*e; hop=-0.05*e; both({ ab:0.75*e, fl:-0.35*e, el:0.25, tw:0.6*e, wx:-0.3*e, fc:0.12 }); }   /* arms swept out and back */
+      else if (k==='shimmy'){ const q=Math.sin(tb*Math.PI*9); sway=q*0.07*inn; dx=q*0.03*inn; aR=(0.5+q*0.18)*inn; aL=-(0.5-q*0.18)*inn; tz+=q*0.05*inn; hipY=-q*0.14*inn; elb=0.5*inn; for (let i=0; i<2; i++){ const d=(i ? 1 : -1)*q; Object.assign(PA[i], { ab:(0.5+d*0.12)*inn, fl:(0.3+d*0.2)*inn, el:1.15*inn, tw:0.7*inn, wz:d*0.3*inn, pr:-0.6*inn, fc:0.25 }); } }
+      else if (k==='wiggle'){ const q=Math.sin(tb*Math.PI*5); sway=-q*0.05*inn; dx=q*0.04*inn; hop=Math.abs(q)*0.04*inn; aR=0.4*inn; aL=-0.4*inn; hipZ=q*0.3*inn; hipY=Math.sin(tb*Math.PI*5+1.2)*0.22*inn; elb=0.6*inn; for (let i=0; i<2; i++) Object.assign(PA[i], { ab:0.42*inn, fl:-0.1*inn, el:1.2*inn, tw:-0.75*inn, wx:0.5*inn, pr:0.5*inn, fc:0.4+0.4*inn }); }   /* hands on her hips */
+      else if (k==='kiss'){ const a=sm(gp/0.3)*(1-sm((gp-0.45)/0.2)), out=sm((gp-0.45)/0.25)*(1-sm((gp-0.85)/0.15)); aR=0.15*a+0.95*out; aRx=-2.2*a-1.45*out; goX=-0.08*a; tz+=0.12*out; Object.assign(PA[1], { ab:-0.3*a+0.3*out, fl:1.65*a+1.2*out, tw:-0.5*a+0.2*out, el:0.3+0.72*a+0.05*out, wx:0.3*a-0.6*out, pr:0.4*a-1.3*out, fc:0.3+0.35*a-0.28*out }); }   /* her fingers to her lips, then the hand opens out toward you */   /* her hand comes up to her lips, then sweeps out toward you */ } }
   else if (G) A.gest=null;
   if (!A.hip){ A.arms[1].rotation.z=0.16+aR; A.arms[0].rotation.z=-0.16+aL; A.arms[1].rotation.x+=aRx; A.arms[0].rotation.x+=aLx; }   /* the robot's stick arms */
   A.bot.position.y+=hop+(A.hip ? 0.1 : 0); A.bot.position.x=dx; A.bot.rotation.z+=sway; A.bot.rotation.y=spin;
@@ -12868,12 +12881,13 @@ function guFrame(now){
     // Her arms. Each joint has somewhere it is heading (a gesture's pose, or resting: hanging easy, swinging against her hips,
     // breathing; while she talks one hand at a time comes up, turns over and settles). Each joint then eases toward that, the
     // shoulder quickest, the elbow next, the wrist last, so a movement runs down the arm the way a real one does and nothing snaps.
-    const pdt=clamp((now-(A.poseT||now-33))/1000, 0.001, 0.1); A.poseT=now; const kS=1-Math.exp(-pdt*13), kE=1-Math.exp(-pdt*10), kW=1-Math.exp(-pdt*7); A.pose ||= [0, 1].map(()=>({ ab:0.02, fl:0, tw:-0.2, el:0.3, wx:0, wz:0, pr:0 }));
+    const pdt=clamp((now-(A.poseT||now-33))/1000, 0.001, 0.1); A.poseT=now; const kS=1-Math.exp(-pdt*13), kE=1-Math.exp(-pdt*10), kW=1-Math.exp(-pdt*7); const kF=1-Math.exp(-pdt*5); A.pose ||= [0, 1].map(()=>({ ab:0.02, fl:0, tw:-0.2, el:0.3, wx:0, wz:0, pr:0, fc:0.4 }));
     for (let i=0; i<2; i++){ const u=A.arms[i].userData; if (!u || !u.fore) continue; const sx=u.sx||(i ? 1 : -1), g=PA[i], c=A.pose[i];
       const tg=st==='speaking' ? Math.pow(0.5+0.5*Math.sin(t*1.15+i*2.7), 2)*clamp(0.45+A.amp*5, 0.45, 1) : 0;   /* how far this hand is into a talking gesture: slow, one hand leading the other */
-      const R0={ ab:0.03+Math.sin(t*1.4)*0.012+tg*0.14, fl:-sx*hy*0.9+Math.sin(t*0.5+i*1.9)*0.04+tg*0.42, tw:-0.2+tg*0.75, el:0.3+Math.max(0, Math.sin(t*0.8+i*2.1))*0.13+tg*1.15, wx:-tg*0.4, wz:Math.sin(t*1.1+i*1.9)*0.07+Math.sin(t*2.4+i)*0.16*tg, pr:-tg*0.9 };
-      for (const key in R0){ const want=g[key]!=null ? g[key]+(key==='fl' ? -sx*hy*0.4 : 0) : R0[key], kk=key==='ab' || key==='fl' ? kS : key==='tw' || key==='el' ? kE : kW; c[key]+=(want-c[key])*kk; }
-      A.arms[i].rotation.set(-c.fl, 0, sx*(0.14+c.ab)); u.fore.rotation.set(-Math.max(0.04, c.el), sx*c.tw, -sx*0.06); u.hand.rotation.set(c.wx, sx*(1.15+c.pr), sx*c.wz); } }
+      const R0={ ab:0.03+Math.sin(t*1.4)*0.012+tg*0.14, fl:-sx*hy*0.9+Math.sin(t*0.5+i*1.9)*0.04+tg*0.42, tw:-0.2+tg*0.75, el:0.3+Math.max(0, Math.sin(t*0.8+i*2.1))*0.13+tg*1.15, wx:-tg*0.4, wz:Math.sin(t*1.1+i*1.9)*0.07+Math.sin(t*2.4+i)*0.16*tg, pr:-tg*0.9, fc:0.42+Math.sin(t*0.7+i*2.3)*0.08-tg*0.28 };   /* fc: how far her fingers are curled (0 open, 1 closed) */
+      for (const key in R0){ const want=g[key]!=null ? g[key]+(key==='fl' ? -sx*hy*0.4 : 0) : R0[key], kk=key==='ab' || key==='fl' ? kS : key==='tw' || key==='el' ? kE : key==='fc' ? kF : kW; c[key]+=(want-c[key])*kk; }
+      A.arms[i].rotation.set(-c.fl, 0, sx*(0.14+c.ab)); u.fore.rotation.set(-Math.max(0.04, c.el), sx*c.tw, -sx*0.06); u.hand.rotation.set(c.wx, -sx*(1.15+c.pr), sx*c.wz);
+      if (u.fp){ const f=clamp(c.fc, 0, 1.2); u.fp.rotation.x=-(0.06+f*0.72); u.fd.rotation.x=-(0.1+f*0.95); u.thb.rotation.set(-0.15-f*0.45, 0, u.tx*(0.72-f*0.3)); } } }   /* her fingers ease last of all, so they trail what her wrist does: open for a wave, loose at rest, closed on her hips */
  A.head.rotation.z+=(tz-A.head.rotation.z)*0.15;
   if (A.bust){   // a soft spring: it lags her body's up-and-down a little and settles in a bounce or two
     const y=A.bot.position.y, raw=(now-(A.jT||now-33))/1000, slow=raw>0.12, d=Math.min(0.05, Math.max(0.005, raw)); A.jT=now; const v=slow ? 0 : (y-(A.jY ?? y))/d, acc=slow ? 0 : clamp((v-(A.jV||0))/d, -40, 40); A.jY=y; A.jV=v;   /* a slow frame (she is drawn less often while the globe moves) gives no kick */
@@ -15079,21 +15093,26 @@ function guFemme(X){ const { S, head, bot, body, shell, metal, eL, eR, mouth, an
     add(new THREE.SphereGeometry(0.085, 24, 16), k, 0, -0.32, 0);                                               // elbow: exactly as wide as the arm above and below it, so the bend is smooth
     const fore=new THREE.Group(); fore.position.set(0, -0.32, 0); fore.rotation.order='YXZ'; fore.rotation.set(-0.3, 0, sx*-0.06); k.add(fore);   /* the forearm first turns about the upper arm, then bends at the elbow */
     add(turn([[0.001, -0.325], [0.022, -0.322], [0.036, -0.306], [0.043, -0.28], [0.05, -0.23], [0.066, -0.15], [0.082, -0.075], [0.0857, -0.03], [0.085, 0]]), fore);   // forearm, narrowing all the way to the wrist
-    const hand=new THREE.Group(); hand.position.set(0, -0.285, 0); hand.rotation.order='YXZ'; hand.rotation.y=sx*1.15; fore.add(hand); k.userData.fore=fore; k.userData.hand=hand; k.userData.sx=sx;     // palms turned in toward her sides, the way a hand hangs
-    add(new THREE.SphereGeometry(1, 20, 16).scale(0.052, 0.066, 0.041), hand, 0, -0.03, 0);                     // the wrist runs into the hand: no step, no cuff
-    add(palmGeo, hand, 0, 0, 0);                                                                                // the palm
-    [[0.056, 0.047, 0.0195], [0.064, 0.051, 0.0205], [0.059, 0.048, 0.0195], [0.046, 0.039, 0.0175]].forEach(([l1, l2, r], f)=>{   // index (thumb side) to little finger
-      const g=new THREE.Group(); g.position.set(-sx*(1.5-f)*0.0415, -0.146-(f===0 || f===3 ? -0.006 : 0), 0.002); g.rotation.set(-0.16, 0, -sx*(1.5-f)*0.045); hand.add(g);   /* rooted inside the palm's lower edge */
-      add(new THREE.SphereGeometry(r*1.12, 12, 10), g, 0, 0, 0); add(new THREE.CapsuleGeometry(r, l1, 4, 10), g, 0, -l1/2-r*0.2, 0);
-      const d=new THREE.Group(); d.position.set(0, -l1-r*0.35, 0); d.rotation.x=-0.3; g.add(d); add(new THREE.SphereGeometry(r*1.02, 10, 8), d, 0, 0, 0); add(new THREE.CapsuleGeometry(r*0.93, l2, 4, 10), d, 0, -l2/2-r*0.15, 0); });
-    add(new THREE.SphereGeometry(1, 16, 12).scale(0.034, 0.056, 0.03), hand, -sx*0.066, -0.062, 0.012).rotation.z=-sx*0.35;   // the pad the thumb grows from
-    { const g=new THREE.Group(); g.position.set(-sx*0.084, -0.082, 0.018); g.rotation.set(-0.15, 0, -sx*0.72); hand.add(g); add(new THREE.CapsuleGeometry(0.0225, 0.05, 4, 10), g, 0, -0.025, 0);
-      const d=new THREE.Group(); d.position.set(0, -0.058, 0); d.rotation.z=sx*0.28; g.add(d); add(new THREE.SphereGeometry(0.0225, 10, 8), d, 0, 0, 0); add(new THREE.CapsuleGeometry(0.0205, 0.04, 4, 10), d, 0, -0.024, 0); }
-    // the whole hand becomes one piece to draw (it was 23): the same look for a fraction of the work
-    { hand.updateMatrixWorld(true); const inv=new THREE.Matrix4().copy(hand.matrixWorld).invert(), parts=[]; let n=0;
-      hand.traverse(o=>{ if (!o.isMesh) return; const g=o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone(); g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld)); parts.push(g); n+=g.attributes.position.count; });
-      const pos=new Float32Array(n*3), nor=new Float32Array(n*3); let at=0; for (const g of parts){ pos.set(g.attributes.position.array, at); nor.set(g.attributes.normal.array, at); at+=g.attributes.position.count*3; if (g!==palmGeo) g.dispose(); }
-      const one=new THREE.BufferGeometry(); one.setAttribute('position', new THREE.BufferAttribute(pos, 3)); one.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); hand.clear(); hand.add(new THREE.Mesh(one, shell)); } }
+    // Her hand. The palm side is its +z side (the fingers curl toward it and the thumb sits on it), and the hand is turned so
+    // that side faces in toward her body, thumb forward, the way a hand hangs. It is four pieces: the palm (with the wrist run
+    // into it and the pad of the thumb), the thumb, the near halves of her fingers hinged at the knuckles, and the far halves
+    // hinged again, so her fingers can open and curl with what her hand is doing.
+    const hand=new THREE.Group(); hand.position.set(0, -0.285, 0); hand.rotation.order='YXZ'; hand.rotation.y=-sx*1.15; fore.add(hand); k.userData.fore=fore; k.userData.hand=hand; k.userData.sx=sx;
+    const part=(par, x, y, z)=>{ const g=new THREE.Group(); g.position.set(x||0, y||0, z||0); (par||hand).add(g); return g; };
+    const bake=g=>{ g.updateMatrixWorld(true); const inv=new THREE.Matrix4().copy(g.matrixWorld).invert(), parts=[]; let n=0;   /* every mesh under g becomes one piece to draw */
+      g.traverse(o=>{ if (!o.isMesh) return; const q=o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone(); q.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld)); parts.push(q); n+=q.attributes.position.count; });
+      const pos=new Float32Array(n*3), nor=new Float32Array(n*3); let at=0; for (const q of parts){ pos.set(q.attributes.position.array, at); nor.set(q.attributes.normal.array, at); at+=q.attributes.position.count*3; q.dispose(); }
+      const one=new THREE.BufferGeometry(); one.setAttribute('position', new THREE.BufferAttribute(pos, 3)); one.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); g.clear(); g.add(new THREE.Mesh(one, shell)); return g; };
+    const tx=sx;   /* the thumb's side of the hand before it is turned: after the turn the thumb points forward */
+    { const g=part(hand); add(new THREE.SphereGeometry(1, 20, 16).scale(0.052, 0.066, 0.041), g, 0, -0.03, 0);            // the wrist runs into the hand: no step, no cuff
+      add(palmGeo, g, 0, 0, 0); add(new THREE.SphereGeometry(1, 16, 12).scale(0.034, 0.056, 0.03), g, tx*0.066, -0.062, 0.012).rotation.z=tx*0.35;   // the palm, and the pad the thumb grows from
+      for (let f=0; f<4; f++) add(new THREE.SphereGeometry(0.0215, 12, 10), g, tx*(1.5-f)*0.0415, -0.146, 0.002); bake(g); }   /* a knuckle under each finger, so a bent finger still meets the hand */
+    const F=[[0.056, 0.047, 0.0195], [0.064, 0.051, 0.0205], [0.059, 0.048, 0.0195], [0.046, 0.039, 0.0175]], fp=part(hand, 0, -0.146, 0.002), fd=part(fp, 0, -0.064, 0);   // index (thumb side) to little finger; the two hinges
+    { const g=part(fp); F.forEach(([l1, l2, r], f)=>{ const q=part(g, tx*(1.5-f)*0.0415, f===0 || f===3 ? 0.006 : 0, 0); q.rotation.z=tx*(1.5-f)*0.045; add(new THREE.CapsuleGeometry(r, l1, 4, 10), q, 0, -l1/2-r*0.2, 0); }); bake(g); }
+    { const g=part(fd); F.forEach(([l1, l2, r], f)=>{ const q=part(g, tx*(1.5-f)*(0.0415+0.003), (f===0 || f===3 ? 0.006 : 0)-(l1+r*0.35)+0.064, 0); q.rotation.z=tx*(1.5-f)*0.045; add(new THREE.SphereGeometry(r*1.04, 10, 8), q, 0, 0, 0); add(new THREE.CapsuleGeometry(r*0.93, l2, 4, 10), q, 0, -l2/2-r*0.15, 0); }); bake(g); }
+    const thb=part(hand, tx*0.084, -0.082, 0.018); thb.rotation.set(-0.15, 0, tx*0.72);
+    { const g=part(thb); add(new THREE.CapsuleGeometry(0.0225, 0.05, 4, 10), g, 0, -0.025, 0); const d=part(g, 0, -0.058, 0); d.rotation.z=-tx*0.28; add(new THREE.SphereGeometry(0.0225, 10, 8), d, 0, 0, 0); add(new THREE.CapsuleGeometry(0.0205, 0.04, 4, 10), d, 0, -0.024, 0); bake(g); }
+    Object.assign(k.userData, { fp, fd, thb, tx }); fp.rotation.x=-0.3; fd.rotation.x=-0.35; }
   // the bottom half of her two-piece, in the black of the top, over her hips; and from behind, a rear
   { const bp=[[0.305, -0.862], [0.348, -0.885], [0.393, -0.96], [0.373, -1.04], [0.287, -1.13], [0.226, -1.175], [0.001, -1.19]];
     const bot2=new THREE.Mesh(new THREE.LatheGeometry(bp.map(([r, y])=>new THREE.Vector2(r, y)), 72), bra); bot2.scale.set(1, 1, 0.79); fig.add(bot2);
@@ -17361,6 +17380,7 @@ $('guBack') && ($('guBack').onclick=()=>{ GUIDO.on=!GUIDO.on; GUIDO.min=false; l
    group to the top of CHANGELOG the next time something ships. */
 const CHANGELOG = [
   { date:'2026-12-21', items:[
+    'Starting after an update: AEGIS no longer mistakes a slow start for a failed one. After you press ALLOW, AEGIS reloads itself and waits for Claude, and both that reload and the wait used to be counted as failed starts, so an update could put it into safe mode with a "3D engine did not load" message and nothing actually wrong. Now a start only counts as failed if it hits an error or runs two and a half minutes; while it waits it says so. Veronica: her palms face in toward her body, and her fingers are jointed, loose at rest, open for a wave, closed on her hips, easing a beat after her wrist.',
     'Veronica: her arms now move from real joints (the shoulder lifts and swings, the forearm turns about the upper arm, the elbow bends, the wrist follows a beat behind) and every joint eases to where it is going, so nothing snaps. Arms and hands 10% bigger, thighs below her hips, "Who\'s Yo Pappa?" with its question mark, and new lines when you click her.',
     'MEASURE DISTANCE (bottom right, above the map key, or say "measure distance"): click two or more points on the map for the distance along the ground and the bearing. A place just heard on your scanner now flashes yellow with spreading rings. The label under the pointer wraps its text and stays on the screen. Choosing an aircraft from SEARCH results goes in close to it. LOCAL and ANALYST are blue like the other menus. The status line at the top shows all of itself on a hover or a click. The map key explains the road-camera colours.',
     'Planes when the worldwide list is out: a wide view is filled from the areas round it, one area every few seconds, so the sky no longer empties (the status line says FILLING THE VIEW FROM N AREAS). AIR tab, WORLDWIDE AIRCRAFT LIST (OPENSKY): optional free sign-in with an API client id and secret, kept on this computer, for a larger daily allowance and a fresher list.',

@@ -308,6 +308,10 @@ __G.round9 = async () => { const out={}, A=GUIDO.R, raf=window.requestAnimationF
       out.rest=run(null, 0.5, 3000); out.wave=run('wave', 0.5, 1600); const w=[]; for (let f=0.3; f<=0.7; f+=0.02) w.push(run('wave', f, 1600).el); out.waveSwing=+(Math.max(...w)-Math.min(...w)).toFixed(2);
       // nothing snaps: from rest into a wave, no joint moves more than a little in one frame
       for (let i=0; i<60; i++){ A.last=0; A.gest=null; guFrame(t0+40000+i*16); } let worst=0, prev=null; for (let tm=0; tm<=500; tm+=16){ A.last=0; A.gest={ kind:'wave', turns:1, t0:t0+50000, dur:1600 }; guFrame(t0+50000+tm); const u=A.arms[1].userData, v=[A.arms[1].rotation.z, u.fore.rotation.x, u.fore.rotation.y]; if (prev) worst=Math.max(worst, ...v.map((x, i)=>Math.abs(x-prev[i]))); prev=v; } out.maxStep=+worst.toFixed(3);
+      { const u=A.arms[1].userData, ul=A.arms[0].userData, n=v=>{ const q=new THREE.Vector3(0, 0, 1).applyQuaternion(v.hand.getWorldQuaternion(new THREE.Quaternion())); return +q.x.toFixed(2); };
+        for (let i=0; i<70; i++){ A.last=0; A.gest=null; guFrame(t0+60000+i*16); } A.bot.rotation.set(0, 0, 0); A.bot.updateMatrixWorld(true); out.palm={ right:n(u), left:n(ul), parts:[u.fp, u.fd, u.thb].every(Boolean), curlRest:+(-u.fp.rotation.x).toFixed(2) };
+        for (let tm=0; tm<=800; tm+=16){ A.last=0; A.gest={ kind:'wave', turns:1, t0:t0+70000, dur:1600 }; guFrame(t0+70000+tm); } out.palm.curlWave=+(-u.fp.rotation.x).toFixed(2);
+        const dark=g=>{ let k=0; g.traverse(o=>{ if (o.isMesh && o.material && o.material.color && o.material.color.getHex()===0x111116) k++; }); return k; }; out.twoPiece={ bottom:dark(A.hip), top:dark(A.bust) }; }
       out.order=A.arms[1].userData.fore.rotation.order; out.scale=+A.arms[1].scale.x.toFixed(2); let thighs=0; A.hip.traverse(o=>{ if (o.isMesh && o.geometry.type==='LatheGeometry') thighs++; }); out.lathesBelowWaist=thighs; A.gest=null; A.last=0; A.R.render=r0; A.R.render(A.S, A.C); out.calls=A.R.info.render.calls; }
     out.poke=GU_POKE_MORE.includes('Are you trying to make me jiggle?') && GU_POKE_MORE.includes('Want me to poke you back?') && GU_POKE_MORE.length>=8;
     // measuring
