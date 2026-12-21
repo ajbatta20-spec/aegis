@@ -135,7 +135,9 @@ body.chase #chaseBar{display:flex} #cbMsg{flex-basis:100%;background:rgba(2,16,1
 @keyframes spinin{from{transform:scale(2.4) rotate(45deg);opacity:0}}
 #reticle .rlabel{position:absolute;left:52px;top:-4px;white-space:nowrap;font-size:15px;color:#eafff1;text-shadow:0 0 6px #000;letter-spacing:.1em}
 #reticle .rlabel small{display:block;color:#7fbf98;font-size:12px}
-#hovertag{position:fixed;z-index:7;pointer-events:none;padding:4px 9px;background:rgba(0,10,5,.85);border:1px solid var(--line);font-size:15px;display:none;white-space:nowrap;letter-spacing:.08em}
+#measW{padding:8px 10px 6px;border-bottom:1px solid rgba(157,255,196,.25)} #measW button{font:600 12px var(--ui);padding:5px 10px;margin-right:6px;border-radius:6px;background:rgba(255,225,74,.12);color:#ffe14a;border:1px solid rgba(255,225,74,.6);cursor:pointer} #measW button.on{background:#ffe14a;color:#141000}
+#measOut{margin-top:5px;font:600 13px var(--ui);color:#ffe14a;white-space:normal;max-width:460px} #measOut:empty{display:none} body.measuring canvas{cursor:crosshair!important}
+#hovertag{position:fixed;z-index:7;pointer-events:none;padding:4px 9px;background:rgba(0,10,5,.9);border:1px solid var(--line);font-size:15px;display:none;white-space:normal;overflow-wrap:anywhere;max-width:min(560px,calc(100vw - 24px));line-height:1.35;letter-spacing:.08em}
 
 /* alerts */
 #alWrap{position:fixed;z-index:8;right:12px;bottom:28px;width:min(310px,30vw);display:flex;flex-direction:column;gap:4px;pointer-events:none;transition:right .3s,bottom .3s}
@@ -301,7 +303,7 @@ body.ops #left,body.ops #tele,body.ops #legend,body.ops #shipLegend,body.ops #in
 .sumBig{border-width:1px 1px 1px 3px;font-size:23px} .sumG{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:4px 0} .sumG .sumL{margin:0;text-align:center} .sumG small{display:block;color:#6fae88;font-size:17px;letter-spacing:.08em} .sumG b{font-size:26px;color:#eafff1}
 .sumChk{display:flex;gap:6px;align-items:center;font-size:9.5px;color:#9dc8ae;margin:8px 0 4px;cursor:pointer}
 #left[data-tab="sum"] .sec[data-tab="sum"]{display:block}
-#left[data-tab="ai"] .sec[data-tab="ai"]{display:block} .mn[data-tab="ai"] .mnB{color:#c38bff}
+#left[data-tab="ai"] .sec[data-tab="ai"]{display:block}
 .rowBs{margin-top:3px;display:flex;gap:4px;flex-wrap:wrap} .rowB{display:inline-block;font-size:8.5px;border:1px solid rgba(63,208,255,.45);color:#3fd0ff;padding:0 4px;margin-left:3px;cursor:pointer;letter-spacing:.05em;font-weight:400} .rowBs .rowB{margin-left:0} .rowB:hover{background:rgba(63,208,255,.15);color:#fff}
 #eyeV{position:fixed;left:50%;top:92px;transform:translateX(-50%);width:min(560px,46vw);z-index:9;padding:8px 10px;max-height:calc(100vh - 110px);overflow:auto} #eyeV[hidden]{display:none}
 .eyeH{display:flex;gap:8px;align-items:center;margin-bottom:4px} #eyeName{flex:1;color:#9dffc4;font-size:10.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} #eyeK,#eyeB,#eyeS{margin:3px 0} #eyeB span,#eyeS span{color:#6fae88;font-size:9px;margin-right:4px;align-self:center}
@@ -371,7 +373,7 @@ body.ops #left,body.ops #tele,body.ops #legend,body.ops #shipLegend,body.ops #in
 @media (max-width:1600px){ #menu .mnB{font-size:15px;padding:0 4px} #menu .mnB i{display:none} #menu #zoomBox button{font-size:15px!important;min-width:28px;padding:0 5px} #menu #zoomBox button.zReg{font-size:12px!important} #menu #zoomBox .clock small{display:none} }
 #left .sec{margin:6px;padding:0 14px 12px;border:2px solid rgba(157,255,196,.38);border-radius:8px;background:rgba(0,18,10,.62);font-family:var(--mono);font-size:var(--fsB);color:#d8f5e2}
 #left .sec[data-tab="view"]{--st:#38ff8b} #left .sec[data-tab="air"]{--st:#3fd0ff} #left .sec[data-tab="sea"]{--st:#4f8cff} #left .sec[data-tab="space"]{--st:#c38bff}
-#left .sec[data-tab="sky"]{--st:#ffd84a} #left .sec[data-tab="intel"]{--st:#ffb347} #left .sec[data-tab="local"]{--st:#ff7ad9} .mn[data-tab="local"] .mnB{color:#ff9fe6} #left .sec[data-tab="assess"]{--st:#ff5a6e} #left .sec[data-tab="warn"]{--st:#ffd84a}
+#left .sec[data-tab="sky"]{--st:#ffd84a} #left .sec[data-tab="intel"]{--st:#ffb347} #left .sec[data-tab="local"]{--st:#ff7ad9} #left .sec[data-tab="assess"]{--st:#ff5a6e} #left .sec[data-tab="warn"]{--st:#ffd84a}
 #left .sec[data-tab="drone"]{--st:#aaff78} #left .sec[data-tab="ai"]{--st:#c38bff} #left .sec[data-tab="sum"]{--st:#ffe2b8} #left .sec[data-tab="watch"]{--st:#38ff8b}
 #left .sec>.sec-t:first-child{display:flex;align-items:center;justify-content:space-between;gap:6px 12px;flex-wrap:wrap;margin:0 -14px 12px;padding:9px 14px 8px 12px;font:700 var(--fsT)/1.15 var(--head);letter-spacing:.1em;color:#f2fff7;background:linear-gradient(90deg,rgba(56,255,139,.15),rgba(56,255,139,.02));border-bottom:2px solid rgba(157,255,196,.38);border-left:7px solid var(--st,#38ff8b);border-radius:6px 6px 0 0}
 #left .sec>.sec-t:first-child>span{float:none;font:400 var(--fsC)/1.25 var(--mono);letter-spacing:.04em;color:#8fbfa3;padding:3px 8px;border-radius:4px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1054,7 +1056,7 @@ body:has(#left:not(.lpClosed):not(.lpMin)) #guChips{display:none!important}
 <button id="guOpen" hidden title="Bring Veronica back">◉ VERONICA</button>
 <div id="guWall" hidden><div id="guWallHd"><b id="guWallT"></b><button id="guWallX" aria-label="Close the camera wall" title="Close the camera wall">✕</button></div><div class="guNote">THE LATEST PICTURE FROM EACH CAMERA · ● LIVE = A LIVE VIDEO STREAM · CLICK A PICTURE TO FLY THERE · WINDY.COM</div><div id="guWallG"></div></div>
 <div id="alWrap"><div id="alHd" hidden title="Click to fold the pop-up alerts away or bring them back"></div><div id="alerts"></div></div>
-<div id="keyBox" title="What the shapes and colours on the map mean. Click the header to fold it away"><div id="keyHd"><span>▣ MAP KEY</span><small id="keyTg">▾ HIDE</small></div><div id="legend"><span class="kL">SHAPE = WHAT IT IS</span><span>● SATELLITE</span><span>◆ AIRCRAFT</span><span>■ VESSEL</span><span class="kL">COLOUR = WHO IT IS (AIRCRAFT &amp; SATELLITES)</span><span><i style="background:var(--t0)"></i>COMMERCIAL</span><span><i style="background:var(--t1)"></i>CIVIL GOV · NAV · CREWED</span><span><i style="background:var(--t2)"></i>MILITARY</span><span><i style="background:var(--t3)"></i>RECON SAT · AIR EMERGENCY</span><span><b style="color:#ff2b4e">▲!</b> FLASHING = SQUAWKING 7500 / 7600 / 7700</span><span><b style="color:#fbb315">◆</b> DASHED AMBER RING = UNUSUAL FLIGHT (HOLDING, GO-AROUND, TURN-BACK, DIVERSION, RAPID DESCENT)</span><span class="kL">LINES</span><span><b style="color:#ffd84a">━ ☀</b> / <b style="color:#dfe8ff">━ ☾</b> = WHERE THE ISS OR TIANGONG WILL BE SEEN CROSSING THE SUN / MOON. STAND ON THE LINE AT THE TIME SHOWN (SPACE TAB › TRANSITS)</span><span><b style="color:#38ff8b">◢</b> SWEEPING GREEN WEDGE = RADAR SWEEP EFFECT ONLY (SETTINGS › SWEEP [R])</span><span><b style="color:#ffd84a">◎</b> NUMBERED GOLD RINGS = WHAT VERONICA FOUND</span></div>
+<div id="keyBox" title="What the shapes and colours on the map mean. Click the header to fold it away"><div id="measW"><button id="measB" type="button" title="Measure on the map: press this, then click two or more points on the globe. You get the distance along the ground and the compass bearing; more clicks add legs. Press DONE (or Esc) to finish">📏 MEASURE DISTANCE</button><button id="measClr" type="button" hidden title="Take the measuring line off the map">✕ CLEAR</button><div id="measOut"></div></div><div id="keyHd"><span>▣ MAP KEY</span><small id="keyTg">▾ HIDE</small></div><div id="legend"><span class="kL">SHAPE = WHAT IT IS</span><span title="Road cameras are pale blue until counted. For 30 minutes after a count or a camera search they are coloured by how many vehicles were seen">📷 ROAD CAMERA: PALE BLUE = NOT COUNTED · <b style="color:#7dffb0">GREEN</b> UNDER 5 VEHICLES · <b style="color:#ffd84a">YELLOW</b> 5 TO 11 · <b style="color:#ff7a45">ORANGE-RED</b> 12 OR MORE</span><span>● SATELLITE</span><span>◆ AIRCRAFT</span><span>■ VESSEL</span><span class="kL">COLOUR = WHO IT IS (AIRCRAFT &amp; SATELLITES)</span><span><i style="background:var(--t0)"></i>COMMERCIAL</span><span><i style="background:var(--t1)"></i>CIVIL GOV · NAV · CREWED</span><span><i style="background:var(--t2)"></i>MILITARY</span><span><i style="background:var(--t3)"></i>RECON SAT · AIR EMERGENCY</span><span><b style="color:#ff2b4e">▲!</b> FLASHING = SQUAWKING 7500 / 7600 / 7700</span><span><b style="color:#fbb315">◆</b> DASHED AMBER RING = UNUSUAL FLIGHT (HOLDING, GO-AROUND, TURN-BACK, DIVERSION, RAPID DESCENT)</span><span class="kL">LINES</span><span><b style="color:#ffd84a">━ ☀</b> / <b style="color:#dfe8ff">━ ☾</b> = WHERE THE ISS OR TIANGONG WILL BE SEEN CROSSING THE SUN / MOON. STAND ON THE LINE AT THE TIME SHOWN (SPACE TAB › TRANSITS)</span><span><b style="color:#38ff8b">◢</b> SWEEPING GREEN WEDGE = RADAR SWEEP EFFECT ONLY (SETTINGS › SWEEP [R])</span><span><b style="color:#ffd84a">◎</b> NUMBERED GOLD RINGS = WHAT VERONICA FOUND</span></div>
 <div id="legNow"></div><div id="shipLegend"></div></div>
 <div id="zoomBox"><button id="goHome" title="Fly to my home [H]" style="font-size:20px">⌂</button><button id="goUSA" title="Fly to the USA [U]" style="font-size:13px">USA</button><button id="goUA" class="zReg" title="Fly to Ukraine: the front lines and the conflict headlines pinned there">UKRAINE</button><button id="goIR" class="zReg" title="Fly to Iran and the Strait of Hormuz: the conflict headlines pinned there">IRAN / HORMUZ</button><button id="zIn" title="Zoom in (+)">+</button><button id="zOut" title="Zoom out (−)">−</button><button id="z3d" title="Tilt to a 3D horizon view when close [T]" style="font-size:15px">3D</button><span id="zAlt"></span></div>
 <div id="imgCredit">IMAGERY: ESRI, MAXAR, EARTHSTAR GEOGRAPHICS · LABELS: ESRI</div>
@@ -2685,6 +2687,9 @@ function select(o){
   onSelectIntel(o);
   beep(1200,.06,'sine',.06);
 }
+// chosen from a list (not clicked on the globe): select it and go to it, close in. Selecting alone turned the globe toward it
+// but stayed as far out as you were, so an aircraft on the other side of the world was a dot you could not find.
+function selectGo(o){ if (!o) return; select(o); if (o.kind!=='sat'){ state.follow=true; state.followDist=Math.min(state.followDist||9, 1.075); zoomTarget=null; fly=null; } }
 function deselect(){
   state.selected = null; state.follow=false; tele.classList.add('hidden'); document.body.classList.remove('trk'); reticle.style.display='none';
   if (cone){ scene.remove(cone); cone.geometry.dispose(); cone=null; } footprint.visible=false;
@@ -2935,6 +2940,7 @@ renderer.domElement.addEventListener('pointerleave', ()=>{ mouse.x=-1; });
 renderer.domElement.addEventListener('pointerup', e=>{
   if (!down) return; const moved=Math.hypot(e.clientX-down.x, e.clientY-down.y);
   if (moved<5 && zonePlacing){ placeZone(e.clientX, e.clientY); down=null; return; }
+  if (moved<5 && typeof MEAS!=='undefined' && MEAS.on){ measClick(e.clientX, e.clientY); down=null; return; }   /* measuring: a click drops a point instead of selecting */
   if (moved<5){ const hit=pickAt(e.clientX,e.clientY), ih=hit?null:intelPick(e.clientX,e.clientY); if (hit) select(hit); else if (ih) openIntel(ih); else if (state.selected){ state.follow=down.follow; $('tLock').classList.toggle('on', state.follow); } }
   down=null;
 });
@@ -3310,6 +3316,8 @@ function updateTiles(){
 /* ==================== main loop ==================== */
 const clock = new THREE.Clock(); let hoverT=0, countT=0, frame=0, orbitT=performance.now(), selOrbT=0;
 const hovertag=$('hovertag');
+// the label under the pointer wraps its text and is moved to stay wholly on the screen (long ones used to run off the edge)
+function tagFit(){ const w=hovertag.offsetWidth, h=hovertag.offsetHeight; let x=mouse.x+16, y=mouse.y+12; if (x+w>innerWidth-8) x=Math.max(8, mouse.x-16-w); if (x+w>innerWidth-8) x=Math.max(8, innerWidth-8-w); if (y+h>innerHeight-8) y=Math.max(8, mouse.y-12-h); hovertag.style.left=x+'px'; hovertag.style.top=y+'px'; }
 function animate(){
   requestAnimationFrame(animate);
   const dt=Math.min(clock.getDelta(), 0.1), now=performance.now(); frame++;
@@ -3338,10 +3346,10 @@ function animate(){
     const h = mouse.x>=0 && !down ? pickAt(mouse.x, mouse.y) : null;
     const ih = !h && mouse.x>=0 && !down ? intelPick(mouse.x, mouse.y) : null;
     if (ih){ hovertag.style.display='block'; hovertag.style.left=(mouse.x+16)+'px'; hovertag.style.top=(mouse.y+12)+'px'; hovertag.style.borderColor=ih.col;
-      hovertag.innerHTML=`<span style="color:${ih.col}">${ih.icon} ${esc(ih.title)}</span><br><span style="color:#9dffc4">${esc(ih.sub||'')}</span>`; renderer.domElement.style.cursor='pointer'; }
+      hovertag.innerHTML=`<span style="color:${ih.col}">${ih.icon} ${esc(ih.title)}</span><br><span style="color:#9dffc4">${esc(ih.sub||'')}</span>`; renderer.domElement.style.cursor='pointer'; tagFit(); }
     else if (h){ hovertag.style.display='block'; hovertag.style.left=(mouse.x+16)+'px'; hovertag.style.top=(mouse.y+12)+'px';
       hovertag.style.borderColor=colorOf(h);
-      hovertag.innerHTML=`<span style="color:${colorOf(h)}">${h.kind==='sat'?'●':h.kind==='air'?'◆':'■'} ${esc(h.name)}</span> · ${esc(h.kind==='sat'?h.cls:h.kind==='air'?h.type:h.vtype)} · ${CAT_DEF.find(c=>c.k===catOf(h)).l}<br><span style="color:#9dffc4">⌖ ${regionOf(h.lat,h.lon)||'—'}</span>`;
+      hovertag.innerHTML=`<span style="color:${colorOf(h)}">${h.kind==='sat'?'●':h.kind==='air'?'◆':'■'} ${esc(h.name)}</span> · ${esc(h.kind==='sat'?h.cls:h.kind==='air'?h.type:h.vtype)} · ${CAT_DEF.find(c=>c.k===catOf(h)).l}<br><span style="color:#9dffc4">⌖ ${regionOf(h.lat,h.lon)||'—'}</span>`; tagFit();
       renderer.domElement.style.cursor='pointer'; }
     else { hovertag.style.display='none'; renderer.domElement.style.cursor= down?'grabbing':'grab'; }
   }
@@ -3392,8 +3400,15 @@ function updateFeedLabel(){
   const win = (seaFeed.overview ? ' WORLDWIDE' : '') + (seaFeed.side ? ` · LIVE ${seaFeed.side}°×${seaFeed.side}° WINDOW` : '');
   const sea = !liveSea ? (DESK ? 'OFF (NO AIS FEED)' : 'OFF (INSTALL AS APP)') : seaFeed.state==='error' && seaFeed.error ? seaFeed.error
     : seaFeed.state!=='connected' && !ships.length ? `${seaFeed.label||'OPEN WATERS'} ${String(seaFeed.state||'connecting').toUpperCase()}…` : `${seaFeed.label||'OPEN WATERS'} LIVE (${ships.length.toLocaleString()} VESSELS${win})`;
-  $('feedSrc').textContent = state.replayOn ? `REPLAY OF RECORDED POSITIONS · AIR ${airs.length.toLocaleString()} · SEA ${ships.length.toLocaleString()} · SATELLITES PROPAGATED TO REPLAY TIME`
+  const el=$('feedSrc'), full=state.replayOn ? `REPLAY OF RECORDED POSITIONS · AIR ${airs.length.toLocaleString()} · SEA ${ships.length.toLocaleString()} · SATELLITES PROPAGATED TO REPLAY TIME`
     : `SAT: ${feedSat} · AIR: ${air} · SEA: ${sea}`;
+  if (el.textContent!==full) el.textContent=full;
+  // the line is cut short where the header runs out of room: the whole of it is on a hover, and a click opens it below the header
+  const lines=state.replayOn ? full : `SATELLITES: ${feedSat}\nAIRCRAFT: ${air}\nSHIPS: ${sea}`; el.title=lines+'\n\nCLICK TO KEEP THIS OPEN'; el.style.cursor='pointer';
+  if (!el._full){ el._full=true; el.addEventListener('click', e=>{ e.stopPropagation(); let b=$('feedFull'); if (b){ b.remove(); return; } b=document.createElement('div'); b.id='feedFull'; b.title='Click to close';
+      b.style.cssText='position:fixed;left:12px;top:64px;z-index:30;max-width:min(720px,calc(100vw - 24px));padding:10px 14px;background:rgba(2,14,9,.96);border:1px solid rgba(157,255,196,.6);border-radius:8px;color:#d8f5e2;font:13px/1.5 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.6)';
+      b.onclick=()=>b.remove(); document.body.appendChild(b); updateFeedLabel(); }); }
+  const box=$('feedFull'); if (box && box.textContent!==lines) box.textContent=lines;
 }
 function rebuildObjects(){ objects.length = 0; for (const x of sats) objects.push(x); for (const x of airs) objects.push(x); for (const x of ships) objects.push(x); }
 function ingestAir(d){
@@ -7748,7 +7763,7 @@ function drawFlyover(){
 /* ---- one layer failing must never take the others with it: each draw runs fenced, and its error is kept for the self-check ---- */
 function aeErr(name, e){ const r=AE_ERR.get(name) || { n:0, msg:'', t:0 }; r.n++; r.msg=String(e && (e.message || e) || 'error').slice(0, 160); const first=!r.t || Date.now()-r.t>60e3; r.t=Date.now(); AE_ERR.set(name, r); if (first) console.warn('AEGIS: '+name+' failed', e); }
 function sd(name, fn){ try { fn(); } catch(e){ aeErr(name, e); try { octx.setLineDash([]); octx.globalAlpha=1; octx.shadowBlur=0; } catch(_){} } }
-function drawX(M){ sd('storm cells', ()=>drawCells(M)); sd('transits', ()=>drawTransits(M)); sd('launch path', ()=>drawLaunchPath(M)); sd('flyover', ()=>drawFlyover()); if (typeof STX!=='undefined' && STX) sd('scanner pins', ()=>drawScanPins(M)); if (typeof RID!=='undefined' && RID) sd('drones', ()=>drawDrones(M)); if (typeof GROUTE!=='undefined' && GROUTE) sd('guide route', ()=>drawGuRoute(M)); if (typeof GUHL!=='undefined' && GUHL) sd('guide highlights', ()=>drawGuHL(M)); if (typeof UAA!=='undefined' && UAA) sd('Ukraine alerts', ()=>drawUAA(M)); if (typeof GFOL!=='undefined' && typeof guSil==='function') sd('silhouette', ()=>drawGuSil()); if (typeof GST!=='undefined' && GST) sd('wind arrows', ()=>drawWind(M)); if (typeof drawGuPlaces==='function') sd('saved places', ()=>drawGuPlaces(M)); if (typeof DUKE!=='undefined' && DUKE) sd('Duke outages', ()=>drawDuke(M)); if (typeof RC!=='undefined' && RC) sd('road cameras', ()=>drawRcam(M)); sd('least watched', ()=>drawSurv(M)); }
+function drawX(M){ sd('measuring line', ()=>drawMeasure()); sd('storm cells', ()=>drawCells(M)); sd('transits', ()=>drawTransits(M)); sd('launch path', ()=>drawLaunchPath(M)); sd('flyover', ()=>drawFlyover()); if (typeof STX!=='undefined' && STX) sd('scanner pins', ()=>drawScanPins(M)); if (typeof RID!=='undefined' && RID) sd('drones', ()=>drawDrones(M)); if (typeof GROUTE!=='undefined' && GROUTE) sd('guide route', ()=>drawGuRoute(M)); if (typeof GUHL!=='undefined' && GUHL) sd('guide highlights', ()=>drawGuHL(M)); if (typeof UAA!=='undefined' && UAA) sd('Ukraine alerts', ()=>drawUAA(M)); if (typeof GFOL!=='undefined' && typeof guSil==='function') sd('silhouette', ()=>drawGuSil()); if (typeof GST!=='undefined' && GST) sd('wind arrows', ()=>drawWind(M)); if (typeof drawGuPlaces==='function') sd('saved places', ()=>drawGuPlaces(M)); if (typeof DUKE!=='undefined' && DUKE) sd('Duke outages', ()=>drawDuke(M)); if (typeof RC!=='undefined' && RC) sd('road cameras', ()=>drawRcam(M)); sd('least watched', ()=>drawSurv(M)); }
 function cardX(m, row, L2){
   const it=m.item;
   if (m.type==='launch'){
@@ -9992,7 +10007,7 @@ try {
       if (id==='aqBrief' && AQ.area){ abOpen({ lat:AQ.area.lat, lon:AQ.area.lon, km:Math.round(AQ.area.km), name:AQ.area.name||AQ.q }); return; }
       if (id==='aqWatch' && AQ.area){ zones.push({ id:Date.now(), name:cut(String(AQ.area.name||'AREA').toUpperCase(), 22), lat:AQ.area.lat, lon:AQ.area.lon, km:Math.round(Math.min(AQ.area.km, 1000)) }); saveZones(); checkZones(true); e.target.textContent='✓ WATCHING'; return; }
       const row=e.target.closest('[data-aq]'), r=row && AQ.res[+row.dataset.aq]; if (!r) return;
-      if (r.o) select(r.o); else if (r.m) openIntel(Object.assign({}, r.m)); else if (r.lat!=null) flyTo(r.lat, r.lon, 0.3); });
+      if (r.o) selectGo(r.o); else if (r.m) openIntel(Object.assign({}, r.m)); else if (r.lat!=null) flyTo(r.lat, r.lon, 0.3); });
     $('abOut').addEventListener('click', e=>{ const b=e.target;
       if (b.dataset.abrs){ AB.r=+b.dataset.abrs; abUI(); return; }
       if (b.id==='abGo'){ const q=$('abIn').value.trim(); if (q) abByName(q, AB.r); return; }
@@ -10649,6 +10664,8 @@ function setBuild(){
   const kb=$('keyBox'); if (kb){ for (const id of ['intelLegend','wxLbl']){ const e=$(id); if (e) kb.appendChild(e); }
     const fold=m=>{ kb.classList.toggle('min', m); const t=$('keyTg'); if (t) t.textContent = m ? '▸ SHOW' : '▾ HIDE'; };
     let m=false; try { m=localStorage.getItem('aegis.keyMin')==='1'; } catch(e){} fold(m);
+    $('measB').addEventListener('click', e=>{ e.stopPropagation(); measToggle(); }); $('measClr').addEventListener('click', e=>{ e.stopPropagation(); measClear(); }); $('measW').addEventListener('click', e=>e.stopPropagation());
+    addEventListener('keydown', e=>{ if (e.key==='Escape' && MEAS.on){ MEAS.on=false; measUI(); } });
     $('keyHd').addEventListener('click', e=>{ e.stopPropagation(); const n=!kb.classList.contains('min'); fold(n); try { localStorage.setItem('aegis.keyMin', n ? '1' : '0'); } catch(err){} }); }
 }
 try { setBuild(); } catch(e){ console.warn('settings: build failed', e); }
@@ -12548,13 +12565,41 @@ async function stxGeo(){
       STX.pins.unshift(pin); STX.pins=STX.pins.filter(x=>Date.now()-x.t<6*3600e3).slice(0, 60); lsS('aegis.stxPins', STX.pins); sdUI(); } } catch(e){}
   setTimeout(()=>{ STX.geoBusy=false; stxGeo(); }, 1200);   // OpenStreetMap asks for at most one lookup a second
 }
+/* ---- measure on the map: click points, get the distance along the ground and the bearing ---- */
+var MEAS = { on:false, pts:[] };
+function measLen(P){ let km=0; for (let i=1; i<P.length; i++) km+=gcKm(P[i-1][0], P[i-1][1], P[i][0], P[i][1]); return km; }
+function measTxt(){ const P=MEAS.pts; if (!P.length) return MEAS.on ? 'CLICK THE FIRST POINT ON THE MAP' : ''; if (P.length===1) return MEAS.on ? 'NOW CLICK THE SECOND POINT' : '';
+  const km=measLen(P), a=P[P.length-2], b=P[P.length-1], leg=gcKm(a[0], a[1], b[0], b[1]), br=initBearing(a[0], a[1], b[0], b[1]);
+  return `${uDist(km, 1)} · ${(km*0.5399568).toFixed(1)} NM · BEARING ${br.toFixed(0)}° ${compass(br)}${P.length>2 ? ` · ${P.length-1} LEGS, THE LAST ${uDist(leg, 1)}` : ''}${MEAS.on ? ' · CLICK AGAIN TO ADD A LEG, OR PRESS DONE' : ''}`; }
+function measUI(){ const b=$('measB'); if (!b) return; b.textContent=MEAS.on ? '✓ DONE' : '📏 MEASURE DISTANCE'; b.classList.toggle('on', MEAS.on); $('measClr').hidden=!MEAS.pts.length; $('measOut').textContent=measTxt(); document.body.classList.toggle('measuring', MEAS.on); }
+function measToggle(on){ MEAS.on = on==null ? !MEAS.on : !!on; if (MEAS.on) MEAS.pts=[]; measUI(); return MEAS.on; }
+function measClick(x, y){ const g=groundAt(x, y); if (!g) return false; MEAS.pts.push(g); measUI(); return true; }
+function measClear(){ MEAS.pts=[]; MEAS.on=false; measUI(); }
+function drawMeasure(){ const P=MEAS.pts; if (!P.length) return; octx.save(); octx.lineJoin='round';
+  const line=(a, b, dash)=>{ const km=gcKm(a[0], a[1], b[0], b[1]), n=clamp(Math.ceil(km/120), 2, 72), br=initBearing(a[0], a[1], b[0], b[1]); let first=true, mid=null;
+    for (const [w, col] of [[5, 'rgba(0,0,0,.75)'], [2.5, '#ffe14a']]){ octx.setLineDash(dash ? [7, 6] : []); octx.lineWidth=w; octx.strokeStyle=col; octx.beginPath(); first=true;
+      for (let i=0; i<=n; i++){ const pt=i===0 ? a : i===n ? b : destPt(a[0], a[1], br, km*i/n), q=scr(pt[0], pt[1], 1.0012); if (!q){ first=true; continue; } first ? octx.moveTo(q[0], q[1]) : octx.lineTo(q[0], q[1]); first=false; if (i===Math.round(n/2)) mid=q; } octx.stroke(); }
+    octx.setLineDash([]); return { km, mid }; };
+  const tag=(q, t)=>{ if (!q) return; octx.font='bold 12px "Share Tech Mono",monospace'; octx.textAlign='center'; octx.textBaseline='middle'; const w=octx.measureText(t).width; octx.fillStyle='rgba(10,12,2,.85)'; octx.fillRect(q[0]-w/2-5, q[1]-21, w+10, 17); octx.fillStyle='#ffe14a'; octx.fillText(t, q[0], q[1]-12); };
+  for (let i=1; i<P.length; i++){ const r=line(P[i-1], P[i]); tag(r.mid, uDist(r.km, 1)); }
+  if (MEAS.on && mouse.x>=0){ const g=groundAt(mouse.x, mouse.y), a=P[P.length-1]; if (g && gcKm(a[0], a[1], g[0], g[1])>0.02){ const r=line(a, g, true); tag(r.mid, uDist(r.km, 1)); } }   /* a dashed line to the pointer, with its length */
+  P.forEach((pt, i)=>{ const q=scr(pt[0], pt[1], 1.0012); if (!q) return; octx.fillStyle='#141000'; octx.beginPath(); octx.arc(q[0], q[1], 6.5, 0, 7); octx.fill(); octx.fillStyle='#ffe14a'; octx.beginPath(); octx.arc(q[0], q[1], 4.5, 0, 7); octx.fill(); });
+  octx.restore(); }
+function guMeasCmd(t){ if (/^(?:please )?(?:measure(?: a| the)?(?: distance)?(?: on the map)?|(?:open|start|show|use|get)(?: me)? the (?:measuring|measure|distance)(?: tool| line)?|ruler)$/.test(t)) return ()=>{ measToggle(true); return guSay('Click the points on the map. I\'ll give you the distance and the bearing.'); };
+  if (/^(?:clear|remove|stop|close)(?: the)? (?:measuring|measure|measurement|ruler)(?: line| tool)?$/.test(t)) return ()=>{ measClear(); return guSay('Cleared.'); };
+  return null; }
 function drawScanPins(M){
   if (!STX.pins.length) return; const now=Date.now();
   for (const p of STX.pins){ if (now-p.t>6*3600e3) continue; const q=scr(p.lat, p.lon, 1.0009); if (!q) continue; const age=(now-p.t)/60e3, fresh=age<30;
-    octx.save(); octx.globalAlpha=fresh ? 1 : 0.6; octx.fillStyle='#4f8cff'; octx.strokeStyle='#cfe0ff'; octx.lineWidth=1.5; octx.beginPath(); octx.arc(q[0], q[1], fresh ? 6 : 4, 0, 7); octx.fill(); octx.stroke();
-    if (fresh){ const f=(now/1200)%1; octx.globalAlpha=1-f; octx.beginPath(); octx.arc(q[0], q[1], 6+f*16, 0, 7); octx.stroke(); octx.globalAlpha=1; }
-    octx.fillStyle='#9fc2ff'; octx.font='11px "Share Tech Mono",monospace'; octx.textAlign='left'; octx.textBaseline='middle'; octx.fillText(`📻 ${p.a} · ${Math.round(age)} MIN AGO`, q[0]+9, q[1]); octx.restore();
-    M.push({ type:'scanpin', item:p, col:'#4f8cff', icon:'📻', title:'HEARD ON YOUR SCANNER · '+esc(p.a), sub:`${esc(cut(p.tg, 50))} · ${esc(luTime(p.t))} · “${esc(p.tx)}” · PLACE READ FROM THE TRANSCRIPT AND LOOKED UP NEAR HOME: IT CAN BE WRONG`, x:q[0], y:q[1] }); }
+    // A place just heard on the scanner flashes yellow, with rings spreading from it, so it cannot be missed: fast and large for
+    // the first 5 minutes, slower up to 30. After that it settles to a small blue dot.
+    octx.save(); const hot=age<5, on=fresh && Math.floor(now/(hot ? 320 : 650))%2===0, r0=hot ? 9 : fresh ? 7 : 4, lab=`📻 ${p.a} · ${Math.round(age)} MIN AGO`;
+    if (fresh){ for (const ph of [0, 0.5]){ const f=((now/(hot ? 900 : 1500))+ph)%1; octx.globalAlpha=(1-f)*0.9; octx.strokeStyle='#ffe14a'; octx.lineWidth=hot ? 3 : 2; octx.beginPath(); octx.arc(q[0], q[1], r0+f*(hot ? 34 : 22), 0, 7); octx.stroke(); } octx.globalAlpha=1; }
+    octx.globalAlpha=fresh ? 1 : 0.6; octx.fillStyle=on ? '#ffe14a' : '#4f8cff'; octx.strokeStyle=fresh ? '#fff6b0' : '#cfe0ff'; octx.lineWidth=fresh ? 2.5 : 1.5; octx.beginPath(); octx.arc(q[0], q[1], r0, 0, 7); octx.fill(); octx.stroke();
+    octx.font=(fresh ? 'bold 12px' : '11px')+' "Share Tech Mono",monospace'; octx.textAlign='left'; octx.textBaseline='middle';
+    if (fresh){ const w=octx.measureText(lab).width; octx.globalAlpha=0.8; octx.fillStyle='#0a0f06'; octx.fillRect(q[0]+r0+3, q[1]-9, w+8, 18); octx.globalAlpha=1; }   /* a dark plate so the words read over the map */
+    octx.fillStyle=fresh ? '#ffe14a' : '#9fc2ff'; octx.fillText(lab, q[0]+r0+7, q[1]); octx.restore();
+    M.push({ type:'scanpin', item:p, col:fresh ? '#ffe14a' : '#4f8cff', icon:'📻', title:'HEARD ON YOUR SCANNER · '+esc(p.a), sub:`${esc(cut(p.tg, 50))} · ${esc(luTime(p.t))} · “${esc(p.tx)}” · PLACE READ FROM THE TRANSCRIPT AND LOOKED UP NEAR HOME: IT CAN BE WRONG`, x:q[0], y:q[1] }); }
 }
 function stxUI(){
   const el=$('stxOut'); if (!el || typeof STX==='undefined' || !STX) return; $('stxOn').classList.toggle('on', STX.on); $('stxOn').textContent = STX.on ? '📝 TRANSCRIBING CALLS' : '📝 TRANSCRIBE CALLS'; $('stxModel').placeholder='MODEL: '+STX.model;
@@ -12790,10 +12835,13 @@ function guFrame(now){
   A.arms[0].rotation.x=Math.sin(t*1.3)*0.08+(st==='speaking' ? Math.sin(t*3.1)*0.12 : 0); A.arms[1].rotation.x=Math.sin(t*1.3+1)*0.08;
   // gestures: wave, nod, spin, hop, shake, shrug, point
   const G=A.gest, gp=G ? (now-G.t0)/G.dur : 1; let goY=0, goX=0, aR=0, aL=0, hop=0, spin=0, flip=0, sway=0, dx=0, aRx=0, aLx=0, hipZ=0, hipY=0, elb=0, tz=X==='skeptical' ? 0.13 : 0;
+  // her arms, joint by joint: ab = lifted out to the side, fl = swung forward, tw = the forearm turned outward about the upper arm,
+  // el = the elbow bent, wx / wz = the wrist bent back / tipped sideways, pr = the palm turned. A gesture sets where each joint is heading
+  const PA=[0, 1].map(()=>({ ab:null, fl:null, tw:null, el:null, wx:null, wz:null, pr:null })), both=(o)=>{ Object.assign(PA[0], o); Object.assign(PA[1], o); };
   if (G && gp<1){ const e=Math.sin(gp*Math.PI), k=G.kind;
-    if (k==='wave'){ aR=2.4*Math.min(1, e*2.2)+Math.sin(gp*Math.PI*9)*0.35*e; }
-    else if (k==='point'){ aR=1.45*Math.min(1, e*2.5); goY=0.35*e; }
-    else if (k==='shrug'){ aR=0.9*e; aL=-0.9*e; tz+=0.18*e; }
+    if (k==='wave'){ aR=2.4*Math.min(1, e*2.2)+Math.sin(gp*Math.PI*9)*0.35*e; const u=Math.min(1, e*2.4), w=Math.sin(gp*Math.PI*7); Object.assign(PA[1], { ab:1.3*u, fl:0.12*u, tw:1.5*u, el:(1.5+w*0.42)*u, wz:Math.sin(gp*Math.PI*7-1.0)*0.35*u, pr:-1.1*u, wx:-0.1*u }); }   /* upper arm out, forearm up, the forearm rocking from the elbow and the hand following a beat behind */
+    else if (k==='point'){ aR=1.45*Math.min(1, e*2.5); goY=0.35*e; const u=Math.min(1, e*2.5); Object.assign(PA[1], { ab:0.55*u, fl:1.15*u, tw:0.1*u, el:0.12, wx:0.05, pr:-0.4*u }); }
+    else if (k==='shrug'){ aR=0.9*e; aL=-0.9*e; tz+=0.18*e; both({ ab:0.32*e, fl:0.25*e, tw:1.0*e, el:1.35*e, wx:-0.55*e, pr:-1.2*e }); }   /* elbows in, forearms out, palms up */
     else if (k==='nod'){ goX=Math.sin(gp*Math.PI*4)*0.2*(1-gp); }
     else if (k==='shake'){ goY=Math.sin(gp*Math.PI*6)*0.32*(1-gp); }
     else if (k==='hop'){ hop=e*0.38; }
@@ -12801,23 +12849,32 @@ function guFrame(now){
     else if (k==='turn'){ const a=0.12, u=gp<a ? gp*gp/(2*a) : gp>1-a ? gp-a/2-(gp-(1-a))*(gp-(1-a))/(2*a) : gp-a/2; spin=u/(1-a)*Math.PI*2*(G.turns||1); }   /* a slow, even turn all the way round: eased in and out, no hop */
     // her tricks. tb is seconds into the trick, in is a soft start and finish, sm eases 0 to 1
     else { const tb=(now-G.t0)/1000, inn=Math.min(1, gp*6, (1-gp)*6), sm=x=>{ x=clamp(x, 0, 1); return x*x*(3-2*x); };
-      if (k==='jump'){ const u=gp<0.22 ? -0.1*Math.sin(gp/0.22*Math.PI) : gp<0.86 ? 0.44*Math.sin((gp-0.22)/0.64*Math.PI) : -0.05*Math.sin((gp-0.86)/0.14*Math.PI), up=sm((gp-0.18)/0.2)*(1-sm((gp-0.7)/0.25)); hop=u; aR=2.5*up; aL=-2.5*up; }   /* a dip, a leap with both arms up, a soft landing */
-      else if (k==='twirl'){ spin=sm(gp)*Math.PI*4; aR=1.3*inn; aL=-1.3*inn; hop=e*0.12; tz+=0.1*inn; }   /* two quick turns, arms out */
+      if (k==='jump'){ const u=gp<0.22 ? -0.1*Math.sin(gp/0.22*Math.PI) : gp<0.86 ? 0.38*Math.sin((gp-0.22)/0.64*Math.PI) : -0.05*Math.sin((gp-0.86)/0.14*Math.PI), up=sm((gp-0.18)/0.2)*(1-sm((gp-0.7)/0.25)); hop=u; aR=2.5*up; aL=-2.5*up; both({ ab:2.45*up, el:0.3+0.25*up, tw:0.5*up, wx:-0.2*up, fl:0.15*up }); }   /* a dip, a leap with both arms up, a soft landing */
+      else if (k==='twirl'){ spin=sm(gp)*Math.PI*4; aR=1.3*inn; aL=-1.3*inn; hop=e*0.12; tz+=0.1*inn; both({ ab:1.2*inn, el:0.35, tw:0.5*inn, wx:-0.25*inn, fl:0.1*inn }); }   /* two quick turns, arms out */
       else if (k==='dance'){ const b=tb*Math.PI*2*1.9;   /* a little under two beats a second */
         hop=Math.abs(Math.sin(b/2))*0.1*inn; sway=Math.sin(b/2)*0.15*inn; dx=Math.sin(b/2)*0.13*inn; aR=(1.25+Math.sin(b)*0.85)*inn; aL=-(1.25+Math.sin(b+Math.PI)*0.85)*inn; aRx=Math.sin(b/2)*0.3*inn; aLx=-Math.sin(b/2)*0.3*inn;
-        tz+=Math.sin(b/2)*0.14*inn; goY=Math.sin(b/4)*0.25*inn; spin=sm((gp-0.42)/0.2)*Math.PI*2; hipZ=-Math.sin(b/2)*0.24*inn; hipY=Math.sin(b/2+0.8)*0.3*inn; elb=(0.45+Math.sin(b)*0.3)*inn; }   /* side to side on the beat, arms going, one turn in the middle */
-      else if (k==='flip'){ flip=-sm((gp-0.12)/0.76)*Math.PI*2; hop=(gp<0.12 ? -0.08*Math.sin(gp/0.12*Math.PI) : 0.3*Math.sin((gp-0.12)/0.88*Math.PI*2)*(gp<0.56 ? 1 : 0.4)-0.7*Math.pow(Math.sin((gp-0.12)/0.88*Math.PI), 2)); aR=1.1*inn; aL=-1.1*inn; }   /* a back flip: she turns over about her head, so she drops as she goes over to stay in her frame */
-      else if (k==='bow'){ flip=0.55*e; aR=0.7*e; aL=-0.7*e; goX=0.25*e; hop=-0.05*e; }
-      else if (k==='shimmy'){ const q=Math.sin(tb*Math.PI*9); sway=q*0.07*inn; dx=q*0.03*inn; aR=(0.5+q*0.18)*inn; aL=-(0.5-q*0.18)*inn; tz+=q*0.05*inn; hipY=-q*0.14*inn; elb=0.5*inn; }
-      else if (k==='wiggle'){ const q=Math.sin(tb*Math.PI*5); sway=-q*0.05*inn; dx=q*0.04*inn; hop=Math.abs(q)*0.04*inn; aR=0.4*inn; aL=-0.4*inn; hipZ=q*0.3*inn; hipY=Math.sin(tb*Math.PI*5+1.2)*0.22*inn; elb=0.6*inn; }
-      else if (k==='kiss'){ const a=sm(gp/0.3)*(1-sm((gp-0.45)/0.2)), out=sm((gp-0.45)/0.25)*(1-sm((gp-0.85)/0.15)); aR=0.15*a+0.95*out; aRx=-2.2*a-1.45*out; goX=-0.08*a; tz+=0.12*out; }   /* her hand comes up to her lips, then sweeps out toward you */ } }
+        tz+=Math.sin(b/2)*0.14*inn; goY=Math.sin(b/4)*0.25*inn; spin=sm((gp-0.42)/0.2)*Math.PI*2; hipZ=-Math.sin(b/2)*0.24*inn; hipY=Math.sin(b/2+0.8)*0.3*inn; elb=(0.45+Math.sin(b)*0.3)*inn;
+        for (let i=0; i<2; i++){ const ph=b+i*Math.PI; Object.assign(PA[i], { ab:(0.85+Math.sin(ph)*0.45)*inn, fl:(0.25+Math.sin(ph/2+0.6)*0.35)*inn, tw:(0.9+Math.sin(ph)*0.3)*inn, el:(1.25+Math.sin(ph+0.9)*0.45)*inn, wz:Math.sin(ph-0.8)*0.35*inn, wx:-0.2*inn, pr:-0.5*inn }); } }   /* side to side on the beat, arms going, one turn in the middle */
+      else if (k==='flip'){ flip=-sm((gp-0.12)/0.76)*Math.PI*2; hop=(gp<0.12 ? -0.08*Math.sin(gp/0.12*Math.PI) : 0.3*Math.sin((gp-0.12)/0.88*Math.PI*2)*(gp<0.56 ? 1 : 0.4)-0.7*Math.pow(Math.sin((gp-0.12)/0.88*Math.PI), 2)); aR=1.1*inn; aL=-1.1*inn; both({ ab:1.05*inn, el:0.4, tw:0.3*inn, fl:0.2*inn }); }   /* a back flip: she turns over about her head, so she drops as she goes over to stay in her frame */
+      else if (k==='bow'){ flip=0.55*e; aR=0.7*e; aL=-0.7*e; goX=0.25*e; hop=-0.05*e; both({ ab:0.75*e, fl:-0.35*e, el:0.25, tw:0.6*e, wx:-0.3*e }); }   /* arms swept out and back */
+      else if (k==='shimmy'){ const q=Math.sin(tb*Math.PI*9); sway=q*0.07*inn; dx=q*0.03*inn; aR=(0.5+q*0.18)*inn; aL=-(0.5-q*0.18)*inn; tz+=q*0.05*inn; hipY=-q*0.14*inn; elb=0.5*inn; for (let i=0; i<2; i++){ const d=(i ? 1 : -1)*q; Object.assign(PA[i], { ab:(0.5+d*0.12)*inn, fl:(0.3+d*0.2)*inn, el:1.15*inn, tw:0.7*inn, wz:d*0.3*inn, pr:-0.6*inn }); } }
+      else if (k==='wiggle'){ const q=Math.sin(tb*Math.PI*5); sway=-q*0.05*inn; dx=q*0.04*inn; hop=Math.abs(q)*0.04*inn; aR=0.4*inn; aL=-0.4*inn; hipZ=q*0.3*inn; hipY=Math.sin(tb*Math.PI*5+1.2)*0.22*inn; elb=0.6*inn; for (let i=0; i<2; i++) Object.assign(PA[i], { ab:0.42*inn, fl:-0.1*inn, el:1.2*inn, tw:-0.75*inn, wx:0.5*inn, pr:0.5*inn }); }   /* hands on her hips */
+      else if (k==='kiss'){ const a=sm(gp/0.3)*(1-sm((gp-0.45)/0.2)), out=sm((gp-0.45)/0.25)*(1-sm((gp-0.85)/0.15)); aR=0.15*a+0.95*out; aRx=-2.2*a-1.45*out; goX=-0.08*a; tz+=0.12*out; Object.assign(PA[1], { ab:-0.3*a+0.3*out, fl:1.65*a+1.2*out, tw:-0.5*a+0.2*out, el:0.3+0.72*a+0.05*out, wx:0.3*a-0.6*out, pr:0.4*a-1.3*out }); }   /* her fingers to her lips, then the hand opens out toward you */   /* her hand comes up to her lips, then sweeps out toward you */ } }
   else if (G) A.gest=null;
-  A.arms[1].rotation.z=0.16+aR; A.arms[0].rotation.z=-0.16+aL; A.arms[1].rotation.x+=aRx; A.arms[0].rotation.x+=aLx; A.bot.position.y+=hop; A.bot.position.x=dx; A.bot.rotation.z+=sway; A.bot.rotation.y=spin;
-  if (A.hip){   // natural movement, all of it a turn of a joint: her hips tip the other way from her shoulders as she sways and turn a little; her arms swing against her hips; her elbows ease and bend; her hands turn. More of each while she talks
+  if (!A.hip){ A.arms[1].rotation.z=0.16+aR; A.arms[0].rotation.z=-0.16+aL; A.arms[1].rotation.x+=aRx; A.arms[0].rotation.x+=aLx; }   /* the robot's stick arms */
+  A.bot.position.y+=hop+(A.hip ? 0.1 : 0); A.bot.position.x=dx; A.bot.rotation.z+=sway; A.bot.rotation.y=spin;
+  if (A.hip){   // natural movement, all of it turns of joints. Her hips tip the other way from her shoulders as she sways, and turn a little
     const sp=st==='speaking' ? 1.5 : 1, hz=-Math.sin(t*0.9)*0.055*sp+hipZ, hy=Math.sin(t*0.62+0.7)*0.07*sp+hipY; A.hip.rotation.z=hz; A.hip.rotation.y=hy; A.hip.position.x=-hz*0.22;
-    for (let i=0; i<2; i++){ const u=A.arms[i].userData; if (!u || !u.fore) continue; const sx=u.sx||(i ? 1 : -1), talk=st==='speaking' ? Math.max(0, Math.sin(t*2.1+i*2.4))*0.55*Math.max(0.35, Math.min(1, A.amp*6)) : 0;
-      A.arms[i].rotation.x+=sx*hy*0.9-talk*0.35; A.arms[i].rotation.z+=-sx*(Math.sin(t*1.4)*0.012+talk*0.12);
-      u.fore.rotation.x=-0.3-Math.max(0, Math.sin(t*0.8+i*2.1))*0.16-talk*1.1-elb; u.fore.rotation.z=sx*(-0.06-talk*0.25); u.hand.rotation.z=Math.sin(t*1.1+i*1.9)*0.1+talk*0.3*sx; u.hand.rotation.x=-talk*0.3; } } A.head.rotation.z+=(tz-A.head.rotation.z)*0.15;
+    // Her arms. Each joint has somewhere it is heading (a gesture's pose, or resting: hanging easy, swinging against her hips,
+    // breathing; while she talks one hand at a time comes up, turns over and settles). Each joint then eases toward that, the
+    // shoulder quickest, the elbow next, the wrist last, so a movement runs down the arm the way a real one does and nothing snaps.
+    const pdt=clamp((now-(A.poseT||now-33))/1000, 0.001, 0.1); A.poseT=now; const kS=1-Math.exp(-pdt*13), kE=1-Math.exp(-pdt*10), kW=1-Math.exp(-pdt*7); A.pose ||= [0, 1].map(()=>({ ab:0.02, fl:0, tw:-0.2, el:0.3, wx:0, wz:0, pr:0 }));
+    for (let i=0; i<2; i++){ const u=A.arms[i].userData; if (!u || !u.fore) continue; const sx=u.sx||(i ? 1 : -1), g=PA[i], c=A.pose[i];
+      const tg=st==='speaking' ? Math.pow(0.5+0.5*Math.sin(t*1.15+i*2.7), 2)*clamp(0.45+A.amp*5, 0.45, 1) : 0;   /* how far this hand is into a talking gesture: slow, one hand leading the other */
+      const R0={ ab:0.03+Math.sin(t*1.4)*0.012+tg*0.14, fl:-sx*hy*0.9+Math.sin(t*0.5+i*1.9)*0.04+tg*0.42, tw:-0.2+tg*0.75, el:0.3+Math.max(0, Math.sin(t*0.8+i*2.1))*0.13+tg*1.15, wx:-tg*0.4, wz:Math.sin(t*1.1+i*1.9)*0.07+Math.sin(t*2.4+i)*0.16*tg, pr:-tg*0.9 };
+      for (const key in R0){ const want=g[key]!=null ? g[key]+(key==='fl' ? -sx*hy*0.4 : 0) : R0[key], kk=key==='ab' || key==='fl' ? kS : key==='tw' || key==='el' ? kE : kW; c[key]+=(want-c[key])*kk; }
+      A.arms[i].rotation.set(-c.fl, 0, sx*(0.14+c.ab)); u.fore.rotation.set(-Math.max(0.04, c.el), sx*c.tw, -sx*0.06); u.hand.rotation.set(c.wx, sx*(1.15+c.pr), sx*c.wz); } }
+ A.head.rotation.z+=(tz-A.head.rotation.z)*0.15;
   if (A.bust){   // a soft spring: it lags her body's up-and-down a little and settles in a bounce or two
     const y=A.bot.position.y, raw=(now-(A.jT||now-33))/1000, slow=raw>0.12, d=Math.min(0.05, Math.max(0.005, raw)); A.jT=now; const v=slow ? 0 : (y-(A.jY ?? y))/d, acc=slow ? 0 : clamp((v-(A.jV||0))/d, -40, 40); A.jY=y; A.jV=v;   /* a slow frame (she is drawn less often while the globe moves) gives no kick */
     A.ja=(A.ja||0)+(-8.5*acc-82*(A.jo||0)-4*(A.ja||0))*d; A.jo=clamp((A.jo||0)+A.ja*d, -0.062, 0.062); A.bust.position.y=A.jo; A.bust.position.z=A.jo*0.3; }   /* softer and a little livelier */
@@ -13035,7 +13092,7 @@ function guLocal(q){ let m0;
   if (/^(stop|quiet|shush|be quiet|cancel|enough|that's all|pause|never mind)$/.test(bare)) return ()=>{ guHush(); guSet('idle'); };
   if (/\b(tour|show me around|look around|walk me through)\b/.test(t) && /\b(house|home|neighbou?rhood|area|place|around)\b/.test(t)) return ()=>guTour();
   if (/\b(fly|go|take|zip|bring|head|jet|send|beam|rocket|launch)\b.*\b(to|on|at) (the )?moon\b|^(the )?moon( please)?$|\bfly me to the moon\b/.test(t) && !/\b(rise|set|phase|tonight|when)\b/.test(t)) return ()=>{ moonSelect(); guGest('spin'); guExpr('happy', 3000); guSay(['Buckle up, we\'re going to the Moon!', 'Fly me to the Moon? Gladly. Hold on tight.', 'Next stop, the Moon. Enjoy the view.'][Math.floor(Math.random()*3)]); };
-  { const tc=guTurnCmd(t) || guTrickCmd(t) || guFewCmd(t) || guAwayCmd(t) || guHomeMapCmd(t); if (tc) return tc; }
+  { const tc=guTurnCmd(t) || guTrickCmd(t) || guFewCmd(t) || guAwayCmd(t) || guHomeMapCmd(t) || guMeasCmd(t); if (tc) return tc; }
   if ((m0=/\b(?:make|get)\s+(?:yourself|you|veronica|her)\s+(?:a (?:little|bit|lot) |much |way )?(bigger|larger|huge|smaller|tinier|normal size)\b|\b(?:be|go|get)\s+(bigger|larger|smaller)\b/.exec(t)) && (m0[1]=m0[1]||m0[2])) return ()=>{ const i=GU_SIZES.indexOf(GUIDO.size||1.15), up=/bigger|larger|huge/.test(m0[1]), j=/normal/.test(m0[1]) ? 1 : clamp(i+(up ? 1 : -1), 0, GU_SIZES.length-1);
     if (j===i){ guSay(up ? "That's as big as I get." : "That's as small as I get."); return; } guSize(GU_SIZES[j]); guSay(up ? 'Bigger it is.' : /normal/.test(m0[1]) ? 'Back to normal size.' : 'Smaller it is.'); };
   if (/\b(translate|in english|what does (?:that|this|it) say)\b/.test(t) && /\b(this|that|it|card|window|screen|camera|label|one)\b/.test(t) && !/\b(map|place|town|city|here)\b/.test(t) && card.m) return async()=>{ cardTrGo(true, true); GUIDO.busy=true; guSet('thinking');
@@ -13845,13 +13902,14 @@ function guTurnCmd(t){ if (!GU_TURN.test(t) || /\b(globe|earth|world|map|planet|
     const L=GUIDO.persona==='nova' ? ['Take it all in.', 'One slow lap, just for you.', 'Enjoy the view, '+(GUIDO.you||'handsome')+'.', 'All the way round. You\'re welcome.', 'Look, but keep your hands on the keyboard.'] : ['Here you go.', 'One turn, coming up.', 'All the way round.'];
     return guSay(fast ? 'Wheee.' : L[Math.floor(Math.random()*L.length)]); }; }
 function guExpr(kind, ms){ const A=GUIDO.R; if (A) A.expr={ kind, until:performance.now()+(ms||2000) }; }
+const GU_POKE_MORE = ['Are you trying to make me jiggle?', 'Want me to poke you back?', 'Careful. I poke back.', 'Keep that up and I\'m charging admission.', 'Hey. Eyes up here.', 'You know I can feel that, right?', 'Again? You\'re easily entertained.', 'Hands on the mouse, mister.', 'Is that your idea of flirting?', 'One more and I\'m telling the scanner on you.'];
 const GU_POKE = { friendly:['Hi there!', 'That tickles.', 'Need something?'], witty:['Careful, I bruise easily. I don\'t, but still.', 'Yes? I was busy hovering.'],
   sarcastic:['Do you mind? I\'m working here.', 'Poke me again and I\'ll reroute you through Atlanta traffic.', 'Personal space. Look it up.', 'Oh good, you found the button that is me.', 'I have a thousand satellites to babysit and you want to play.', 'Keep that up and I\'m telling everyone you still use the light theme.', 'Bold move, poking the robot who controls your weather radar.'] };
 // how big she is drawn: SMALL, NORMAL, LARGE or EXTRA LARGE (her settings, or "make yourself bigger / smaller")
 function guSize(k){ k=GU_SIZES.includes(+k) ? +k : 1.15; GUIDO.size=k; lsS('aegis.guSize', String(k)); document.documentElement.style.setProperty('--guK', String(k)); const sel=$('guSize'); if (sel) sel.value=String(k);
   try { if (GUIDO.R) guRebuild(); } catch(e){ QF('Veronica size', e); } return k; }
 function guBox(on){ GUIDO.box = on==null ? !GUIDO.box : !!on; lsS('aegis.guBox', GUIDO.box ? '1' : '0'); guUI(); if (GUIDO.box){ const t=$('guTxt'); try { t && t.focus(); } catch(e){} } return GUIDO.box; }   // her text box, on or off the screen
-function guPoke(){ guGest('hop'); guExpr('surprised', 900); const L=GU_POKE[GUIDO.mood] || GU_POKE.friendly; if (GUIDO.state==='idle' && Date.now()-(GUIDO.lastPoke||0)>2500){ GUIDO.lastPoke=Date.now(); guSay(L[Math.floor(Math.random()*L.length)]); } }
+function guPoke(){ guGest('hop'); guExpr('surprised', 900); const L=(GU_POKE[GUIDO.mood] || GU_POKE.friendly).concat(GUIDO.persona==='nova' ? GU_POKE_MORE : GU_POKE_MORE.slice(1, 3)); if (GUIDO.state==='idle' && Date.now()-(GUIDO.lastPoke||0)>2500){ GUIDO.lastPoke=Date.now(); guSay(L[Math.floor(Math.random()*L.length)]); } }
 
 // ---------- heads-up: Veronica speaks up for the alerts that matter (optional) ----------
 GUIDO.chatty = lsG('aegis.guChatty', '1')==='1'; GUIDO.lastChat=0; const GU_T0=Date.now();
@@ -14989,7 +15047,7 @@ function guFemme(X){ const { S, head, bot, body, shell, metal, eL, eR, mouth, an
     const cup=new THREE.Mesh(new THREE.SphereGeometry(CR, 40, 18, 0, Math.PI*2, Math.PI*0.43, Math.PI*0.57), bra);   /* a lower neckline */ cup.position.copy(b.position); cup.scale.copy(b.scale); bust.add(cup);
     if (sx===1){   // a tattoo in script on her left breast, above the cup
       const tc=document.createElement('canvas'); tc.width=512; tc.height=256; const tg=tc.getContext('2d'); tg.fillStyle='rgba(22,30,44,0.9)'; tg.textAlign='center'; tg.textBaseline='middle';
-      tg.font="italic 700 96px 'Snell Roundhand','Brush Script MT','Apple Chancery','Segoe Script',cursive"; tg.fillText("Who's Yo", 256, 78); tg.fillText('Pappa', 256, 182);
+      tg.font="italic 700 96px 'Snell Roundhand','Brush Script MT','Apple Chancery','Segoe Script',cursive"; tg.fillText("Who's Yo", 256, 78); tg.fillText('Pappa?', 256, 182);
       const tx=new THREE.CanvasTexture(tc); tx.colorSpace=THREE.SRGBColorSpace; tx.anisotropy=4;
       const tat=new THREE.Mesh(new THREE.SphereGeometry(BR*1.008, 32, 16, Math.PI*0.2, Math.PI*0.52, Math.PI*0.2, Math.PI*0.215), new THREE.MeshBasicMaterial({ map:tx, transparent:true, depthWrite:false })); tat.position.copy(b.position); tat.scale.copy(b.scale); bust.add(tat); }
     const rim=new THREE.Mesh(new THREE.TorusGeometry(CR*Math.sin(Math.PI*0.43), 0.009, 8, 56), metal); rim.rotation.x=Math.PI/2; rim.position.set(b.position.x, b.position.y+CR*0.95*Math.cos(Math.PI*0.43), b.position.z); rim.scale.set(1, 0.78, 1); bust.add(rim);
@@ -15014,14 +15072,14 @@ function guFemme(X){ const { S, head, bot, body, shell, metal, eL, eR, mouth, an
   const palmGeo=(()=>{ const sh=new THREE.Shape(), q=[[-0.05, 0.004], [0.05, 0.004], [0.074, -0.03], [0.085, -0.085], [0.084, -0.135], [0.066, -0.158], [-0.066, -0.158], [-0.084, -0.135], [-0.085, -0.085], [-0.074, -0.03]];
     sh.moveTo(q[0][0], q[0][1]); sh.splineThru(q.slice(1).map(v=>new THREE.Vector2(v[0], v[1]))); sh.closePath();
     const g=new THREE.ExtrudeGeometry(sh, { depth:0.018, bevelEnabled:true, bevelThickness:0.016, bevelSize:0.012, bevelSegments:5, curveSegments:20 }); g.translate(0, 0, -0.009); return g; })();
-  for (const [k, sx] of arms.map((a, i)=>[a, i ? 1 : -1])){ k.position.set(sx*0.466, -0.305, 0); k.scale.set(1, 1, 1); for (const c of k.children) c.visible=false;
+  for (const [k, sx] of arms.map((a, i)=>[a, i ? 1 : -1])){ k.position.set(sx*0.476, -0.3, 0); k.scale.setScalar(1.1); for (const c of k.children) c.visible=false;   /* arms and hands 10% bigger again */
     const add=(g, par, x, y, z)=>{ const m=new THREE.Mesh(g, shell); m.position.set(x||0, y||0, z||0); (par||k).add(m); return m; };
     const turn=pts=>new THREE.LatheGeometry(pts.map(([r, y])=>new THREE.Vector2(r, y)), 28);   /* listed bottom to top, so the surface faces outward */
     add(turn([[0.085, -0.32], [0.0857, -0.29], [0.09, -0.235], [0.102, -0.165], [0.118, -0.095], [0.131, -0.02], [0.133, 0.023], [0.122, 0.071], [0.094, 0.106], [0.052, 0.124], [0.001, 0.128]]), k);   // shoulder and upper arm, one shape
     add(new THREE.SphereGeometry(0.085, 24, 16), k, 0, -0.32, 0);                                               // elbow: exactly as wide as the arm above and below it, so the bend is smooth
-    const fore=new THREE.Group(); fore.position.set(0, -0.32, 0); fore.rotation.set(-0.3, 0, sx*-0.06); k.add(fore);
+    const fore=new THREE.Group(); fore.position.set(0, -0.32, 0); fore.rotation.order='YXZ'; fore.rotation.set(-0.3, 0, sx*-0.06); k.add(fore);   /* the forearm first turns about the upper arm, then bends at the elbow */
     add(turn([[0.001, -0.325], [0.022, -0.322], [0.036, -0.306], [0.043, -0.28], [0.05, -0.23], [0.066, -0.15], [0.082, -0.075], [0.0857, -0.03], [0.085, 0]]), fore);   // forearm, narrowing all the way to the wrist
-    const hand=new THREE.Group(); hand.position.set(0, -0.285, 0); hand.rotation.y=sx*1.15; fore.add(hand); k.userData.fore=fore; k.userData.hand=hand; k.userData.sx=sx;     // palms turned in toward her sides, the way a hand hangs
+    const hand=new THREE.Group(); hand.position.set(0, -0.285, 0); hand.rotation.order='YXZ'; hand.rotation.y=sx*1.15; fore.add(hand); k.userData.fore=fore; k.userData.hand=hand; k.userData.sx=sx;     // palms turned in toward her sides, the way a hand hangs
     add(new THREE.SphereGeometry(1, 20, 16).scale(0.052, 0.066, 0.041), hand, 0, -0.03, 0);                     // the wrist runs into the hand: no step, no cuff
     add(palmGeo, hand, 0, 0, 0);                                                                                // the palm
     [[0.056, 0.047, 0.0195], [0.064, 0.051, 0.0205], [0.059, 0.048, 0.0195], [0.046, 0.039, 0.0175]].forEach(([l1, l2, r], f)=>{   // index (thumb side) to little finger
@@ -15050,7 +15108,11 @@ function guFemme(X){ const { S, head, bot, body, shell, metal, eL, eR, mouth, an
     { const cr=new THREE.Mesh(new THREE.CapsuleGeometry(0.012, 0.28, 4, 8), new THREE.MeshStandardMaterial({ color:0x0a0a0c, roughness:0.8 })); cr.position.set(0, -0.99, -0.41); cr.rotation.x=0.12; fig.add(cr);
       const sp=new THREE.Mesh(new THREE.CapsuleGeometry(0.009, 0.3, 4, 8), new THREE.MeshStandardMaterial({ color:0xa27866, roughness:0.9 })); sp.position.set(0, -0.6, -0.196); sp.rotation.x=-0.1; fig.add(sp);   /* the line of her spine */
       for (const sx of [-1, 1]){ const st=new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.12, 6), metal); st.position.set(sx*0.2, -0.875, -0.2); st.rotation.set(0.5, 0, sx*0.9); fig.add(st); } }   /* side ties */ }   /* inside the line of her hips from the front, rounded out behind */
-  if (thr){ thr.scale.set(0.7, 1, 0.7); thr.position.y=-1.24; } if (nozzle){ nozzle.scale.set(0.7, 0.7, 1); nozzle.position.y=-1.322; } if (plume) plume.position.y=-1.325; if (jet) jet.position.y-=0.16;   /* her hover jet sits lower and is a little smaller, under her hips */
+  // the tops of her legs: a thigh each side below her hips, so her rear has something to round into; they end in the hover jet's collar
+  for (const sx of [-1, 1]){ const th=new THREE.Mesh(new THREE.LatheGeometry([[0.001, -0.4], [0.09, -0.4], [0.12, -0.372], [0.131, -0.28], [0.151, -0.16], [0.167, -0.06], [0.17, 0], [0.156, 0.06], [0.1, 0.11], [0.001, 0.13]].map(([r, y])=>new THREE.Vector2(r, y)), 36), shell);
+    th.position.set(sx*0.166, -1.075, -0.02); th.rotation.z=-sx*0.045; th.scale.set(1, 1, 1.06); fig.add(th);
+    const cr=new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.006, 6, 30, Math.PI*0.85), new THREE.MeshStandardMaterial({ color:0x8a6352, roughness:0.9 })); cr.position.set(sx*0.16, -1.165, -0.07); cr.rotation.set(Math.PI/2-0.25, 0, Math.PI*1.08+(sx>0 ? 0 : -Math.PI*0.16)); fig.add(cr); }   /* the line where each cheek meets its thigh */
+  if (thr){ thr.scale.set(1.14, 1, 0.84); thr.position.y=-1.47; } if (nozzle){ nozzle.scale.set(1.14, 0.84, 1); nozzle.position.y=-1.552; } if (plume) plume.position.y=-1.555; if (jet) jet.position.y-=0.39;   /* her hover jet sits below her thighs, wide enough to take them */
   outer.material.color.setHex(0xff9fe0); core.material.color.setHex(0xfff0fa); jet.material.color.setHex(0xff8fd6);
   // A waist joint: everything below her waist (hips, the bottom of her two-piece, her rear, her navel and its ring, the hover jet)
   // hangs from one point at the waist, so her hips can tip and turn against her shoulders. Moving it is a rotation a frame: it
@@ -17299,6 +17361,8 @@ $('guBack') && ($('guBack').onclick=()=>{ GUIDO.on=!GUIDO.on; GUIDO.min=false; l
    group to the top of CHANGELOG the next time something ships. */
 const CHANGELOG = [
   { date:'2026-12-21', items:[
+    'Veronica: her arms now move from real joints (the shoulder lifts and swings, the forearm turns about the upper arm, the elbow bends, the wrist follows a beat behind) and every joint eases to where it is going, so nothing snaps. Arms and hands 10% bigger, thighs below her hips, "Who\'s Yo Pappa?" with its question mark, and new lines when you click her.',
+    'MEASURE DISTANCE (bottom right, above the map key, or say "measure distance"): click two or more points on the map for the distance along the ground and the bearing. A place just heard on your scanner now flashes yellow with spreading rings. The label under the pointer wraps its text and stays on the screen. Choosing an aircraft from SEARCH results goes in close to it. LOCAL and ANALYST are blue like the other menus. The status line at the top shows all of itself on a hover or a click. The map key explains the road-camera colours.',
     'Planes when the worldwide list is out: a wide view is filled from the areas round it, one area every few seconds, so the sky no longer empties (the status line says FILLING THE VIEW FROM N AREAS). AIR tab, WORLDWIDE AIRCRAFT LIST (OPENSKY): optional free sign-in with an API client id and secret, kept on this computer, for a larger daily allowance and a fresher list.',
     'MAP OF HOME ON THIS MAC (Settings, Display): keeps the map photos and place names round home at every zoom level in its own folder, so zooming in on home is instant and works offline. Or say "keep a map of home".',
     'Welcome-back briefing: after 30 minutes or more away (or the app closed), Veronica says how much was logged around home and offers the briefing. Ask "what did I miss" or "catch me up" any time; switch it in her settings.',

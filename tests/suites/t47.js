@@ -264,7 +264,7 @@ __G.tricks = async () => { const A=GUIDO.R, out={ none:!A }; if (!A) return out;
     notMap:!!guTrickCmd('flip the map'), notGo:!!guTrickCmd('jump to raleigh'), notTalk:!!guTrickCmd('how high can a plane jump') };
   try { guSay=async m=>{ said.push(String(m)); }; A.gest=null; await guAsk('dance for me'); out.asked=A.gest && A.gest.kind; await guAsk('what tricks can you do'); out.listed=said[said.length-1];
     A.R.render=function(){}; window.requestAnimationFrame=()=>0; const t0=performance.now()+9000, D={ jump:1150, flip:1400, dance:8500, wiggle:2200 };
-    const at=(k, f)=>{ for (let i=0; i<10; i++){ A.last=0; A.gest={ kind:k, turns:1, t0, dur:D[k] }; guFrame(t0+D[k]*f+i*0.001); } return { y:+A.bot.position.y.toFixed(3), rx:+A.bot.rotation.x.toFixed(2), hipZ:+A.hip.rotation.z.toFixed(3), armR:+A.arms[1].rotation.z.toFixed(2), armL:+A.arms[0].rotation.z.toFixed(2) }; };
+    const at=(k, f)=>{ for (let tm=Math.max(0, D[k]*f-700); tm<=D[k]*f; tm+=16){ A.last=0; A.gest={ kind:k, turns:1, t0, dur:D[k] }; guFrame(t0+tm); } return {   /* the frames leading up to the moment, so her joints have eased into place */ y:+A.bot.position.y.toFixed(3), rx:+A.bot.rotation.x.toFixed(2), hipZ:+A.hip.rotation.z.toFixed(3), armR:+A.arms[1].rotation.z.toFixed(2), armL:+A.arms[0].rotation.z.toFixed(2) }; };
     out.jumpTop=at('jump', 0.54); out.flipMid=at('flip', 0.5); out.wiggle=[at('wiggle', 0.3).hipZ, at('wiggle', 0.4).hipZ, at('wiggle', 0.5).hipZ];
     for (let i=0; i<12; i++){ A.last=0; A.gest=null; guFrame(t0+20000+i*40); } out.after={ rx:+A.bot.rotation.x.toFixed(2), x:+A.bot.position.x.toFixed(3) };
     // at rest: her hips and elbows move, and it is all joints (no extra pieces to draw)
@@ -301,3 +301,31 @@ __G.away = async () => { const out={}, H=LU.home, c0=SD.calls, A0={ ...AWAY }, g
     out.cmd={ miss:!!guAwayCmd('what did i miss'), away:!!guAwayCmd('what happened while i was away'), catchup:!!guAwayCmd('catch me up'), off:!!guAwayCmd('turn the welcome-back briefing off'), not:!!guAwayCmd('what is the weather') };
     await guAwayCmd('turn the welcome-back briefing off')(); out.off=AWAY.on===false && localStorage.getItem('aegis.awayOn')==='0'; awaySet(true); return out; }
   finally { guSay=gs; intelToast=it; SD.calls=c0; intel.events=ev; LU.home=H; clearTimeout(AWAY.timer); Object.assign(AWAY, A0, { timer:0 }); try { localStorage.setItem('aegis.awayOn', '1'); } catch(e){} const g=document.getElementById('guWall'); if (g) g.classList.add('hidden'); GUHL.list=[]; } };
+// her arm joints, the measuring line, the scanner pin, the wrapped label, choosing a search result, the menu colours
+__G.round9 = async () => { const out={}, A=GUIDO.R, raf=window.requestAnimationFrame, r0=A && A.R.render, ga=groundAt, sel=state.selected, cp=camera.position.clone(), pins=STX.pins, mx={ ...mouse };
+  try {
+    if (A){ A.R.render=function(){}; window.requestAnimationFrame=()=>0; const t0=performance.now()+9000, run=(k, f, dur)=>{ for (let tm=Math.max(0, dur*f-800); tm<=dur*f; tm+=16){ A.last=0; A.gest=k ? { kind:k, turns:1, t0, dur } : null; guFrame(t0+tm); } const u=A.arms[1].userData; return { ab:+A.arms[1].rotation.z.toFixed(2), tw:+u.fore.rotation.y.toFixed(2), el:+(-u.fore.rotation.x).toFixed(2), left:+A.arms[0].rotation.z.toFixed(2) }; };
+      out.rest=run(null, 0.5, 3000); out.wave=run('wave', 0.5, 1600); const w=[]; for (let f=0.3; f<=0.7; f+=0.02) w.push(run('wave', f, 1600).el); out.waveSwing=+(Math.max(...w)-Math.min(...w)).toFixed(2);
+      // nothing snaps: from rest into a wave, no joint moves more than a little in one frame
+      for (let i=0; i<60; i++){ A.last=0; A.gest=null; guFrame(t0+40000+i*16); } let worst=0, prev=null; for (let tm=0; tm<=500; tm+=16){ A.last=0; A.gest={ kind:'wave', turns:1, t0:t0+50000, dur:1600 }; guFrame(t0+50000+tm); const u=A.arms[1].userData, v=[A.arms[1].rotation.z, u.fore.rotation.x, u.fore.rotation.y]; if (prev) worst=Math.max(worst, ...v.map((x, i)=>Math.abs(x-prev[i]))); prev=v; } out.maxStep=+worst.toFixed(3);
+      out.order=A.arms[1].userData.fore.rotation.order; out.scale=+A.arms[1].scale.x.toFixed(2); let thighs=0; A.hip.traverse(o=>{ if (o.isMesh && o.geometry.type==='LatheGeometry') thighs++; }); out.lathesBelowWaist=thighs; A.gest=null; A.last=0; A.R.render=r0; A.R.render(A.S, A.C); out.calls=A.R.info.render.calls; }
+    out.poke=GU_POKE_MORE.includes('Are you trying to make me jiggle?') && GU_POKE_MORE.includes('Want me to poke you back?') && GU_POKE_MORE.length>=8;
+    // measuring
+    const pts=[[35.78, -78.64], [36.07, -79.79], [35.23, -80.84]]; let n=0; groundAt=()=>pts[n++]; out.m0=measToggle(true) && document.body.classList.contains('measuring') && /FIRST POINT/.test($('measOut').textContent);
+    measClick(10, 10); out.m1=$('measOut').textContent; measClick(20, 20); out.m2=$('measOut').textContent; measClick(30, 30); out.m3=$('measOut').textContent; out.km=+measLen(MEAS.pts.slice(0, 2)).toFixed(0);
+    groundAt=()=>[35.5, -80]; mouse.x=50; mouse.y=50; let drew=true; try { drawMeasure(); } catch(e){ drew=String(e.message); } out.drew=drew; measToggle(false); out.kept=MEAS.pts.length===3 && !document.body.classList.contains('measuring') && !$('measClr').hidden; measClear(); out.cleared=MEAS.pts.length===0 && $('measOut').textContent==='' ;
+    out.cmd={ a:!!guMeasCmd('measure distance'), b:!!guMeasCmd('measure'), c:!!guMeasCmd('clear the measuring line'), not:!!guMeasCmd('measure the temperature') }; groundAt=ga;
+    // the scanner pin and the label that wraps
+    const M=[]; camera.position.copy(latLonToVec(35.78, -78.64, 1.02)); rotY(camera.position, state.gmst||0, camera.position); camera.lookAt(0, 0, 0); camera.updateMatrixWorld(true);
+    STX.pins=[{ t:Date.now()-60e3, a:'100 TEST ST', lat:35.78, lon:-78.64, tg:'Test PD', tx:'respond to one hundred test street for a very long description that goes on and on and on and would never fit on one line of any screen at all' }, { t:Date.now()-2*3600e3, a:'OLD RD', lat:35.79, lon:-78.65, tg:'Test', tx:'old' }];
+    try { projectAll(true); drawScanPins(M); } catch(e){ out.pinErr=String(e.message); } out.pin={ n:M.length, fresh:M[0] && M[0].col, old:M[1] && M[1].col };
+    const cs=getComputedStyle(hovertag); out.tagCss={ ws:cs.whiteSpace, mw:cs.maxWidth };
+    hovertag.style.display='block'; hovertag.innerHTML='<span>'+('WORD '.repeat(80))+'</span>'; mouse.x=innerWidth-30; mouse.y=innerHeight-20; tagFit(); const r=hovertag.getBoundingClientRect(); out.tagFit={ right:Math.round(innerWidth-r.right), bottom:Math.round(innerHeight-r.bottom), left:Math.round(r.left), top:Math.round(r.top), lines:Math.round(r.height/20) }; hovertag.style.display='none';
+    // a search result takes you to it
+    const o={ kind:'air', live:true, hex:'t9t9t9', name:'TEST9', lat:35, lon:139, world:new THREE.Vector3(0, 0, 1), local:new THREE.Vector3(), idx:0, type:'B738', reg:'JA1', fix:{ lat:35, lon:139, ts:Date.now() } };
+    const s0=select; let picked=null; select=x=>{ picked=x; state.selected=x; state.follow=true; state.followDist=2.15; }; try { camera.position.setLength(3); selectGo(o); } finally { select=s0; } out.go={ picked:picked===o, dist:state.followDist, follow:state.follow };
+    // the menu, and the whole status line
+    const col=t=>{ const b=document.querySelector(`.mn[data-tab="${t}"] .mnB`); return b ? getComputedStyle(b).color : null; }; out.menu={ air:col('air'), local:col('local'), ai:col('ai') };
+    updateFeedLabel(); const fs=$('feedSrc'); out.feed={ title:/SATELLITES: [\s\S]*AIRCRAFT: [\s\S]*SHIPS: /.test(fs.title) }; fs.click(); out.feed.box=!!$('feedFull') && /AIRCRAFT: /.test($('feedFull').textContent); $('feedFull') && $('feedFull').click(); out.feed.closed=!$('feedFull');
+    return out; }
+  finally { if (A){ window.requestAnimationFrame=raf; A.R.render=r0; A.gest=null; A.last=0; } groundAt=ga; STX.pins=pins; state.selected=sel; state.follow=false; camera.position.copy(cp); mouse.x=mx.x; mouse.y=mx.y; measClear(); const b=$('feedFull'); if (b) b.remove(); } };
