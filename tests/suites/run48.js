@@ -7,7 +7,7 @@ const BRIDGE = (M)=>{ if (!sessionStorage.getItem('t48')){ try { localStorage.cl
   const bin=atob(cv.toDataURL('image/png').split(',')[1]), PNG=new Uint8Array(bin.length); for (let i=0;i<bin.length;i++) PNG[i]=bin.charCodeAt(i);
   const FS=new Map(), LOG=window.__LOG={ spawns:[], reads:0, readMiss:0, failNext:0, t0:performance.now() };
   const ipc=f=>new Promise((res, rej)=>setTimeout(()=>{ try { res(f()); } catch(e){ rej(e); } }, M.ipc));
-  const api={ permissions:{ state:async()=>'granted', request:async()=>({}) }, os:{ platform:async()=>'darwin', tmpdir:async()=>'/tmp' },
+  const api={ permissions:{ state:async()=>'granted', request:async()=>({}) }, os:{ platform:async()=>'darwin', tmpdir:async()=>'/tmp', homedir:async()=>'/Users/test' },
     fs:{ mkdir:()=>ipc(()=>true), exists:p=>ipc(()=>FS.has(p)), stat:p=>ipc(()=>{ if (!FS.has(p)) throw new Error('ENOENT'); return { size:FS.get(p).length }; }),
       readFile:p=>ipc(()=>{ LOG.reads++; if (!FS.has(p)){ LOG.readMiss++; throw new Error('ENOENT'); } return FS.get(p); }), writeFile:(p, d)=>ipc(()=>{ FS.set(p, d); }), rm:p=>ipc(()=>{ FS.delete(p); }) },
     childProcess:{ spawn:(cmd, args)=>{ const L={}, so={}, p={ on:(e, f)=>{ (L[e]=L[e]||[]).push(f); return p; }, stdout:{ on:(e, f)=>{ so[e]=f; } }, stderr:{ on:()=>{} }, kill:()=>{} };
@@ -15,7 +15,8 @@ const BRIDGE = (M)=>{ if (!sessionStorage.getItem('t48')){ try { localStorage.cl
       const tile=files.length>0 && files.every(f=>/arcgisonline\.com|terrarium/.test(f[1])), ver=args[0]==='--version', par=args.includes('-Z') ? 8 : 1;
       const ms=ver ? 20 : files.length ? M.spawn+M.tls+Math.ceil(files.length/par)*M.xfer : M.spawn+M.tls+M.feed;
       LOG.spawns.push({ t:performance.now()-LOG.t0, n:files.length, tile, ver, urls:tile ? files.map(f=>f[1]) : null });
-      setTimeout(()=>{ if (tile){ let out=''; files.forEach(([path], i)=>{ if (LOG.failNext>0){ LOG.failNext--; out+=`${i} 500 text/html\n`; } else { FS.set(path, PNG); out+=`${i} 200 image/png\n`; } }); so.data && so.data(out); (L.close||[]).forEach(f=>f(0)); }
+      const sized=/size_download/.test(args[args.indexOf('-w')+1]||'');
+      setTimeout(()=>{ if (tile){ let out=''; files.forEach(([path], i)=>{ if (LOG.failNext>0){ LOG.failNext--; out+=`${i} 500 ${sized ? 0 : 'text/html'}\n`; } else { FS.set(path, PNG); out+=`${i} 200 ${sized ? PNG.length : 'image/png'}\n`; } }); so.data && so.data(out); (L.close||[]).forEach(f=>f(0)); }
         else (L.close||[]).forEach(f=>f(ver ? 0 : 22)); }, ms); return p; } } };
   window.claude={ use:async()=>api }; };
 const MODEL={ ipc:4, spawn:60, tls:200, xfer:100, feed:900 };
@@ -71,6 +72,14 @@ const MODEL={ ipc:4, spawn:60, tls:200, xfer:100, feed:900 };
   { await E(()=>__G.place(35.78, -78.64, 0.004)); await p.waitForTimeout(1200); const n0=await sharp(40, 1); const hi=await E(()=>__G.hi(true)); await p.waitForTimeout(600); const n1=await sharp(60, 1);
     ok('SHARPER MAP is off unless chosen; switched on, the same view is one level finer with every photo in', n0.ok && n0.st.z===n0.st.z0 && hi.on && hi.saved==='1' && n1.ok && n1.st.z===n0.st.z+1 && n1.st.n>n0.st.n*2 && n1.st.failed===0, { normal:{ z:n0.st.z, n:n0.st.n }, sharper:{ z:n1.st.z, n:n1.st.n, s:n1.s } });
     const off=await E(()=>__G.hi(false)); ok('…and off again', off.on===false && off.saved==='0', off); }
+  // 6c. a map of home kept on this Mac: downloaded once into its own folder, then used with no download at all
+  { const h=await E(()=>__G.home()); m=await mark(); const g=await E(()=>__G.hmGet(2)), d=await since(m);
+    ok('the map of home: every picture round home at each zoom level (5 to 19, photos and names) is downloaded into its own folder', h.list>400 && h.levels===15 && g.complete && g.kept===h.list && g.failed===0 && d.pictures===h.list, { h, g, d });
+    const st1=await E(()=>document.getElementById('hmStat').textContent); ok('…Display shows how many pictures are kept', /[\d,]+ PICTURES KEPT/.test(st1), st1);
+    await E(()=>__G.forget()); m=await mark(); await E(()=>__G.homeView()); await p.waitForTimeout(1500); const v=await sharp(40, 1), d2=await since(m), M=(await E(()=>__G.stats())).M;
+    ok('…looking at home afterwards, the middle of the view comes straight from that folder', v.ok && M.from_home_map>=20 && M.home_map_kept===h.list, { from_home_map:M.from_home_map, downloaded:d2.pictures, n:v.st.n });
+    m=await mark(); const g2=await E(()=>__G.hmGet(2)), d3=await since(m); ok('…asking again downloads nothing more', g2.complete && d3.pictures===0, { g2, d3 });
+    const gone=await E(()=>__G.hmClear()); ok('…REMOVE deletes it', gone.n===0 && /NOT KEPT YET/.test(gone.st), gone); }
   ok('no uncaught errors', errs.length===0, errs); await ctx.close();
   // 7. SOFTER WHILE MOVING on a Retina screen: off unless switched on; when on, only your own moves count
   { const { ctx, p, errs }=await open(2); const E=(f, a)=>p.evaluate(f, a), pr=()=>E(()=>__G.state().pr);

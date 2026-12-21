@@ -228,7 +228,7 @@ __G.camLook = async () => { const k={ e:rcEnsure, p:rcPickCams, i:rcImage, d:rcd
   finally { rcEnsure=k.e; rcPickCams=k.p; rcImage=k.i; rcdDetect=k.d; rcFlat=k.f; aiS=k.a; rcGallery=k.g; GUIDO.inClaude=false; GUIDO.after=[]; GUIDO.busy=false; } };
 // a slow turn all the way round, on cue
 __G.turn = async () => { const A=GUIDO.R, out={ none:!A }; if (!A) return out; const raf=window.requestAnimationFrame, r0=A.R.render, gs=guSay, said=[];
-  out.cmd={ slow:!!guTurnCmd('spin around slowly'), back:!!guTurnCmd('show me your back'), twirl:!!guTurnCmd('give me a twirl'), globe:!!guTurnCmd('spin the globe around'), view:!!guTurnCmd('turn the view around') };
+  out.cmd={ slow:!!guTurnCmd('spin around slowly'), back:!!guTurnCmd('show me your back'), twirl:!!guTurnCmd('turn all the way round'), globe:!!guTurnCmd('spin the globe around'), view:!!guTurnCmd('turn the view around') };
   try { guSay=async m=>{ said.push(String(m)); }; A.gest=null; await guAsk('turn around slowly'); out.asked=A.gest ? { kind:A.gest.kind, dur:A.gest.dur } : null;
     guTurnCmd('spin around fast')(); out.fast=A.gest && A.gest.kind; guTurnCmd('turn around twice')(); out.twice=A.gest && { kind:A.gest.kind, turns:A.gest.turns };
     A.R.render=function(){}; window.requestAnimationFrame=()=>0; const t0=performance.now()+9000, at=f=>{ A.last=0; A.gest={ kind:'turn', turns:1, t0, dur:6500 }; guFrame(t0+6500*f); return +A.bot.rotation.y.toFixed(3); };
@@ -258,3 +258,46 @@ __G.fewer = async () => { const out={}, sel=state.selected, cats=JSON.stringify(
       out.watch={ hidden, shownNow:isVis(o), tied:GUHL.list[0] && GUHL.list[0].o===o }; deselect(); openIntel({ type:'gu', item:GUHL.list[0] }); out.watch.clickOpens=state.selected===o; o.hl=0; GUHL.list=[]; deselect(); }
     return out; }
   finally { sats.length=n0; objects.length=ob0; refreshLayer=rl; select=se; deselect=ds; guSay=gs; state.cats=JSON.parse(cats); Object.assign(state.layers, L0); state.perf=perf0; state.selected=sel; camera.position.copy(cp); try { localStorage.setItem('aegis.cats', cats); localStorage.removeItem('aegis.perfHidCom'); syncTogs(); applyVisibility(); renderCatMatrix(); } catch(e){} } };
+// her tricks, and the joints that give her natural movement
+__G.tricks = async () => { const A=GUIDO.R, out={ none:!A }; if (!A) return out; const raf=window.requestAnimationFrame, r0=A.R.render, gs=guSay, said=[];
+  out.cmd={ jump:!!guTrickCmd('jump'), flip:!!guTrickCmd('do a flip'), dance:!!guTrickCmd('dance for me'), kiss:!!guTrickCmd('blow me a kiss'), twirl:!!guTrickCmd('give me a twirl'), any:!!guTrickCmd('do a trick'), list:!!guTrickCmd('what tricks can you do'), bow:!!guTrickCmd('take a bow'),
+    notMap:!!guTrickCmd('flip the map'), notGo:!!guTrickCmd('jump to raleigh'), notTalk:!!guTrickCmd('how high can a plane jump') };
+  try { guSay=async m=>{ said.push(String(m)); }; A.gest=null; await guAsk('dance for me'); out.asked=A.gest && A.gest.kind; await guAsk('what tricks can you do'); out.listed=said[said.length-1];
+    A.R.render=function(){}; window.requestAnimationFrame=()=>0; const t0=performance.now()+9000, D={ jump:1150, flip:1400, dance:8500, wiggle:2200 };
+    const at=(k, f)=>{ for (let i=0; i<10; i++){ A.last=0; A.gest={ kind:k, turns:1, t0, dur:D[k] }; guFrame(t0+D[k]*f+i*0.001); } return { y:+A.bot.position.y.toFixed(3), rx:+A.bot.rotation.x.toFixed(2), hipZ:+A.hip.rotation.z.toFixed(3), armR:+A.arms[1].rotation.z.toFixed(2), armL:+A.arms[0].rotation.z.toFixed(2) }; };
+    out.jumpTop=at('jump', 0.54); out.flipMid=at('flip', 0.5); out.wiggle=[at('wiggle', 0.3).hipZ, at('wiggle', 0.4).hipZ, at('wiggle', 0.5).hipZ];
+    for (let i=0; i<12; i++){ A.last=0; A.gest=null; guFrame(t0+20000+i*40); } out.after={ rx:+A.bot.rotation.x.toFixed(2), x:+A.bot.position.x.toFixed(3) };
+    // at rest: her hips and elbows move, and it is all joints (no extra pieces to draw)
+    const h=[], e=[]; for (let i=0; i<40; i++){ A.last=0; guFrame(t0+30000+i*250); h.push(A.hip.rotation.z); e.push(A.arms[0].userData.fore.rotation.x); }
+    out.idle={ hipSwing:+(Math.max(...h)-Math.min(...h)).toFixed(3), elbowSwing:+(Math.max(...e)-Math.min(...e)).toFixed(3), fore:!!A.arms[1].userData.fore, hand:!!A.arms[1].userData.hand };
+    A.R.render=r0; A.R.render(A.S, A.C); out.calls=A.R.info.render.calls; let below=0; A.hip.traverse(o=>{ if (o.isMesh) below++; }); out.hipParts=below; return out; }
+  finally { window.requestAnimationFrame=raf; A.R.render=r0; guSay=gs; A.gest=null; A.last=0; } };
+// the worldwide list is out: the view is filled from the areas round it; and the OpenSky sign-in
+__G.fill = async () => { const out={}, k={ a:adsb, w:deskWorld, s:deskSpawn }, m=desk.mem, w0=m.world, asked=[], cred=localStorage.getItem('aegis.oskCred');
+  const P1=airFillPts(35.7, -78.6, 900), P2=airFillPts(35.7, -78.6, 2000), km=q=>gcKm(36, -78, q[0], q[1]); out.pts={ none:airFillPts(35.7, -79, 300).length, one:P1.length, two:P2.length, ringKm:P1.map(q=>Math.round(km(q))), samePan:JSON.stringify(airFillPts(36.4, -78.5, 900))===JSON.stringify(P1) };
+  try { deskWorld=()=>{}; m.world=[]; m.fill=new Map(); m.fillBusy=false; m.milT=Date.now(); let n=0;
+    adsb=async path=>{ asked.push(path); const id=asked.length; return { now:Date.now(), ac:[...Array(5)].map((_, i)=>({ hex:(0xa00000+id*16+i).toString(16), flight:'T'+id+i, lat:35+i*0.01, lon:-79, alt_baro:30000, gs:400, track:90, seen:1, seen_pos:1 })) }; };
+    const wait=()=>new Promise(r=>setTimeout(r, 30)); let r; for (let i=0; i<4; i++){ r=await deskAircraft('35.70,-79.00', '900'); await wait(); }
+    out.filled={ areas:r.fill, aircraft:r.ac.length, asked:asked.filter(p=>/dist\/250/.test(p)).length, ringAsked:asked.filter(p=>/dist\/250/.test(p) && !/35\.70\/lon\/-79\.00/.test(p)).length };
+    const r2=await deskAircraft('35.70,-79.00', '300'); out.zoomedIn={ areas:r2.fill };
+    m.world=[{ hex:'abc123', flight:'W1', lat:1, lon:1, ts:Date.now()/1000, gs:0, track:0, alt:0 }]; const r3=await deskAircraft('35.70,-79.00', '900'); out.withWorld={ areas:r3.fill, kept:m.fill.size };
+    // the sign-in
+    localStorage.removeItem('aegis.oskCred'); $('oskId').value='x'; $('oskSec').value=''; out.bad=await oskSave(); out.noneYet=oskCred()===null;
+    $('oskId').value='user-api-client'; $('oskSec').value='s3cretValue123'; out.saved=await oskSave(); out.cred=!!oskCred() && $('oskSec').value==='' && /SAVED/.test($('oskId').placeholder) && !$('oskId').placeholder.includes('user-api');
+    let spawns=0, sent=null; deskSpawn=async args=>{ spawns++; sent=args; return { code:0, out:JSON.stringify({ access_token:'tok-abc', expires_in:1800 }), err:'' }; }; OSK.tok=''; OSK.until=0;
+    const t1=await oskToken(), t2=await oskToken(); out.token={ t1, t2, spawns, post:sent.includes('grant_type=client_credentials') && sent.some(a=>a==='client_id=user-api-client') && sent[sent.length-1]===OSK_TOKEN_URL };
+    deskSpawn=async()=>({ code:0, out:JSON.stringify({ error:'invalid_client', error_description:'Invalid client credentials' }), err:'' }); OSK.tok=''; OSK.until=0; out.refused=await oskToken().then(()=>'ok', ()=>OSK.st);
+    $('oskId').value=''; $('oskSec').value=''; out.removed=await oskSave(); out.gone=oskCred()===null; return out; }
+  finally { adsb=k.a; deskWorld=k.w; deskSpawn=k.s; m.world=w0; m.fill=new Map(); OSK.tok=''; OSK.st=''; if (cred) localStorage.setItem('aegis.oskCred', cred); else localStorage.removeItem('aegis.oskCred'); oskUI(); } };
+// while you were away
+__G.away = async () => { const out={}, H=LU.home, c0=SD.calls, A0={ ...AWAY }, gs=guSay, said=[], it=intelToast, toasts=[], ev=intel.events;
+  try { guSay=async m=>{ said.push(String(m)); }; intelToast=(...a)=>{ toasts.push(a); }; LU.home={ lat:35.78, lon:-78.64, name:'TEST' }; const now=Date.now();
+    SD.calls=[{ t:now-3600e3, tg:'Test PD Dispatch', tx:'tree down across the road on main street' }, { t:now-1800e3, tg:'Test Fire', tx:'smoke alarm at the school' }, { t:now-30*3600e3, tg:'Old', tx:'crash on the highway' }];
+    intel.events=(ev||[]).concat([{ kind:'quake', mag:6.4, lat:10, lon:120, t:now-2*3600e3, place:'near Testland' }]);
+    AWAY.on=true; AWAY.timer=0; AWAY.seen=now-200*60e3; AWAY.act=now; AWAY.from=0; awayTick(); out.detected={ from:Math.round((now-AWAY.from)/60e3), timer:!!AWAY.timer, seenNow:now-AWAY.seen<2000 }; clearTimeout(AWAY.timer); AWAY.timer=0;
+    AWAY.seen=now-10*60e3; const f0=AWAY.from; AWAY.from=0; awayTick(); out.shortGap=AWAY.from===0 && !AWAY.timer; AWAY.from=f0;
+    const r=guAway(true); out.brief={ mins:r.away_minutes, events:r.events, calls:r.scanner_calls, quakes:r.big_quakes_worldwide.length }; out.say=guAwaySay(r);
+    const o=awayOffer(); out.offer={ toast:toasts.length, title:toasts[0] && toasts[0][2], spoke:said.length }; AWAY.on=false; out.offQuiet=awayOffer()===null; AWAY.on=true;
+    out.cmd={ miss:!!guAwayCmd('what did i miss'), away:!!guAwayCmd('what happened while i was away'), catchup:!!guAwayCmd('catch me up'), off:!!guAwayCmd('turn the welcome-back briefing off'), not:!!guAwayCmd('what is the weather') };
+    await guAwayCmd('turn the welcome-back briefing off')(); out.off=AWAY.on===false && localStorage.getItem('aegis.awayOn')==='0'; awaySet(true); return out; }
+  finally { guSay=gs; intelToast=it; SD.calls=c0; intel.events=ev; LU.home=H; clearTimeout(AWAY.timer); Object.assign(AWAY, A0, { timer:0 }); try { localStorage.setItem('aegis.awayOn', '1'); } catch(e){} const g=document.getElementById('guWall'); if (g) g.classList.add('hidden'); GUHL.list=[]; } };

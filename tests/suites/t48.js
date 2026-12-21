@@ -13,3 +13,6 @@ __G.soft = on => { const el=document.querySelector('#display [data-d="softMove"]
 __G.other = async () => { const a=await deskImg('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/3/2/1'); return !!a; };   // a tile asked for by another part of the app (a card, the weather view) is not cancelled
 __G.dbg = () => [Math.round(performance.now()-__LOG.t0), tileRun, tileP.size, tileRank.size, TS.asked, tiles.size, desk.run, desk.q.length, TS.runs];
 __G.hi = on => { const el=document.querySelector('#display [data-d="tileHi"]'); if (!!state.tileHi!==!!on) el.click(); return { on:!!state.tileHi, saved:localStorage.getItem('aegis.tileHi') }; };
+__G.home = () => { LU.home={ lat:35.78, lon:-78.64, name:'TEST' }; const U=hmList(2); return { list:U.length, levels:new Set(U.map(u=>/\/tile\/(\d+)\//.exec(u)[1])).size }; };
+__G.homeView = () => __G.place(35.78, -78.64, 0.0008);
+__G.hmGet = R => hmGet(R); __G.hmClear = async () => { await hmClear(); return { n:hmIdx().size, st:document.getElementById('hmStat').textContent }; };

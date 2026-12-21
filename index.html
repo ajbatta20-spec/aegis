@@ -743,7 +743,10 @@ body:has(#left:not(.lpClosed):not(.lpMin)) #guChips{display:none!important}
       <div class="tog" data-d="tileHi" title="On: map photos one level finer, so they are sharper on a Retina screen. It takes about four times as many pictures, so a new view takes longer to come in and uses more memory. The very closest views are already at the finest level the source has. Off (normal): the standard level">SHARPER MAP</div>
       <div class="tog" data-d="softMove" title="On: while you drag, scroll or fly, the globe is drawn with about 4 times fewer pixels so it keeps up with your hand, and full sharpness returns half a second after you stop. Off (normal): always full sharpness">SOFTER WHILE MOVING</div>
       <div class="tog" data-d="perf" title="Caps render resolution, slows satellite updates further, and hides commercial satellites to reduce load on slower computers">PERFORMANCE MODE</div>
-    </div><div class="warp" id="unitsW" style="margin-top:6px"></div></div>
+    </div><div class="warp" id="unitsW" style="margin-top:6px"></div>
+    <div class="sec-t" style="margin-top:8px">MAP OF HOME ON THIS MAC <span id="hmStat"></span></div>
+    <div class="warp"><select id="hmSize" title="How far round home is kept at each zoom level"><option value="6">HOME (ABOUT ONE SCREEN)</option><option value="10">HOME AND AROUND (ABOUT THREE SCREENS)</option></select><button id="hmGo" type="button" title="Download the map photos and place names round home, at every zoom level, into a folder on this Mac. Zooming in on home is then instant and works with no connection">KEEP A MAP OF HOME</button><button id="hmDel" type="button" title="Delete the kept map of home from this Mac">REMOVE</button></div>
+    <div class="catN" id="hmNote">THE MAP PHOTOS AND PLACE NAMES ROUND HOME, AT EVERY ZOOM LEVEL, KEPT IN A FOLDER ON THIS MAC (.AEGIS/HOME-MAP IN YOUR HOME FOLDER) SO ZOOMING IN ON HOME IS INSTANT AND WORKS OFFLINE. IT DOWNLOADS GENTLY, STEPS ASIDE WHILE YOU MOVE THE MAP, AND IS FOR YOUR OWN VIEWING.</div></div>
   <div class="sec" data-tab="air"><div class="sec-t">AIRCRAFT</div>
     <div class="ctryR" title="Country of registry, from each aircraft's ICAO address block"><span>COUNTRY</span><select id="ctry_air"></select><button data-ctryclr="air" title="Show all countries">ALL</button></div>
     <div class="tg"><div class="tog on" data-l="air">AIRCRAFT</div><div class="tog on" data-l="atconly" title="Show only aircraft whose filed route is known, so their ATC AUDIO links go to their departure and arrival airports">ATC-READY ONLY</div></div>
@@ -927,6 +930,9 @@ body:has(#left:not(.lpClosed):not(.lpMin)) #guChips{display:none!important}
     <div id="ffStat"><span style="color:#4f8a68">TYPE AN AIRLINE FLIGHT NUMBER, A CALLSIGN OR A US TAIL NUMBER. A CHASE CAMERA FLIES BEHIND IT.</span></div>
     <div id="ffBtns" hidden><div class="r"><button id="ffChase">🎥 CHASE CAM</button><button id="ffNear" title="Closer">＋</button><button id="ffFar" title="Further back">－</button><button id="ffRec">● RECORD 30 S CLIP</button></div>
       <div class="r"><button id="ffCopy">⧉ COPY STATUS TEXT</button><button id="ffStop">✕ STOP</button></div></div></div>
+  <div class="sec" data-tab="air"><div class="sec-t">WORLDWIDE AIRCRAFT LIST (OPENSKY) <span id="oskStat"></span></div>
+    <div class="luh"><input id="oskId" type="text" autocomplete="off" placeholder="OPENSKY CLIENT ID" spellcheck="false" style="flex:1;min-width:0"><input id="oskSec" type="password" autocomplete="off" placeholder="CLIENT SECRET ↵" spellcheck="false" style="flex:1;min-width:0"><button id="oskSave">SAVE</button></div>
+    <div class="catN" id="oskNote">OPTIONAL. WITHOUT AN ACCOUNT, OPENSKY ALLOWS ABOUT 100 WORLDWIDE DOWNLOADS A DAY, AND AEGIS ASKS EVERY 18 MINUTES. A FREE ACCOUNT HAS A LARGER DAILY ALLOWANCE (YOUR OPENSKY ACCOUNT PAGE SHOWS IT), AND AEGIS THEN ASKS EVERY 6 MINUTES. SIGN UP AT <a href="https://opensky-network.org/" target="_blank" rel="noopener noreferrer">OPENSKY-NETWORK.ORG</a>, OPEN YOUR ACCOUNT PAGE, CREATE AN API CLIENT, AND PASTE ITS CLIENT ID AND SECRET HERE. THEY STAY ON THIS COMPUTER. WHEN THE LIST IS OUT, AEGIS FILLS THE VIEW FROM THE AREAS ROUND IT INSTEAD.</div></div>
   <div class="sec" data-tab="air"><div class="sec-t">AIR EMERGENCIES <span id="emStat"></span></div><div id="emOut" class="drO"><div style="color:#4f8a68">WATCHING FOR EMERGENCY CODES…</div></div></div>
   <div class="sec" data-tab="air"><div class="sec-t">MY OWN RECEIVER (ADS-B) <span id="ladsStat"></span></div>
     <div class="warp"><button id="ladsOn" title="Add aircraft from your own 1090 MHz receiver to the live picture">● USE MY RECEIVER</button><button id="ladsRun" title="Start or stop dump1090 on this computer">▶ START DUMP1090</button><button id="ladsAuto" title="Start dump1090 whenever AEGIS opens">AUTO-START</button></div>
@@ -1025,6 +1031,7 @@ body:has(#left:not(.lpClosed):not(.lpMin)) #guChips{display:none!important}
       <label class="guL">VOICE <select id="guVoice"></select></label>
       <label class="guL">SPEED <input id="guRate" type="range" min="0.7" max="1.5" step="0.05"> <span id="guRateL"></span></label>
       <label class="guL" title="AUTO: quick answers for everyday questions, the full model for what-ifs, comparisons and plans">ANSWERS <select id="guSpeed"><option value="fast">FAST (DEFAULT)</option><option value="auto">AUTO (FAST, THOROUGH FOR WHAT-IFS)</option><option value="deep">ALWAYS THOROUGH</option></select></label>
+      <label class="guL" title="When you come back after 30 minutes or more away, Veronica tells you how much was logged around home and offers the briefing. You can also ask: what did I miss">WELCOME-BACK BRIEFING <select id="guAwaySel"><option value="1">ON</option><option value="0">OFF</option></select></label>
       <label class="guL" title="How big Veronica is drawn. You can also say: make yourself bigger, or smaller">SIZE <select id="guSize"><option value="0.85">SMALL</option><option value="1.15">NORMAL</option><option value="1.45">LARGE</option><option value="1.8">EXTRA LARGE</option></select></label>
       <label class="guL">PERSONALITY <select id="guMood"><option value="friendly">FRIENDLY</option><option value="witty">DRY WIT</option><option value="sarcastic">SARCASTIC</option><option value="flirty">FLIRTY</option></select></label>
       <div class="guRow"><button id="guSalty" title="Lets her swear now and then, casually, the way a friend does. Never slurs, never at anyone, and never in warnings or emergencies">SALTY LANGUAGE: OFF</button></div>
@@ -1202,16 +1209,26 @@ function tileDir(){ return tileDirOk ||= tileDirMake(); }   // once, even when m
 async function tileDirMake(){ try { await DESKAPI.fs.mkdir(desk.tmp+'/tiles', { recursive:true });
     if (tileIdxLoad().size>6000){ await DESKAPI.fs.rm(desk.tmp+'/tiles', { recursive:true, force:true }).catch(()=>{}); await DESKAPI.fs.mkdir(desk.tmp+'/tiles', { recursive:true }); tileIdx.clear(); tileIdxSave(); }   // about 200 MB: start the folder afresh
   } catch(e){ return false; } return true; }
+/* ---- a map of home kept on this Mac: its own folder (not the temporary one, which the Mac empties), never cleared by AEGIS ---- */
+const HM = { idx:null, dir:'', busy:false, stop:false, done:0, total:0, fail:0, bytes:0 };
+function hmIdx(){ if (HM.idx) return HM.idx; HM.idx=new Set(); try { for (const k of (localStorage.getItem('aegis.homeIdx')||'').split(' ')) if (k) HM.idx.add(k); } catch(e){} return HM.idx; }
+function hmIdxSave(){ try { localStorage.setItem('aegis.homeIdx', [...hmIdx()].join(' ')); } catch(e){} }
+async function hmDir(){ if (HM.dir) return HM.dir; let d='';
+  try { d=String(await DESKAPI.os.homedir()).replace(/\\/g, '/').replace(/\/$/, '')+'/.aegis/home-map'; await DESKAPI.fs.mkdir(d, { recursive:true }); }
+  catch(e){ if (!desk.tmp) throw e; d=desk.tmp+'/home-map'; await DESKAPI.fs.mkdir(d, { recursive:true }); }   /* no home folder to be had: beside the temporary pictures instead */
+  return HM.dir=d; }
+async function hmRead(key){ try { const bytes=await tileRead((await hmDir())+'/'+key+'.bin'); if (bytes && bytes.length>64) return bytes; } catch(e){} hmIdx().delete(key); hmIdxSave(); return null; }   /* gone from the folder: forget it */
 function tilePurge(){ for (const b of [...tileP.values()]) if (!tileRank.has(b.url)){ tileP.delete(b.url); imgCache.delete(b.url); TS.cancelled++; b.res(null); } }   // no longer wanted: never sent
 function tilePump(){ tilePurge();
   while (tileRun < 3 && tileP.size){
     const batch=[...tileP.values()].sort((a, b)=>tileRank.get(a.url)-tileRank.get(b.url)).slice(0, 16); for (const b of batch) tileP.delete(b.url);
     tileRun++; TS.runs++; fetchImgs(batch, true).catch(e=>{ self.QF?.('map pictures', e); for (const b of batch){ imgCache.delete(b.url); b.res(null); } }).finally(()=>{ tileRun--; tilePump(); }); } }
 function tileKick(){ if (!tileKT) tileKT=setTimeout(()=>{ tileKT=0; tilePump(); }, 30); }   /* a moment for the rest of the view's pictures to join the first batch */
-function tileStats(){ return { asked:TS.asked, not_needed_cancelled:TS.cancelled, downloaded:TS.got, download_runs:TS.runs, from_this_mac:TS.disk, failed:TS.failed, waiting:tileP.size, downloading_now:tileRun, kept_on_this_mac:tileIdx ? tileIdx.size : 0, last_view_sharp_s:TS.sharp!=null ? +(TS.sharp/1000).toFixed(1) : null, names_and_roads_s:TS.full!=null ? +(TS.full/1000).toFixed(1) : null, sharper_map:!!state.tileHi }; }
+function tileStats(){ return { asked:TS.asked, not_needed_cancelled:TS.cancelled, downloaded:TS.got, download_runs:TS.runs, from_this_mac:TS.disk, failed:TS.failed, waiting:tileP.size, downloading_now:tileRun, kept_on_this_mac:tileIdx ? tileIdx.size : 0, last_view_sharp_s:TS.sharp!=null ? +(TS.sharp/1000).toFixed(1) : null, names_and_roads_s:TS.full!=null ? +(TS.full/1000).toFixed(1) : null, sharper_map:!!state.tileHi, from_home_map:TS.home||0, home_map_kept:hmIdx().size }; }
 function deskImg(url, sched){   // sched: one of the globe's own map pictures, which wait their turn in the list above
   let p = imgCache.get(url); if (p) return p;
   if (sched && desk.tmp) p = (async()=>{ TS.asked++; const dir=await tileDir(), key=tileKeyOf(url), path=dir ? `${desk.tmp}/tiles/${key}.bin` : `${desk.tmp}/i${++imgSeq}.bin`;
+      if (hmIdx().has(key)){ const hb=await hmRead(key); if (hb){ const u=await bytesURL(hb); if (u){ TS.disk++; TS.home=(TS.home||0)+1; return u; } } }   /* from the kept map of home */
       if (dir && tileIdxLoad().has(key)){ let u=null; try { const bytes=await tileRead(path); if (bytes && bytes.length>64) u=await bytesURL(bytes); } catch(e){}   // already on this Mac
         if (u){ TS.disk++; return u; } tileIdx.delete(key); tileIdxSave(); }   /* the Mac cleared its cache folder: download it again */
       return new Promise(res=>{ tileP.set(url, { url, res, path, key, keep:dir }); tileKick(); }); })();
@@ -1298,7 +1315,15 @@ function addTrail(row){
   if (!lt || now - lt[2] > 20e3){ t.tp.push([row.lat, row.lon, now]); while (t.tp.length && now - t.tp[0][2] > 45*60e3) t.tp.shift(); }
   t.row = row;
 }
-async function deskAircraft(focus){
+// The areas round the view that fill it with aircraft when the worldwide list is out: each request covers a circle of 250
+// nautical miles (463 km), so the rest of the view is covered by a ring of six more circles, and a second ring of twelve for a
+// wide view. The centre is snapped to a 2-degree grid so a small pan does not ask for a whole new set.
+function airFillPts(la, lo, spanKm){ const rings=spanKm>1300 ? 2 : spanKm>500 ? 1 : 0, P=[]; if (!rings) return P; const D=Math.PI/180, c=[Math.round(la/2)*2, Math.round(lo/2)*2];
+  const dest=(brg, km)=>{ const d=km/6371, b=brg*D, a1=c[0]*D, l1=c[1]*D, a2=Math.asin(Math.sin(a1)*Math.cos(d)+Math.cos(a1)*Math.sin(d)*Math.cos(b)), l2=l1+Math.atan2(Math.sin(b)*Math.sin(d)*Math.cos(a1), Math.cos(d)-Math.sin(a1)*Math.sin(a2));
+    return [+(a2/D).toFixed(1), +((((l2/D)+540)%360)-180).toFixed(1)]; };
+  for (let i=0; i<6; i++) P.push(dest(i*60, 802)); if (rings>1){ for (let i=0; i<6; i++){ P.push(dest(i*60, 1604)); P.push(dest(i*60+30, 1389)); } }
+  return P.filter(q=>Math.abs(q[0])<=85); }
+async function deskAircraft(focus, span){
   const now = Date.now(), m = desk.mem, rows = new Map(); let err = null;
   if (now - m.milT > 30e3){ m.milT = now; try { const d = await adsb('/v2/mil'); const ns = (d.now||now)/1000; m.mil = (d.ac||[]).map(a=>acRow(a, ns, 'mil')).filter(Boolean); } catch(e){ err = e.message; } }
   deskWorld(); for (const r of m.world) rows.set(r.hex, r);   // worldwide snapshot first; the fresher feeds below replace it
@@ -1309,6 +1334,19 @@ async function deskAircraft(focus){
         return (d.ac||[]).map(a=>acRow(a, ns, 'area')).filter(Boolean); });
       for (const r of list) if (!rows.has(r.hex) || rows.get(r.hex).ts < r.ts) rows.set(r.hex, r); } catch(e){ err = err || e.message; }
   }
+  // The worldwide list is out (its daily allowance is used up, or OpenSky is not answering): fill the rest of the view from the
+  // areas round it, one area each time round (about one extra request every 4 seconds, well inside the pace these sites ask for).
+  // Each area's aircraft are kept for two and a half minutes and moved along their track meanwhile, like the worldwide list.
+  m.fill ||= new Map(); let fillN=0;
+  if (focus && !m.world.length && +span>500){ const [la, lo]=focus.split(',').map(Number), P=airFillPts(la, lo, +span), keys=new Set(P.map(q=>q[0]+','+q[1]));
+    for (const [k, v] of m.fill) if (!keys.has(k) && now-v.t>150e3) m.fill.delete(k);
+    if (!m.fillBusy){ const q=P.map(q=>[q, (m.fill.get(q[0]+','+q[1])||{ t:0 }).t]).sort((a, b)=>a[1]-b[1])[0];
+      if (q && now-q[1]>45e3){ m.fillBusy=true; const k=q[0][0]+','+q[0][1];
+        adsb(`/v2/lat/${q[0][0].toFixed(2)}/lon/${q[0][1].toFixed(2)}/dist/250`).then(d=>{ const ns=((d && d.now)||Date.now())/1000; m.fill.set(k, { t:Date.now(), list:((d && d.ac)||[]).map(a=>acRow(a, ns, 'area')).filter(Boolean) }); })
+          .catch(e=>{ m.fill.set(k, { t:Date.now()-30e3, list:(m.fill.get(k)||{ list:[] }).list }); }).finally(()=>{ m.fillBusy=false; }); } }
+    for (const k of keys){ const v=m.fill.get(k); if (!v || now-v.t>150e3 || !v.list.length) continue; fillN++; for (const r of v.list) if (!rows.has(r.hex) || rows.get(r.hex).ts < r.ts) rows.set(r.hex, r); } }
+  else if (m.fill.size && (m.world.length || !focus)) m.fill.clear();
+  m.fillN=fillN;
   if (desk.home){   // overhead alerts: planes within 40 nm of home, whatever the view
     const [la, lo] = desk.home;
     try { const list = await cached('home', 12000, async()=>{ const d = await adsb(`/v2/lat/${la.toFixed(2)}/lon/${lo.toFixed(2)}/dist/40`); const ns=(d.now||Date.now())/1000;
@@ -1324,11 +1362,20 @@ async function deskAircraft(focus){
   for (const r of rows.values()) addTrail(r);
   try { deskJamAdd(rows.values()); } catch(e){self.QF?.('deskAircraft',e)}
   for (const [h, t] of m.trails) if (now - t.seen > 600e3) m.trails.delete(h);
-  return { ac:[...rows.values()], remaining:null, limit:null, world:m.world.length, world_err:m.world.length ? null : (m.worldErr || (m.worldBusy ? 'loading' : null)), near:!!focus, error: rows.size ? null : err && ('ADSB.LOL: '+err.toUpperCase()) };
+  return { ac:[...rows.values()], remaining:null, limit:null, world:m.world.length, world_err:m.world.length ? null : (m.worldErr || (m.worldBusy ? 'loading' : null)), near:!!focus, fill:m.fillN||0, world_signed:!!oskCred(), error: rows.size ? null : err && ('ADSB.LOL: '+err.toUpperCase()) };
 }
 /* worldwide aircraft: OpenSky Network's anonymous all-states snapshot. Anonymous use allows 400 credits a day and one
    worldwide call costs 4, so it is fetched every 15 min (96 calls a day); positions are dead-reckoned in between. */
 const OSK_CAT = ['','','A1','A2','A3','A4','A5','A6','A7','B1','B2','B3','B4','','B6','B7','C1','C2','C3','C4','C5'];
+// A free OpenSky account gives a larger daily allowance for the worldwide list than anonymous use. Its API client (an id and a
+// secret, made on your OpenSky account page) is saved on this Mac only; a token is asked for with it and renewed before it runs out.
+const OSK = { tok:'', until:0, st:'' }, OSK_TOKEN_URL = 'https://auth.opensky-network.org/auth/realms/opensky-network/protocol/openid-connect/token';
+function oskCred(){ try { const c=JSON.parse(localStorage.getItem('aegis.oskCred')||'null'); return c && c.id && c.secret ? c : null; } catch(e){ return null; } }
+async function oskToken(){ const c=oskCred(); if (!c) return ''; if (OSK.tok && Date.now()<OSK.until-60e3) return OSK.tok;
+  const r=await deskSpawn(['-s', '-S', '--max-time', '25', '-X', 'POST', '-H', 'Content-Type: application/x-www-form-urlencoded', '-d', 'grant_type=client_credentials', '--data-urlencode', 'client_id='+c.id, '--data-urlencode', 'client_secret='+c.secret, OSK_TOKEN_URL], true);
+  let j=null; try { j=JSON.parse(String(r.out||'')); } catch(e){}
+  if (j && j.access_token){ OSK.tok=String(j.access_token); OSK.until=Date.now()+Math.max(120, +j.expires_in||1800)*1000; OSK.st='SIGNED IN'; return OSK.tok; }
+  OSK.tok=''; OSK.st = j && (j.error_description || j.error) ? 'OPENSKY SAID: '+String(j.error_description || j.error).replace(/[<>"'`&]/g, '').toUpperCase().slice(0, 80) : 'COULD NOT REACH THE OPENSKY SIGN-IN'; throw new Error('OPENSKY SIGN-IN FAILED'); }
 function deskWorld(){
   const m = desk.mem;
   // Anonymous use of OpenSky allows about 100 worldwide downloads a day. Each restart used to spend one straight away, so a
@@ -1339,8 +1386,8 @@ function deskWorld(){
       else if (c && c.wait && Date.now() < c.wait){ m.worldT = Date.now(); m.worldWait = c.wait-Date.now(); m.worldErr = c.err || 'HTTP 429'; } })   /* told to wait before the restart: still waiting */
       .catch(()=>{}).finally(()=>{ m.worldBusy = false; }); return; }
   if (m.worldBusy || Date.now() - m.worldT < m.worldWait) return;
-  m.worldBusy = true; m.worldT = Date.now();
-  deskJSON('https://opensky-network.org/api/states/all?extended=1', 90).then(d=>{
+  m.worldBusy = true; m.worldT = Date.now(); const signed = !!oskCred();
+  (signed ? oskToken().catch(()=>'') : Promise.resolve('')).then(tok=>deskJSON('https://opensky-network.org/api/states/all?extended=1', 90, tok ? { Authorization:'Bearer '+tok } : undefined)).then(d=>{
     const nowS = Date.now()/1000, rows = [];
     for (const s of d.states||[]){
       const ts = s[3] ?? s[4]; if (s[6]==null || s[5]==null || !ts || nowS - ts > 1200) continue;
@@ -1350,7 +1397,7 @@ function deskWorld(){
         gs:(+s[9]||0)*1.94384, track:+s[10]||0, alt: ground ? 0 : Math.round((s[7] ?? s[13] ?? 0)*3.28084), ground,
         vr:(+s[11]||0)*196.85, squawk:acSq(s[14]), emergency:'none', cat:OSK_CAT[s[17]]||'', flags:0, t:'', r:'', desc:'', src:'world', psrc:s[16]==null ? null : +s[16], rx:nowS });
     }
-    m.world = rows; m.worldErr = null; m.worldWait = 18*60e3; m.worldFrom = 'live';   /* every 18 min: 80 downloads a day, inside the allowance */
+    m.world = rows; m.worldErr = null; m.worldWait = (signed && OSK.tok ? 6 : 18)*60e3; m.worldFrom = 'live';   /* every 18 min: 80 downloads a day, inside the anonymous allowance; every 6 min when signed in */
     if (rows.length) idbSet('osk_world', { t:Date.now(), rows });
   }).catch(e=>{ m.worldErr = e.message; m.worldWait = /429/.test(e.message) ? 3600e3 : 5*60e3; console.warn('OpenSky', e.message);
     if (/429/.test(e.message)) idbSet('osk_world', { t:0, rows:[], wait:Date.now()+3600e3, err:e.message }); })
@@ -1607,7 +1654,7 @@ async function deskRoute(href){
   switch (u.pathname.replace(/^.*\/api\//, '')){
     case 'ping':         return { ok:true, ais:'no-key' };
     case 'celestrak':    return deskCelestrak(q('group'));
-    case 'aircraft':     return deskAircraft(q('focus'));
+    case 'aircraft':     return deskAircraft(q('focus'), q('span'));
     case 'ships':        return deskShips(+q('since') || 0);
     case 'livefeeds':    return { data: [...deskLiveFeeds(), ...(await deskISS())] };
     case 'route':        return { route: await deskRouteLookup(q('cs')) };
@@ -3341,7 +3388,7 @@ function viewFocus(kind){
 // why the worldwide aircraft list is not on screen, in a few words
 function airWorldWhy(){ const e=String(airFeed.worldErr||''); return !e ? 'NOT IN YET' : e==='loading' ? 'LOADING' : /429/.test(e) ? "OPENSKY'S DAILY ALLOWANCE IS USED UP (IT TRIES AGAIN EACH HOUR)" : 'OPENSKY IS NOT ANSWERING (IT TRIES AGAIN EVERY 5 MIN)'; }
 function updateFeedLabel(){
-  const air = !liveAir ? 'OFF (INSTALL AS APP FOR LIVE DATA)' : airFeed.error ? airFeed.error : `${airFeed.world ? 'OPENSKY WORLDWIDE + ADSB.LOL' : 'ADSB.LOL'} LIVE (${airs.length.toLocaleString()})${airFeed.world || !DESK ? '' : ' · WORLDWIDE LIST: '+airWorldWhy()}${airFeed.remaining!=null?' · '+airFeed.remaining+' API CALLS LEFT TODAY':''}`;
+  const air = !liveAir ? 'OFF (INSTALL AS APP FOR LIVE DATA)' : airFeed.error ? airFeed.error : `${airFeed.world ? 'OPENSKY WORLDWIDE + ADSB.LOL' : 'ADSB.LOL'} LIVE (${airs.length.toLocaleString()})${airFeed.world || !DESK ? '' : ' · WORLDWIDE LIST: '+airWorldWhy()+(airFeed.fill ? ` · FILLING THE VIEW FROM ${airFeed.fill} AREA${airFeed.fill===1 ? '' : 'S'} ROUND IT` : '')}${airFeed.remaining!=null?' · '+airFeed.remaining+' API CALLS LEFT TODAY':''}`;
   const win = (seaFeed.overview ? ' WORLDWIDE' : '') + (seaFeed.side ? ` · LIVE ${seaFeed.side}°×${seaFeed.side}° WINDOW` : '');
   const sea = !liveSea ? (DESK ? 'OFF (NO AIS FEED)' : 'OFF (INSTALL AS APP)') : seaFeed.state==='error' && seaFeed.error ? seaFeed.error
     : seaFeed.state!=='connected' && !ships.length ? `${seaFeed.label||'OPEN WATERS'} ${String(seaFeed.state||'connecting').toUpperCase()}…` : `${seaFeed.label||'OPEN WATERS'} LIVE (${ships.length.toLocaleString()} VESSELS${win})`;
@@ -3383,8 +3430,9 @@ async function pollAir(){
   if (!state.layers.air && !(state.selected && state.selected.kind==='air') && (airTick++ % 5)) return;
   try {
     const f = viewFocus('air');
-    const r = await fetch('/api/aircraft' + (f ? `?focus=${f[0].toFixed(2)},${f[1].toFixed(2)}` : ''), { cache:'no-store', signal:AbortSignal.timeout(8000) });
-    const d = await r.json(); airFeed.remaining=d.remaining; airFeed.limit=d.limit; airFeed.world=d.world; airFeed.worldErr=d.world_err; airFeed.near=d.near; airFeed.error=d.error; ingestAir(d);
+    const span = f ? Math.round(clamp((camera.position.length()-1)*RE*0.75, 50, 4000)) : 0;   /* about how far the view reaches from its middle, in km */
+    const r = await fetch('/api/aircraft' + (f ? `?focus=${f[0].toFixed(2)},${f[1].toFixed(2)}&span=${span}` : ''), { cache:'no-store', signal:AbortSignal.timeout(8000) });
+    const d = await r.json(); airFeed.remaining=d.remaining; airFeed.limit=d.limit; airFeed.world=d.world; airFeed.worldErr=d.world_err; airFeed.near=d.near; airFeed.fill=d.fill||0; airFeed.signed=!!d.world_signed; airFeed.error=d.error; ingestAir(d);
   } catch(e){ airFeed.error = 'RELAY OFFLINE'; }
   updateFeedLabel();
 }
@@ -6671,6 +6719,46 @@ function wcSave(){
   CAM.at=''; CAM.t=0; wcUI(); pollCams();
 }
 function wcUI(){ $('wcKey').placeholder = CAM.key ? 'KEY SAVED ····'+CAM.key.slice(-4)+' (EMPTY + SAVE TO REMOVE)' : 'WINDY WEBCAMS API KEY ↵'; $('wcStat').textContent = CAM.key ? CAM.st : 'NO KEY'; }
+// the pictures of the map of home: at every zoom level from 5 to 19, a round patch R pictures out from the one home is in
+function hmList(R){ const H=LU.home; if (!H) return []; const U=[], seen=new Set();
+  for (let z=5; z<=19; z++){ const n=2**z, cx=Math.floor((H.lon+180)/360*n), cy=Math.floor((1-Math.log(Math.tan(Math.PI/4+H.lat*DEG/2))/Math.PI)/2*n);
+    for (let dy=-R; dy<=R; dy++) for (let dx=-R; dx<=R; dx++){ if (dx*dx+dy*dy>R*R+R) continue; const y=cy+dy; if (y<0 || y>=n) continue; const x=((cx+dx)%n+n)%n;
+      for (const u of [IMG_URL(z, x, y), LBL_URL(z, x, y)]) if (!seen.has(u)){ seen.add(u); U.push(u); } } }
+  return U; }
+function hmMeta(){ try { return JSON.parse(localStorage.getItem('aegis.homeMap')||'null'); } catch(e){ return null; } }   /* read directly: this runs before the page's storage helpers exist */
+function hmUI(){ const el=$('hmStat'); if (!el) return; const M=hmMeta(), n=hmIdx().size, H=LU.home, moved=M && H && M.at && gcKm(M.at.lat, M.at.lon, H.lat, H.lon)>2;
+  el.textContent = !DESK ? 'NEEDS THE INSTALLED APP' : HM.busy ? `DOWNLOADING ${HM.done.toLocaleString()} OF ${HM.total.toLocaleString()}…${HM.fail ? ' ('+HM.fail+' FAILED)' : ''}` : !n ? (H ? 'NOT KEPT YET' : 'SET HOME FIRST')
+    : `${n.toLocaleString()} PICTURES KEPT${M && M.mb ? ' · '+M.mb+' MB' : ''}${M && M.t ? ' · '+new Date(M.t).toLocaleDateString() : ''}${M && M.part ? ' · NOT ALL OF IT: PRESS KEEP AGAIN TO FINISH' : ''}${moved ? ' · HOME HAS MOVED: PRESS KEEP AGAIN' : ''}`;
+  const b=$('hmGo'); if (b) b.textContent = HM.busy ? '✕ STOP' : n ? 'UPDATE THE MAP OF HOME' : 'KEEP A MAP OF HOME'; }
+async function hmGet(R){ R=[2, 6, 10].includes(+R) ? +R : 6;   /* 2 is a small patch, for the tests */
+  if (!DESK) return { error:'Keeping a map of home needs the installed app.' }; if (!LU.home) return { error:'Set home first.' }; if (HM.busy) return { busy:true, done:HM.done, total:HM.total };
+  HM.busy=true; HM.stop=false; HM.fail=0; let dir=''; try { dir=await hmDir(); } catch(e){ HM.busy=false; hmUI(); return { error:'I could not make the folder for it on this Mac.' }; }
+  const all=hmList(R), todo=all.filter(u=>!hmIdx().has(tileKeyOf(u))), M0=hmMeta(); HM.total=all.length; HM.done=all.length-todo.length; HM.bytes=(M0 && M0.bytes)||0; hmUI();
+  const wait=ms=>new Promise(r=>setTimeout(r, ms));
+  try { for (let i=0; i<todo.length && !HM.stop; i+=16){
+      for (let k=0; k<150 && !HM.stop && (tileP.size || tileRun>1 || zoomTarget!=null || fly); k++) await wait(400);   /* the map you are looking at comes first */
+      const batch=todo.slice(i, i+16).map(u=>{ const key=tileKeyOf(u); return { url:u, key, path:dir+'/'+key+'.bin' }; });
+      const args=['-s', '-L', '--fail', '--max-time', '60', '-A', DESK_UA, '-w', '%{urlnum} %{http_code} %{size_download}\\n', ...(desk.par ? ['-Z', '--parallel-max', '6'] : [])]; for (const b of batch) args.push('-o', b.path, b.url);
+      const r=await deskSpawn(args, true), st=new Map(); for (const l of String(r.out||'').split('\n')){ const m=/^(\d+) (\d{3}) (\d+)/.exec(l.trim()); if (m) st.set(+m[1], [+m[2], +m[3]]); }
+      batch.forEach((b, k)=>{ const x=st.get(k); if (x && x[0]>=200 && x[0]<300 && x[1]>64){ hmIdx().add(b.key); HM.done++; HM.bytes+=x[1]; } else HM.fail++; });
+      if ((i/16)%10===0) hmIdxSave(); hmUI(); if (HM.fail>48 && HM.fail>HM.done-(all.length-todo.length)) break;   /* the server is refusing: stop asking */
+      await wait(300); } }
+  catch(e){ QF('map of home', e); }
+  finally { HM.busy=false; hmIdxSave(); lsS('aegis.homeMap', { R, at:{ lat:LU.home.lat, lon:LU.home.lon }, t:Date.now(), n:hmIdx().size, bytes:HM.bytes, mb:Math.round(HM.bytes/1048576), part:HM.done<HM.total }); hmUI(); }
+  return { kept:hmIdx().size, of:HM.total, failed:HM.fail, mb:Math.round(HM.bytes/1048576), stopped:HM.stop, complete:HM.done>=HM.total }; }
+async function hmClear(){ HM.stop=true; try { const d=await hmDir(); await DESKAPI.fs.rm(d, { recursive:true, force:true }); HM.dir=''; } catch(e){ QF('map of home', e); } hmIdx().clear(); hmIdxSave(); try { localStorage.removeItem('aegis.homeMap'); } catch(e){} HM.bytes=0; hmUI(); return true; }
+function hmSay(r){ return r.error ? r.error : r.busy ? `I'm already on it: ${r.done.toLocaleString()} of ${r.total.toLocaleString()} pictures so far.` : r.complete ? `Done. The map of home is on this Mac: ${r.kept.toLocaleString()} pictures, about ${r.mb} megabytes. Zooming in on home is instant now.` : `I kept ${r.kept.toLocaleString()} pictures before ${r.stopped ? 'you stopped me' : 'the server stopped answering'}. Ask me again to finish it.`; }
+$('hmGo').onclick=()=>{ if (HM.busy){ HM.stop=true; return; } hmGet($('hmSize').value).then(r=>{ if (r.error) $('hmStat').textContent=r.error.toUpperCase(); }); };
+$('hmDel').onclick=()=>{ hmClear(); }; { const M=hmMeta(); if (M && M.R) $('hmSize').value=String(M.R); } setTimeout(hmUI, 3000);
+function oskUI(){ const c=oskCred(); $('oskId').placeholder = c ? 'CLIENT ID SAVED ····'+c.id.slice(-4)+' (BOTH EMPTY + SAVE TO REMOVE)' : 'OPENSKY CLIENT ID'; $('oskSec').placeholder = c ? 'SECRET SAVED' : 'CLIENT SECRET ↵';
+  $('oskStat').textContent = !c ? 'NOT SIGNED IN' : !DESK ? 'SAVED · NEEDS THE INSTALLED APP' : OSK.st || 'SAVED'; }
+async function oskSave(){ const id=$('oskId').value.trim(), sec=$('oskSec').value.trim();
+  if (!id && !sec){ try { localStorage.removeItem('aegis.oskCred'); } catch(e){} OSK.tok=''; OSK.st=''; oskUI(); return 'removed'; }
+  if (!/^[\w.@:+-]{3,120}$/.test(id) || !/^[\x21-\x7e]{8,200}$/.test(sec)){ $('oskStat').textContent='THAT DOES NOT LOOK LIKE AN API CLIENT (BOTH THE ID AND THE SECRET ARE NEEDED)'; return 'bad'; }
+  try { localStorage.setItem('aegis.oskCred', JSON.stringify({ id, secret:sec })); } catch(e){} $('oskId').value=''; $('oskSec').value=''; OSK.tok=''; OSK.st='';
+  if (DESK){ $('oskStat').textContent='CHECKING…'; try { await oskToken(); const m=desk.mem; m.worldT=0; m.worldWait=0; m.worldErr=null; idbGet('osk_world').then(c=>{ if (c && c.wait) idbSet('osk_world', { t:0, rows:[] }); }); deskWorld(); } catch(e){ QF('OpenSky sign-in', e); } }
+  oskUI(); return 'saved'; }
+$('oskSave').onclick = oskSave; for (const id of ['oskId', 'oskSec']) $(id).addEventListener('keydown', e=>{ e.stopPropagation(); if (e.key==='Enter') oskSave(); }); oskUI();
 $('wcSave').onclick = wcSave; $('wcKey').addEventListener('keydown', e=>{ e.stopPropagation(); if (e.key==='Enter') wcSave(); });
 
 
@@ -12675,7 +12763,7 @@ async function guAvatar(){
   const parts=[]; for (let k=0; k<40; k++){ const p=glow(0x8fe6ff, 0.2); p.visible=false; S.add(p); parts.push({ s:p, life:0, max:1, v:new THREE.Vector3() }); }
   const shadow=new THREE.Mesh(new THREE.PlaneGeometry(1.6, 0.5), new THREE.MeshBasicMaterial({ map:glowTex, color:0x000000, transparent:true, opacity:0.55, depthWrite:false })); shadow.position.set(0, -1.9, 0); shadow.rotation.x=-Math.PI/2.4; S.add(shadow);
   const FX = GUIDO.persona==='nova' && typeof guFemme==='function' ? guFemme({ S, head, bot, body, shell, metal, eL, eR, mouth, antG, arms, outer, core, jet, glow, chest, chestG, thr, nozzle, plume, visor, vRim, seam }) : {};
-  GUIDO.R={ R, S, C, bot, head, eyes, eL, eR, gL, gR, mouth, ears, arms, tipG, jet, shadow, plume, outer, core, parts, tail:FX.tail||null, bust:FX.bust||null, eyeK:FX.eyeK||1, thr:0, emit:0, pt:0, cam:null, gv:new THREE.Vector3(), gd:new THREE.Vector3(), blink:0, nextBlink:performance.now()+2500, glance:{ x:0, y:0, t:0 }, amp:0, last:0 };
+  GUIDO.R={ R, S, C, bot, head, eyes, eL, eR, gL, gR, mouth, ears, arms, tipG, jet, shadow, plume, outer, core, parts, tail:FX.tail||null, bust:FX.bust||null, hip:FX.hip||null, eyeK:FX.eyeK||1, thr:0, emit:0, pt:0, cam:null, gv:new THREE.Vector3(), gd:new THREE.Vector3(), blink:0, nextBlink:performance.now()+2500, glance:{ x:0, y:0, t:0 }, amp:0, last:0 };
   requestAnimationFrame(guFrame);
 }
 function guFrame(now){
@@ -12701,7 +12789,7 @@ function guFrame(now){
   A.gL.material.opacity=A.gR.material.opacity=(F ? 0.12 : 0.55)+A.amp*(F ? 0.15 : 0.45); A.jet.material.opacity=0.55+Math.sin(t*23)*0.08; A.tipG.material.opacity=0.4+0.6*(Math.sin(t*3)>0.6 ? 1 : 0);
   A.arms[0].rotation.x=Math.sin(t*1.3)*0.08+(st==='speaking' ? Math.sin(t*3.1)*0.12 : 0); A.arms[1].rotation.x=Math.sin(t*1.3+1)*0.08;
   // gestures: wave, nod, spin, hop, shake, shrug, point
-  const G=A.gest, gp=G ? (now-G.t0)/G.dur : 1; let goY=0, goX=0, aR=0, aL=0, hop=0, spin=0, tz=X==='skeptical' ? 0.13 : 0;
+  const G=A.gest, gp=G ? (now-G.t0)/G.dur : 1; let goY=0, goX=0, aR=0, aL=0, hop=0, spin=0, flip=0, sway=0, dx=0, aRx=0, aLx=0, hipZ=0, hipY=0, elb=0, tz=X==='skeptical' ? 0.13 : 0;
   if (G && gp<1){ const e=Math.sin(gp*Math.PI), k=G.kind;
     if (k==='wave'){ aR=2.4*Math.min(1, e*2.2)+Math.sin(gp*Math.PI*9)*0.35*e; }
     else if (k==='point'){ aR=1.45*Math.min(1, e*2.5); goY=0.35*e; }
@@ -12710,9 +12798,26 @@ function guFrame(now){
     else if (k==='shake'){ goY=Math.sin(gp*Math.PI*6)*0.32*(1-gp); }
     else if (k==='hop'){ hop=e*0.38; }
     else if (k==='spin'){ spin=(gp<0.5 ? 2*gp*gp : 1-2*(1-gp)*(1-gp))*Math.PI*2; hop=e*0.15; }
-    else if (k==='turn'){ const a=0.12, u=gp<a ? gp*gp/(2*a) : gp>1-a ? gp-a/2-(gp-(1-a))*(gp-(1-a))/(2*a) : gp-a/2; spin=u/(1-a)*Math.PI*2*(G.turns||1); } }   /* a slow, even turn all the way round: eased in and out, no hop */
+    else if (k==='turn'){ const a=0.12, u=gp<a ? gp*gp/(2*a) : gp>1-a ? gp-a/2-(gp-(1-a))*(gp-(1-a))/(2*a) : gp-a/2; spin=u/(1-a)*Math.PI*2*(G.turns||1); }   /* a slow, even turn all the way round: eased in and out, no hop */
+    // her tricks. tb is seconds into the trick, in is a soft start and finish, sm eases 0 to 1
+    else { const tb=(now-G.t0)/1000, inn=Math.min(1, gp*6, (1-gp)*6), sm=x=>{ x=clamp(x, 0, 1); return x*x*(3-2*x); };
+      if (k==='jump'){ const u=gp<0.22 ? -0.1*Math.sin(gp/0.22*Math.PI) : gp<0.86 ? 0.44*Math.sin((gp-0.22)/0.64*Math.PI) : -0.05*Math.sin((gp-0.86)/0.14*Math.PI), up=sm((gp-0.18)/0.2)*(1-sm((gp-0.7)/0.25)); hop=u; aR=2.5*up; aL=-2.5*up; }   /* a dip, a leap with both arms up, a soft landing */
+      else if (k==='twirl'){ spin=sm(gp)*Math.PI*4; aR=1.3*inn; aL=-1.3*inn; hop=e*0.12; tz+=0.1*inn; }   /* two quick turns, arms out */
+      else if (k==='dance'){ const b=tb*Math.PI*2*1.9;   /* a little under two beats a second */
+        hop=Math.abs(Math.sin(b/2))*0.1*inn; sway=Math.sin(b/2)*0.15*inn; dx=Math.sin(b/2)*0.13*inn; aR=(1.25+Math.sin(b)*0.85)*inn; aL=-(1.25+Math.sin(b+Math.PI)*0.85)*inn; aRx=Math.sin(b/2)*0.3*inn; aLx=-Math.sin(b/2)*0.3*inn;
+        tz+=Math.sin(b/2)*0.14*inn; goY=Math.sin(b/4)*0.25*inn; spin=sm((gp-0.42)/0.2)*Math.PI*2; hipZ=-Math.sin(b/2)*0.24*inn; hipY=Math.sin(b/2+0.8)*0.3*inn; elb=(0.45+Math.sin(b)*0.3)*inn; }   /* side to side on the beat, arms going, one turn in the middle */
+      else if (k==='flip'){ flip=-sm((gp-0.12)/0.76)*Math.PI*2; hop=(gp<0.12 ? -0.08*Math.sin(gp/0.12*Math.PI) : 0.3*Math.sin((gp-0.12)/0.88*Math.PI*2)*(gp<0.56 ? 1 : 0.4)-0.7*Math.pow(Math.sin((gp-0.12)/0.88*Math.PI), 2)); aR=1.1*inn; aL=-1.1*inn; }   /* a back flip: she turns over about her head, so she drops as she goes over to stay in her frame */
+      else if (k==='bow'){ flip=0.55*e; aR=0.7*e; aL=-0.7*e; goX=0.25*e; hop=-0.05*e; }
+      else if (k==='shimmy'){ const q=Math.sin(tb*Math.PI*9); sway=q*0.07*inn; dx=q*0.03*inn; aR=(0.5+q*0.18)*inn; aL=-(0.5-q*0.18)*inn; tz+=q*0.05*inn; hipY=-q*0.14*inn; elb=0.5*inn; }
+      else if (k==='wiggle'){ const q=Math.sin(tb*Math.PI*5); sway=-q*0.05*inn; dx=q*0.04*inn; hop=Math.abs(q)*0.04*inn; aR=0.4*inn; aL=-0.4*inn; hipZ=q*0.3*inn; hipY=Math.sin(tb*Math.PI*5+1.2)*0.22*inn; elb=0.6*inn; }
+      else if (k==='kiss'){ const a=sm(gp/0.3)*(1-sm((gp-0.45)/0.2)), out=sm((gp-0.45)/0.25)*(1-sm((gp-0.85)/0.15)); aR=0.15*a+0.95*out; aRx=-2.2*a-1.45*out; goX=-0.08*a; tz+=0.12*out; }   /* her hand comes up to her lips, then sweeps out toward you */ } }
   else if (G) A.gest=null;
-  A.arms[1].rotation.z=0.16+aR; A.arms[0].rotation.z=-0.16+aL; A.bot.position.y+=hop; A.bot.rotation.y=spin; A.head.rotation.z+=(tz-A.head.rotation.z)*0.15;
+  A.arms[1].rotation.z=0.16+aR; A.arms[0].rotation.z=-0.16+aL; A.arms[1].rotation.x+=aRx; A.arms[0].rotation.x+=aLx; A.bot.position.y+=hop; A.bot.position.x=dx; A.bot.rotation.z+=sway; A.bot.rotation.y=spin;
+  if (A.hip){   // natural movement, all of it a turn of a joint: her hips tip the other way from her shoulders as she sways and turn a little; her arms swing against her hips; her elbows ease and bend; her hands turn. More of each while she talks
+    const sp=st==='speaking' ? 1.5 : 1, hz=-Math.sin(t*0.9)*0.055*sp+hipZ, hy=Math.sin(t*0.62+0.7)*0.07*sp+hipY; A.hip.rotation.z=hz; A.hip.rotation.y=hy; A.hip.position.x=-hz*0.22;
+    for (let i=0; i<2; i++){ const u=A.arms[i].userData; if (!u || !u.fore) continue; const sx=u.sx||(i ? 1 : -1), talk=st==='speaking' ? Math.max(0, Math.sin(t*2.1+i*2.4))*0.55*Math.max(0.35, Math.min(1, A.amp*6)) : 0;
+      A.arms[i].rotation.x+=sx*hy*0.9-talk*0.35; A.arms[i].rotation.z+=-sx*(Math.sin(t*1.4)*0.012+talk*0.12);
+      u.fore.rotation.x=-0.3-Math.max(0, Math.sin(t*0.8+i*2.1))*0.16-talk*1.1-elb; u.fore.rotation.z=sx*(-0.06-talk*0.25); u.hand.rotation.z=Math.sin(t*1.1+i*1.9)*0.1+talk*0.3*sx; u.hand.rotation.x=-talk*0.3; } } A.head.rotation.z+=(tz-A.head.rotation.z)*0.15;
   if (A.bust){   // a soft spring: it lags her body's up-and-down a little and settles in a bounce or two
     const y=A.bot.position.y, raw=(now-(A.jT||now-33))/1000, slow=raw>0.12, d=Math.min(0.05, Math.max(0.005, raw)); A.jT=now; const v=slow ? 0 : (y-(A.jY ?? y))/d, acc=slow ? 0 : clamp((v-(A.jV||0))/d, -40, 40); A.jY=y; A.jV=v;   /* a slow frame (she is drawn less often while the globe moves) gives no kick */
     A.ja=(A.ja||0)+(-8.5*acc-82*(A.jo||0)-4*(A.ja||0))*d; A.jo=clamp((A.jo||0)+A.ja*d, -0.062, 0.062); A.bust.position.y=A.jo; A.bust.position.z=A.jo*0.3; }   /* softer and a little livelier */
@@ -12722,7 +12827,7 @@ function guFrame(now){
   const rel=A.cam ? cp.distanceTo(A.cam)/Math.max(dt, 1e-3)/Math.max(0.002, cp.length()-1) : 0; if (A.cam) A.cam.copy(cp); else A.cam=cp.clone();
   const want=fly ? 1 : clamp(rel*0.6, 0, 1); A.thr+=(want-A.thr)*(want>A.thr ? 0.15 : 0.05); const th=A.thr, fl=0.9+Math.sin(t*37)*0.05+Math.random()*0.09;
   A.plume.scale.set(0.8+th*0.3, (0.26+th*0.56)*fl, 0.8+th*0.3); A.outer.material.opacity=0.4+th*0.4; A.core.material.opacity=0.55+th*0.4;
-  A.jet.scale.setScalar(1.2+th*0.9); A.jet.material.opacity=Math.min(1, A.jet.material.opacity+th*0.3); A.bot.rotation.x+=(th*0.2-A.bot.rotation.x)*0.1;
+  A.jet.scale.setScalar(1.2+th*0.9); A.jet.material.opacity=Math.min(1, A.jet.material.opacity+th*0.3); A.bot.rotation.x-=A.flip||0; A.bot.rotation.x+=(th*0.2-A.bot.rotation.x)*0.1; A.bot.rotation.x+=flip; A.flip=flip;   /* a flip or a bow is laid over her lean, and taken off again before the lean eases */
   A.plume.getWorldPosition(A.gv); A.gd.set(0, -1, 0).applyQuaternion(A.bot.quaternion); A.emit+=dt*(5+th*45);
   while (A.emit>=1){ A.emit--; const p=A.parts.find(x=>x.life<=0); if (!p) break; p.life=p.max=0.3+Math.random()*0.35; p.s.position.copy(A.gv).addScaledVector(A.gd, 0.06);
     p.v.copy(A.gd).multiplyScalar(1.1+th*1.8+Math.random()*0.5); p.v.x+=(Math.random()-0.5)*0.35; p.v.z+=(Math.random()-0.5)*0.35; p.s.visible=true; }
@@ -12930,7 +13035,7 @@ function guLocal(q){ let m0;
   if (/^(stop|quiet|shush|be quiet|cancel|enough|that's all|pause|never mind)$/.test(bare)) return ()=>{ guHush(); guSet('idle'); };
   if (/\b(tour|show me around|look around|walk me through)\b/.test(t) && /\b(house|home|neighbou?rhood|area|place|around)\b/.test(t)) return ()=>guTour();
   if (/\b(fly|go|take|zip|bring|head|jet|send|beam|rocket|launch)\b.*\b(to|on|at) (the )?moon\b|^(the )?moon( please)?$|\bfly me to the moon\b/.test(t) && !/\b(rise|set|phase|tonight|when)\b/.test(t)) return ()=>{ moonSelect(); guGest('spin'); guExpr('happy', 3000); guSay(['Buckle up, we\'re going to the Moon!', 'Fly me to the Moon? Gladly. Hold on tight.', 'Next stop, the Moon. Enjoy the view.'][Math.floor(Math.random()*3)]); };
-  { const tc=guTurnCmd(t) || guFewCmd(t); if (tc) return tc; }
+  { const tc=guTurnCmd(t) || guTrickCmd(t) || guFewCmd(t) || guAwayCmd(t) || guHomeMapCmd(t); if (tc) return tc; }
   if ((m0=/\b(?:make|get)\s+(?:yourself|you|veronica|her)\s+(?:a (?:little|bit|lot) |much |way )?(bigger|larger|huge|smaller|tinier|normal size)\b|\b(?:be|go|get)\s+(bigger|larger|smaller)\b/.exec(t)) && (m0[1]=m0[1]||m0[2])) return ()=>{ const i=GU_SIZES.indexOf(GUIDO.size||1.15), up=/bigger|larger|huge/.test(m0[1]), j=/normal/.test(m0[1]) ? 1 : clamp(i+(up ? 1 : -1), 0, GU_SIZES.length-1);
     if (j===i){ guSay(up ? "That's as big as I get." : "That's as small as I get."); return; } guSize(GU_SIZES[j]); guSay(up ? 'Bigger it is.' : /normal/.test(m0[1]) ? 'Back to normal size.' : 'Smaller it is.'); };
   if (/\b(translate|in english|what does (?:that|this|it) say)\b/.test(t) && /\b(this|that|it|card|window|screen|camera|label|one)\b/.test(t) && !/\b(map|place|town|city|here)\b/.test(t) && card.m) return async()=>{ cardTrGo(true, true); GUIDO.busy=true; guSet('thinking');
@@ -13693,7 +13798,17 @@ function guCrimeSay(r){ if (r.error) return r.error; if (!r.total) return `No po
   return `${r.total} police report${r.total>1 ? 's' : ''} within ${r.radius_miles} miles of ${r.place} in the last ${r.days} days: ${by}. The latest: ${r.latest[0].what.replace(/\//g, ', ')} on the ${guPl(r.latest[0].block)}, ${r.latest[0].when}. The newest twelve are ringed on the map.`; }
 
 // ---------- gestures and faces ----------
-function guGest(kind, dur, turns){ const A=GUIDO.R; if (A) A.gest={ kind, turns:turns||1, t0:performance.now(), dur:dur || { wave:1600, nod:700, spin:1000, turn:6500, hop:600, shake:700, shrug:1100, point:1800 }[kind] || 800 }; }
+function guGest(kind, dur, turns){ const A=GUIDO.R; if (A) A.gest={ kind, turns:turns||1, t0:performance.now(), dur:dur || { wave:1600, nod:700, spin:1000, turn:6500, hop:600, shake:700, shrug:1100, point:1800, jump:1150, twirl:1700, dance:8500, flip:1400, bow:1700, shimmy:1900, wiggle:2200, kiss:1900 }[kind] || 800 }; }
+// her tricks, on cue: "jump", "twirl", "dance for me", "do a flip", "take a bow", "shimmy", "wiggle", "blow me a kiss", "do a trick"
+const GU_TRICKS = { jump:['Up we go.', 'How high? That high.', 'Boing.'], twirl:['Twice round, just for you.', 'Wheee.', 'Dizzy yet? I\'m not.'], dance:['Oh, you want a show. Fine.', 'Try to keep up.', 'Somebody put a beat on.'],
+  flip:['Don\'t try this at home.', 'And she sticks the landing.', 'Easy.'], bow:['Thank you, thank you.', 'You\'re too kind.', 'I\'m here all week.'], shimmy:['Like that?', 'Shake it out.'], wiggle:['A little wiggle never hurt anyone.', 'There. Happy?'], kiss:['Mwah.', 'That one\'s free.', 'Catch.'] };
+const GU_TRICK_RX = /^(?:(?:hey |ok |okay )?veronica[, ]+)?(?:please |now |ok |okay )?(?:(?:can|could|will|would) you )?(?:(?:do|give (?:me|us)|show (?:me|us)|let(?:'s| me| us) see|take|bust) )?(?:a |an |another |the |some |that |your |me |us )*(?:little |quick |big |good |nice )?(jump(?:ing)?|leap|twirl|pirouette|danc(?:e|ing)|boogie|groove|(?:back ?|front ?)?flip|somersault|bow|curtse?y|shimm(?:y|ie)|shake it|wiggle|kiss|trick|tricks|moves?)(?: (?:for (?:me|us)|again|please|now|baby|girl|veronica|one more time|move|moves))*$/;
+function guTrickCmd(t){ t=t.replace(/^blow (?:me |us )?a kiss$/, 'kiss').replace(/^(?:what|which) tricks (?:can|do) you (?:do|know)$|^what can you do for tricks$/, 'tricks');
+  const m=GU_TRICK_RX.exec(t); if (!m || /\b(globe|earth|world|map|camera|view|moon|plane|satellite)\b/.test(t)) return null; const w=m[1], all=Object.keys(GU_TRICKS);
+  if (w==='tricks') return ()=>{ guGest('bow'); return guSay(`I can jump, twirl, dance, flip, take a bow, shimmy, wiggle and blow you a kiss. I also spin around slowly if you ask nicely. Say "do a trick" and I'll pick.`); };
+  const k=/jump|leap/.test(w) ? 'jump' : /twirl|pirouette/.test(w) ? 'twirl' : /danc|boogie|groove|moves?/.test(w) ? 'dance' : /flip|somersault/.test(w) ? 'flip' : /bow|curts/.test(w) ? 'bow' : /shimm|shake/.test(w) ? 'shimmy' : /wiggle/.test(w) ? 'wiggle' : /kiss/.test(w) ? 'kiss' : all[Math.floor(Math.random()*all.length)];
+  return ()=>guTrick(k); }
+function guTrick(k){ if (!GU_TRICKS[k]) return guSay("I don't know that one yet. Ask me what tricks I can do."); guGest(k); guExpr('happy', ({ dance:8500 })[k] || 2200); const L=GU_TRICKS[k]; return guSay(L[Math.floor(Math.random()*L.length)]); }
 // "why so few planes / satellites / ships": the count behind each reason, from what is loaded right now
 function guWhyFew(k){ const L=k==='air' ? airs : k==='sat' ? sats : ships, name=k==='air' ? 'aircraft' : k==='sat' ? 'satellites' : 'ships', N=x=>x.toLocaleString(), hid={ layer:0, atc:0, feed:0, cat:0, ctry:0 }; let shown=0;
   for (const o of L){ if (isVis(o)){ shown++; continue; }
@@ -13724,7 +13839,7 @@ function guFewCmd(t){ const both=/\b(planes?|aircraft|flights?|jets?)\b.*\b(sate
   const m=GU_FEW.exec(t); if (!m) return null; const w=m[1]||m[2], k=/sat|space/.test(w) ? 'sat' : /ship|vessel|boat/.test(w) ? 'sea' : 'air';
   return ()=>guSay(both ? guWhyFew('air').say.replace(/ Say "show everything".*$/, '')+' And '+guWhyFew('sat').say.replace(/^./, c=>c.toLowerCase()) : guWhyFew(k).say); }
 // "spin around", "turn around slowly", "give me a twirl", "show me your back": she turns all the way round, slowly (quickly if asked)
-const GU_TURN = /^(?:(?:hey |ok |okay )?veronica[, ]+)?(?:please |now |ok |okay )?(?:(?:can|could|will|would) you )?(?:(?:do|give (?:me|us)|let(?:'s| me| us) see) (?:a|another|that) (?:slow |little |quick |fast |full )?(?:spin|twirl|turn|pirouette)|(?:spin|turn|twirl) (?:all the way )?(?:a?round|for (?:me|us)|slowly|slow)|twirl|pirouette|show (?:me|us) (?:your|the) (?:back|backside|butt|rear|booty|behind|other side)|turn all the way)(?: (?:for (?:me|us)|slowly|slow|real slow|nice and slow|quickly|quick|fast|again|please|once more|one more time|twice|two times|baby|girl))*$/;
+const GU_TURN = /^(?:(?:hey |ok |okay )?veronica[, ]+)?(?:please |now |ok |okay )?(?:(?:can|could|will|would) you )?(?:(?:do|give (?:me|us)|let(?:'s| me| us) see) (?:a|another|that) (?:slow |little |quick |fast |full )?(?:spin|turn)|(?:spin|turn) (?:all the way )?(?:a?round|for (?:me|us)|slowly|slow)|show (?:me|us) (?:your|the) (?:back|backside|butt|rear|booty|behind|other side)|turn all the way)(?: (?:for (?:me|us)|slowly|slow|real slow|nice and slow|quickly|quick|fast|again|please|once more|one more time|twice|two times|baby|girl))*$/;
 function guTurnCmd(t){ if (!GU_TURN.test(t) || /\b(globe|earth|world|map|planet|camera|view|moon)\b/.test(t)) return null;
   return ()=>{ const fast=/\b(quick|quickly|fast)\b/.test(t), twice=/\b(twice|two times)\b/.test(t); if (fast) guGest('spin'); else guGest('turn', twice ? 11000 : 6500, twice ? 2 : 1); guExpr('happy', fast ? 1500 : 6000);
     const L=GUIDO.persona==='nova' ? ['Take it all in.', 'One slow lap, just for you.', 'Enjoy the view, '+(GUIDO.you||'handsome')+'.', 'All the way round. You\'re welcome.', 'Look, but keep your hands on the keyboard.'] : ['Here you go.', 'One turn, coming up.', 'All the way round.'];
@@ -14486,9 +14601,9 @@ function guSoundSay(r){ if (r.error) return r.error; if (!r.suspects.length) ret
   const a=r.suspects[0], b=r.suspects[1]; return `Most likely ${a.what}, ${a.when}. ${a.kind==='thunder' || a.kind==='sirens' || a.kind==='earthquake' ? '' : `At your house that's roughly ${a.estimated_db} decibels, about as loud as ${a.as_loud_as}. `}${b ? 'Runner-up: '+b.what+', '+b.when+'.' : ''}`; }
 
 // ---------- 5 · the neighbourhood timeline ----------
-function guTL(t){
+function guTL(t, win0, quiet){
   const H=LU.home; if (!H) return { error:'Set home first.' }; t=String(t||'');
-  const win=/week|7 days/.test(t) ? [Date.now()-7*864e5, Date.now(), 'this week'] : /last night|overnight|today|this morning|yesterday|hour/.test(t) ? guScanWin(t) : [Date.now()-24*3600e3, Date.now(), 'the last 24 hours'];
+  const win=win0 ? win0 : /week|7 days/.test(t) ? [Date.now()-7*864e5, Date.now(), 'this week'] : /last night|overnight|today|this morning|yesterday|hour/.test(t) ? guScanWin(t) : [Date.now()-24*3600e3, Date.now(), 'the last 24 hours'];
   const [a, b, label]=win, E=[], add=(tm, icon, txt, la, lo, w)=>{ if (tm>=a && tm<=b) E.push({ t:tm, icon, txt, lat:la, lon:lo, w:w||1 }); }, D=(la, lo)=>gcKm(H.lat, H.lon, la, lo);
   const TLX=/\b(trees? down|tree (on|in|across)|lines? down|power lines?|transformer|flood\w*|water rescue|suspect\w*|fled|shots?|weapon|stolen|missing|search|k-?9|accident|crash|wreck|fire|smoke|alarm|overdose|unresponsive)\b/i;
   for (const c of (typeof SD!=='undefined' ? SD.calls : [])){ if (!c.tx) continue; const kw=GU_SCAN_KW.filter(([, re])=>re.test(c.tx.toLowerCase())).map(([k])=>k); if (kw.length || TLX.test(c.tx)) add(c.t, '📻', `${guName(c.tg)}: "${cut(c.tx, 110)}"`, null, null, 3); }
@@ -14503,9 +14618,36 @@ function guTL(t){
   E.sort((x, y)=>y.t-x.t); const L=E.slice(0, 60);
   const days={}; for (const e of L){ const k=new Date(e.t).toDateString(); (days[k]=days[k]||[]).push(e); }
   const html=Object.entries(days).map(([k, es])=>`<div class="guDs"><b>${esc(new Date(k).toLocaleDateString([], { weekday:'long', month:'short', day:'numeric' }).toUpperCase())}</b>${es.map(e=>`<div>${esc(guClock(e.t))} ${e.icon} ${esc(e.txt.toUpperCase())}</div>`).join('')}</div>`).join('') || '<div class="guNote">NOTHING LOGGED IN THIS WINDOW.</div>';
-  guGallery(`🕓 AROUND HOME · ${label.toUpperCase()}`, [], 'FROM YOUR SCANNER (TRANSCRIBED CALLS AND ADDRESSES), POLICE REPORTS, UNUSUAL FLIGHTS, WHAT FLEW OVER, DRONES, QUAKES, WARNINGS AND STORM REPORTS · NEWEST FIRST'); const g=$('guWallG'); if (g) g.innerHTML=`<div class="guDoss">${html}</div>`;
-  const pins=L.filter(e=>e.lat!=null).slice(0, 12); if (pins.length) guHilite(pins.map(e=>({ lat:e.lat, lon:e.lon, label:e.icon+' '+e.txt.slice(0, 34), sub:guDT(e.t) })), 'timeline');
+  if (!quiet){ guGallery(`🕓 AROUND HOME · ${label.toUpperCase()}`, [], 'FROM YOUR SCANNER (TRANSCRIBED CALLS AND ADDRESSES), POLICE REPORTS, UNUSUAL FLIGHTS, WHAT FLEW OVER, DRONES, QUAKES, WARNINGS AND STORM REPORTS · NEWEST FIRST'); const g=$('guWallG'); if (g) g.innerHTML=`<div class="guDoss">${html}</div>`;
+  const pins=L.filter(e=>e.lat!=null).slice(0, 12); if (pins.length) guHilite(pins.map(e=>({ lat:e.lat, lon:e.lon, label:e.icon+' '+e.txt.slice(0, 34), sub:guDT(e.t) })), 'timeline'); }
   return { window:label, events:L.length, highlights:L.slice().sort((x, y)=>(y.w-x.w) || (y.t-x.t)).slice(0, 6).map(e=>({ when:guDT(e.t), what:e.txt })) }; }
+// ---------- while you were away: what was logged between the last time you used AEGIS and now ----------
+// "Away" is no mouse, key or scroll for 30 minutes, or the app closed. What it can tell you is what AEGIS logged while it ran,
+// plus what the feeds date themselves (scanner recordings on disk, warnings, quakes, storm reports, police reports).
+var AWAY = { on:lsG('aegis.awayOn', '1')==='1', seen:+lsG('aegis.seenT', '0')||0, act:Date.now(), from:0, to:0, timer:0, offered:0 };
+function awayTick(){ const now=Date.now(); if (document.hidden || now-AWAY.act>5*60e3) return;
+  if (AWAY.seen && now-AWAY.seen>30*60e3 && !AWAY.timer){ AWAY.from=AWAY.seen; AWAY.to=now; AWAY.timer=setTimeout(()=>{ AWAY.timer=0; try { awayOffer(); } catch(e){ QF('welcome-back briefing', e); } }, performance.now()<150e3 ? 80e3 : 5000); }   /* just started: give the feeds time to load first */
+  AWAY.seen=now; lsS('aegis.seenT', String(now)); }
+function awayAct(){ const now=Date.now(), idle=now-AWAY.act; AWAY.act=now; if (idle>5*60e3) awayTick(); }
+function guAway(quiet){ if (!AWAY.from) return { none:true }; const from=AWAY.from, to=Date.now(), r=LU.home ? guTL('', [from, to, 'while you were away'], quiet) : { events:0, highlights:[] };
+  const big=(intel.events||[]).filter(e=>e.kind==='quake' && +e.mag>=6 && e.t>=from && e.t<=to).sort((a, b)=>b.mag-a.mag).slice(0, 3).map(e=>`magnitude ${(+e.mag).toFixed(1)}, ${guPl(e.place||'')}`);
+  const calls=(typeof SD!=='undefined' ? SD.calls : []).filter(c=>c.t>=from && c.t<=to).length;
+  return { away_minutes:Math.round((AWAY.to-from)/60e3), events:r.events||0, highlights:r.highlights||[], scanner_calls:calls, big_quakes_worldwide:big, error:r.error }; }
+function guAwaySay(r){ if (r.none) return "You haven't been away long enough for a briefing. Ask me for the timeline and I'll show the last day.";
+  const d=sayDur(r.away_minutes*60), bits=[]; if (r.events) bits.push(`${r.events} thing${r.events===1 ? ' was' : 's were'} logged around home`); if (r.scanner_calls) bits.push(`${r.scanner_calls} scanner call${r.scanner_calls===1 ? '' : 's'} came in`); if (r.big_quakes_worldwide.length) bits.push(`there ${r.big_quakes_worldwide.length===1 ? 'was a big earthquake' : 'were big earthquakes'}: ${r.big_quakes_worldwide.join('; ')}`);
+  if (!bits.length) return `You were away ${d} and it was quiet: nothing logged around home.`;
+  return `You were away ${d}. ${bits.join(', ').replace(/^./, c=>c.toUpperCase())}.${r.highlights.length ? ' Highlights: '+r.highlights.slice(0, 3).map(h=>`${h.when}, ${h.what}`).join('. ')+'.' : ''}${r.events ? ' The full list is on screen.' : ''}`; }
+function awayOffer(){ if (!AWAY.on || !AWAY.from) return null; const r=guAway(true); AWAY.offered=Date.now(); if (!r.events && !r.scanner_calls && !r.big_quakes_worldwide.length) return r;
+  const d=sayDur(r.away_minutes*60).toUpperCase(), n=r.events+(r.big_quakes_worldwide.length);
+  try { intelToast('#9fe8ff', '🕓', `WHILE YOU WERE AWAY (${d}): ${r.events} LOGGED AROUND HOME${r.scanner_calls ? ' · '+r.scanner_calls+' SCANNER CALLS' : ''}`, (r.highlights[0] ? cut(r.highlights[0].what, 90).toUpperCase()+' · ' : '')+'CLICK FOR THE BRIEFING', null, null, ()=>{ try { guSay(guAwaySay(guAway(false))); } catch(e){ QF('welcome-back briefing', e); } }); } catch(e){ QF('welcome-back briefing', e); }
+  try { if (GUIDO.on && !GUIDO.min && !GUIDO.busy && GUIDO.state==='idle' && n) guSay(`Welcome back. ${r.events} thing${r.events===1 ? '' : 's'} logged around home while you were away. Say "what did I miss" for the briefing.`); } catch(e){}
+  return r; }
+function guAwayCmd(t){ if (/^(?:so |ok |okay )?(?:what did i miss|what(?:'s| has| is) (?:happened|been happening|new)(?: (?:while|since) i (?:was|have been|'ve been|left|went) ?(?:away|gone|out|asleep|sleeping|at work)?)?|what happened (?:while|when) i was (?:away|gone|out|asleep|sleeping|at work)|catch me up|fill me in|brief me|(?:give me )?(?:the |my )?(?:welcome[- ]back |away )?briefing|anything (?:happen|new) while i was (?:away|gone|out|asleep))$/.test(t))
+    return ()=>{ if (!AWAY.from){ const r=guTL('', [Date.now()-12*3600e3, Date.now(), 'the last 12 hours']); return guSay(r.error ? r.error : `I don't have a record of you being away, so here are the last 12 hours. `+guTLSay(r)); } return guSay(guAwaySay(guAway(false))); };
+  const m=/^(?:turn |switch )?(?:the )?(?:welcome[- ]back|away) briefings? (on|off)$|^(stop|start) (?:the )?(?:welcome[- ]back|away) briefings?$|^(don't|do not) brief me when i (?:come|get) back$/.exec(t);
+  if (m) return ()=>{ const on=m[1]==='on' || m[2]==='start'; awaySet(on); return guSay(on ? "I'll brief you when you come back." : "No more welcome-back briefings. Ask me what you missed any time."); };
+  return null; }
+function awaySet(on){ AWAY.on=!!on; lsS('aegis.awayOn', on ? '1' : '0'); const sel=$('guAwaySel'); if (sel) sel.value=on ? '1' : '0'; }
 function guTLSay(r){ if (r.error) return r.error; if (!r.events) return `Nothing logged around home ${r.window}.`+guQuip('calm');
   return `${guSent(r.window)} around home, ${r.events} things logged. Highlights: ${r.highlights.slice(0, 4).map(h=>`${h.when}, ${h.what}`).join('. ')}. The full timeline is on screen.`; }
 
@@ -14806,7 +14948,7 @@ function guFemme(X){ const { S, head, bot, body, shell, metal, eL, eR, mouth, an
     const bridge=new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.01, 6, 16, Math.PI), frame); bridge.position.set(0, 0.115, 0.915); G.add(bridge); }
   // her nose: a straight bridge that comes forward to a soft rounded tip, the wings of the nostrils set back beside it, and the nostrils
   { const add=(g, x, y, z, m)=>{ const o=new THREE.Mesh(g, m || shell); o.position.set(x, y, z); head.add(o); return o; }, dk=new THREE.MeshStandardMaterial({ color:0x5a382e, roughness:1 });
-    const br=add(new THREE.SphereGeometry(1, 20, 16).scale(0.06, 0.17, 0.066), 0, -0.02, 0.8); br.rotation.x=-0.16;
+    const br=add(new THREE.SphereGeometry(1, 24, 18).scale(0.075, 0.17, 0.066), 0, -0.02, 0.8); br.rotation.x=-0.16;   /* a little wider in the bridge, the same both sides */
     add(new THREE.SphereGeometry(1, 22, 16).scale(0.084, 0.066, 0.074), 0, -0.168, 0.862);
     add(new THREE.SphereGeometry(1, 14, 10).scale(0.024, 0.03, 0.03), 0, -0.214, 0.845);
     for (const sx of [-1, 1]){ add(new THREE.SphereGeometry(1, 18, 14).scale(0.054, 0.044, 0.05), sx*0.084, -0.188, 0.81); add(new THREE.SphereGeometry(1, 12, 8).scale(0.022, 0.012, 0.014), sx*0.042, -0.226, 0.842, dk); } }
@@ -14834,9 +14976,12 @@ function guFemme(X){ const { S, head, bot, body, shell, metal, eL, eR, mouth, an
     P.needsUpdate=true; body.geometry.computeVertexNormals(); }
   if (chest) chest.visible=false; if (chestG) chestG.visible=false;
   const fig=new THREE.Group(); bot.add(fig);
-  const neck=new THREE.Mesh(new THREE.CylinderGeometry(0.074, 0.094, 0.17, 24), shell); neck.position.y=-0.15; fig.add(neck);   /* a little thicker */
-  const P=[[0.06, -0.15], [0.1, -0.185], [0.17, -0.21], [0.27, -0.232], [0.34, -0.26], [0.372, -0.31],   /* her shoulders slope down from her neck, not a flat shelf */ [0.355, -0.4], [0.32, -0.5], [0.255, -0.6], [0.235, -0.67], [0.262, -0.77], [0.34, -0.88], [0.385, -0.96], [0.365, -1.04], [0.28, -1.13], [0.22, -1.17], [0.001, -1.18]];   /* her hips carry on down a little further, to make room behind */
-  const torso=new THREE.Mesh(new THREE.LatheGeometry(P.map(([r, y])=>new THREE.Vector2(r, y)), 72), shell.clone()); torso.material.side=THREE.DoubleSide; torso.scale.set(1, 1, 0.78); fig.add(torso);   /* both sides drawn: the turned shape faces inward, and what is behind her front must not show through it */
+  const neck=new THREE.Mesh(new THREE.CylinderGeometry(0.087, 0.11, 0.17, 24), shell); neck.position.y=-0.15; fig.add(neck);   /* thicker again */
+  const P=[[0.06, -0.15], [0.1, -0.185], [0.17, -0.21], [0.27, -0.232], [0.34, -0.26], [0.372, -0.31],   /* her shoulders slope down from her neck, not a flat shelf */ [0.355, -0.4], [0.32, -0.5], [0.255, -0.6], [0.235, -0.67], [0.238, -0.71]];
+  // her body is turned in two parts that overlap at the waist, so her hips can move on their own (see the end of this function)
+  const PH=[[0.232, -0.63], [0.2345, -0.67], [0.262, -0.77], [0.34, -0.88], [0.385, -0.96], [0.365, -1.04], [0.28, -1.13], [0.22, -1.17], [0.001, -1.18]];   /* her hips carry on down a little further, to make room behind */
+  const torso=new THREE.Mesh(new THREE.LatheGeometry(P.map(([r, y])=>new THREE.Vector2(r, y)), 72), shell.clone()); torso.material.side=THREE.DoubleSide; torso.scale.set(1, 1, 0.78); fig.add(torso);
+  { const lower=new THREE.Mesh(new THREE.LatheGeometry(PH.map(([r, y])=>new THREE.Vector2(r, y)), 72), torso.material); lower.scale.set(1, 1, 0.78); fig.add(lower); }   /* both sides drawn: the turned shape faces inward, and what is behind her front must not show through it */
   // the bust, in a bra: pink cups over the lower part, a band underneath and straps up to the shoulders
   const bra=new THREE.MeshPhysicalMaterial({ color:0x111116, roughness:0.28, metalness:0.1, clearcoat:1, clearcoatRoughness:0.12, sheen:0.5, sheenColor:new THREE.Color(0x553355), side:THREE.DoubleSide });   // black, with a soft sheen
   const BR=0.265, CR=BR*1.04, bust=new THREE.Group(); fig.add(bust);   /* her bust moves as one piece, with a little bounce of its own when she moves (see the frame loop) */
@@ -14854,23 +14999,43 @@ function guFemme(X){ const { S, head, bot, body, shell, metal, eL, eR, mouth, an
     ln.position.copy(a).add(z).multiplyScalar(0.5); ln.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); bust.add(ln); }   /* definition at the cleavage: a soft crease where the two meet */
   const band=new THREE.Mesh(new THREE.TorusGeometry(0.255, 0.022, 10, 72), bra); band.rotation.x=Math.PI/2; band.position.y=-0.615; band.scale.set(1, 0.8, 1); fig.add(band);
   /* a bare midriff, like a two-piece swimsuit: no belt or chest light, a navel, and the skirt shorter and lower on the hips */
-  { const nv=new THREE.Mesh(new THREE.SphereGeometry(1, 16, 10).scale(0.014, 0.022, 0.006), new THREE.MeshStandardMaterial({ color:0x7a4a30, roughness:0.9 })); nv.position.set(0, -0.8, 0.224); fig.add(nv); }
+  { const nv=new THREE.Mesh(new THREE.SphereGeometry(1, 16, 10).scale(0.014, 0.022, 0.006), new THREE.MeshStandardMaterial({ color:0x7a4a30, roughness:0.9 })); nv.position.set(0, -0.8, 0.224); fig.add(nv);
+    // a belly-button ring: a small gold ball at the top of her navel, a ring hanging from it and a pink stone at the bottom
+    const gold=new THREE.MeshStandardMaterial({ color:0xffd27a, metalness:1, roughness:0.22, emissive:0x4a3508 }), ring=new THREE.Group(); ring.position.set(0, -0.793, 0.232); fig.add(ring);
+    ring.add(new THREE.Mesh(new THREE.SphereGeometry(0.0075, 12, 10), gold));
+    const hoop=new THREE.Mesh(new THREE.TorusGeometry(0.0165, 0.0032, 8, 28), gold); hoop.position.set(0, -0.021, 0.012); hoop.rotation.x=-0.5; ring.add(hoop);
+    const gem=new THREE.Mesh(new THREE.SphereGeometry(0.0078, 14, 10), new THREE.MeshPhysicalMaterial({ color:0xff5fa8, emissive:0x7a1040, roughness:0.05, clearcoat:1 })); gem.position.set(0, -0.037, 0.021); ring.add(gem); }
   // real arms in place of the robot's rods: a shoulder, an upper arm that narrows to the elbow, a forearm bent a little forward,
   // a wrist and a hand with fingers and a thumb
-  for (const sx of [-1, 1]){ const yk=new THREE.Mesh(new THREE.SphereGeometry(1, 24, 16).scale(0.175, 0.078, 0.118), shell); yk.position.set(sx*0.315, -0.268, -0.005); yk.rotation.z=-sx*0.3; fig.add(yk); }   /* the slope from her neck out over each shoulder */
-  // Each arm is two smooth turned shapes (shoulder to elbow, elbow to wrist) so there are no ball joints showing, about half as
-  // thick again as before, with a hand close to twice the size. The top of the upper arm is a rounded shoulder that sits into her body.
-  for (const [k, sx] of arms.map((a, i)=>[a, i ? 1 : -1])){ k.position.set(sx*0.452, -0.305, 0); k.scale.set(1, 1, 1); for (const c of k.children) c.visible=false;
+  for (const sx of [-1, 1]){ const yk=new THREE.Mesh(new THREE.SphereGeometry(1, 24, 16).scale(0.185, 0.086, 0.126), shell); yk.position.set(sx*0.32, -0.268, -0.005); yk.rotation.z=-sx*0.3; fig.add(yk); }   /* the slope from her neck out over each shoulder */
+  // Each arm is two smooth turned shapes (shoulder to elbow, elbow to wrist) so there are no ball joints showing. The hand is
+  // one piece with the wrist: the forearm runs into a rounded palm, each finger is rooted inside the palm's edge (no gaps) and
+  // has a knuckle and a slight curl, and the thumb grows out of a pad at the side.
+  const palmGeo=(()=>{ const sh=new THREE.Shape(), q=[[-0.05, 0.004], [0.05, 0.004], [0.074, -0.03], [0.085, -0.085], [0.084, -0.135], [0.066, -0.158], [-0.066, -0.158], [-0.084, -0.135], [-0.085, -0.085], [-0.074, -0.03]];
+    sh.moveTo(q[0][0], q[0][1]); sh.splineThru(q.slice(1).map(v=>new THREE.Vector2(v[0], v[1]))); sh.closePath();
+    const g=new THREE.ExtrudeGeometry(sh, { depth:0.018, bevelEnabled:true, bevelThickness:0.016, bevelSize:0.012, bevelSegments:5, curveSegments:20 }); g.translate(0, 0, -0.009); return g; })();
+  for (const [k, sx] of arms.map((a, i)=>[a, i ? 1 : -1])){ k.position.set(sx*0.466, -0.305, 0); k.scale.set(1, 1, 1); for (const c of k.children) c.visible=false;
     const add=(g, par, x, y, z)=>{ const m=new THREE.Mesh(g, shell); m.position.set(x||0, y||0, z||0); (par||k).add(m); return m; };
     const turn=pts=>new THREE.LatheGeometry(pts.map(([r, y])=>new THREE.Vector2(r, y)), 28);   /* listed bottom to top, so the surface faces outward */
-    add(turn([[0.074, -0.31], [0.0745, -0.28], [0.078, -0.23], [0.089, -0.16], [0.103, -0.09], [0.114, -0.02], [0.116, 0.02], [0.106, 0.062], [0.082, 0.092], [0.045, 0.108], [0.001, 0.111]]), k);   // shoulder and upper arm, one shape
-    add(new THREE.SphereGeometry(0.074, 24, 16), k, 0, -0.31, 0);                                               // elbow: exactly as wide as the arm above and below it, so the bend is smooth
-    const fore=new THREE.Group(); fore.position.set(0, -0.31, 0); fore.rotation.set(-0.3, 0, sx*-0.06); k.add(fore);
-    add(turn([[0.001, -0.285], [0.03, -0.283], [0.041, -0.265], [0.048, -0.21], [0.062, -0.14], [0.073, -0.07], [0.0745, -0.03], [0.074, 0]]), fore);   // forearm, narrowing to the wrist
-    add(new THREE.SphereGeometry(1, 16, 12).scale(0.056, 0.05, 0.035), fore, 0, -0.288, 0);                      // the heel of her hand, so the wrist runs into the palm
-    add(new THREE.SphereGeometry(1, 20, 14).scale(0.075, 0.092, 0.033), fore, 0, -0.35, 0);                      // palm
-    for (let f=0; f<4; f++){ const len=[0.078, 0.098, 0.092, 0.066][f], fg=add(new THREE.CapsuleGeometry(0.0168, len, 4, 10), fore, sx*(f-1.5)*0.0355, -0.43-len/2, 0.003); fg.rotation.x=-0.12; }
-    const th=add(new THREE.CapsuleGeometry(0.0195, 0.07, 4, 10), fore, -sx*0.079, -0.365, 0.02); th.rotation.z=-sx*0.7; }
+    add(turn([[0.085, -0.32], [0.0857, -0.29], [0.09, -0.235], [0.102, -0.165], [0.118, -0.095], [0.131, -0.02], [0.133, 0.023], [0.122, 0.071], [0.094, 0.106], [0.052, 0.124], [0.001, 0.128]]), k);   // shoulder and upper arm, one shape
+    add(new THREE.SphereGeometry(0.085, 24, 16), k, 0, -0.32, 0);                                               // elbow: exactly as wide as the arm above and below it, so the bend is smooth
+    const fore=new THREE.Group(); fore.position.set(0, -0.32, 0); fore.rotation.set(-0.3, 0, sx*-0.06); k.add(fore);
+    add(turn([[0.001, -0.325], [0.022, -0.322], [0.036, -0.306], [0.043, -0.28], [0.05, -0.23], [0.066, -0.15], [0.082, -0.075], [0.0857, -0.03], [0.085, 0]]), fore);   // forearm, narrowing all the way to the wrist
+    const hand=new THREE.Group(); hand.position.set(0, -0.285, 0); hand.rotation.y=sx*1.15; fore.add(hand); k.userData.fore=fore; k.userData.hand=hand; k.userData.sx=sx;     // palms turned in toward her sides, the way a hand hangs
+    add(new THREE.SphereGeometry(1, 20, 16).scale(0.052, 0.066, 0.041), hand, 0, -0.03, 0);                     // the wrist runs into the hand: no step, no cuff
+    add(palmGeo, hand, 0, 0, 0);                                                                                // the palm
+    [[0.056, 0.047, 0.0195], [0.064, 0.051, 0.0205], [0.059, 0.048, 0.0195], [0.046, 0.039, 0.0175]].forEach(([l1, l2, r], f)=>{   // index (thumb side) to little finger
+      const g=new THREE.Group(); g.position.set(-sx*(1.5-f)*0.0415, -0.146-(f===0 || f===3 ? -0.006 : 0), 0.002); g.rotation.set(-0.16, 0, -sx*(1.5-f)*0.045); hand.add(g);   /* rooted inside the palm's lower edge */
+      add(new THREE.SphereGeometry(r*1.12, 12, 10), g, 0, 0, 0); add(new THREE.CapsuleGeometry(r, l1, 4, 10), g, 0, -l1/2-r*0.2, 0);
+      const d=new THREE.Group(); d.position.set(0, -l1-r*0.35, 0); d.rotation.x=-0.3; g.add(d); add(new THREE.SphereGeometry(r*1.02, 10, 8), d, 0, 0, 0); add(new THREE.CapsuleGeometry(r*0.93, l2, 4, 10), d, 0, -l2/2-r*0.15, 0); });
+    add(new THREE.SphereGeometry(1, 16, 12).scale(0.034, 0.056, 0.03), hand, -sx*0.066, -0.062, 0.012).rotation.z=-sx*0.35;   // the pad the thumb grows from
+    { const g=new THREE.Group(); g.position.set(-sx*0.084, -0.082, 0.018); g.rotation.set(-0.15, 0, -sx*0.72); hand.add(g); add(new THREE.CapsuleGeometry(0.0225, 0.05, 4, 10), g, 0, -0.025, 0);
+      const d=new THREE.Group(); d.position.set(0, -0.058, 0); d.rotation.z=sx*0.28; g.add(d); add(new THREE.SphereGeometry(0.0225, 10, 8), d, 0, 0, 0); add(new THREE.CapsuleGeometry(0.0205, 0.04, 4, 10), d, 0, -0.024, 0); }
+    // the whole hand becomes one piece to draw (it was 23): the same look for a fraction of the work
+    { hand.updateMatrixWorld(true); const inv=new THREE.Matrix4().copy(hand.matrixWorld).invert(), parts=[]; let n=0;
+      hand.traverse(o=>{ if (!o.isMesh) return; const g=o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone(); g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld)); parts.push(g); n+=g.attributes.position.count; });
+      const pos=new Float32Array(n*3), nor=new Float32Array(n*3); let at=0; for (const g of parts){ pos.set(g.attributes.position.array, at); nor.set(g.attributes.normal.array, at); at+=g.attributes.position.count*3; if (g!==palmGeo) g.dispose(); }
+      const one=new THREE.BufferGeometry(); one.setAttribute('position', new THREE.BufferAttribute(pos, 3)); one.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); hand.clear(); hand.add(new THREE.Mesh(one, shell)); } }
   // the bottom half of her two-piece, in the black of the top, over her hips; and from behind, a rear
   { const bp=[[0.305, -0.862], [0.348, -0.885], [0.393, -0.96], [0.373, -1.04], [0.287, -1.13], [0.226, -1.175], [0.001, -1.19]];
     const bot2=new THREE.Mesh(new THREE.LatheGeometry(bp.map(([r, y])=>new THREE.Vector2(r, y)), 72), bra); bot2.scale.set(1, 1, 0.79); fig.add(bot2);
@@ -14887,7 +15052,14 @@ function guFemme(X){ const { S, head, bot, body, shell, metal, eL, eR, mouth, an
       for (const sx of [-1, 1]){ const st=new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.12, 6), metal); st.position.set(sx*0.2, -0.875, -0.2); st.rotation.set(0.5, 0, sx*0.9); fig.add(st); } }   /* side ties */ }   /* inside the line of her hips from the front, rounded out behind */
   if (thr){ thr.scale.set(0.7, 1, 0.7); thr.position.y=-1.24; } if (nozzle){ nozzle.scale.set(0.7, 0.7, 1); nozzle.position.y=-1.322; } if (plume) plume.position.y=-1.325; if (jet) jet.position.y-=0.16;   /* her hover jet sits lower and is a little smaller, under her hips */
   outer.material.color.setHex(0xff9fe0); core.material.color.setHex(0xfff0fa); jet.material.color.setHex(0xff8fd6);
-  return { tail, bust, eyeK:1.5 }; }
+  // A waist joint: everything below her waist (hips, the bottom of her two-piece, her rear, her navel and its ring, the hover jet)
+  // hangs from one point at the waist, so her hips can tip and turn against her shoulders. Moving it is a rotation a frame: it
+  // costs nothing to draw.
+  const hip=new THREE.Group(); hip.position.set(0, -0.67, 0); fig.add(hip);
+  { bot.updateMatrixWorld(true); const wy=fig.localToWorld(new THREE.Vector3(0, -0.7, 0)).y, bx=new THREE.Box3(), cv=new THREE.Vector3();
+    for (const c of fig.children.slice()){ if (c===hip || c===torso || c===bust) continue; bx.setFromObject(c); if (bx.isEmpty()) continue; if (bx.getCenter(cv).y<wy) hip.attach(c); }
+    for (const c of [thr, nozzle, plume, jet]) if (c && c.parent===bot) hip.attach(c); }
+  return { tail, bust, hip, eyeK:1.5 }; }
 
 // ---------- saved places: name anything, from an address, the spot you point at, the middle of the view, or the selected object ----------
 const GP_ICON = [[/home|house/, '⌂'], [/work|office|job/, '💼'], [/hotel|motel|inn|resort|airbnb/, '🏨'], [/rest (stop|area)|parking|park and ride/, '🅿'], [/restaurant|food|diner|cafe|coffee|bar|pub/, '🍴'], [/gas|fuel|charg/, '⛽'], [/school|college|university/, '🎓'],
@@ -15854,6 +16026,16 @@ GU_TOOLS2.push(
   { name:'why_so_few', description:'Explains why few aircraft, satellites or ships are on screen: how many are loaded, how many are showing, and the count hidden by each filter (ATC-READY ONLY, categories, country filter, layer off), plus whether the worldwide aircraft list is in. Use for "why so few planes", "where did the satellites go".', inputSchema:{ type:'object', properties:{ kind:{ type:'string', enum:['aircraft', 'satellites', 'ships'] } }, required:['kind'] },
     execute:async i=>{ const r=guWhyFew(/sat/.test(i.kind) ? 'sat' : /ship/.test(i.kind) ? 'sea' : 'air'); return { loaded:r.total, showing:r.shown, hidden_by:r.hid, summary:r.say }; } },
   { name:'show_everything', description:'Turns every filter off so all loaded aircraft, satellites and ships show: layers on, all categories on, country filter cleared, ATC-READY ONLY and LIVE-FEED SATS ONLY off. Only when the user asks to show everything or reset the filters.', inputSchema:{ type:'object', properties:{} }, execute:async()=>{ const r=guShowAll(); return { showing:r.after, was:r.before }; } });
+GU_TOOLS2.push({ name:'do_trick', description:'Veronica performs a trick with her body: jump, twirl, dance, flip, bow, shimmy, wiggle or kiss (blows a kiss). Use when asked to do a trick, dance, jump and the like.', inputSchema:{ type:'object', properties:{ trick:{ type:'string', enum:['jump', 'twirl', 'dance', 'flip', 'bow', 'shimmy', 'wiggle', 'kiss'] } }, required:['trick'] },
+  execute:async i=>{ const k=String(i && i.trick||''); if (!GU_TRICKS[k]) return { error:'no such trick' }; guGest(k); guExpr('happy', 2200); return { doing:k }; } });
+GU_TOOLS2.push({ name:'keep_home_map', description:'Downloads the map photos and place names round home, at every zoom level, into a folder on this Mac, so zooming in on home is instant and works offline. Takes a few minutes; size "home" (about one screen each level) or "around" (about three screens). Only when the user asks to keep, save or download the map of home.', inputSchema:{ type:'object', properties:{ size:{ type:'string', enum:['home', 'around'] } } },
+  execute:async i=>{ if (HM.busy) return { busy:true, done:HM.done, total:HM.total }; const n=hmList(i && i.size==='around' ? 10 : 6).length; hmGet(i && i.size==='around' ? 10 : 6); return { started:true, pictures:n, note:'It runs in the background; the Display settings show progress.' }; } });
+function guHomeMapCmd(t){ if (/^(?:please )?(?:keep|save|download|store|get|update|grab) (?:me )?(?:a |the |my )?(?:offline )?(?:home map|map of (?:my )?(?:home|house)|map (?:around|round|of the area around) (?:my )?(?:home|house))(?: (?:on|to) (?:this|my|the) (?:mac|computer))?(?: for offline(?: use)?)?(?: please)?$/.test(t))
+    return ()=>{ const n=hmList(6).length; if (!DESK || !LU.home) return guSay(!DESK ? 'Keeping a map of home needs the installed app.' : 'Set home first.'); guSay(`On it. About ${n.toLocaleString()} pictures, a few minutes. I'll tell you when it's done.`); hmGet(hmMeta() && hmMeta().R || 6).then(r=>guSay(hmSay(r))); };
+  if (/^(?:remove|delete|clear|forget) (?:the |my )?(?:offline )?(?:home map|map of (?:my )?(?:home|house))$/.test(t)) return ()=>{ hmClear(); return guSay('The kept map of home is gone from this Mac.'); };
+  return null; }
+GU_TOOLS2.push({ name:'while_i_was_away', description:'What was logged between the last time the user was at AEGIS and now: things around home (scanner calls, police reports, warnings, storm reports, aircraft over the house, drones), the number of scanner calls and big earthquakes worldwide. Use for "what did I miss", "what happened while I was out".', inputSchema:{ type:'object', properties:{} },
+  execute:async()=>{ const r=guAway(false); return r.none ? { note:'There is no record of the user being away (under 30 minutes). Offer the timeline of the last day instead.' } : r; } });
 function guAfter(fn, note){ (GUIDO.after ||= []).push(fn); return { started:true, note }; }
 function rcStSay(x){ x=String(x||'').trim(); return RC_STN[x.toUpperCase()] || x; }
 
@@ -16744,7 +16926,7 @@ function hsHTML(){ const S=hsSpeed(), Q=hsQuiet(10), Src=hsSources(), T=hsTimers
   const fc=S.frames_per_s<20 ? '#ff6a6a' : S.frames_per_s<40 ? '#ffd84a' : '#7dffb0';
   return `<div>SPEED · <b style="color:${fc}">${S.frames_per_s} FRAMES/S</b> · SLOWEST FRAME ${S.slowest_frame_ms} MS · SLOW FRAMES ${S.slow_frames} · LONG TASKS ${S.long_tasks} (${(S.long_task_ms/1000).toFixed(1)} S)${S.memory_mb!=null ? ` · MEMORY ${S.memory_mb} MB` : ''}${S.start_s!=null ? ` · STARTED IN ${S.start_s} S` : ''}${S.code_load_ms!=null ? ` (CODE LOADED IN ${S.code_load_ms} MS)` : ''}</div>`
     +`<div>REQUESTS SHARED (ASKED TWICE AT ONCE, FETCHED ONCE): ${S.requests_shared} · SAVED COPIES REUSED: ${S.saved_copies_used} · BACKUP SOURCE USED: ${S.backups_used}${JX_BACKUP.last ? ` (LAST ${esc(JX_BACKUP.last.from)} → ${esc(JX_BACKUP.last.to)}, ${hsAge(Date.now()-JX_BACKUP.last.t)} AGO)` : ''}</div>`
-    +(()=>{ const M=tileStats(); return `<div id="hsMap">MAP PICTURES · ASKED ${M.asked} · NOT NEEDED, NEVER SENT ${M.not_needed_cancelled} · DOWNLOADED ${M.downloaded} IN ${M.download_runs} RUNS · FROM THIS MAC ${M.from_this_mac} · FAILED ${M.failed} · WAITING ${M.waiting}${M.last_view_sharp_s!=null ? ` · LAST VIEW: PHOTOS SHARP IN ${M.last_view_sharp_s} S${M.names_and_roads_s!=null ? `, NAMES AND ROADS IN ${M.names_and_roads_s} S` : ''}` : ''}${M.sharper_map ? ' · SHARPER MAP ON' : ''}</div>`; })()
+    +(()=>{ const M=tileStats(); return `<div id="hsMap">MAP PICTURES · ASKED ${M.asked} · NOT NEEDED, NEVER SENT ${M.not_needed_cancelled} · DOWNLOADED ${M.downloaded} IN ${M.download_runs} RUNS · FROM THIS MAC ${M.from_this_mac}${M.home_map_kept ? ` (${M.from_home_map} FROM THE MAP OF HOME)` : ''} · FAILED ${M.failed} · WAITING ${M.waiting}${M.last_view_sharp_s!=null ? ` · LAST VIEW: PHOTOS SHARP IN ${M.last_view_sharp_s} S${M.names_and_roads_s!=null ? `, NAMES AND ROADS IN ${M.names_and_roads_s} S` : ''}` : ''}${M.sharper_map ? ' · SHARPER MAP ON' : ''}</div>`; })()
     +`<div class="iwH" style="margin-top:6px">QUIET FAILURES · LAST 10 MIN</div>`+(Q.length ? Q.slice(0, 8).map(x=>`<div class="catN" style="margin:0">${esc(x.part)} · ${x.times}× · ${esc(cut(x.last || '', 90))}</div>`).join('') : '<div class="catN" style="margin:0;color:#7dffb0">NONE: NOTHING FAILED WITHOUT SAYING SO.</div>')
     +`<div class="iwH" style="margin-top:6px">SOURCES</div>`+(Src.length ? `<table class="iwT" style="width:100%"><tr><th>SITE</th><th>ASKED</th><th>FAILED</th><th>TYPICAL</th><th>LAST GOOD</th></tr>${Src.slice(0, 18).map(x=>`<tr><td style="word-break:break-all">${esc(x.site)}${x.paused_min ? ` <b style="color:#ff6a6a">PAUSED ${x.paused_min} MIN</b>` : ''}${x.saved_copy_age_min!=null ? ` <b style="color:#ffd84a">SAVED COPY (${x.saved_copy_age_min} MIN OLD)</b>` : ''}</td><td>${x.asked}</td><td style="color:${!x.failed ? '#7dffb0' : x.fail_pct>=50 ? '#ff6a6a' : '#ffd84a'}">${x.failed}${x.failed ? ' · '+x.fail_pct+'%' : ''}${x.why ? '<br><span class="m">'+esc(x.why)+'</span>' : ''}</td><td>${x.typical_ms!=null ? x.typical_ms+' MS' : '—'}</td><td>${x.last_good_ago_s!=null ? hsAge(x.last_good_ago_s*1000)+' AGO' : '—'}</td></tr>`).join('')}</table>` : '<div class="catN" style="margin:0">NO REQUESTS YET.</div>')
     +`<div class="iwH" style="margin-top:6px">TIMERS · MOST COSTLY (${S.timers} RUNNING)</div>`+T.map(x=>`<div class="catN" style="margin:0">${esc(cut(x.name, 70))} · EVERY ${x.every_s} S · ${x.runs} RUNS · ${x.avg_ms} MS EACH · ${x.skipped} SKIPPED WHILE HIDDEN${x.errors ? ` · <span style="color:#ff6a6a">${x.errors} ERRORS</span>` : ''}</div>`).join('')
@@ -17117,6 +17299,10 @@ $('guBack') && ($('guBack').onclick=()=>{ GUIDO.on=!GUIDO.on; GUIDO.min=false; l
    group to the top of CHANGELOG the next time something ships. */
 const CHANGELOG = [
   { date:'2026-12-21', items:[
+    'Planes when the worldwide list is out: a wide view is filled from the areas round it, one area every few seconds, so the sky no longer empties (the status line says FILLING THE VIEW FROM N AREAS). AIR tab, WORLDWIDE AIRCRAFT LIST (OPENSKY): optional free sign-in with an API client id and secret, kept on this computer, for a larger daily allowance and a fresher list.',
+    'MAP OF HOME ON THIS MAC (Settings, Display): keeps the map photos and place names round home at every zoom level in its own folder, so zooming in on home is instant and works offline. Or say "keep a map of home".',
+    'Welcome-back briefing: after 30 minutes or more away (or the app closed), Veronica says how much was logged around home and offers the briefing. Ask "what did I miss" or "catch me up" any time; switch it in her settings.',
+    'Veronica: natural movement from joints (hips against shoulders, arms swinging, elbows and hands easing, hands talking when she talks) at no drawing cost. Tricks: "jump", "twirl", "dance for me", "do a flip", "take a bow", "shimmy", "wiggle", "blow me a kiss", "do a trick". Arms and hands 15% bigger with the wrist run into the hand and fingers rooted in the palm, a thicker neck, a slightly wider nose bridge, and a belly-button ring.',
     'Planes and satellites: with something that is not a plane selected, planes near the view are still fetched (they used to stop, leaving only the military list). The worldwide aircraft list is kept on this Mac across restarts, so restarting no longer uses up OpenSky\'s daily allowance, and the status line says why when it is missing. PERFORMANCE MODE hides commercial satellites; turning it off now brings them back (a settings mix-up used to leave them hidden). SPACE in the header shows shown/loaded. Ask Veronica "why so few planes" or "why so few satellites" for the count behind each filter, or say "show everything".',
     'An aircraft a Veronica watch points out can be clicked: the ring follows the plane, it stays on screen for 10 minutes even when ATC-READY ONLY would hide it, and a click on the ring, the plane or the notice opens it in the information pane.',
     'Camera search by colour or make ("any green Chevy trucks on I-95"): the picture check by Claude is tried twice, a loosely typed question goes straight to the search, a search asked through Claude runs right after her answer instead of inside it, and when Claude truly cannot look she says the real reason.',
@@ -17797,6 +17983,9 @@ try {
 
 /* ==================== boot sequence ==================== */
 let booted=false;
+try { const sel=$('guAwaySel'); if (sel){ sel.value=AWAY.on ? '1' : '0'; sel.addEventListener('change', e=>awaySet(e.target.value==='1')); }
+  for (const ev of ['pointerdown', 'keydown', 'wheel']) window.addEventListener(ev, awayAct, { passive:true, capture:true }); let mvT=0; window.addEventListener('pointermove', ()=>{ const n=Date.now(); if (n-mvT>5000){ mvT=n; awayAct(); } }, { passive:true });
+  document.addEventListener('visibilitychange', ()=>{ if (!document.hidden) awayAct(); }); setInterval(awayTick, 60e3); setTimeout(awayTick, 4000); } catch(e){ QF('welcome-back briefing', e); }
 try { if (perfComBack(true)) setTimeout(()=>{ try { intelToast('#7dffb0', '🛰', 'COMMERCIAL SATELLITES ARE BACK ON', 'PERFORMANCE MODE HAD LEFT THEM HIDDEN (STARLINK AND THE LIKE). HIDE THEM AGAIN IN GLOBE › CATEGORIES IF YOU PREFER.'); } catch(e){} }, 6000); } catch(e){ QF('satellite category repair', e); }
 window.__aegisStarted = true;
 try { localStorage.setItem('aegis.boot', JSON.stringify({ inProgress:false, fails:0, t:Date.now() })); } catch(e){}   // this start got through every line of the app
