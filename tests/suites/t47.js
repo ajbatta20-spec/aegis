@@ -182,3 +182,25 @@ __G.trCard = async () => { const tg=trGoogle, c0=TRN.c, on0=CTR.on; TRN.c={}; CT
     guLightbox([{ img:'data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA=', title:'x' }], 0); await nap(100); out.picBtn=!!document.querySelector('#guLbB [data-lbtr]'); document.getElementById('guLbX').click(); closeCard();
     out.salty=/swear freely/.test(GU_SALTY_TXT); out.attitude=/full of attitude/.test(guSys()); return out; }
   finally { trGoogle=tg; TRN.c=c0; CTR.on=on0; } };
+// ATIS for a selected aircraft: under the LiveATC links (which stay), the nearest airport's ATIS and the arrival airport's
+__G.atis = async () => { const g=getJx, na=nearestAirport, sel=state.selected, asked=[]; ATIS.clear();
+  const RDU='RDU ATIS INFO C 2351Z. 23007KT 10SM CLR 07/M02 A3007 (THREE ZERO ZERO SEVEN). VISUAL APCH TO RWY 23L, RWY 23R, RWY 32, IN USE. LDG RWY 23L, RWY 23R, RWY 32, DEPG RWY 23L, RWY 23R. NOTAMS... TWY F4 CLSD. ILS RWY 5L LOC OTS. RWY 23R RVRM U/S. ...ADVS YOU HAVE INFO C.';
+  const JFK='JFK ATIS INFO S 2351Z. 27012KT 10SM BKN110 06/M03 A2996 (TWO NINER NINER SIX). APPROACH IN USE ILS RY 22L, ILS RY 22R. DEPG RY 22R. NOTAMS, .. RWY 13R, 31L CLSD. ...ADVS YOU HAVE INFO S.';
+  getJx=async u=>{ asked.push(u); if (/atis\.info\/api\/KRDU/.test(u)) return [{ airport:'KRDU', type:'combined', code:'C', datis:RDU, time:'2351' }]; if (/atis\.info\/api\/KJFK/.test(u)) return [{ airport:'KJFK', type:'combined', code:'S', datis:JFK, time:'2351' }];
+    if (/atis\.info/.test(u)) throw new Error('HTTP 404'); if (/metar\?ids=KIGX/.test(u)) return [{ rawOb:'METAR KIGX 202356Z AUTO 21005KT 10SM CLR 06/M02 A3008' }]; throw new Error('HTTP 500'); };
+  nearestAirport=()=>({ icao:'KIGX', name:'CHAPEL HILL', d:6 });
+  try { const out={ rdu:atisRunways(RDU), jfk:atisRunways(JFK) };
+    const o={ kind:'air', live:true, lat:35.9, lon:-79.0, routeInfo:{ origin:{ icao_code:'KJFK', latitude:40.64, longitude:-73.78, municipality:'New York' }, dest:{ icao_code:'KRDU', latitude:35.88, longitude:-78.79, municipality:'Raleigh' } } };
+    state.selected=o; showATC(o); await new Promise(r=>setTimeout(r, 400)); showATC(o); const box=document.getElementById('tAtc'); out.html=box.innerText.replace(/\s+/g, ' '); out.live=box.querySelectorAll('a[href*="liveatc.net"]').length; out.details=box.querySelectorAll('details.atisD').length;
+    const t=guToolsAll().find(x=>x.name==='airport_atis'); out.tool=t ? await t.execute({ airport:'RDU' }) : null; out.toolNone=t ? await t.execute({ airport:'KIGX' }) : null; out.asked=asked.filter(u=>/atis\.info/.test(u)).length; return out; }
+  finally { getJx=g; nearestAirport=na; state.selected=sel; ATIS.clear(); } };
+// told to fly somewhere, she spins
+__G.flySpin = async () => { const gg=guGest, seen=[]; guGest=k=>{ seen.push(k); }; GUIDO.spunAt=0;
+  try { GUIDO.inAsk=0; flyTo(10, 10, 0.3); const idle=seen.slice(); GUIDO.said=''; await guAsk('fly home'); return { idle, afterAsk:seen.slice(), said:GUIDO.said }; } finally { guGest=gg; fly=null; zoomTarget=null; } };
+// while the globe is moving she is drawn far less often, so the map gets the graphics card
+// (the frame step is driven by hand with a made-up clock, 16 ms a step for one second, so a slow test machine cannot change the count)
+__G.avPace = async () => { const A=GUIDO.R; if (!A || !GUIDO.on || GUIDO.min) return { none:true, on:GUIDO.on, min:GUIDO.min }; const r0=A.R.render, raf=window.requestAnimationFrame; let n=0;
+  const d0=MV.drag, st=GUIDO.state, run=(gest)=>{ n=0; const t0=performance.now()+5000; A.last=0; A.gest=gest ? { kind:'spin', t0, dur:2000 } : null; for (let i=0; i<62; i++) guFrame(t0+i*16); return n; };
+  try { A.R.render=function(){ n++; }; window.requestAnimationFrame=()=>0; fly=null; zoomTarget=null; if (GUIDO.state==='speaking') GUIDO.state='idle';
+    MV.drag=false; const still=run(false); MV.drag=true; const moving=run(false), spinning=run(true); return { still, moving, spinning }; }
+  finally { window.requestAnimationFrame=raf; MV.drag=d0; A.gest=null; A.last=0; A.R.render=r0; GUIDO.state=st; } };

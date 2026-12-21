@@ -1148,8 +1148,10 @@ const DESK_ALT = new Map();
 // Requests to these go out one at a time with a gap; when six are already waiting, a new one is not sent (the caller keeps what
 // it has); after a "too many requests" the site is left alone for 15 seconds
 const DESK_PACE = { 'api.adsb.lol':1100, 'opendata.adsb.fi':1100, 'api.adsbdb.com':220 }, DESK_GATE = new Map();
-async function deskPace(host){ const gap=DESK_PACE[host]; if (!gap) return true; let g=DESK_GATE.get(host); if (!g) DESK_GATE.set(host, g={ next:0, n:0, sent:0, skipped:0 });
-  if (g.n>=6){ g.skipped++; return false; } const at=Math.max(Date.now(), g.next); g.next=at+gap; g.n++; if (at>Date.now()) await new Promise(r=>setTimeout(r, at-Date.now())); g.n--; g.sent++; return true; }
+async function deskPace(host){ const gap=DESK_PACE[host]; if (!gap) return true; let g=DESK_GATE.get(host); if (!g) DESK_GATE.set(host, g={ next:0, n:0, sent:0, skipped:0, tail:Promise.resolve() });
+  if (g.n>=6){ g.skipped++; return false; } g.n++; const prev=g.tail; let free; g.tail=new Promise(r=>free=r); await prev;
+  for (let w; (w=g.next-Date.now())>0; ) await new Promise(r=>setTimeout(r, w));   /* counted from when the one before really went, so a late timer cannot bunch two together */
+  g.next=Date.now()+gap; g.n--; g.sent++; free(); return true; }
 async function deskText(url, timeout=30, headers={}){
   const host=String(url).split('/')[2]||'?', brk=DESK_BRK.get(host);
   if (brk && brk.until>Date.now()){ try { const x=(self.DQNET ||= {})[host]; if (x) x.skip=(x.skip||0)+1; } catch(_){} return { ok:false, status:0, body:'', err:'PAUSED: THIS SITE KEPT FAILING' }; }
@@ -3787,7 +3789,8 @@ let fly=null; const _fv=new THREE.Vector3();
 let FLY_MI = (()=>{ let v=30; try { v=+(localStorage.getItem('aegis.flyMi') || 30); } catch(e){} return [10, 20, 30, 50].includes(v) ? v : 30; })(), FLY_POINT = FLY_MI*1.609344/RE; const FLY_AREA = 0.0105;   // the height you chose (Globe tab), 30 miles unless you change it
 function flySetMi(mi){ if (![10, 20, 30, 50].includes(+mi)) return false; FLY_MI=+mi; FLY_POINT=FLY_MI*1.609344/RE; try { localStorage.setItem('aegis.flyMi', String(FLY_MI)); } catch(e){} flyMiUI(); return true; }
 function flyMiUI(){ const b=document.getElementById('flyMi'); if (b) b.querySelectorAll('[data-fmi]').forEach(x=>x.classList.toggle('on', +x.dataset.fmi===FLY_MI)); }   // going to a point (home, a saved spot, a camera, an incident: callers ask 0.01 or less) lands 10 miles above it; overviews (a storm, a county, a state) keep their framing
-function flyTo(lat, lon, alt=0.45, exact){ if (state.selected) deselect(); if (alt < FLY_AREA && !exact) alt = FLY_POINT; fly={ lat, lon }; zoomTarget=1+alt; controls.autoRotate=false; }
+function flyTo(lat, lon, alt=0.45, exact){ try { if (typeof GUIDO!=='undefined' && GUIDO && Date.now()-(GUIDO.inAsk||0)<25000 && Date.now()-(GUIDO.spunAt||0)>3000){ GUIDO.spunAt=Date.now(); guGest('spin'); } } catch(e){}   /* told to fly somewhere: she spins round and goes */
+  if (state.selected) deselect(); if (alt < FLY_AREA && !exact) alt = FLY_POINT; fly={ lat, lon }; zoomTarget=1+alt; controls.autoRotate=false; }
 function flyToMoon(){ if (state.selected) deselect(); fly={ moon:true }; zoomTarget=moon.position.length()+1.3; controls.autoRotate=false; }   // camera parks just BEYOND the Moon (same direction, farther out) so looking back toward Earth's center puts the Moon in front of the camera, not behind it
 function flyStep(dt){
   if (!fly) return;
@@ -4872,6 +4875,29 @@ function showFeed(o){
   }
 }
 
+/* ---- ATIS: the recorded information an airport gives pilots (the information letter, runways in use, weather, notices), as text.
+   The FAA publishes it digitally for about 80 of the larger US airports; atis.info relays it. Where an airport has none, its latest
+   weather report (METAR, from NOAA) is shown instead and it says so. ---- */
+var ATIS = new Map();   // airport -> { t, list:[{ type, code, text, time }], none, metar, err, busy }
+function atisRunways(text){ const T=String(text||'').split(/\bNOTAMS?\b/i)[0], out={ arr:[], dep:[] };
+  for (const sent of T.split(/\.\s+|\.$/)){ if (/\b(CLSD|CLOSED|OTS|U\/S|OBSCURED|NA\b|UNAVBL)/i.test(sent)) continue; let mode='';
+    for (const m of sent.matchAll(/\b(LDG|LNDG|LANDING|ARR(?:IVALS?|IVING)?|APCH(?:S|ES)?|APPROACH(?:ES)?)\b|\b(DEPG|DEPTG|DEPARTING|DEPS?|DEPARTURES?)\b|\bR(?:W)?YS?\s+(\d{1,2}[LRC]?)\b/gi)){
+      if (m[1]) mode='arr'; else if (m[2]) mode='dep'; else if (m[3] && mode && !out[mode].includes(m[3].toUpperCase())) out[mode].push(m[3].toUpperCase()); } }
+  return out; }
+async function atisGet(icao){ icao=String(icao||'').toUpperCase(); if (!/^[A-Z0-9]{4}$/.test(icao)) return null; const now=Date.now(); let e=ATIS.get(icao);
+  if (e && (e.busy || now-e.t < (e.err ? 60e3 : 4*60e3))) return e; if (!e){ e={ t:0, list:[], none:false, metar:'', err:'' }; ATIS.set(icao, e); if (ATIS.size>60) ATIS.delete(ATIS.keys().next().value); }
+  e.busy=true;
+  try { const d=await getJx('https://atis.info/api/'+icao, 15); e.list=(Array.isArray(d) ? d : []).filter(x=>x && x.datis).slice(0, 3).map(x=>({ type:String(x.type||'combined').slice(0, 10), code:String(x.code||'').replace(/[^A-Z]/gi, '').slice(0, 1).toUpperCase(), text:String(x.datis).replace(/[\u0000-\u001f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 1800), time:String(x.time||'').replace(/\D/g, '').slice(0, 4) })); e.none=!e.list.length; e.err=''; }
+  catch(er){ const m=String(er && er.message || er); if (/\b404\b|NOT FOUND/i.test(m)){ e.list=[]; e.none=true; e.err=''; } else e.err=m.toUpperCase().slice(0, 60); }
+  if (e.none && !e.err) try { const M=await getJx('https://aviationweather.gov/api/data/metar?ids='+icao+'&format=json', 15); e.metar=String(((Array.isArray(M) ? M : [])[0]||{}).rawOb||'').replace(/[<>]/g, ' ').slice(0, 300); } catch(er){ e.metar=''; }
+  e.t=Date.now(); e.busy=false; return e; }
+function atisHTML(icao, label){ const e=ATIS.get(icao); if (!e || (!e.t && e.busy)) return `<br><b>ATIS</b> · ${esc(label)} ${esc(icao)} · LOADING…`;
+  if (e.err) return `<br><b>ATIS</b> · ${esc(label)} ${esc(icao)} · NOT AVAILABLE RIGHT NOW (${esc(e.err)})`;
+  if (e.none) return `<br><b>ATIS</b> · ${esc(label)} ${esc(icao)} · NO DIGITAL ATIS HERE (ONLY ABOUT 80 LARGER US AIRPORTS PUBLISH ONE)`+(e.metar ? `<br><small>ITS LATEST WEATHER REPORT: ${esc(e.metar)}</small>` : '');
+  return e.list.map(a=>{ const r=atisRunways(a.text), kind=a.type==='arr' ? ' ARRIVALS' : a.type==='dep' ? ' DEPARTURES' : '';
+    return `<br><b>ATIS</b> · ${esc(label)} ${esc(icao)}${kind} · INFORMATION ${esc(a.code||'?')}${a.time ? ' · '+esc(a.time)+'Z' : ''}`+(r.arr.length || r.dep.length ? `<br>${r.arr.length ? 'LANDING '+esc(r.arr.join(', ')) : ''}${r.arr.length && r.dep.length ? ' · ' : ''}${r.dep.length ? 'DEPARTING '+esc(r.dep.join(', ')) : ''}` : '')
+      +`<details class="atisD"><summary>FULL ATIS TEXT</summary><div style="font-size:11px;line-height:1.4;color:#cfeedd;white-space:normal">${esc(a.text)}</div></details>`; }).join('')
+    +` <small>(FAA DIGITAL ATIS VIA ATIS.INFO · UPDATED ABOUT HOURLY)</small>`; }
 /* ---- air traffic control audio: LiveATC (link out; their streams may not be re-broadcast) ---- */
 function showATC(o){
   const box=$('tAtc');
@@ -4889,8 +4915,10 @@ function showATC(o){
   const html = `<b>ATC AUDIO</b> · `
     + (near ? `NEAREST ${lnk(near.icao, `${esc(near.icao)} ${esc(near.name)} · ${uDist(near.d)}`)}` : `<a href="https://www.liveatc.net/" target="_blank" rel="noopener noreferrer">▶ FIND A FEED</a>`)
     + (ap.length ? `<br>ROUTE ` + ap.map((a,i)=>`${i?'ARR ':'DEP '}${lnk(a.icao_code, `${esc(a.icao_code)} ${esc(String(a.municipality||'').toUpperCase())}`)}`).join(' · ') : '')
-    + ` · <a href="https://www.liveatc.net/" target="_blank" rel="noopener noreferrer">ALL FEEDS</a> <small>(LIVEATC.NET · VOLUNTEER FEEDS, NOT EVERY AIRPORT HAS ONE)</small>`;
-  if (box.innerHTML!==html) box.innerHTML=html;
+    + ` · <a href="https://www.liveatc.net/" target="_blank" rel="noopener noreferrer">ALL FEEDS</a> <small>(LIVEATC.NET · VOLUNTEER FEEDS, NOT EVERY AIRPORT HAS ONE)</small>`
+    + (()=>{ const want=[]; if (near && near.icao) want.push([near.icao, 'NEAREST']); const arr=r && r.dest && r.dest.icao_code; if (arr && !want.some(w=>w[0]===arr)) want.push([arr, 'ARRIVAL']);   // the airport nearest the aircraft, and where it is going
+        let h=''; for (const [ic, lab] of want){ const e=ATIS.get(ic); if (!e || (!e.busy && Date.now()-e.t>(e.err ? 60e3 : 4*60e3))) atisGet(ic).then(()=>{ if (state.selected===o) showATC(o); }).catch(()=>{}); h+=atisHTML(ic, lab); } return h; })();
+  { const open=[...box.querySelectorAll('details.atisD')].map(d=>d.open); if (box._h!==html){ box._h=html; box.innerHTML=html; box.querySelectorAll('details.atisD').forEach((d, i)=>{ if (open[i]) d.open=true; }); } }
   box.hidden=false;
 }
 const AP_ICAO = { JFK:'KJFK',LAX:'KLAX',ORD:'KORD',ATL:'KATL',DFW:'KDFW',SFO:'KSFO',SEA:'KSEA',MIA:'KMIA',YYZ:'CYYZ',MEX:'MMMX',
@@ -12606,7 +12634,8 @@ async function guAvatar(){
 }
 function guFrame(now){
   const A=GUIDO.R; if (!A) return; requestAnimationFrame(guFrame);
-  if (document.hidden || GUIDO.min || !GUIDO.on || now-A.last<33) return; A.last=now; const t=now/1000, st=GUIDO.state, F=!!A.tail;
+  { const g0=A.gest, moving=(typeof zoomTarget!=='undefined' && zoomTarget!=null) || (typeof fly!=='undefined' && !!fly) || (typeof MV!=='undefined' && MV && MV.drag), gesturing=!!(g0 && now-g0.t0<g0.dur), talking=GUIDO.state==='speaking';
+    if (document.hidden || GUIDO.min || !GUIDO.on || now-A.last<(moving && !gesturing && !talking ? 200 : 33)) return; } A.last=now; const t=now/1000, st=GUIDO.state, F=!!A.tail;
   A.bot.position.y=Math.sin(t*1.7)*0.07; A.bot.rotation.z=Math.sin(t*0.9)*0.04;
   A.shadow.material.opacity=0.45-Math.sin(t*1.7)*0.08; A.shadow.scale.setScalar(1-Math.sin(t*1.7)*0.05);
   // where he looks: at you while listening or talking, scanning while thinking, glancing around when idle
@@ -12620,7 +12649,7 @@ function guFrame(now){
   const sl = X==='happy' ? 0.42 : X==='skeptical' ? 0.32 : X==='surprised' ? 1.4 : X==='sleepy' ? 0.3 : 1, sr = X==='skeptical' ? 1.1 : sl; A.eL.scale.y=b*sl*(A.eyeK||1); A.eR.scale.y=b*sr*(A.eyeK||1);
   // talking: the voice bar and eyes follow a speech-like rhythm
   const talk = st==='speaking' ? 0.35+0.65*Math.abs(Math.sin(t*12.7)*Math.sin(t*7.9+1.3)) : 0; A.amp+=(talk-A.amp)*0.35;
-  if (F) A.mouth.scale.set(1+A.amp*0.1, 0.5+A.amp*1.1, 0.9);   /* lips nearly together at rest, opening as she talks */ else A.mouth.scale.set(1, 0.25+A.amp*2.4, 1); A.head.rotation.x+= st==='speaking' ? Math.sin(t*6.1)*0.012 : 0;
+  if (F){ const U=A.mouth.userData||{}, o=A.amp*0.07; A.mouth.position.y=(U.y0 ?? A.mouth.position.y)-o*0.75; if (U.up) U.up.position.y=o; if (U.gap){ U.gap.position.y=o*0.5-0.004; U.gap.scale.y=Math.max(0.02, o/0.028); } }   /* closed at rest; her lips part as she talks */ else A.mouth.scale.set(1, 0.25+A.amp*2.4, 1); A.head.rotation.x+= st==='speaking' ? Math.sin(t*6.1)*0.012 : 0;
   const eyeCol = X==='alarm' ? 0xff4a4a : st==='listening' ? 0x6fb8ff : st==='thinking' ? 0xffd27a : X==='happy' ? (F ? 0xffb3ec : 0x9dffc4) : (F ? 0xd6a8ff : 0x7ff0ff); if (!F) A.eL.material.color.setHex(eyeCol); A.gL.material.color.setHex(eyeCol);   /* her eyes are white with an iris: only the glow shows the mood */ A.gR.material.color.setHex(eyeCol);
   const ear = st==='listening' ? 0x4f9dff : GWAKE.proc ? (F ? 0x8a3d6b : 0x2f6f5a) : (F ? 0xff8fd6 : 0x38ff8b); for (const r of A.ears){ r.material.color.setHex(ear); r.scale.setScalar(st==='listening' ? 1+Math.sin(t*8)*0.12 : 1); }
   A.gL.material.opacity=A.gR.material.opacity=(F ? 0.12 : 0.55)+A.amp*(F ? 0.15 : 0.45); A.jet.material.opacity=0.55+Math.sin(t*23)*0.08; A.tipG.material.opacity=0.4+0.6*(Math.sin(t*3)>0.6 ? 1 : 0);
@@ -12638,7 +12667,7 @@ function guFrame(now){
   else if (G) A.gest=null;
   A.arms[1].rotation.z=0.16+aR; A.arms[0].rotation.z=-0.16+aL; A.bot.position.y+=hop; A.bot.rotation.y=spin; A.head.rotation.z+=(tz-A.head.rotation.z)*0.15;
   if (A.bust){   // a soft spring: it lags her body's up-and-down a little and settles in a bounce or two
-    const y=A.bot.position.y, d=Math.min(0.05, Math.max(0.005, (now-(A.jT||now-33))/1000)); A.jT=now; const v=(y-(A.jY ?? y))/d, acc=clamp((v-(A.jV||0))/d, -40, 40); A.jY=y; A.jV=v;
+    const y=A.bot.position.y, raw=(now-(A.jT||now-33))/1000, slow=raw>0.12, d=Math.min(0.05, Math.max(0.005, raw)); A.jT=now; const v=slow ? 0 : (y-(A.jY ?? y))/d, acc=slow ? 0 : clamp((v-(A.jV||0))/d, -40, 40); A.jY=y; A.jV=v;   /* a slow frame (she is drawn less often while the globe moves) gives no kick */
     A.ja=(A.ja||0)+(-8.5*acc-82*(A.jo||0)-4*(A.ja||0))*d; A.jo=clamp((A.jo||0)+A.ja*d, -0.062, 0.062); A.bust.position.y=A.jo; A.bust.position.z=A.jo*0.3; }   /* softer and a little livelier */
   A.head.rotation.y+=goY; A.head.rotation.x+=goX; A.goY=goY; A.goX=goX;
   // thrust: how fast the globe view is moving, in view-heights per second (so it reads the same at any zoom)
@@ -12908,7 +12937,7 @@ Never report a search, a check or its result (for example "nothing within 60 mil
 ${sel ? 'The user has this selected right now: '+sel+' When they say "it", "this", "that plane" or "the selected one" they mean it; use selected_info for more.\n' : ''}${cd ? 'An information card is open on screen: '+cd.title+'. When they ask about "this", "the screen" or "this card", call read_open_card.\n' : ''}When they mention a callsign in any spelling (UAL-925, UA 925, United 925), use search_anything. Home is permanent: change it only with set_home when they ask to set their home; "find/set my location" is travel mode and never moves home. Power outages: power_outages. Webcams along a road (I-85, US-1): road_webcams. Places they name ("my hotel", "work") are saved places: use save_place to save, list_places to list.${gmPrompt()}`; }
 // words that report a search or a result ("I searched", "nothing within 60 miles", "found 3", "there are no wrecks near you")
 const GU_CLAIM = /\b(i (?:just )?(?:searched|checked|looked(?: it)? up|ran (?:a|the)|scanned|pulled up|found)|(?:found|there (?:are|is|were|was)|shows?|showing) (?:no|zero|none|\d[\d,]*)\b|nothing (?:within|near|nearby|in (?:the|your)|around|showed up|came up|turned up)|no (?:\w+ ){0,3}(?:within|nearby|near (?:you|home|me|here)|in (?:the|your) (?:view|area))|\d[\d,]* (?:\w+ ){0,3}(?:within \d|in view|nearby|near (?:you|home)))/i;
-async function guAsk(q){ try { return await guAsk0(q); } catch(e){ aeErr('guide', e); GUIDO.busy=false; if (GUIDO.state!=='idle') guSet('idle'); try { await guSay('Sorry, that one tripped me up. Try asking again.'); } catch(_){} } }
+async function guAsk(q){ GUIDO.inAsk=Date.now(); try { return await guAsk0(q); } catch(e){ aeErr('guide', e); GUIDO.busy=false; if (GUIDO.state!=='idle') guSet('idle'); try { await guSay('Sorry, that one tripped me up. Try asking again.'); } catch(_){} } }
 async function guAsk0(q){
   q=String(q||'').trim(); if (!q) return; GUIDO.heard=q; q=guStripName(q); guStopDict(); guUI(); gmNote(gmTopic(q)); GUIDO.qUnits=typeof guUnitQ==='function' ? guUnitQ(q) : null;
   GUIDO.lastAct=Date.now();
@@ -14556,6 +14585,12 @@ GU_TOOLS2.push(
     inputSchema:{ type:'object', properties:{ refresh:{ type:'boolean' } } }, execute:i=>guStormCmd(i) },
   { name:'storm_chase', description:'Storm chaser mode: flies to the strongest US radar cell (or near a place), turns on close-up radar and live airport wind, then keeps following that storm and narrates changes (rotation, tornado signature, hail, strengthening, gusts measured nearby, new damage reports).', inputSchema:{ type:'object', properties:{ near:{ type:'string' } } }, execute:i=>guChase(i) },
   { name:'live_wind', description:'Shows or hides measured wind arrows (speed and gusts) at every airport in view, updated every 5 minutes.', inputSchema:{ type:'object', properties:{ on:{ type:'boolean' } }, required:['on'] }, execute:i=>{ GST.wind.on=!!i.on; if (i.on) gwindPoll(true); return { on:GST.wind.on }; } },
+  { name:'airport_atis', description:'The current ATIS for an airport: information letter, time, runways in use for landing and departing, and the full text (weather, notices). Give a 4-letter ICAO code (KRDU) or a US 3-letter code (RDU); leave it empty for the airport nearest the selected aircraft. About 80 larger US airports publish one; for others the latest weather report is returned.',
+    inputSchema:{ type:'object', properties:{ airport:{ type:'string' } } }, execute:async i=>{ let ic=String((i && i.airport)||'').trim().toUpperCase(); if (/^[A-Z]{3}$/.test(ic)) ic='K'+ic;
+      if (!ic){ const o=state.selected; if (!o || o.kind!=='air' || !isFinite(o.lat)) return { error:'No airport given and no aircraft is selected.' }; const na=nearestAirport(o.lat, o.lon); if (!na) return { error:'The airport list has not loaded yet.' }; ic=na.icao; }
+      const e=await atisGet(ic); if (!e) return { error:'That is not an airport code I can use.' }; if (e.err) return { airport:ic, error:'ATIS is not available right now: '+e.err };
+      if (e.none) return { airport:ic, digital_atis:false, note:'This airport does not publish a digital ATIS.', latest_weather_report:e.metar || undefined };
+      return { airport:ic, source:'FAA digital ATIS via atis.info', atis:e.list.map(a=>({ kind:a.type, information:a.code, time_utc:a.time, landing_runways:atisRunways(a.text).arr, departing_runways:atisRunways(a.text).dep, text:a.text })) }; } },
   { name:'who_is_circling', description:'Finds aircraft circling near home and explains them: registered owner, what kind of operator (police, news, medical, survey, utility, training, military, airliner holding), how many loops and how long, what it is circling over (road, neighbourhood, landmarks), and what the user\'s scanner said meanwhile.', inputSchema:AI_NO, execute:()=>guCircling() },
   { name:'then_and_now', description:'Opens a swipe comparison of archived satellite imagery of home (or a place) from the oldest Esri World Imagery Wayback version (2014) to the newest, or from a chosen year.', inputSchema:{ type:'object', properties:{ place:{ type:'string' }, year:{ type:'string' } } }, execute:i=>gtnShow(i) },
   { name:'what_was_that_noise', description:'Works out what the user probably heard in the last few minutes: aircraft that passed (with an estimated loudness at the house), thunder from lightning nearby, sirens from fire/EMS dispatches on the scanner, small earthquakes, drones.', inputSchema:AI_NO, execute:()=>guSound() },
@@ -14617,7 +14652,7 @@ function guFemme(X){ const { S, head, bot, body, shell, metal, eL, eR, mouth, an
     g.fillStyle=bump ? '#808080' : '#ffffff'; g.fillRect(0, 0, 1024, 16);
     for (let x=0; x<1024; ){ const w=1+Math.floor(rnd()*3), v=rnd(); g.fillStyle=bump ? `rgb(${[0, 0, 0].map(()=>Math.round(70+v*150)).join(',')})` : `rgb(${Math.round(95+v*120)},${Math.round(92+v*116)},${Math.round(90+v*114)})`; g.fillRect(x, 0, w, 16); x+=w; }
     const t=new THREE.CanvasTexture(c); t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(3, 1); t.anisotropy=8; if (!bump) t.colorSpace=THREE.SRGBColorSpace; return t; };
-  const hairM=new THREE.MeshPhysicalMaterial({ color:0x24211f, map:hairTex(false), bumpMap:hairTex(true), bumpScale:0.8, roughness:0.55, metalness:0, clearcoat:0.2, clearcoatRoughness:0.5, sheen:0.45, sheenRoughness:0.5, sheenColor:new THREE.Color(0x3c3c42) }), hairP=new THREE.MeshPhysicalMaterial({ color:0x161413, roughness:0.5, clearcoat:0.25, clearcoatRoughness:0.5, sheen:0.4, sheenColor:new THREE.Color(0x3c3c42) });   /* hairP: the same hair without the strand pattern, for thin pieces where it would run the wrong way */   // near-black, with a cool sheen, as in the reference picture
+  const hairM=new THREE.MeshStandardMaterial({ color:0x24211f, map:hairTex(false), bumpMap:hairTex(true), bumpScale:0.8, roughness:0.5, metalness:0.05 }), hairP=new THREE.MeshStandardMaterial({ color:0x161413, roughness:0.55 });   /* hairP: the same hair without the strand pattern, for thin pieces where it would run the wrong way */   // near-black, with a cool sheen, as in the reference picture
   // ---- her hair: real locks, not a shell ----
   // About 170 separate flat locks. Each starts at a centre part on top of her head, runs over the scalp and falls to her shoulders,
   // in three layers of different length with the ends flicking out, so the outline is broken and light catches each lock. A curtain
@@ -14629,25 +14664,26 @@ function guFemme(X){ const { S, head, bot, body, shell, metal, eL, eR, mouth, an
   { let sd=5; const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647, A=0.86, B=0.95;
     const on=(th, ph, k)=>new THREE.Vector3(A*Math.sin(th)*Math.sin(ph)*k, B*Math.cos(th)*k, A*Math.sin(th)*Math.cos(ph)*k);   // a point on her head: th down from the crown, ph round from the front
     // one lock: a flattened tube along the points, wide at the root, narrowing to a tip
-    const lockGeo=(pts, w0, w1)=>{ const cu=new THREE.CatmullRomCurve3(pts), N=16, R=6, pos=[], uv=[], idx=[], T=new THREE.Vector3(), O=new THREE.Vector3(), Bn=new THREE.Vector3(), Nn=new THREE.Vector3();
+    const bk=[0, 1, 2].map(()=>({ pos:[], uv:[], idx:[] }));   // every lock of one shade goes into one shape, so her hair is 3 things to draw and not 190
+    const lockGeo=(pts, w0, w1, mi)=>{ const cu=new THREE.CatmullRomCurve3(pts), N=12, R=5, K=bk[mi], base=K.pos.length/3, pos=K.pos, uv=K.uv, idx=K.idx, T=new THREE.Vector3(), O=new THREE.Vector3(), Bn=new THREE.Vector3(), Nn=new THREE.Vector3();
       for (let i=0; i<=N; i++){ const t=i/N, q=cu.getPoint(t); cu.getTangent(t, T).normalize(); O.set(q.x, 0, q.z); if (O.lengthSq()<1e-4) O.set(0, 0, 1); O.normalize(); Bn.crossVectors(T, O); if (Bn.lengthSq()<1e-6) Bn.set(1, 0, 0); Bn.normalize(); Nn.crossVectors(Bn, T).normalize();
         const w=(w0+(w1-w0)*t)*(t>0.82 ? Math.max(0.08, (1-t)/0.18) : 1)*(t<0.08 ? 0.35+t*8 : 1);
         for (let j=0; j<=R; j++){ const an=j/R*Math.PI*2, c=Math.cos(an)*0.5, d=Math.sin(an); pos.push(q.x+(Nn.x*c+Bn.x*d)*w, q.y+(Nn.y*c+Bn.y*d)*w, q.z+(Nn.z*c+Bn.z*d)*w); uv.push(j/R*0.12+(i%2)*0, t); } }
-      for (let i=0; i<N; i++) for (let j=0; j<R; j++){ const p0=i*(R+1)+j, p1=p0+R+1; idx.push(p0, p1, p0+1, p1, p1+1, p0+1); }
-      const g=new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); return g; };
+      for (let i=0; i<N; i++) for (let j=0; j<R; j++){ const p0=base+i*(R+1)+j, p1=p0+R+1; idx.push(p0, p1, p0+1, p1, p1+1, p0+1); } };
     const mats=[hairM, hairM.clone(), hairM.clone()]; mats[1].color.setHex(0x2c2826); mats[2].color.setHex(0x1b1918); for (const m of mats) m.side=THREE.DoubleSide;   /* three near-black shades, so neighbouring locks differ a little */
     for (let i=0; i<150; i++){ const side=i%2 ? 1 : -1, layer=i%3, ph=side*(0.6+Math.pow(rnd(), 0.9)*(Math.PI-0.6)), k=1.045+layer*0.028+rnd()*0.012, back=Math.abs(ph)>2.2;
       const end=-0.62-layer*0.17-rnd()*0.2-(back ? 0.06 : 0), wob=(rnd()-0.5)*0.22, flick=0.05+rnd()*0.13, z0=0.5*Math.cos(ph)+(rnd()-0.5)*0.12, pts=[new THREE.Vector3(side*0.012, B*k*Math.sqrt(Math.max(0.05, 1-(z0/(A*k))**2))+0.004, z0)];
       for (const th of [0.4, 0.76, 1.12, 1.48]) pts.push(on(th, ph+wob*0.15*th, k+(th>1 ? 0.015 : 0)));
       const yT=B*Math.cos(1.48)*k, r=A*k*1.0;
       for (const q of [0.3, 0.6, 0.85, 1]){ const y=yT+(end-yT)*q, rr=r*(1-0.1*Math.sin(q*Math.PI))+(q>0.8 ? flick*(q-0.8)/0.2 : 0), p2=ph+wob*q; pts.push(new THREE.Vector3(rr*Math.sin(p2), y, rr*Math.cos(p2)-0.05*q)); }
-      head.add(new THREE.Mesh(lockGeo(pts, 0.11+rnd()*0.05, 0.06), mats[i%3])); }
+      lockGeo(pts, 0.11+rnd()*0.05, 0.06, i%3); }
     for (let i=0; i<24; i++){ const side=i%2 ? 1 : -1, ph=side*(0.05+rnd()*0.52), k=1.05+rnd()*0.03, out=0.34+rnd()*0.28, lo=1.18+rnd()*0.34;   // the fringe
       const z0=0.3+rnd()*0.22, pts=[new THREE.Vector3(side*0.012, B*k*Math.sqrt(Math.max(0.05, 1-(z0/(A*k))**2))+0.004, z0), on(0.62, ph*0.6, k), on(0.86, ph+side*out*0.3, k+0.01), on(Math.min(lo, 1.08), ph+side*out*0.72, k+0.02), on(lo, ph+side*out, k+0.03)];
-      head.add(new THREE.Mesh(lockGeo(pts, 0.085+rnd()*0.035, 0.04), mats[i%3])); }
+      lockGeo(pts, 0.085+rnd()*0.035, 0.04, i%3); }
     for (let i=0; i<14; i++){ const side=i%2 ? 1 : -1, ph=side*(0.02+rnd()*0.3), k=1.04+rnd()*0.02, lo=1.08+rnd()*0.2, z0=0.34+rnd()*0.2;   // wisps straight down over her forehead to just above her brows
       const pts=[new THREE.Vector3(side*0.012, B*k*Math.sqrt(Math.max(0.05, 1-(z0/(A*k))**2))+0.004, z0), on(0.66, ph*0.7, k), on(0.9, ph+side*0.03, k+0.008), on(lo, ph+side*(0.05+rnd()*0.1), k+0.016)];
-      head.add(new THREE.Mesh(lockGeo(pts, 0.05+rnd()*0.025, 0.02), mats[i%3])); }
+      lockGeo(pts, 0.05+rnd()*0.025, 0.02, i%3); }
+    bk.forEach((K, mi)=>{ const g=new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(K.pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(K.uv, 2)); g.setIndex(K.idx); g.computeVertexNormals(); head.add(new THREE.Mesh(g, mats[mi])); });
     const part=new THREE.Mesh(new THREE.CapsuleGeometry(0.005, 0.62, 3, 6), new THREE.MeshStandardMaterial({ color:0x5a463c, roughness:0.9 })); part.position.set(0, 1.0, 0.06); part.rotation.x=Math.PI/2; head.add(part); }
   const tail=new THREE.Group(); tail.position.set(0.3, 0.6, -0.62); tail.rotation.z=-0.35; head.add(tail);   // ponytail off to one side, so it shows from the front
   const tie=new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.04, 10, 28), metal); tie.rotation.x=Math.PI/2.6; tail.add(tie); tie.visible=false;   /* long hair now, no ponytail (the group stays: it is how the frame loop knows it is her) */
@@ -14677,21 +14713,24 @@ function guFemme(X){ const { S, head, bot, body, shell, metal, eL, eR, mouth, an
       const a=new THREE.Vector3(side*0.435, 0.14, 0.84), z=new THREE.Vector3(side*0.84, 0.1, 0.12), d=z.clone().sub(a), arm=new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.009, d.length(), 6), frame);
       arm.position.copy(a).add(z).multiplyScalar(0.5); arm.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); G.add(arm); }
     const bridge=new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.01, 6, 16, Math.PI), frame); bridge.position.set(0, 0.115, 0.915); G.add(bridge); }
-  { const nose=new THREE.Mesh(new THREE.SphereGeometry(1, 20, 14).scale(0.078, 0.16, 0.105), shell); nose.position.set(0, -0.085, 0.812); head.add(nose);
-    for (const sx of [-1, 1]){ const al=new THREE.Mesh(new THREE.SphereGeometry(0.05, 14, 12), shell); al.position.set(sx*0.078, -0.2, 0.8); head.add(al); } }   // her nose, with the sides of the nostrils
-  // big, red, shiny lips in a smile: a full lower lip curved up at the corners, a thinner upper lip resting on it, rounded corners
-  // (they move with her speech: the whole mouth is scaled as she talks)
+  // her nose: a straight bridge that comes forward to a soft rounded tip, the wings of the nostrils set back beside it, and the nostrils
+  { const add=(g, x, y, z, m)=>{ const o=new THREE.Mesh(g, m || shell); o.position.set(x, y, z); head.add(o); return o; }, dk=new THREE.MeshStandardMaterial({ color:0x5a382e, roughness:1 });
+    const br=add(new THREE.SphereGeometry(1, 20, 16).scale(0.06, 0.17, 0.066), 0, -0.02, 0.8); br.rotation.x=-0.16;
+    add(new THREE.SphereGeometry(1, 22, 16).scale(0.084, 0.066, 0.074), 0, -0.168, 0.862);
+    add(new THREE.SphereGeometry(1, 14, 10).scale(0.024, 0.03, 0.03), 0, -0.214, 0.845);
+    for (const sx of [-1, 1]){ add(new THREE.SphereGeometry(1, 18, 14).scale(0.054, 0.044, 0.05), sx*0.084, -0.188, 0.81); add(new THREE.SphereGeometry(1, 12, 8).scale(0.022, 0.012, 0.014), sx*0.042, -0.226, 0.842, dk); } }
+  // her lips: full and closed, the upper one with a bow in the middle, the lower one fuller, glossy red. They part as she talks
   const lipM=new THREE.MeshPhysicalMaterial({ color:0xc8001e, emissive:0x64000e, roughness:0.08, metalness:0.05, clearcoat:1, clearcoatRoughness:0.03, sheen:0.4, sheenColor:new THREE.Color(0xff6a8a) });   /* glossy red */
-  // a big, open, happy smile: a full lower lip in a deep U, a flatter upper lip, and white teeth between them
-  const smile=(r, tube, arc)=>new THREE.TorusGeometry(r, tube, 16, 48, arc).rotateZ(-Math.PI/2-arc/2).translate(0, r, 0).scale(1, 1, 0.85), LA=Math.PI*0.8, LR=0.25, UR=0.866, UA=0.556, UY=0.15;
-  mouth.geometry.dispose(); mouth.geometry=smile(LR, 0.056, LA); mouth.rotation.set(0.22, 0, 0); mouth.position.set(0, -0.43, 0.725);   /* leaning with the face: the jaw is drawn in below it */ mouth.material=lipM;   /* on her face now, not on a visor */
-  const up=new THREE.Mesh(smile(UR, 0.048, UA), lipM); up.position.set(0, UY, 0.004); mouth.add(up);
-  { const yLo=x=>LR-Math.sqrt(LR*LR-x*x)+0.042, yUp=x=>UY+UR-Math.sqrt(UR*UR-x*x)-0.034, yMid=x=>yUp(x)-(yUp(x)-yLo(x))*0.55, X=0.236, N=24, xs=[...Array(N+1).keys()].map(i=>-X+2*X*i/N);
-    const band=(top, bot, col, z)=>{ const sh=new THREE.Shape(); sh.moveTo(xs[0], top(xs[0])); for (const x of xs) sh.lineTo(x, top(x)); for (const x of xs.slice().reverse()) sh.lineTo(x, bot(x)); sh.closePath();
-      const m=new THREE.Mesh(new THREE.ShapeGeometry(sh), new THREE.MeshStandardMaterial({ color:col, roughness:0.35 })); m.position.z=z; mouth.add(m); };
-    band(yUp, yMid, 0xfbfbf6, 0.012); band(yMid, yLo, 0x4a0510, 0.008); }   // teeth, and the dark of the mouth below them
-  for (const sx of [-1, 1]){ const a=-Math.PI/2+sx*LA/2, cn=new THREE.Mesh(new THREE.SphereGeometry(0.054, 20, 12), lipM); cn.scale.set(1, 1, 0.85); cn.position.set(LR*Math.cos(a), LR+LR*Math.sin(a), 0); mouth.add(cn); }   // rounded, upturned corners
-  const shine=new THREE.Mesh(new THREE.SphereGeometry(1, 16, 8).scale(0.06, 0.013, 0.012), new THREE.MeshBasicMaterial({ color:0xffd6e0, transparent:true, opacity:0.8, toneMapped:false })); shine.position.set(0.045, 0.012, 0.05); mouth.add(shine);
+  { const lipGeo=pts=>{ const sh=new THREE.Shape(); sh.moveTo(pts[0][0], pts[0][1]); sh.splineThru(pts.slice(1).map(q=>new THREE.Vector2(q[0], q[1]))); sh.closePath();
+      const g=new THREE.ExtrudeGeometry(sh, { depth:0.012, bevelEnabled:true, bevelThickness:0.03, bevelSize:0.02, bevelSegments:5, curveSegments:24 }), P=g.attributes.position;
+      for (let i=0; i<P.count; i++){ const x=P.getX(i); P.setZ(i, P.getZ(i)-x*x*1.1); } g.computeVertexNormals(); return g; }, W=0.205;   // bent back round her face
+    mouth.geometry.dispose(); mouth.geometry=lipGeo([[-W, 0.006], [-0.1, -0.008], [0, -0.014], [0.1, -0.008], [W, 0.006], [0.135, -0.05], [0.055, -0.08], [0, -0.085], [-0.055, -0.08], [-0.135, -0.05]]);   /* the lower lip */
+    mouth.material=lipM; mouth.rotation.set(0.16, 0, 0); mouth.position.set(0, -0.375, 0.722); mouth.scale.set(1, 1, 1);
+    const up=new THREE.Mesh(lipGeo([[-W, 0.006], [-0.125, 0.036], [-0.046, 0.06], [0, 0.043], [0.046, 0.06], [0.125, 0.036], [W, 0.006], [0.1, -0.006], [0, -0.012], [-0.1, -0.006]]), lipM); mouth.add(up);
+    const gsh=new THREE.Shape(); gsh.absellipse(0, 0, 0.165, 0.03, 0, Math.PI*2); const gap=new THREE.Mesh(new THREE.ShapeGeometry(gsh, 24), new THREE.MeshBasicMaterial({ color:0x2a0409 })); gap.position.set(0, -0.004, -0.004); gap.scale.y=0.02; mouth.add(gap);
+    const tsh=new THREE.Shape(); tsh.absellipse(0, 0.012, 0.13, 0.016, 0, Math.PI*2); const teeth=new THREE.Mesh(new THREE.ShapeGeometry(tsh, 20), new THREE.MeshStandardMaterial({ color:0xfbfbf6, roughness:0.35 })); teeth.position.z=0.002; gap.add(teeth);
+    mouth.userData={ up, gap, y0:-0.375 }; }
+  /* (the old highlight dab is gone: the gloss is in the lip material) */
   /* no antennas: her cat ears are enough */
   for (const sx of [-1, 1]){ const b=glow(0xff7fc4, 0.3); b.material.opacity=0.38; b.position.set(sx*0.36, -0.02, 0.83); head.add(b); }
   // a woman's figure under the head: a neck, shoulders, a full bust in a bra, a narrow waist and hips over the hover jet
@@ -14705,7 +14744,7 @@ function guFemme(X){ const { S, head, bot, body, shell, metal, eL, eR, mouth, an
   if (chest) chest.visible=false; if (chestG) chestG.visible=false;
   const fig=new THREE.Group(); bot.add(fig);
   const neck=new THREE.Mesh(new THREE.CylinderGeometry(0.058, 0.072, 0.16, 24), shell); neck.position.y=-0.15; fig.add(neck);   /* slim */
-  const P=[[0.001, -0.2], [0.2, -0.205], [0.33, -0.235], [0.37, -0.3], [0.355, -0.4], [0.32, -0.5], [0.255, -0.6], [0.235, -0.67], [0.262, -0.77], [0.335, -0.88], [0.365, -0.96], [0.345, -1.04], [0.27, -1.13], [0.22, -1.17], [0.001, -1.18]];   /* her hips carry on down a little further, to make room behind */
+  const P=[[0.001, -0.2], [0.2, -0.205], [0.33, -0.235], [0.37, -0.3], [0.355, -0.4], [0.32, -0.5], [0.255, -0.6], [0.235, -0.67], [0.262, -0.77], [0.34, -0.88], [0.385, -0.96], [0.365, -1.04], [0.28, -1.13], [0.22, -1.17], [0.001, -1.18]];   /* her hips carry on down a little further, to make room behind */
   const torso=new THREE.Mesh(new THREE.LatheGeometry(P.map(([r, y])=>new THREE.Vector2(r, y)), 72), shell.clone()); torso.material.side=THREE.DoubleSide; torso.scale.set(1, 1, 0.78); fig.add(torso);   /* both sides drawn: the turned shape faces inward, and what is behind her front must not show through it */
   // the bust, in a bra: pink cups over the lower part, a band underneath and straps up to the shoulders
   const bra=new THREE.MeshPhysicalMaterial({ color:0x111116, roughness:0.28, metalness:0.1, clearcoat:1, clearcoatRoughness:0.12, sheen:0.5, sheenColor:new THREE.Color(0x553355), side:THREE.DoubleSide });   // black, with a soft sheen
@@ -14727,7 +14766,7 @@ function guFemme(X){ const { S, head, bot, body, shell, metal, eL, eR, mouth, an
   { const nv=new THREE.Mesh(new THREE.SphereGeometry(1, 16, 10).scale(0.014, 0.022, 0.006), new THREE.MeshStandardMaterial({ color:0x7a4a30, roughness:0.9 })); nv.position.set(0, -0.8, 0.224); fig.add(nv); }
   // real arms in place of the robot's rods: a shoulder, an upper arm that narrows to the elbow, a forearm bent a little forward,
   // a wrist and a hand with fingers and a thumb
-  for (const [k, sx] of arms.map((a, i)=>[a, i ? 1 : -1])){ k.position.set(sx*0.395, -0.265, 0); k.scale.set(1, 1, 1); for (const c of k.children) c.visible=false;
+  for (const [k, sx] of arms.map((a, i)=>[a, i ? 1 : -1])){ k.position.set(sx*0.41, -0.265, 0); k.scale.set(1.32, 1.04, 1.32); for (const c of k.children) c.visible=false;   /* fuller arms */
     const add=(g, par, x, y, z)=>{ const m=new THREE.Mesh(g, shell); m.position.set(x||0, y||0, z||0); (par||k).add(m); return m; };
     add(new THREE.SphereGeometry(1, 20, 14).scale(0.072, 0.078, 0.07), k, 0, -0.005, 0);                       // shoulder
     add(new THREE.CylinderGeometry(0.06, 0.047, 0.3, 20), k, 0, -0.16, 0);                                       // upper arm
@@ -14736,21 +14775,21 @@ function guFemme(X){ const { S, head, bot, body, shell, metal, eL, eR, mouth, an
     const fore=new THREE.Group(); fore.position.set(0, -0.31, 0); fore.rotation.set(-0.3, 0, sx*-0.06); k.add(fore);
     add(new THREE.CylinderGeometry(0.046, 0.032, 0.26, 20), fore, 0, -0.13, 0);
     add(new THREE.SphereGeometry(0.032, 14, 10), fore, 0, -0.26, 0);                                            // wrist
-    add(new THREE.SphereGeometry(1, 16, 12).scale(0.034, 0.05, 0.02), fore, 0, -0.315, 0);                       // palm
-    for (let f=0; f<4; f++){ const fg=add(new THREE.CapsuleGeometry(0.0085, 0.04+(f===1 || f===2 ? 0.01 : 0), 3, 8), fore, (f-1.5)*0.017, -0.385, 0.002); fg.rotation.x=-0.12; }
-    const th=add(new THREE.CapsuleGeometry(0.0095, 0.034, 3, 8), fore, -sx*0.036, -0.325, 0.012); th.rotation.z=-sx*0.7; }
+    add(new THREE.SphereGeometry(1, 16, 12).scale(0.04, 0.06, 0.022), fore, 0, -0.325, 0);                       // palm
+    for (let f=0; f<4; f++){ const fg=add(new THREE.CapsuleGeometry(0.0095, 0.052+(f===1 || f===2 ? 0.012 : 0), 3, 8), fore, (f-1.5)*0.02, -0.41, 0.002); fg.rotation.x=-0.12; }
+    const th=add(new THREE.CapsuleGeometry(0.011, 0.042, 3, 8), fore, -sx*0.043, -0.34, 0.012); th.rotation.z=-sx*0.7; }
   // the bottom half of her two-piece, in the black of the top, over her hips; and from behind, a rear
-  { const bp=[[0.3, -0.862], [0.343, -0.885], [0.373, -0.96], [0.353, -1.04], [0.277, -1.13], [0.226, -1.175], [0.001, -1.19]];
+  { const bp=[[0.305, -0.862], [0.348, -0.885], [0.393, -0.96], [0.373, -1.04], [0.287, -1.13], [0.226, -1.175], [0.001, -1.19]];
     const bot2=new THREE.Mesh(new THREE.LatheGeometry(bp.map(([r, y])=>new THREE.Vector2(r, y)), 72), bra); bot2.scale.set(1, 1, 0.79); fig.add(bot2);
     const wb=new THREE.Mesh(new THREE.TorusGeometry(0.303, 0.012, 8, 72), bra); wb.rotation.x=Math.PI/2; wb.position.y=-0.862; wb.scale.set(1, 0.79, 1); fig.add(wb);
     for (const sx of [-1, 1]){   // each side: a rounded form in her skin, lifted and set back, with the bottom of the two-piece over most of it
-      const g=new THREE.Mesh(new THREE.SphereGeometry(0.182, 40, 28), shell); g.position.set(sx*0.122, -0.985, -0.215); g.scale.set(1, 1.06, 0.97); g.rotation.z=sx*0.1; fig.add(g);
-      const cv=new THREE.Mesh(new THREE.SphereGeometry(0.187, 40, 24, 0, Math.PI*2, 0, Math.PI*0.66), bra); cv.position.copy(g.position); cv.scale.copy(g.scale); cv.rotation.set(-0.45, 0, sx*0.34); fig.add(cv);
-      const trim=new THREE.Mesh(new THREE.TorusGeometry(0.187*Math.sin(Math.PI*0.66), 0.0065, 6, 48), metal); trim.rotation.x=Math.PI/2; trim.position.y=0.187*Math.cos(Math.PI*0.66); cv.add(trim);   /* a fine trim along the edge of the cut */
-      const fold=new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.007, 6, 28, Math.PI*0.7), new THREE.MeshStandardMaterial({ color:0x8a6352, roughness:0.9 })); fold.position.set(sx*0.122, -1.06, -0.2); fold.rotation.set(Math.PI/2-0.5, 0, Math.PI*1.15+(sx>0 ? 0 : -Math.PI*0.3)); fig.add(fold);   /* the crease underneath */
+      const g=new THREE.Mesh(new THREE.SphereGeometry(0.212, 40, 28), shell); g.position.set(sx*0.14, -0.99, -0.235); g.scale.set(1, 1.05, 1); g.rotation.z=sx*0.1; fig.add(g);
+      const cv=new THREE.Mesh(new THREE.SphereGeometry(0.217, 40, 24, 0, Math.PI*2, 0, Math.PI*0.66), bra); cv.position.copy(g.position); cv.scale.copy(g.scale); cv.rotation.set(-0.45, 0, sx*0.34); fig.add(cv);
+      const trim=new THREE.Mesh(new THREE.TorusGeometry(0.217*Math.sin(Math.PI*0.66), 0.0065, 6, 48), metal); trim.rotation.x=Math.PI/2; trim.position.y=0.217*Math.cos(Math.PI*0.66); cv.add(trim);   /* a fine trim along the edge of the cut */
+      const fold=new THREE.Mesh(new THREE.TorusGeometry(0.175, 0.007, 6, 28, Math.PI*0.7), new THREE.MeshStandardMaterial({ color:0x8a6352, roughness:0.9 })); fold.position.set(sx*0.14, -1.075, -0.22); fold.rotation.set(Math.PI/2-0.5, 0, Math.PI*1.15+(sx>0 ? 0 : -Math.PI*0.3)); fig.add(fold);   /* the crease underneath */
       const dm=new THREE.Mesh(new THREE.SphereGeometry(1, 12, 8).scale(0.017, 0.022, 0.004), new THREE.MeshStandardMaterial({ color:0x7a5444, roughness:1 })); dm.position.set(sx*0.085, -0.79, -0.208); fig.add(dm);   /* a dimple at the small of her back */
 }
-    { const cr=new THREE.Mesh(new THREE.CapsuleGeometry(0.012, 0.24, 4, 8), new THREE.MeshStandardMaterial({ color:0x0a0a0c, roughness:0.8 })); cr.position.set(0, -0.985, -0.36); cr.rotation.x=0.12; fig.add(cr);
+    { const cr=new THREE.Mesh(new THREE.CapsuleGeometry(0.012, 0.28, 4, 8), new THREE.MeshStandardMaterial({ color:0x0a0a0c, roughness:0.8 })); cr.position.set(0, -0.99, -0.41); cr.rotation.x=0.12; fig.add(cr);
       const sp=new THREE.Mesh(new THREE.CapsuleGeometry(0.009, 0.3, 4, 8), new THREE.MeshStandardMaterial({ color:0xa27866, roughness:0.9 })); sp.position.set(0, -0.6, -0.196); sp.rotation.x=-0.1; fig.add(sp);   /* the line of her spine */
       for (const sx of [-1, 1]){ const st=new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.12, 6), metal); st.position.set(sx*0.2, -0.875, -0.2); st.rotation.set(0.5, 0, sx*0.9); fig.add(st); } }   /* side ties */ }   /* inside the line of her hips from the front, rounded out behind */
   if (thr){ thr.scale.set(0.7, 1, 0.7); thr.position.y=-1.24; } if (nozzle){ nozzle.scale.set(0.7, 0.7, 1); nozzle.position.y=-1.322; } if (plume) plume.position.y=-1.325; if (jet) jet.position.y-=0.16;   /* her hover jet sits lower and is a little smaller, under her hips */
@@ -16729,6 +16768,7 @@ const SRC_CHECK = [
   ['Natural events (NASA EONET)', ()=>'https://eonet.gsfc.nasa.gov/api/v3/events?status=open&days=30', 'json', d=>Array.isArray(d.events)],
   ['Disaster alerts (GDACS)', ()=>'https://www.gdacs.org/gdacsapi/api/events/geteventlist/EVENTS4APP', 'json', d=>Array.isArray(d.features)],
   ['Aircraft (adsb.lol)', ()=>`https://api.adsb.lol/v2/point/${SRC_PT.la}/${SRC_PT.lo}/40`, 'json', d=>Array.isArray(d.ac)],
+  ['Airport ATIS (atis.info)', ()=>'https://atis.info/api/KJFK', 'json', d=>Array.isArray(d) && !!d[0] && typeof d[0].datis==='string'],
   ['Aircraft backup (adsb.fi)', ()=>`https://opendata.adsb.fi/api/v2/lat/${SRC_PT.la}/lon/${SRC_PT.lo}/dist/40`, 'json', d=>Array.isArray(d.ac) || Array.isArray(d.aircraft)],
   ['Military aircraft (adsb.lol)', ()=>'https://api.adsb.lol/v2/mil', 'json', d=>Array.isArray(d.ac)],
   ['Aircraft registry (adsbdb)', ()=>'https://api.adsbdb.com/v0/callsign/UAL1', 'json', d=>!!d.response],
@@ -16968,6 +17008,9 @@ $('guBack') && ($('guBack').onclick=()=>{ GUIDO.on=!GUIDO.on; GUIDO.min=false; l
    group to the top of CHANGELOG the next time something ships. */
 const CHANGELOG = [
   { date:'2026-12-21', items:[
+    'Zooming and flying are smooth again with Veronica on screen. Her new hair was about 190 separate pieces drawn 30 times a second beside the globe; it is now 3 combined pieces with a lighter surface, and while the globe is zooming, flying or being dragged she is redrawn 5 times a second so the globe gets the graphics card (her own gestures and talking still play smoothly).',
+    'ATIS for a selected aircraft: under its LiveATC links, the airport nearest the aircraft and the airport it is flying to now show their current ATIS as text: the information letter and time, the runways in use for landing and departing, and the full text on request. It comes from the FAA\'s digital ATIS (via atis.info), which about 80 larger US airports publish; for any other airport its latest weather report is shown instead. Veronica can read it: "what\'s the ATIS at RDU".',
+    'Tell Veronica to fly somewhere and she spins round as she takes you there.',
     'Veronica, from the pictures you sent: shoulder-length near-black hair built from about 190 separate layered locks (centre part, curtain fringe, wisps on the forehead, ends that flick out), the skin tone sampled from the picture, dark brown eyes with smoky lids and dark brows, glossy red lips, a fuller nose, a rounder chin lit like the rest of her face, and no glasses. Her face follows standard proportions and is not a copy of anyone. Her hover jet sits lower to make room for her hips, and her rear has more shape and detail.',
     'Translate: when a card shows text that is not in English, a 🌐 TRANSLATE TO ENGLISH button appears above it (hover a translated line for the original). Say "translate this" for any card. Click a webcam picture to see it large; every large picture has 🌐 READ AND TRANSLATE THE TEXT IN THIS PICTURE, which has Claude read signs and captions in it. The names drawn on the map itself are part of the map picture and cannot be redrawn; ask "what place is this" for the English name of the middle of the view.',
     'Veronica has more attitude in her answers. With SALTY LANGUAGE on she swears freely and often (never slurs, never at you, never in warnings).',
