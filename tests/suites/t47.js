@@ -169,3 +169,16 @@ __G.vSize = async () => { const cv=()=>document.getElementById('guCv'), w=()=>Ma
   guSize(1.45); await new Promise(r=>setTimeout(r, 300)); out.large=w(); out.sel=document.getElementById('guSize').value; out.saved=localStorage.getItem('aegis.guSize');
   const a=guLocal('make yourself smaller'); if (a) await a(); await new Promise(r=>setTimeout(r, 300)); out.afterSay=GUIDO.size; out.w2=w(); out.notSize=!!(guLocal('fly me to a bigger city')||{}).__size;
   guSize(1.15); out.lane=/\], true\)/.test(String(gwPost)) && /\], true\)/.test(String(gwPing)); return out; };
+// translate: a card with text in another alphabet gets a TRANSLATE button; one click puts it in English, another brings the original back
+__G.trCard = async () => { const tg=trGoogle, c0=TRN.c, on0=CTR.on; TRN.c={}; CTR.on=false; const out={}, nap=ms=>new Promise(r=>setTimeout(r, ms)); let asked=[];
+  trGoogle=async x=>{ asked.push(x); return { t:/ГОЛУБИЦКОЕ/i.test(x) ? 'Golubitskoe rural settlement Russia' : x, lang:'ru' }; };
+  try { openIntel({ type:'cam', item:{ title:'GOLUBITSKOE › NORTH', city:'ГОЛУБИЦКОЕ СЕЛЬСКОЕ ПОСЕЛЕНИЕ', country:'RUSSIA', lat:45.3, lon:37.3, img:null, page:null }, col:'#3fd0ff', icon:'◉', title:'GOLUBITSKOE › NORTH', sub:'' }); await nap(200);
+    const bar=document.getElementById('icTr'), txt=()=>document.getElementById('icB').innerText; out.bar=!bar.hidden; out.btn=(bar.querySelector('button')||{}).textContent; out.before=/ГОЛУБИЦКОЕ/.test(txt());
+    bar.querySelector('button').click(); await nap(700); out.after=/GOLUBITSKOE RURAL SETTLEMENT RUSSIA/.test(txt()) && !/ГОЛУБИЦКОЕ/.test(txt()); out.btn2=(bar.querySelector('button')||{}).textContent; out.hover=[...document.querySelectorAll('#icB [title^="ORIGINAL:"]')].length;
+    renderCard(); await nap(100); out.staysAfterRedraw=/GOLUBITSKOE RURAL SETTLEMENT RUSSIA/.test(txt()); out.askedOnce=asked.filter(x=>/ГОЛУБИЦКОЕ/.test(x)).length;
+    bar.querySelector('button').click(); await nap(150); out.back=/ГОЛУБИЦКОЕ/.test(txt());
+    out.say=!!guLocal('translate this') && !!guLocal('what place is this');
+    openIntel({ type:'cam', item:{ title:'MAIN STREET', city:'RALEIGH', country:'UNITED STATES', lat:35.7, lon:-78.6, img:null, page:null }, col:'#3fd0ff', icon:'◉', title:'MAIN STREET', sub:'' }); await nap(200); out.englishHidden=bar.hidden;
+    guLightbox([{ img:'data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA=', title:'x' }], 0); await nap(100); out.picBtn=!!document.querySelector('#guLbB [data-lbtr]'); document.getElementById('guLbX').click(); closeCard();
+    out.salty=/swear freely/.test(GU_SALTY_TXT); out.attitude=/full of attitude/.test(guSys()); return out; }
+  finally { trGoogle=tg; TRN.c=c0; CTR.on=on0; } };
