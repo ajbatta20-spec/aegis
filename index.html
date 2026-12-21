@@ -15087,7 +15087,7 @@ function guFemme(X){ const { S, head, bot, body, shell, metal, eL, eR, mouth, an
   // Her hips are wide but not deep: seen from above they are an oval in front, not a circle, so from the side her front runs
   // nearly straight down from her waist with no pouch.
   const belly=(y, d, R)=>{ const f=Math.PI-d; if (!R || y>-0.8 || f>=Math.PI/2) return 0; const F=Math.min(R, 0.19+0.075*sm((-0.8-y)/0.45)); if (F>=R) return 0;
-    const n=2+0.6*sm((-0.8-y)/0.2)*(1-0.75*sm((-1-y)/0.25));   /* squarest across her stomach, rounder again at her hips, where a square corner stood out beside her thigh */   /* round at her waist, squarer across the front lower down: it changes gradually, so there is no line where it starts */
+    const n=2+0.6*sm((-0.8-y)/0.2)*(1-sm((-0.95-y)/0.25))-0.2*sm((-1.05-y)/0.2);   /* squarest across her stomach, rounder again at her hips, where a square corner stood out beside her thigh */   /* round at her waist, squarer across the front lower down: it changes gradually, so there is no line where it starts */
     return Math.pow(Math.pow(Math.sin(f)/R, n)+Math.pow(Math.cos(f)/F, n), -1/n)-R; };   /* a flat panel across her front, rounding back at each hip */
   // Her upper back is flat from side to side and from her shoulders down to her waist, and slopes gently up into her neck:
   // seen from above her back is a straight line there, not the back of a circle. (As part of a circle it made a ridge across
@@ -15120,12 +15120,12 @@ function guFemme(X){ const { S, head, bot, body, shell, metal, eL, eR, mouth, an
   // curve that rises toward her hip, not a straight line across.
   const LB={ th:0 };   /* set by lowerBody for the point it has just worked out: 1 where her skin there is her thigh */
   const lowerBody=(y, d, ph, R)=>{ LB.th=0; const b=lumbar(y, d)+abs(y, d)+flat(y, d)+belly(y, d, R), y0=-1.19, d0=0.42; if (y>-0.84) return b;
-    let f=0; if (y>=y0-0.24){ const full=(u, v)=>{ const rho=Math.hypot(u, v); if (rho<1e-4) return 1; const a=Math.max(0, -u/rho), c=Math.max(0, -v/rho), crisp=Math.min(1, a*a+c*c*(1-sm((u-0.15)/0.5)));   /* the fold underneath is only under her rear: round toward her hip it fades out softly, so no edge runs round her side */
+    let f=0; if (y>=y0-0.24){ const full=(u, v)=>{ const rho=Math.hypot(u, v); if (rho<1e-4) return 1; const a=Math.max(0, -u/rho), c=Math.max(0, -v/rho), crisp=Math.min(1, a*a+c*c*(1-sm((u+0.15)/0.6)));   /* the fold underneath is only under her rear: round toward her hip it fades out softly, so no edge runs round her side */
         return crisp*(rho<1 ? Math.pow(1-Math.pow(rho, 2.2), 0.55) : 0)+(1-crisp)*Math.exp(-Math.pow(rho*1.6, 2)); };
       const v=(y-y0)/(y>y0 ? 0.36 : 0.235); let u=(d-d0)/(d<d0 ? d0 : 0.85); if (u<0) u=-Math.pow(-u, 4.5);   /* each side stays full almost to the middle, so the two press together in a thin line */
       f=full(u, v);
       if (u<0){ const top=full(0, v), open=0.08+0.27*sm((-1.04-y)/0.16)+0.65*sm((-1.31-y)/0.07); f=top-open*(top-f); }   /* the line is faint at the top, deeper lower down, and the two sides part only at the very bottom */
-      f*=sm((-0.84-y)/0.1); }
+      f*=sm((-0.84-y)/0.1); f*=1-sm((u+0.05)/0.5)*(1-sm((y+1.41)/0.22)); }   /* toward her hip the swell also thins steadily going down, to nothing before the leg takes over: no shelf at her side */
     if (y>-1.16) return b+0.2*f;
     // Below her hips her skin is her thighs: everything except her rear is held just inside the thigh shape (gradually, from the
     // widest part of her hips down), and her rear is added on top of that. So her front runs into her thighs, the middle between
@@ -15137,8 +15137,8 @@ function guFemme(X){ const { S, head, bot, body, shell, metal, eL, eR, mouth, an
     const yV=-1.3+0.16*sm(fr/1.25); let base=R+b;
     // Between her thighs in front her skin does not drop into the gap between them: it bridges across, drawing back as it goes down
     // until it meets the place where her thighs touch. (Dropping in made a dark pit there.)
-    const bridge=fr<1 ? (0.14-0.14*sm((-1.3-y)/0.125))/0.78/Math.cos(fr)*(1-sm((fr-0.6)/0.4)) : 0;
-    base-=Math.max(0, base-Math.max(rt-0.004, bridge))*Math.max(sm((yV-y)/0.12)*(1-sm((fr-1.2)/0.4)), sm((-1.33-y)/0.06));   /* (behind and at her sides it happens lower down, under her rear) */
+    const tb=Math.min(1, Math.max(0, (-1.27-y)/0.155)), bridge=fr<1 ? (0.168-0.05*Math.pow(tb, 1.6))/0.78/Math.cos(fr)*(1-sm((fr-0.7)/0.3)) : 0;   /* one even panel, level with the fronts of her thighs and drawing back only a little toward the bottom: no mound and no hollow */
+    base-=Math.max(0, base-Math.max(rt-0.004, bridge))*Math.max(sm((yV-y)/0.12)*(1-sm((fr-1.9)/0.4)), sm((-1.33-y)/0.06));   /* (behind and at her sides it happens lower down, under her rear) */
     const r=smax(base+0.2*f, rt+0.0015, 0.006+0.012*sm((1.1-fr)/0.4));   /* a soft crease where they meet in front; only a hair at her sides, where the two are nearly the same */ if (y<-1.33 && rt>0.06) LB.th=1-sm((r-rt-0.0015)/0.006);   /* how much this point is her thigh: all of it, down to none where her rear stands clear of it */
     return r-R; };
   const lowerSkin=new THREE.Mesh(turned(PH, lowerBody, { segs:160, rings:96, yMin:-1.425, tuck:y=>0.007*sm((y+0.8)/0.03)+LB.th*0.012*sm((-1.397-y)/0.012) }), torso.material)   /* where the legs take over, her skin is drawn in under them after the shading is worked out, so no line shows there */; lowerSkin.frustumCulled=false; fig.add(lowerSkin);   /* both sides drawn, so what is behind her front never shows through it */
