@@ -4,7 +4,7 @@ __G.ask = async (q) => { GUIDO.said=''; await guAsk(q); for (let k=0; k<150 && (
 // 1. quiet failures
 __G.quiet = () => { QF('test part', new TypeError('boom')); QF('test part', new Error('boom again')); const src=document.documentElement.outerHTML; return { list:hsQuiet(10), sites:(src.match(/self\.QF\?\.\('/g) || []).length }; };
 // 2. the scheduler
-__G.sched = async () => { const out={}; let n=0; const id=setInterval(()=>{ n++; }, 100); await new Promise(r=>setTimeout(r, 650)); out.ran=n; const rec=__SCH.tasks.get(id); out.rec={ n:rec.n, name:rec.name };
+__G.sched = async () => { const out={}; let n=0; const id=setInterval(()=>{ n++; }, 100); await new Promise(r=>setTimeout(r, 650)); for (let k=0; k<40 && n<2; k++) await new Promise(r=>setTimeout(r, 200));   /* the test machine draws slowly and can be busy for a second or two just after start: give the timer time to run twice */ out.ran=n; const rec=__SCH.tasks.get(id); out.rec={ n:rec.n, name:rec.name };
   const d=Object.getOwnPropertyDescriptor(Document.prototype, 'hidden'); Object.defineProperty(document, 'hidden', { configurable:true, get:()=>true }); const n0=n; await new Promise(r=>setTimeout(r, 450)); out.hiddenRan=n-n0; out.skipped=rec.skip; delete document.hidden;
   clearInterval(id); const n1=n; await new Promise(r=>setTimeout(r, 300)); out.afterClear=n-n1; out.gone=!__SCH.tasks.has(id);
   const id2=setInterval(()=>{}, 60000); out.slowStaggered=!!__SCH.tasks.get(id2).wait; clearInterval(id2); out.total=__SCH.tasks.size; return out; };

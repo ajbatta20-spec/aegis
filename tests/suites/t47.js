@@ -204,3 +204,57 @@ __G.avPace = async () => { const A=GUIDO.R; if (!A || !GUIDO.on || GUIDO.min) re
   try { A.R.render=function(){ n++; }; window.requestAnimationFrame=()=>0; fly=null; zoomTarget=null; if (GUIDO.state==='speaking') GUIDO.state='idle';
     MV.drag=false; const still=run(false); MV.drag=true; const moving=run(false), spinning=run(true); return { still, moving, spinning }; }
   finally { window.requestAnimationFrame=raf; MV.drag=d0; A.gest=null; A.last=0; A.R.render=r0; GUIDO.state=st; } };
+// camera search by colour or make: the picture check is tried twice, says the real reason when it cannot, and when the
+// question came through Claude the search runs after her answer, not inside that request
+__G.camLook = async () => { const k={ e:rcEnsure, p:rcPickCams, i:rcImage, d:rcdDetect, f:rcFlat, a:aiS, g:rcGallery }, out={};
+  const cv=document.createElement('canvas'); cv.width=320; cv.height=240; const im=new Image(); im.src=cv.toDataURL(); await im.decode();
+  rcEnsure=async()=>({}); rcPickCams=()=>({ cams:[{ id:'c1', name:'I-95 at Exit 1', road:'I-95', lat:35, lon:-78 }], where:'on I-95', total:1 }); rcImage=async()=>im; rcFlat=()=>false; rcdDetect=async()=>[{ cls:7, sc:0.9, x:40, y:40, w:80, h:50 }]; rcGallery=()=>{};
+  const mk=fn=>{ aiS=async()=>Object.assign(fn, { limits:async()=>({ images:true }) }); };
+  try {
+    let n=0; mk(async(p, o)=>{ if (o && o.images){ n++; if (n===1) throw Object.assign(new Error('busy'), { code:'failed' }); return { text:'1' }; } return { text:'' }; });
+    const r1=await rcFind('find a green chevy truck on i 95'); out.retry={ tries:n, found:r1.found, checked:r1.colour_checked, say:rcFindSay(r1) };
+    n=0; mk(async(p, o)=>{ if (o && o.images){ n++; throw Object.assign(new Error('slow down'), { code:'rate_limited' }); } return { text:'' }; });
+    const st=setTimeout; window.setTimeout=(f, ms, ...a)=>st(f, Math.min(ms, 30), ...a);   /* the wait between the two tries, shortened for the test */
+    let r2; try { r2=await rcFind('find a green chevy truck on i 95'); } finally { window.setTimeout=st; } out.fail={ tries:n, say:rcFindSay(r2), why:r2.look_failed };
+    out.local=typeof guLocal12('are ther any green chevy trucks on i 95')==='function' && typeof guLocal12('can you see any red pickups on i-40')==='function';
+    // through Claude: her request calls the tool; the tool hands the search on; it runs after her answer and is spoken
+    const order=[]; let inner=null;
+    mk(async(h, o)=>{ if (o && o.images){ order.push('look:'+(GUIDO.inClaude ? 'inside' : 'after')); return { text:'1' }; }
+      if (o && o.tools){ const t=guToolsAll().find(x=>x.name==='find_on_road_cameras'), w=o.tools.find(x=>x.name==='find_on_road_cameras'); out.offered=!!w; inner=await (w || t).execute({ what:'green chevy truck', road:'I-95' }); order.push('tool'); return { text:'Looking now.' }; } return { text:'' }; });
+    const said=[], gs=guSay; guSay=async(m, ...a)=>{ said.push(String(m)); order.push('say'); };
+    try { await guClaude('have a look whether green chevy trucks are out on i 95'); } finally { guSay=gs; }
+    out.thru={ inner, said, order, inClaude:!!GUIDO.inClaude, left:(GUIDO.after||[]).length };
+    return out; }
+  finally { rcEnsure=k.e; rcPickCams=k.p; rcImage=k.i; rcdDetect=k.d; rcFlat=k.f; aiS=k.a; rcGallery=k.g; GUIDO.inClaude=false; GUIDO.after=[]; GUIDO.busy=false; } };
+// a slow turn all the way round, on cue
+__G.turn = async () => { const A=GUIDO.R, out={ none:!A }; if (!A) return out; const raf=window.requestAnimationFrame, r0=A.R.render, gs=guSay, said=[];
+  out.cmd={ slow:!!guTurnCmd('spin around slowly'), back:!!guTurnCmd('show me your back'), twirl:!!guTurnCmd('give me a twirl'), globe:!!guTurnCmd('spin the globe around'), view:!!guTurnCmd('turn the view around') };
+  try { guSay=async m=>{ said.push(String(m)); }; A.gest=null; await guAsk('turn around slowly'); out.asked=A.gest ? { kind:A.gest.kind, dur:A.gest.dur } : null;
+    guTurnCmd('spin around fast')(); out.fast=A.gest && A.gest.kind; guTurnCmd('turn around twice')(); out.twice=A.gest && { kind:A.gest.kind, turns:A.gest.turns };
+    A.R.render=function(){}; window.requestAnimationFrame=()=>0; const t0=performance.now()+9000, at=f=>{ A.last=0; A.gest={ kind:'turn', turns:1, t0, dur:6500 }; guFrame(t0+6500*f); return +A.bot.rotation.y.toFixed(3); };
+    out.rot={ start:at(0.001), quarter:at(0.25), half:at(0.5), threeQ:at(0.75), end:at(0.999) }; A.last=0; guFrame(t0+6600); out.after=+A.bot.rotation.y.toFixed(3); out.said=said; return out; }
+  finally { window.requestAnimationFrame=raf; A.R.render=r0; guSay=gs; A.gest=null; A.last=0; } };
+// few planes or satellites on screen: the app can say why, put everything back, and a watch's aircraft can be clicked
+__G.fewer = async () => { const out={}, sel=state.selected, cats=JSON.stringify(state.cats), L0={ ...state.layers }, gs=guSay, said=[], perf0=state.perf, cp=camera.position.clone(), rl=refreshLayer, se=select, ds=deselect, n0=sats.length, ob0=objects.length;
+  // the test page loads no satellites: five stand-ins (four commercial, one weather), with the drawing of them switched off
+  refreshLayer=()=>{}; select=x=>{ state.selected=x; }; deselect=()=>{ state.selected=null; };
+  for (let i=0; i<5; i++){ const x={ kind:'sat', threat:0, cls:i ? 'COMMUNICATIONS' : 'CIVIL GOV · SCIENCE · WEATHER', name:(i ? 'STARLINK-T' : 'GOES 99-T')+i, lat:1, lon:1, on:true }; sats.push(x); objects.push(x); }
+  try { guSay=async m=>{ said.push(String(m)); }; out.sats=sats.length; const o=sats[sats.length-1];
+    // something that is not a plane is selected: planes near the view are still asked for
+    fly=null; zoomTarget=null; camera.position.setLength(1.05); state.selected={ kind:'sat', lat:0, lon:0 }; const f=viewFocus('air'); out.focusWithOtherSelected=Array.isArray(f) && f.length===2; state.selected=sel;
+    camera.position.setLength(3.5); out.focusZoomedOut=viewFocus('air'); camera.position.copy(cp);
+    // why so few: the count behind each filter
+    for (const c in state.cats.sat) state.cats.sat[c]=0; const w=guWhyFew('sat'); out.why={ total:w.total, shown:w.shown, cat:w.hid.cat, say:w.say };
+    out.cmd={ few:!!guFewCmd('why are my planes and space objects so few now'), sats:!!guFewCmd('where did the satellites go'), all:!!guFewCmd('show everything'), reset:!!guFewCmd('reset filters'), not:!!guFewCmd('why is the sky blue') };
+    await guFewCmd('why so few satellites')(); out.saidWhy=said.pop();
+    state.layers.atconly=1; const a=guShowAll(); out.all={ after:a.after.sat, atc:state.layers.atconly, com:state.cats.sat.com, say:a.say };
+    // PERFORMANCE MODE hid the commercial satellites: off again (or the one-time repair) brings them back; a choice of your own stays
+    state.perf=false; state.cats.sat.com=0; localStorage.removeItem('aegis.perfHidCom'); out.ownChoiceKept=perfComBack()===false && state.cats.sat.com===0;
+    localStorage.setItem('aegis.perfHidCom', '1'); out.backAfterPerf=perfComBack()===true && state.cats.sat.com===1 && localStorage.getItem('aegis.perfHidCom')==null;
+    state.cats.sat.com=0; localStorage.removeItem('aegis.fixSatCom'); out.repairOnce=perfComBack(true)===true && state.cats.sat.com===1; state.cats.sat.com=0; out.repairNotTwice=perfComBack(true)===false;
+    out.perfKey=(v=>v==null || v==='0' || v==='1')(localStorage.getItem('aegis.perf'));
+    // a watch points out an object: it stays on screen, the ring is tied to it, and a click on the ring opens it
+    if (o){ for (const c in state.cats.sat) state.cats.sat[c]=0; const hidden=!isVis(o); GW.seen.clear(); gwFire({ id:'t47', kind:'aircraft' }, 'k', 'a test aircraft is near home', o.lat||0, o.lon||0, o);
+      out.watch={ hidden, shownNow:isVis(o), tied:GUHL.list[0] && GUHL.list[0].o===o }; deselect(); openIntel({ type:'gu', item:GUHL.list[0] }); out.watch.clickOpens=state.selected===o; o.hl=0; GUHL.list=[]; deselect(); }
+    return out; }
+  finally { sats.length=n0; objects.length=ob0; refreshLayer=rl; select=se; deselect=ds; guSay=gs; state.cats=JSON.parse(cats); Object.assign(state.layers, L0); state.perf=perf0; state.selected=sel; camera.position.copy(cp); try { localStorage.setItem('aegis.cats', cats); localStorage.removeItem('aegis.perfHidCom'); syncTogs(); applyVisibility(); renderCatMatrix(); } catch(e){} } };

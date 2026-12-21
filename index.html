@@ -740,6 +740,7 @@ body:has(#left:not(.lpClosed):not(.lpMin)) #guChips{display:none!important}
       <button id="guBack" type="button" title="Show or hide Veronica, the talking voice guide">VERONICA VOICE GUIDE</button>
       <button id="wxSmB" type="button" title="Close-up US radar: SHARP shows the radar's own 1 km squares crisply; SMOOTH softens them">RADAR CLOSE-UP: SHARP</button><button id="wxWkB" type="button" title="Close-up US radar: the faintest returns (under about 10 dBZ) are mostly clear-air echo, insects, birds and ground clutter, not rain, and look like grey static when zoomed in. Hidden by default">RADAR LIGHT RETURNS: HIDDEN</button>
       <div class="tog on" data-d="paths">TRACK PATHS</div><div class="tog on" data-d="flags">FLAGS (ZOOMED)</div><div class="tog on" data-d="declutter" title="Hides labels that would sit on top of another one; the label kept shows +N for the ones hidden. Zoom in to split them apart">DECLUTTER LABELS</div>
+      <div class="tog" data-d="tileHi" title="On: map photos one level finer, so they are sharper on a Retina screen. It takes about four times as many pictures, so a new view takes longer to come in and uses more memory. The very closest views are already at the finest level the source has. Off (normal): the standard level">SHARPER MAP</div>
       <div class="tog" data-d="softMove" title="On: while you drag, scroll or fly, the globe is drawn with about 4 times fewer pixels so it keeps up with your hand, and full sharpness returns half a second after you stop. Off (normal): always full sharpness">SOFTER WHILE MOVING</div>
       <div class="tog" data-d="perf" title="Caps render resolution, slows satellite updates further, and hides commercial satellites to reduce load on slower computers">PERFORMANCE MODE</div>
     </div><div class="warp" id="unitsW" style="margin-top:6px"></div></div>
@@ -1207,7 +1208,7 @@ function tilePump(){ tilePurge();
     const batch=[...tileP.values()].sort((a, b)=>tileRank.get(a.url)-tileRank.get(b.url)).slice(0, 16); for (const b of batch) tileP.delete(b.url);
     tileRun++; TS.runs++; fetchImgs(batch, true).catch(e=>{ self.QF?.('map pictures', e); for (const b of batch){ imgCache.delete(b.url); b.res(null); } }).finally(()=>{ tileRun--; tilePump(); }); } }
 function tileKick(){ if (!tileKT) tileKT=setTimeout(()=>{ tileKT=0; tilePump(); }, 30); }   /* a moment for the rest of the view's pictures to join the first batch */
-function tileStats(){ return { asked:TS.asked, not_needed_cancelled:TS.cancelled, downloaded:TS.got, download_runs:TS.runs, from_this_mac:TS.disk, failed:TS.failed, waiting:tileP.size, downloading_now:tileRun, kept_on_this_mac:tileIdx ? tileIdx.size : 0, last_view_sharp_s:TS.sharp!=null ? +(TS.sharp/1000).toFixed(1) : null }; }
+function tileStats(){ return { asked:TS.asked, not_needed_cancelled:TS.cancelled, downloaded:TS.got, download_runs:TS.runs, from_this_mac:TS.disk, failed:TS.failed, waiting:tileP.size, downloading_now:tileRun, kept_on_this_mac:tileIdx ? tileIdx.size : 0, last_view_sharp_s:TS.sharp!=null ? +(TS.sharp/1000).toFixed(1) : null, names_and_roads_s:TS.full!=null ? +(TS.full/1000).toFixed(1) : null, sharper_map:!!state.tileHi }; }
 function deskImg(url, sched){   // sched: one of the globe's own map pictures, which wait their turn in the list above
   let p = imgCache.get(url); if (p) return p;
   if (sched && desk.tmp) p = (async()=>{ TS.asked++; const dir=await tileDir(), key=tileKeyOf(url), path=dir ? `${desk.tmp}/tiles/${key}.bin` : `${desk.tmp}/i${++imgSeq}.bin`;
@@ -1323,13 +1324,21 @@ async function deskAircraft(focus){
   for (const r of rows.values()) addTrail(r);
   try { deskJamAdd(rows.values()); } catch(e){self.QF?.('deskAircraft',e)}
   for (const [h, t] of m.trails) if (now - t.seen > 600e3) m.trails.delete(h);
-  return { ac:[...rows.values()], remaining:null, limit:null, world:m.world.length, error: rows.size ? null : err && ('ADSB.LOL: '+err.toUpperCase()) };
+  return { ac:[...rows.values()], remaining:null, limit:null, world:m.world.length, world_err:m.world.length ? null : (m.worldErr || (m.worldBusy ? 'loading' : null)), near:!!focus, error: rows.size ? null : err && ('ADSB.LOL: '+err.toUpperCase()) };
 }
 /* worldwide aircraft: OpenSky Network's anonymous all-states snapshot. Anonymous use allows 400 credits a day and one
    worldwide call costs 4, so it is fetched every 15 min (96 calls a day); positions are dead-reckoned in between. */
 const OSK_CAT = ['','','A1','A2','A3','A4','A5','A6','A7','B1','B2','B3','B4','','B6','B7','C1','C2','C3','C4','C5'];
 function deskWorld(){
-  const m = desk.mem; if (m.worldBusy || Date.now() - m.worldT < m.worldWait) return;
+  const m = desk.mem;
+  // Anonymous use of OpenSky allows about 100 worldwide downloads a day. Each restart used to spend one straight away, so a
+  // day with several restarts ran out and the worldwide list was gone until the next day. Now the last list and its time are
+  // kept on this Mac: a restart shows it at once and waits its turn for the next download.
+  if (!m.worldKept){ m.worldKept = true; m.worldBusy = true;
+    idbGet('osk_world').then(c=>{ if (c && Array.isArray(c.rows) && Date.now()-c.t < 20*60e3 && !m.world.length){ const nowS=Date.now()/1000; m.world = c.rows.filter(r=>r && nowS-r.ts < 1500); m.worldT = c.t; m.worldWait = 18*60e3; m.worldFrom = 'kept'; }
+      else if (c && c.wait && Date.now() < c.wait){ m.worldT = Date.now(); m.worldWait = c.wait-Date.now(); m.worldErr = c.err || 'HTTP 429'; } })   /* told to wait before the restart: still waiting */
+      .catch(()=>{}).finally(()=>{ m.worldBusy = false; }); return; }
+  if (m.worldBusy || Date.now() - m.worldT < m.worldWait) return;
   m.worldBusy = true; m.worldT = Date.now();
   deskJSON('https://opensky-network.org/api/states/all?extended=1', 90).then(d=>{
     const nowS = Date.now()/1000, rows = [];
@@ -1341,8 +1350,10 @@ function deskWorld(){
         gs:(+s[9]||0)*1.94384, track:+s[10]||0, alt: ground ? 0 : Math.round((s[7] ?? s[13] ?? 0)*3.28084), ground,
         vr:(+s[11]||0)*196.85, squawk:acSq(s[14]), emergency:'none', cat:OSK_CAT[s[17]]||'', flags:0, t:'', r:'', desc:'', src:'world', psrc:s[16]==null ? null : +s[16], rx:nowS });
     }
-    m.world = rows; m.worldErr = null; m.worldWait = 15*60e3;
-  }).catch(e=>{ m.worldErr = e.message; m.worldWait = /429/.test(e.message) ? 3600e3 : 5*60e3; console.warn('OpenSky', e.message); })
+    m.world = rows; m.worldErr = null; m.worldWait = 18*60e3; m.worldFrom = 'live';   /* every 18 min: 80 downloads a day, inside the allowance */
+    if (rows.length) idbSet('osk_world', { t:Date.now(), rows });
+  }).catch(e=>{ m.worldErr = e.message; m.worldWait = /429/.test(e.message) ? 3600e3 : 5*60e3; console.warn('OpenSky', e.message);
+    if (/429/.test(e.message)) idbSet('osk_world', { t:0, rows:[], wait:Date.now()+3600e3, err:e.message }); })
     .finally(()=>{ m.worldBusy = false; });
 }
 /* vessels without an AIS account: Fintraffic's Digitraffic open AIS data (Finnish, Baltic and nearby Nordic waters), no key needed */
@@ -2498,6 +2509,7 @@ const state = {
   flags:true, paths:true, declutter:true,
   perf:(()=>{ try { return localStorage.getItem('aegis.perf')==='1'; } catch(e){ return false; } })(),
   softMove:(()=>{ try { return localStorage.getItem('aegis.softMove')==='1'; } catch(e){ return false; } })(),
+  tileHi:(()=>{ try { return localStorage.getItem('aegis.tileHi')==='1'; } catch(e){ return false; } })(),
   cats:(()=>{ const d=()=>({mil:1,gov:1,civ:1,pax:1,com:1}); let c=null; try { c=JSON.parse(localStorage.getItem('aegis.cats')); } catch(e){}
     return c && c.sat && c.air && c.sea ? c : { sat:d(), air:d(), sea:d() }; })(),
 };
@@ -2515,7 +2527,7 @@ function swSave(){ if (window.__swOff) return; try { const disp = {}; for (const
   const j = JSON.stringify({ v:1, layers:state.layers, intel:state.intel, disp }); if (j !== swLast){ localStorage.setItem(SW_KEY, j); swLast = j; } } catch(e){} }
 const WARPS = [0,1,10,60,300,1200];
 function acEmerg(o){ return o.kind==='air' && o.live && !o.replay && (/^7[567]00$/.test(o.squawk||'') || (!!o.emergency && o.emergency!=='none' && o.emergency!=='lifeguard')); }   // squawking 7500/7600/7700 or broadcasting an emergency status
-const isVis = o => (FOL && FOL.o===o) || acEmerg(o) || (o.kind==='air' && o.ufs && state.intel.uf && ufAct(o)) || (typeof TOUR!=='undefined' && TOUR && TOUR.o===o) || (!!state.layers[o.kind] && !(o.kind==='sat' && state.layers.feedonly && !o.feed) && !(o.kind==='air' && state.layers.atconly && !atcReady(o) && o!==state.selected) && !!state.threat[o.threat] && catOn(o) && ctryOk(o));   // a followed flight stays on, whatever the filters
+const isVis = o => (FOL && FOL.o===o) || acEmerg(o) || (o.hl>0 && o.hl>Date.now()) || (o.kind==='air' && o.ufs && state.intel.uf && ufAct(o)) || (typeof TOUR!=='undefined' && TOUR && TOUR.o===o) || (!!state.layers[o.kind] && !(o.kind==='sat' && state.layers.feedonly && !o.feed) && !(o.kind==='air' && state.layers.atconly && !atcReady(o) && o!==state.selected) && !!state.threat[o.threat] && catOn(o) && ctryOk(o));   // a followed flight stays on, whatever the filters
 
 /* ==================== UI wiring ==================== */
 const $ = id => document.getElementById(id);
@@ -2527,15 +2539,25 @@ function setDisplay(k, v){
   if (k==='crt') document.body.classList.toggle('crt', v);
   if (k==='audio' && v) beep(880,.08);
   if (k==='softMove'){ try { localStorage.setItem('aegis.softMove', v?'1':'0'); } catch(e){} }
+  if (k==='tileHi'){ try { localStorage.setItem('aegis.tileHi', v?'1':'0'); } catch(e){} }
   if (k==='perf'){
     try { localStorage.setItem('aegis.perf', v?'1':'0'); } catch(e){}
     setPR(prBase());
-    if (v && state.cats.sat.com){ state.cats.sat.com = 0; try { localStorage.setItem('aegis.cats', JSON.stringify(state.cats)); } catch(e){} applyVisibility(); renderCatMatrix(); }
+    if (v && state.cats.sat.com){ state.cats.sat.com = 0; try { localStorage.setItem('aegis.cats', JSON.stringify(state.cats)); localStorage.setItem('aegis.perfHidCom', '1'); } catch(e){} applyVisibility(); renderCatMatrix(); }
+    if (!v) perfComBack();   /* switched off: the commercial satellites it hid come back (they used to stay hidden for good) */
   }
 }
+// PERFORMANCE MODE off, but the commercial satellites it hid (Starlink and the like, most of the sky) are still hidden: bring them back.
+// Run once at start too, for a Mac where the old settings mix-up left them hidden with the switch showing off.
+function perfComBack(first){ let by=false; try { by=localStorage.getItem('aegis.perfHidCom')==='1'; } catch(e){}
+  const once=first && (()=>{ try { if (localStorage.getItem('aegis.fixSatCom')==='1') return false; localStorage.setItem('aegis.fixSatCom', '1'); return true; } catch(e){ return false; } })();
+  if (state.perf || state.cats.sat.com || !(by || once)) return false;
+  state.cats.sat.com = 1; try { localStorage.setItem('aegis.cats', JSON.stringify(state.cats)); localStorage.removeItem('aegis.perfHidCom'); } catch(e){}
+  try { applyVisibility(); renderCatMatrix(); } catch(e){} return true; }
 document.querySelectorAll('#display .tog').forEach(el=>el.onclick=()=>setDisplay(el.dataset.d, !state[el.dataset.d]));
 document.querySelector('#display [data-d="perf"]').classList.toggle('on', state.perf);
 document.querySelector('#display [data-d="softMove"]').classList.toggle('on', state.softMove);
+document.querySelector('#display [data-d="tileHi"]').classList.toggle('on', state.tileHi);
 for (const k of SW_DISP){ const el = document.querySelector(`#display [data-d="${k}"]`); if (el) el.classList.toggle('on', !!state[k]); }
 document.body.classList.toggle('crt', !!state.crt);
 setInterval(swSave, 3000); addEventListener('pagehide', swSave); document.addEventListener('visibilitychange', swSave);
@@ -2569,7 +2591,7 @@ function updateCounts(){
   let ns=0,na=0,nv=0;
   for (const o of objects){ if(!isVis(o)) continue; if(o.kind==='sat')ns++; else if(o.kind==='air')na++; else nv++; }
   let ta=0, tv=0; for (const o of objects){ if (o.kind==='air') ta++; else if (o.kind==='sea') tv++; }
-  $('cSat').textContent=ns; hdrCount('cAir', na, ta, 'air', 'AIRCRAFT', 'AIR'); hdrCount('cSea', nv, tv, 'sea', 'VESSELS', 'SEA');
+  hdrCount('cSat', ns, sats.length, 'sat', 'SATELLITES', 'GLOBE'); hdrCount('cAir', na, ta, 'air', 'AIRCRAFT', 'AIR'); hdrCount('cSea', nv, tv, 'sea', 'VESSELS', 'SEA');
   renderCatMatrix();
 }
 // header AIR / SEA: what is shown, and why it can be fewer than are loaded (layer off, or filters)
@@ -2577,7 +2599,7 @@ function hdrCount(id, vis, total, k, what, tab){
   const el=$(id), off=!state.layers[k], t = off ? (total ? `OFF (${total.toLocaleString()})` : '0') : vis<total ? `${vis.toLocaleString()}/${total.toLocaleString()}` : vis.toLocaleString();
   if (el.textContent!==t) el.textContent=t; el.style.color = off && total ? '#ffb347' : '';
   el.title = off ? `${total.toLocaleString()} ${what.toLowerCase()} are loaded, but the ${what} layer is switched off. Click to show them (or turn it on in the ${tab} tab).`
-    : vis<total ? `${vis.toLocaleString()} shown of ${total.toLocaleString()} loaded. The rest are hidden by filters in the ${tab} tab${k==='air' ? ' (ATC-READY ONLY hides aircraft whose route is unknown; categories)' : ' (categories)'}.` : `${what.toLowerCase()} shown`;
+    : vis<total ? `${vis.toLocaleString()} shown of ${total.toLocaleString()} loaded. The rest are hidden by filters${k==='air' ? ' (ATC-READY ONLY in the AIR tab hides aircraft whose route is unknown; categories, threat levels and the country filter in the GLOBE tab)' : ' (categories, threat levels and the country filter in the GLOBE tab'+(k==='sat' ? '; PICTURE FEEDS ONLY' : '')+')'}. Ask Veronica "why so few ${k==='air' ? 'planes' : k==='sat' ? 'satellites' : 'ships'}" for the count behind each, or say "show everything".` : `${what.toLowerCase()} shown`;
   if (!el.onclick) el.onclick=()=>{ state.layers[k]=1; syncTogs(); applyVisibility(); };
 }
 
@@ -3160,18 +3182,28 @@ function addTile(z, x, y, key){
     uniforms:{ map:{value:BLANK}, labels:{value:BLANK}, elev:{value:BLANK}, uExag:{value:0}, uDepth:{value:state.layers.depth?1:0}, uRelief:{value:state.layers.relief?1:0}, uElevOK:{value:0}, uEO:{value:eo}, uMpp:{value:mpp}, uRX:{value:clamp(mpp/40, 1, 12)}, nightMap:earthUniforms.nightMap, dayMap:{value:earthUniforms.dayMap.value}, sunDir:{value:sunDir}, uLabels:{value:state.layers.labels && !state.layers.streets ? 1 : 0}, uImg:{value:state.layers.imagery || state.layers.streets ? 1 : 0}, roads:{value:BLANK}, uRoads:{value:0}, uStreet:{value:state.layers.streets?1:0}, uReady:{value:0} },
     polygonOffset:true, polygonOffsetFactor:-1, polygonOffsetUnits:-2-z });
   const mesh = new THREE.Mesh(tileGeom(z,x,y), mat); mesh.renderOrder = 1 + z/100; mesh.visible = false;
-  const t = { mesh, z, ready:false, used:performance.now() }; tiles.set(key, t); tileGroup.add(mesh);
+  const t = { mesh, z, ready:false, used:performance.now(), wait:new Set() }; tiles.set(key, t); tileGroup.add(mesh);
   const xx = ((x % 2**z) + 2**z) % 2**z;
   const st = !!state.layers.streets, rd = !!state.layers.roads && !st;
   const uI=(st ? STR_URL : IMG_URL)(z,xx,y), uL=st ? null : LBL_URL(z,xx,y), uE=(ter || (rel && !st)) ? TER_URL(tz,ex0,ey0) : null, uR=rd ? TRN_URL(z,xx,y) : null; t.urls=[uI, uL, uR, uE].filter(Boolean);
-  Promise.all([loadTex(uI, true), uL ? loadTex(uL, true) : null, uE ? loadElev(uE, true) : null, uR ? loadTex(uR, true) : null]).then(([img, lbl, el, rdT])=>{
-    if (tiles.get(key)!==t){ img&&img.dispose(); lbl&&lbl.dispose(); el&&el.dispose(); rdT&&rdT.dispose(); return; }
-    if (!img){ t.failed = true; t.failT = performance.now(); lbl&&lbl.dispose(); el&&el.dispose(); rdT&&rdT.dispose(); return; }
-    mat.uniforms.map.value = img; if (lbl) mat.uniforms.labels.value = lbl;
-    if (rdT){ mat.uniforms.roads.value = rdT; mat.uniforms.uRoads.value = 1; }
-    if (el){ mat.uniforms.elev.value = el; mat.uniforms.uElevOK.value = 1; if (ter) mat.uniforms.uExag.value = TERRAIN_X; }
+  // The photo is what makes a view sharp, so it is shown the moment it arrives. Names, roads and height data are laid on as they
+  // come in (they used to hold the photo back until every one of them had arrived). With 3D terrain on, the height data shapes
+  // the ground itself, so there it still arrives with the photo.
+  const live = ()=>tiles.get(key)===t, put = {
+    L:tx=>{ mat.uniforms.labels.value = tx; }, R:tx=>{ mat.uniforms.roads.value = tx; mat.uniforms.uRoads.value = 1; },
+    E:tx=>{ mat.uniforms.elev.value = tx; mat.uniforms.uElevOK.value = 1; if (ter) mat.uniforms.uExag.value = TERRAIN_X; } };
+  const extra = (u, kind, n)=>{ t.wait.add(u); (kind==='E' ? loadElev : loadTex)(u, true).then(tx=>{ t.wait.delete(u);
+    if (!live() || t.failed){ tx&&tx.dispose(); return; }
+    if (tx) put[kind](tx); else { (t.miss ||= []).push([u, kind, (n||0)+1]); t.missT = performance.now(); } }); };   /* one that did not arrive is asked for again, twice at most */
+  t.again = ()=>{ const M = t.miss||[]; t.miss = null; for (const [u, kind, n] of M) if (n<3) extra(u, kind, n); };
+  const withE = !!(ter && uE); t.first = withE ? [uI, uE] : [uI]; for (const u of t.first) t.wait.add(u);
+  Promise.all([loadTex(uI, true), withE ? loadElev(uE, true) : null]).then(([img, el])=>{ for (const u of t.first) t.wait.delete(u);
+    if (!live()){ img&&img.dispose(); el&&el.dispose(); return; }
+    if (!img){ t.failed = true; t.failT = performance.now(); el&&el.dispose(); return; }
+    mat.uniforms.map.value = img; if (el) put.E(el);
     t.ready = true; mesh.visible = true; t.born = performance.now();
   });
+  if (uL) extra(uL, 'L'); if (uR) extra(uR, 'R'); if (uE && !withE) extra(uE, 'E');
 }
 function dropTile(key){
   const t = tiles.get(key); if (!t) return; tiles.delete(key); tileGroup.remove(t.mesh); t.mesh.geometry.dispose();
@@ -3187,20 +3219,26 @@ function updateTiles(){
   tileGroup.visible = true;
   // the pictures for where the view is GOING: the height a zoom is heading to and, on a fly-to, the place it is flying to,
   // so they are arriving while you travel (what is on screen meanwhile stays until they are in)
-  const altT = Math.max(1e-6, (zoomTarget ?? camera.position.length())-1), z = clamp(Math.round(Math.log2(30/altT)), 4, 19), n = 2**z;
+  // SHARPER MAP (a Display switch, off unless chosen): one level finer, four pictures where there was one. On a Retina screen
+  // the normal level is stretched to about twice its size; this is close to one picture dot per screen dot. The source stops at
+  // level 19, so the very closest views cannot go finer.
+  const altT = Math.max(1e-6, (zoomTarget ?? camera.position.length())-1), z0 = clamp(Math.round(Math.log2(30/altT)), 4, 19), z = state.tileHi && z0>=6 ? Math.min(19, z0+1) : z0, fine = z-z0, n = 2**z;
   const cv = viewGround(), dest = fly && !fly.moon && isFinite(fly.lat) && isFinite(fly.lon), lat = clamp(dest ? fly.lat : vecLat(cv), -84, 84), lon = wrapLon(dest ? fly.lon : vecLon(cv) - state.gmst/DEG);
   const cx = Math.floor((lon+180)/360*n), cy = Math.floor((1 - Math.log(Math.tan(Math.PI/4 + lat*DEG/2))/Math.PI)/2*n);
-  const Rr = Math.min(tiltK>0 ? 8 : 6, Math.ceil(3.4/Math.max(Math.cos(lat*DEG), .3)) + (tiltK>0 ? 2 : 0));
+  const Rr = Math.min((tiltK>0 ? 8 : 6)*(1+fine), Math.ceil(3.4*(1+fine)/Math.max(Math.cos(lat*DEG), .3)) + (tiltK>0 ? 2 : 0));
+  // a window is wider than it is tall: looking straight down from low enough that the ground is flat on screen, the rows above
+  // and below what the window shows are not asked for
+  const Ry = tiltK>0 || altT>0.05 ? Rr : Math.min(Rr, Math.ceil(2.0*(1+fine)/Math.max(Math.cos(lat*DEG), .3))+1);   /* the window's height shows the same span of ground whatever its width */
   const want = new Set(), nowT = performance.now(), offs=[];
   if (z!==tileZL.z){ tileZL.z=z; tileZL.t=nowT; } const hold = zoomTarget!=null && nowT-tileZL.t<200;   // the level changed this very moment and the zoom is still running: ask for nothing new until it holds for a beat
-  for (let dy=-Rr; dy<=Rr; dy++) for (let dx=-Rr; dx<=Rr; dx++) offs.push([dx, dy]);
+  for (let dy=-Ry; dy<=Ry; dy++) for (let dx=-Rr; dx<=Rr; dx++) offs.push([dx, dy]);
   offs.sort((a, b)=>(a[0]*a[0]+a[1]*a[1])-(b[0]*b[0]+b[1]*b[1]));   // the middle of the screen first
   for (const [dx, dy] of offs){
     const y = cy+dy; if (y<0 || y>=n) continue;
     const x = ((cx+dx)%n+n)%n, key = `${z}/${x}/${y}`; want.add(key);
     let t = tiles.get(key);
     if (t && t.failed && nowT-t.failT > (t.tries>=3 ? 30000 : 2000)){ const tr=(t.tries||0)+1; dropTile(key); addTile(z, x, y, key); tiles.get(key).tries=tr; continue; }   // a picture that failed is tried again (it never was while it stayed in view)
-    if (t) t.used = nowT; else if (!hold) addTile(z, x, y, key);
+    if (t){ t.used = nowT; if (t.miss && nowT-t.missT>2500) t.again(); } else if (!hold) addTile(z, x, y, key);
   }
   // fade new tiles in; what is on screen stays until most of the new view has really arrived (it used to be taken away after
   // 4 seconds whether or not anything had replaced it, which left a blurred globe to look at)
@@ -3213,9 +3251,13 @@ function updateTiles(){
     t.mesh.material.uniforms.dayMap.value = earthUniforms.dayMap.value;
     if (!want.has(k) && (!t.ready || settled || nowT - t.used > 20000)) dropTile(k);   // not on screen yet and not wanted: gone, and its download with it
   }
-  { const R2=new Map(); let i=0; for (const k of want){ const t=tiles.get(k); if (t && !t.ready && !t.failed && t.urls) for (const u of t.urls) if (!R2.has(u)) R2.set(u, i++); }
-    tileRank=R2; tilePurge(); if (tileP.size) tileKick(); }
-  if (!settled){ if (!TS.t0) TS.t0=nowT; } else if (TS.t0){ TS.sharp=nowT-TS.t0; TS.t0=0; }
+  // the order they are fetched in: every photo of the view first, from the middle out, then the names, roads and height data
+  { const R2=new Map(), W=[]; let i=0, whole=0; for (const k of want){ const t=tiles.get(k); if (t && !t.failed && t.first) W.push(t); if (t && t.ready && !t.wait.size) whole++; }
+    for (const t of W) if (!t.ready) for (const u of t.first) if (!R2.has(u)) R2.set(u, i++);
+    for (const t of W) for (const u of t.wait) if (!R2.has(u)) R2.set(u, i++);
+    tileRank=R2; tilePurge(); if (tileP.size) tileKick();
+    if (!settled){ if (!TS.t0) TS.t0=nowT; if (!TS.t1) TS.t1=nowT; } else if (TS.t0){ TS.sharp=nowT-TS.t0; TS.t0=0; }
+    if (settled && whole >= want.size*0.85 && TS.t1){ TS.full=nowT-TS.t1; TS.t1=0; } }
 }
 
 /* ==================== main loop ==================== */
@@ -3291,12 +3333,15 @@ function viewFocus(kind){
   if (kind==='air' && LU && LU.view && LU.home) return [Math.round(LU.home.lat*4)/4, Math.round(LU.home.lon*4)/4];   // sky view: planes near home (rounded ~25 km)
   const o=state.selected;
   if (o && o.kind===kind) return [o.lat, o.lon];
-  if (o) return null;
+  /* something else selected (a camera, a satellite, a place): the planes and ships near the view are still fetched. They used
+     to stop, which left only the worldwide military list on screen for as long as the selection lasted */
   if (camera.position.length() > 2.9) return null;          // zoomed out: worldwide military feed only (saves the daily quota)
   const v=camera.position; return [vecLat(v), wrapLon(vecLon(v) - (state.gmst||0)/DEG)];
 }
+// why the worldwide aircraft list is not on screen, in a few words
+function airWorldWhy(){ const e=String(airFeed.worldErr||''); return !e ? 'NOT IN YET' : e==='loading' ? 'LOADING' : /429/.test(e) ? "OPENSKY'S DAILY ALLOWANCE IS USED UP (IT TRIES AGAIN EACH HOUR)" : 'OPENSKY IS NOT ANSWERING (IT TRIES AGAIN EVERY 5 MIN)'; }
 function updateFeedLabel(){
-  const air = !liveAir ? 'OFF (INSTALL AS APP FOR LIVE DATA)' : airFeed.error ? airFeed.error : `${airFeed.world ? 'OPENSKY WORLDWIDE + ADSB.LOL' : 'ADSB.LOL'} LIVE (${airs.length.toLocaleString()})${airFeed.remaining!=null?' · '+airFeed.remaining+' API CALLS LEFT TODAY':''}`;
+  const air = !liveAir ? 'OFF (INSTALL AS APP FOR LIVE DATA)' : airFeed.error ? airFeed.error : `${airFeed.world ? 'OPENSKY WORLDWIDE + ADSB.LOL' : 'ADSB.LOL'} LIVE (${airs.length.toLocaleString()})${airFeed.world || !DESK ? '' : ' · WORLDWIDE LIST: '+airWorldWhy()}${airFeed.remaining!=null?' · '+airFeed.remaining+' API CALLS LEFT TODAY':''}`;
   const win = (seaFeed.overview ? ' WORLDWIDE' : '') + (seaFeed.side ? ` · LIVE ${seaFeed.side}°×${seaFeed.side}° WINDOW` : '');
   const sea = !liveSea ? (DESK ? 'OFF (NO AIS FEED)' : 'OFF (INSTALL AS APP)') : seaFeed.state==='error' && seaFeed.error ? seaFeed.error
     : seaFeed.state!=='connected' && !ships.length ? `${seaFeed.label||'OPEN WATERS'} ${String(seaFeed.state||'connecting').toUpperCase()}…` : `${seaFeed.label||'OPEN WATERS'} LIVE (${ships.length.toLocaleString()} VESSELS${win})`;
@@ -3339,7 +3384,7 @@ async function pollAir(){
   try {
     const f = viewFocus('air');
     const r = await fetch('/api/aircraft' + (f ? `?focus=${f[0].toFixed(2)},${f[1].toFixed(2)}` : ''), { cache:'no-store', signal:AbortSignal.timeout(8000) });
-    const d = await r.json(); airFeed.remaining=d.remaining; airFeed.limit=d.limit; airFeed.world=d.world; airFeed.error=d.error; ingestAir(d);
+    const d = await r.json(); airFeed.remaining=d.remaining; airFeed.limit=d.limit; airFeed.world=d.world; airFeed.worldErr=d.world_err; airFeed.near=d.near; airFeed.error=d.error; ingestAir(d);
   } catch(e){ airFeed.error = 'RELAY OFFLINE'; }
   updateFeedLabel();
 }
@@ -3952,6 +3997,7 @@ $('icB').addEventListener('click', e=>{ const c=e.target.dataset.c; if (!c || !p
   if (c==='dest'){ rtAddDest(pin.lat, pin.lon, pin.name); closeCard(); }
   if (c==='clear'){ pin=null; closeCard(); } });
 function openIntel(m){
+  if (m && m.type==='gu' && m.item && m.item.o && m.item.o.kind && objects.includes(m.item.o)){ select(m.item.o); return; }   /* a ring Veronica put on an aircraft, ship or satellite: a click opens that object */
   card.m=m; const it=m.item;
   if (m.type==='event'){ flyTo(it.lat, it.lon, it.kind==='quake' ? 0.5 : 0.35); if (it.kind==='quake') quakeRipple(it, true); }
   else if (m.type==='launch') flyTo(it.lat, it.lon, 0.25);
@@ -12663,7 +12709,8 @@ function guFrame(now){
     else if (k==='nod'){ goX=Math.sin(gp*Math.PI*4)*0.2*(1-gp); }
     else if (k==='shake'){ goY=Math.sin(gp*Math.PI*6)*0.32*(1-gp); }
     else if (k==='hop'){ hop=e*0.38; }
-    else if (k==='spin'){ spin=(gp<0.5 ? 2*gp*gp : 1-2*(1-gp)*(1-gp))*Math.PI*2; hop=e*0.15; } }
+    else if (k==='spin'){ spin=(gp<0.5 ? 2*gp*gp : 1-2*(1-gp)*(1-gp))*Math.PI*2; hop=e*0.15; }
+    else if (k==='turn'){ const a=0.12, u=gp<a ? gp*gp/(2*a) : gp>1-a ? gp-a/2-(gp-(1-a))*(gp-(1-a))/(2*a) : gp-a/2; spin=u/(1-a)*Math.PI*2*(G.turns||1); } }   /* a slow, even turn all the way round: eased in and out, no hop */
   else if (G) A.gest=null;
   A.arms[1].rotation.z=0.16+aR; A.arms[0].rotation.z=-0.16+aL; A.bot.position.y+=hop; A.bot.rotation.y=spin; A.head.rotation.z+=(tz-A.head.rotation.z)*0.15;
   if (A.bust){   // a soft spring: it lags her body's up-and-down a little and settles in a bounce or two
@@ -12883,6 +12930,7 @@ function guLocal(q){ let m0;
   if (/^(stop|quiet|shush|be quiet|cancel|enough|that's all|pause|never mind)$/.test(bare)) return ()=>{ guHush(); guSet('idle'); };
   if (/\b(tour|show me around|look around|walk me through)\b/.test(t) && /\b(house|home|neighbou?rhood|area|place|around)\b/.test(t)) return ()=>guTour();
   if (/\b(fly|go|take|zip|bring|head|jet|send|beam|rocket|launch)\b.*\b(to|on|at) (the )?moon\b|^(the )?moon( please)?$|\bfly me to the moon\b/.test(t) && !/\b(rise|set|phase|tonight|when)\b/.test(t)) return ()=>{ moonSelect(); guGest('spin'); guExpr('happy', 3000); guSay(['Buckle up, we\'re going to the Moon!', 'Fly me to the Moon? Gladly. Hold on tight.', 'Next stop, the Moon. Enjoy the view.'][Math.floor(Math.random()*3)]); };
+  { const tc=guTurnCmd(t) || guFewCmd(t); if (tc) return tc; }
   if ((m0=/\b(?:make|get)\s+(?:yourself|you|veronica|her)\s+(?:a (?:little|bit|lot) |much |way )?(bigger|larger|huge|smaller|tinier|normal size)\b|\b(?:be|go|get)\s+(bigger|larger|smaller)\b/.exec(t)) && (m0[1]=m0[1]||m0[2])) return ()=>{ const i=GU_SIZES.indexOf(GUIDO.size||1.15), up=/bigger|larger|huge/.test(m0[1]), j=/normal/.test(m0[1]) ? 1 : clamp(i+(up ? 1 : -1), 0, GU_SIZES.length-1);
     if (j===i){ guSay(up ? "That's as big as I get." : "That's as small as I get."); return; } guSize(GU_SIZES[j]); guSay(up ? 'Bigger it is.' : /normal/.test(m0[1]) ? 'Back to normal size.' : 'Smaller it is.'); };
   if (/\b(translate|in english|what does (?:that|this|it) say)\b/.test(t) && /\b(this|that|it|card|window|screen|camera|label|one)\b/.test(t) && !/\b(map|place|town|city|here)\b/.test(t) && card.m) return async()=>{ cardTrGo(true, true); GUIDO.busy=true; guSet('thinking');
@@ -12970,7 +13018,7 @@ async function guClaude(q){
   const sp=GUIDO.speed||'auto', deep = sp==='deep' || (sp==='auto' && /\b(what if|if (i|we|a|the|it)\b|scenario|compare|versus|vs\.?|why|analy[sz]|explain|calculat|how (much|many|long|far|likely)|should (i|we)|plan|best|fastest|quickest|which|predict|estimate|chance|odds|percent|average|trend)\b/i.test(q));
   GUIDO.lastTier = deep ? 'thorough' : 'fast';
   let hist=GUIDO.msgs.slice(deep ? -12 : -8);   /* she keeps the last 8 turns in mind (it was 4), so a follow-up question still has its subject */ guChime('think'); while (hist.length && hist[0].role!=='user') hist.shift(); hist=hist.map((m, i)=>({ role:m.role, content:i===0 ? guSys()+'\n\n'+m.content : m.content }));
-  let a='';
+  let a=''; GUIDO.inClaude=true; GUIDO.after=[];
   const used={ n:0 }, wrap=L=>L.map(x=>Object.assign({}, x, { execute:async(...v)=>{ used.n++; return x.execute(...v); } }));   // counts the tools that really ran
   try { const r=await s(hist, { tools:wrap(guTools(q).slice(0, deep ? 16 : 8)), cache:false, modelTier:deep ? 'default' : 'quick' }); a=String(r.text||'').trim();
     // an answer that reports a search or a result when no tool ran is made up: send it back once, with every tool, to check for real or say it can't
@@ -12986,8 +13034,11 @@ async function guClaude(q){
         const r3=await s(h3, { tools:wrap(more), cache:false, modelTier:'default' }), a3=String(r3.text||'').trim(); if (a3 && (used.n || !GU_CANT.test(a3))) a=a3; }
       if (!used.n && GU_CANT.test(a)) guCantLog(q, a, more.map(t=>t.name)); } }
   catch(e){ if (e && e.code==='rate_limited') AI.back=Date.now()+60e3; a = e && e.code==='not_granted' ? 'Claude requests are turned off for this app, so I can only do the quick things: a tour, the weather, planes overhead, drives, delays, webcams, sums, drones and the scanner.' : "Sorry, I couldn't get an answer just now."; }
+  GUIDO.inClaude=false; const after=GUIDO.after||[]; GUIDO.after=[];
   GUIDO.busy=false; GUIDO.msgs.push({ role:'assistant', content:a||'' }); if (GUIDO.msgs.length>20) GUIDO.msgs.splice(0, GUIDO.msgs.length-20); gmConvo();
   await guSay(a || 'Done.');
+  for (const f of after.slice(0, 2)){ GUIDO.busy=true; guSet('thinking'); let m=''; try { m=await f(); } catch(e){ QF('Veronica follow-on job', e); m='That search failed just now. Ask me again in a minute.'; }
+    GUIDO.busy=false; if (m){ GUIDO.msgs.push({ role:'assistant', content:m }); gmConvo(); await guSay(m); } }
 }
 
 // ---------- the panel ----------
@@ -13642,7 +13693,42 @@ function guCrimeSay(r){ if (r.error) return r.error; if (!r.total) return `No po
   return `${r.total} police report${r.total>1 ? 's' : ''} within ${r.radius_miles} miles of ${r.place} in the last ${r.days} days: ${by}. The latest: ${r.latest[0].what.replace(/\//g, ', ')} on the ${guPl(r.latest[0].block)}, ${r.latest[0].when}. The newest twelve are ringed on the map.`; }
 
 // ---------- gestures and faces ----------
-function guGest(kind, dur){ const A=GUIDO.R; if (A) A.gest={ kind, t0:performance.now(), dur:dur || { wave:1600, nod:700, spin:1000, hop:600, shake:700, shrug:1100, point:1800 }[kind] || 800 }; }
+function guGest(kind, dur, turns){ const A=GUIDO.R; if (A) A.gest={ kind, turns:turns||1, t0:performance.now(), dur:dur || { wave:1600, nod:700, spin:1000, turn:6500, hop:600, shake:700, shrug:1100, point:1800 }[kind] || 800 }; }
+// "why so few planes / satellites / ships": the count behind each reason, from what is loaded right now
+function guWhyFew(k){ const L=k==='air' ? airs : k==='sat' ? sats : ships, name=k==='air' ? 'aircraft' : k==='sat' ? 'satellites' : 'ships', N=x=>x.toLocaleString(), hid={ layer:0, atc:0, feed:0, cat:0, ctry:0 }; let shown=0;
+  for (const o of L){ if (isVis(o)){ shown++; continue; }
+    if (!state.layers[k]) hid.layer++; else if (k==='air' && state.layers.atconly && !atcReady(o)) hid.atc++; else if (k==='sat' && state.layers.feedonly && !o.feed) hid.feed++; else if (!catOn(o)) hid.cat++; else if (!ctryOk(o)) hid.ctry++; }
+  const parts=[];
+  if (hid.layer) parts.push(`the ${name} layer is switched off`);
+  if (hid.atc) parts.push(`${N(hid.atc)} are hidden by ATC-READY ONLY, which keeps only flights with a known airline route`);
+  if (hid.feed) parts.push(`${N(hid.feed)} are hidden by LIVE-FEED SATS ONLY`);
+  if (hid.cat) parts.push(`${N(hid.cat)} are hidden by the category switches${k==='sat' && !state.cats.sat.com ? ' (commercial satellites, Starlink and the like, are off)' : ''}`);
+  if (hid.ctry) parts.push(`${N(hid.ctry)} are hidden by the country filter`);
+  let load='';
+  if (k==='air'){ const by={}; for (const o of airs) by[o.src]=(by[o.src]||0)+1;
+    load = !liveAir ? ' Live aircraft need the installed app.' : ` Of the ${N(L.length)} loaded, ${N(by.world||0)} are from the worldwide list, ${N(by.mil||0)} from the military list and ${N(by.area||0)} from near the view.`
+      + (airFeed.world || !DESK ? '' : ` The worldwide list is not in: ${airWorldWhy().toLowerCase()}.`) + (liveAir && airFeed.near===false && !(by.area>0) ? ' Planes near the view are fetched once you zoom in.' : ''); }
+  if (k==='sat') load=` The satellite list is ${String(feedSat||'').toLowerCase()}.`;
+  const say=`${N(shown)} of ${N(L.length)} ${name} are showing.`+(parts.length ? ' '+parts.join('; ').replace(/^./, c=>c.toUpperCase())+'.' : shown===L.length ? ' Nothing is hiding any.' : '')+load+(parts.length ? ' Say "show everything" to turn those filters off.' : '');
+  return { k, total:L.length, shown, hid, say }; }
+// "show everything": every layer, category and country back on, ATC-READY ONLY and LIVE-FEED SATS ONLY off
+function guShowAll(){ const before={ air:guWhyFew('air').shown, sat:guWhyFew('sat').shown, sea:guWhyFew('sea').shown };
+  for (const k of ['sat', 'air', 'sea']){ state.layers[k]=1; for (const c in state.cats[k]) state.cats[k][c]=1; if (CTRY[k]) CTRY[k]=''; }
+  state.layers.atconly=0; state.layers.feedonly=0; lsS('aegis.ctry', CTRY); try { localStorage.setItem('aegis.cats', JSON.stringify(state.cats)); localStorage.removeItem('aegis.perfHidCom'); } catch(e){}
+  try { syncTogs(); applyVisibility(); renderCatMatrix(); ctryUI(true); } catch(e){ QF('show everything', e); }
+  const a=guWhyFew('air'), sx=guWhyFew('sat'), v=guWhyFew('sea'), N=x=>x.toLocaleString();
+  return { before, after:{ air:a.shown, sat:sx.shown, sea:v.shown }, say:`Everything is on: ${N(a.shown)} aircraft, ${N(sx.shown)} satellites and ${N(v.shown)} ships.${state.perf ? ' PERFORMANCE MODE is on, which is why it may feel heavier now.' : ''}${a.shown<200 && liveAir && !airFeed.world && DESK ? ' The aircraft count is low because the worldwide list is not in: '+airWorldWhy().toLowerCase()+'.' : ''}` }; }
+const GU_FEW = /\b(?:why|how come|where)\b.*\b(?:so few|few|fewer|less|missing|gone|disappear(?:ed)?|vanish(?:ed)?|not (?:showing|seeing)|only \d+|hardly any|no)\b.*\b(planes?|aircraft|flights?|jets?|satellites?|sats?|space objects?|space|ships?|vessels?|boats?)\b|\b(?:why|how come|where)\b.*\b(planes?|aircraft|flights?|jets?|satellites?|sats?|space objects?|space|ships?|vessels?|boats?)\b.*\b(?:so few|few|fewer|missing|gone|go|went|disappear(?:ed)?|vanish(?:ed)?|not showing)\b/;
+function guFewCmd(t){ const both=/\b(planes?|aircraft|flights?|jets?)\b.*\b(satellites?|sats?|space)\b|\b(satellites?|sats?|space)\b.*\b(planes?|aircraft|flights?|jets?)\b/.test(t);
+  if (/^(?:please |veronica[, ]+)?(?:show|bring back|turn on|un-?hide|unhide) (?:me )?(?:everything|it all|all of (?:it|them)|all (?:the )?(?:planes|aircraft|satellites|objects|filters off|layers))(?: again| back)?(?: please)?$|^(?:reset|clear|remove|turn off) (?:all )?(?:the |my )?filters$/.test(t)) return ()=>guSay(guShowAll().say);
+  const m=GU_FEW.exec(t); if (!m) return null; const w=m[1]||m[2], k=/sat|space/.test(w) ? 'sat' : /ship|vessel|boat/.test(w) ? 'sea' : 'air';
+  return ()=>guSay(both ? guWhyFew('air').say.replace(/ Say "show everything".*$/, '')+' And '+guWhyFew('sat').say.replace(/^./, c=>c.toLowerCase()) : guWhyFew(k).say); }
+// "spin around", "turn around slowly", "give me a twirl", "show me your back": she turns all the way round, slowly (quickly if asked)
+const GU_TURN = /^(?:(?:hey |ok |okay )?veronica[, ]+)?(?:please |now |ok |okay )?(?:(?:can|could|will|would) you )?(?:(?:do|give (?:me|us)|let(?:'s| me| us) see) (?:a|another|that) (?:slow |little |quick |fast |full )?(?:spin|twirl|turn|pirouette)|(?:spin|turn|twirl) (?:all the way )?(?:a?round|for (?:me|us)|slowly|slow)|twirl|pirouette|show (?:me|us) (?:your|the) (?:back|backside|butt|rear|booty|behind|other side)|turn all the way)(?: (?:for (?:me|us)|slowly|slow|real slow|nice and slow|quickly|quick|fast|again|please|once more|one more time|twice|two times|baby|girl))*$/;
+function guTurnCmd(t){ if (!GU_TURN.test(t) || /\b(globe|earth|world|map|planet|camera|view|moon)\b/.test(t)) return null;
+  return ()=>{ const fast=/\b(quick|quickly|fast)\b/.test(t), twice=/\b(twice|two times)\b/.test(t); if (fast) guGest('spin'); else guGest('turn', twice ? 11000 : 6500, twice ? 2 : 1); guExpr('happy', fast ? 1500 : 6000);
+    const L=GUIDO.persona==='nova' ? ['Take it all in.', 'One slow lap, just for you.', 'Enjoy the view, '+(GUIDO.you||'handsome')+'.', 'All the way round. You\'re welcome.', 'Look, but keep your hands on the keyboard.'] : ['Here you go.', 'One turn, coming up.', 'All the way round.'];
+    return guSay(fast ? 'Wheee.' : L[Math.floor(Math.random()*L.length)]); }; }
 function guExpr(kind, ms){ const A=GUIDO.R; if (A) A.expr={ kind, until:performance.now()+(ms||2000) }; }
 const GU_POKE = { friendly:['Hi there!', 'That tickles.', 'Need something?'], witty:['Careful, I bruise easily. I don\'t, but still.', 'Yes? I was busy hovering.'],
   sarcastic:['Do you mind? I\'m working here.', 'Poke me again and I\'ll reroute you through Atlanta traffic.', 'Personal space. Look it up.', 'Oh good, you found the button that is me.', 'I have a thousand satellites to babysit and you want to play.', 'Keep that up and I\'m telling everyone you still use the light theme.', 'Bold move, poking the robot who controls your weather radar.'] };
@@ -13717,10 +13803,15 @@ function gwDesc(w){ const mi=w.miles ? ` within ${w.miles} miles` : '';
     : w.kind==='quake' ? `an earthquake of magnitude ${w.min||5}+ strikes${w.miles ? mi+' of home' : ' anywhere'}`
     : w.kind==='storm' ? `a storm cell is within ${w.min||30} minutes of home` : w.kind==='drone' ? 'a drone broadcasts near home'
     : w.kind==='delay' ? `the FAA reports delays at ${w.target}` : w.kind; }
-function gwFire(w, key, text, lat, lon){
+function gwFire(w, key, text, lat, lon, o){
   const k=w.id+'|'+key, last=GW.seen.get(k); if (last && (!w.repeat || Date.now()-last<30*60e3)) return; GW.seen.set(k, Date.now());
-  GUIDO.lastChat=Date.now(); try { intelToast('#ffd84a', '👁', 'VERONICA WATCH: '+text.toUpperCase().slice(0, 90), gwDesc(w).toUpperCase(), lat, lon); } catch(e){self.QF?.('gwFire',e)}
-  if (lat!=null) guHilite([{ lat, lon, label:text.slice(0, 40), sub:'Veronica watch' }], 'watch');
+  // The aircraft (or satellite) itself is what gets pointed out: the ring follows it, it stays on screen for 10 minutes even if a
+  // filter would hide it (ATC-READY ONLY hides every private, military and helicopter flight, the very ones a watch finds), and
+  // a click on the ring, the plane or the notice opens it in the information pane. It used to be a pin on the spot where the
+  // plane had been, over a plane the filter had hidden, so there was nothing to click.
+  if (o && o.kind){ o.hl=Date.now()+10*60e3; try { refreshLayer(o.kind); } catch(e){} }
+  GUIDO.lastChat=Date.now(); try { intelToast('#ffd84a', '👁', 'VERONICA WATCH: '+text.toUpperCase().slice(0, 90), gwDesc(w).toUpperCase()+(o && o.kind ? ' · CLICK TO OPEN IT' : ''), lat, lon, o && o.kind ? ()=>{ try { select(o); } catch(e){ QF('watch notice', e); } } : null); } catch(e){self.QF?.('gwFire',e)}
+  if (lat!=null) guHilite([{ lat, lon, o:o && o.kind ? o : null, label:text.slice(0, 40), sub:o && o.kind ? 'Veronica watch · click to open it' : 'Veronica watch' }], 'watch');
   guGest('wave'); guExpr('surprised', 1500); guSay((GUIDO.mood==='sarcastic' ? 'Drop everything. ' : 'Heads up. ')+text.charAt(0).toUpperCase()+text.slice(1));
   if (!w.repeat){ GW.list=GW.list.filter(x=>x.id!==w.id); gwSave(); }
 }
@@ -13730,14 +13821,14 @@ function gwTick(){
     if (w.kind==='satellite'){
       const p=(LU.passes||[]).find(p=>p.start-now<=120e3 && p.end>now && (p.c.s && String(p.c.s.name).toUpperCase().startsWith(w.target)));
       if (p) gwFire(w, 'p'+p.start, `${guSatNice(w.target)} is about to pass over, rising in the ${guCompass(p.pts && p.pts[0] ? p.pts[0][2] : (p.azMax||0))} and climbing to ${Math.round(p.maxEl)} degrees at ${guClock(p.tMax)}. It should be easy to see.`);
-      else if (!w.visible){ const o=sats.find(s=>s.lat!=null && String(s.name).toUpperCase().startsWith(w.target)); if (o){ const el=guSatElev(o, H.lat, H.lon); if (el>=(w.min||25)) gwFire(w, 'o'+Math.floor(now/1800e3), `${guSatNice(w.target)} is overhead right now, ${Math.round(el)} degrees up${sunElAt(H.lat, H.lon, now)>-6 ? ', though it is too bright out to see it' : ''}.`, o.lat, o.lon); } } }
+      else if (!w.visible){ const o=sats.find(s=>s.lat!=null && String(s.name).toUpperCase().startsWith(w.target)); if (o){ const el=guSatElev(o, H.lat, H.lon); if (el>=(w.min||25)) gwFire(w, 'o'+Math.floor(now/1800e3), `${guSatNice(w.target)} is overhead right now, ${Math.round(el)} degrees up${sunElAt(H.lat, H.lon, now)>-6 ? ', though it is too bright out to see it' : ''}.`, o.lat, o.lon, o); } } }
     else if (w.kind==='animal'){ if (!state.intel.ocearch){ state.intel.ocearch=1; ocePoll(); } const re=new RegExp((w.target||'shark').toUpperCase().replace(/S$/, ''));
       for (const a of OCE.list){ if (!re.test(String(a.species).toUpperCase()) || !a.t || now-a.t>3*864e5 || a.t<w.t-864e5) continue; const d=guMi(gcKm(H.lat, H.lon, a.lat, a.lon)); if (d<=(w.miles||50)) gwFire(w, a.id+'|'+a.t, `${a.name || 'A tagged '+String(a.species).toLowerCase()}, a ${String(a.species).toLowerCase()}, just pinged ${d} miles ${guCompass(bearing(H.lat, H.lon, a.lat, a.lon))} of home.`, a.lat, a.lon); } }
     else if (w.kind==='aircraft'){ if (!liveAir) continue; const R=w.miles || (w.filter==='military' ? 25 : w.filter==='emergency' ? 100 : 5);
       for (const o of airs){ if (!o.live || o.lat==null || o.ground) continue; const d=guMi(gcKm(H.lat, H.lon, o.lat, o.lon)); if (d>R) continue;
         const heli=/heli|rotor|EC1|EC3|AS3|R44|R22|B06|B407|S76|A109|H60|UH/i.test((o.desc||'')+' '+(o.type||'')), cs=String(o.name||'').trim();
         const hit = w.filter==='military' ? o.mil : w.filter==='helicopter' ? heli && (o.altFt||0)<(w.below||3000) : w.filter==='emergency' ? acEmerg(o) : w.target ? cs.toUpperCase()===String(w.target).toUpperCase() : (o.altFt||0)<(w.below||3000);
-        if (hit) gwFire(w, o.hex, `${cs || 'An aircraft'}${o.desc ? ', '+guA(o.desc)+' '+guName(o.desc)+',' : ''} is ${d} miles ${guCompass(bearing(H.lat, H.lon, o.lat, o.lon))} of home at ${Math.round((o.altFt||0)/100)*100} feet${acEmerg(o) ? ', squawking '+o.squawk : ''}.`, o.lat, o.lon); } }
+        if (hit) gwFire(w, o.hex, `${cs || 'An aircraft'}${o.desc ? ', '+guA(o.desc)+' '+guName(o.desc)+',' : ''} is ${d} miles ${guCompass(bearing(H.lat, H.lon, o.lat, o.lon))} of home at ${Math.round((o.altFt||0)/100)*100} feet${acEmerg(o) ? ', squawking '+o.squawk : ''}.`, o.lat, o.lon, o); } }
     else if (w.kind==='quake'){ for (const e of intel.events||[]){ if (e.kind!=='quake' || (e.mag||0)<(w.min||5) || (e.t||0)<w.t-3600e3) continue; const d=guMi(gcKm(H.lat, H.lon, e.lat, e.lon)); if (w.miles && d>w.miles) continue;
       gwFire(w, e.id, `a magnitude ${(+e.mag).toFixed(1)} earthquake just hit ${guPl(e.place||regionOf(e.lat, e.lon))}, ${d.toLocaleString()} miles from home.`, e.lat, e.lon); } }
     else if (w.kind==='storm'){ const c=(SC.list||[]).filter(c=>c.eta!=null && c.eta<=(w.min||30)).sort((a, b)=>a.eta-b.eta)[0];
@@ -14743,8 +14834,8 @@ function guFemme(X){ const { S, head, bot, body, shell, metal, eL, eR, mouth, an
     P.needsUpdate=true; body.geometry.computeVertexNormals(); }
   if (chest) chest.visible=false; if (chestG) chestG.visible=false;
   const fig=new THREE.Group(); bot.add(fig);
-  const neck=new THREE.Mesh(new THREE.CylinderGeometry(0.058, 0.072, 0.16, 24), shell); neck.position.y=-0.15; fig.add(neck);   /* slim */
-  const P=[[0.001, -0.2], [0.2, -0.205], [0.33, -0.235], [0.37, -0.3], [0.355, -0.4], [0.32, -0.5], [0.255, -0.6], [0.235, -0.67], [0.262, -0.77], [0.34, -0.88], [0.385, -0.96], [0.365, -1.04], [0.28, -1.13], [0.22, -1.17], [0.001, -1.18]];   /* her hips carry on down a little further, to make room behind */
+  const neck=new THREE.Mesh(new THREE.CylinderGeometry(0.074, 0.094, 0.17, 24), shell); neck.position.y=-0.15; fig.add(neck);   /* a little thicker */
+  const P=[[0.06, -0.15], [0.1, -0.185], [0.17, -0.21], [0.27, -0.232], [0.34, -0.26], [0.372, -0.31],   /* her shoulders slope down from her neck, not a flat shelf */ [0.355, -0.4], [0.32, -0.5], [0.255, -0.6], [0.235, -0.67], [0.262, -0.77], [0.34, -0.88], [0.385, -0.96], [0.365, -1.04], [0.28, -1.13], [0.22, -1.17], [0.001, -1.18]];   /* her hips carry on down a little further, to make room behind */
   const torso=new THREE.Mesh(new THREE.LatheGeometry(P.map(([r, y])=>new THREE.Vector2(r, y)), 72), shell.clone()); torso.material.side=THREE.DoubleSide; torso.scale.set(1, 1, 0.78); fig.add(torso);   /* both sides drawn: the turned shape faces inward, and what is behind her front must not show through it */
   // the bust, in a bra: pink cups over the lower part, a band underneath and straps up to the shoulders
   const bra=new THREE.MeshPhysicalMaterial({ color:0x111116, roughness:0.28, metalness:0.1, clearcoat:1, clearcoatRoughness:0.12, sheen:0.5, sheenColor:new THREE.Color(0x553355), side:THREE.DoubleSide });   // black, with a soft sheen
@@ -14766,18 +14857,20 @@ function guFemme(X){ const { S, head, bot, body, shell, metal, eL, eR, mouth, an
   { const nv=new THREE.Mesh(new THREE.SphereGeometry(1, 16, 10).scale(0.014, 0.022, 0.006), new THREE.MeshStandardMaterial({ color:0x7a4a30, roughness:0.9 })); nv.position.set(0, -0.8, 0.224); fig.add(nv); }
   // real arms in place of the robot's rods: a shoulder, an upper arm that narrows to the elbow, a forearm bent a little forward,
   // a wrist and a hand with fingers and a thumb
-  for (const [k, sx] of arms.map((a, i)=>[a, i ? 1 : -1])){ k.position.set(sx*0.41, -0.265, 0); k.scale.set(1.32, 1.04, 1.32); for (const c of k.children) c.visible=false;   /* fuller arms */
+  for (const sx of [-1, 1]){ const yk=new THREE.Mesh(new THREE.SphereGeometry(1, 24, 16).scale(0.175, 0.078, 0.118), shell); yk.position.set(sx*0.315, -0.268, -0.005); yk.rotation.z=-sx*0.3; fig.add(yk); }   /* the slope from her neck out over each shoulder */
+  // Each arm is two smooth turned shapes (shoulder to elbow, elbow to wrist) so there are no ball joints showing, about half as
+  // thick again as before, with a hand close to twice the size. The top of the upper arm is a rounded shoulder that sits into her body.
+  for (const [k, sx] of arms.map((a, i)=>[a, i ? 1 : -1])){ k.position.set(sx*0.452, -0.305, 0); k.scale.set(1, 1, 1); for (const c of k.children) c.visible=false;
     const add=(g, par, x, y, z)=>{ const m=new THREE.Mesh(g, shell); m.position.set(x||0, y||0, z||0); (par||k).add(m); return m; };
-    add(new THREE.SphereGeometry(1, 20, 14).scale(0.072, 0.078, 0.07), k, 0, -0.005, 0);                       // shoulder
-    add(new THREE.CylinderGeometry(0.06, 0.047, 0.3, 20), k, 0, -0.16, 0);                                       // upper arm
-    add(new THREE.SphereGeometry(1, 16, 12).scale(0.063, 0.11, 0.064), k, 0, -0.13, 0.006);                      // a little muscle
-    add(new THREE.SphereGeometry(0.047, 16, 12), k, 0, -0.31, 0);                                               // elbow
+    const turn=pts=>new THREE.LatheGeometry(pts.map(([r, y])=>new THREE.Vector2(r, y)), 28);   /* listed bottom to top, so the surface faces outward */
+    add(turn([[0.074, -0.31], [0.0745, -0.28], [0.078, -0.23], [0.089, -0.16], [0.103, -0.09], [0.114, -0.02], [0.116, 0.02], [0.106, 0.062], [0.082, 0.092], [0.045, 0.108], [0.001, 0.111]]), k);   // shoulder and upper arm, one shape
+    add(new THREE.SphereGeometry(0.074, 24, 16), k, 0, -0.31, 0);                                               // elbow: exactly as wide as the arm above and below it, so the bend is smooth
     const fore=new THREE.Group(); fore.position.set(0, -0.31, 0); fore.rotation.set(-0.3, 0, sx*-0.06); k.add(fore);
-    add(new THREE.CylinderGeometry(0.046, 0.032, 0.26, 20), fore, 0, -0.13, 0);
-    add(new THREE.SphereGeometry(0.032, 14, 10), fore, 0, -0.26, 0);                                            // wrist
-    add(new THREE.SphereGeometry(1, 16, 12).scale(0.04, 0.06, 0.022), fore, 0, -0.325, 0);                       // palm
-    for (let f=0; f<4; f++){ const fg=add(new THREE.CapsuleGeometry(0.0095, 0.052+(f===1 || f===2 ? 0.012 : 0), 3, 8), fore, (f-1.5)*0.02, -0.41, 0.002); fg.rotation.x=-0.12; }
-    const th=add(new THREE.CapsuleGeometry(0.011, 0.042, 3, 8), fore, -sx*0.043, -0.34, 0.012); th.rotation.z=-sx*0.7; }
+    add(turn([[0.001, -0.285], [0.03, -0.283], [0.041, -0.265], [0.048, -0.21], [0.062, -0.14], [0.073, -0.07], [0.0745, -0.03], [0.074, 0]]), fore);   // forearm, narrowing to the wrist
+    add(new THREE.SphereGeometry(1, 16, 12).scale(0.056, 0.05, 0.035), fore, 0, -0.288, 0);                      // the heel of her hand, so the wrist runs into the palm
+    add(new THREE.SphereGeometry(1, 20, 14).scale(0.075, 0.092, 0.033), fore, 0, -0.35, 0);                      // palm
+    for (let f=0; f<4; f++){ const len=[0.078, 0.098, 0.092, 0.066][f], fg=add(new THREE.CapsuleGeometry(0.0168, len, 4, 10), fore, sx*(f-1.5)*0.0355, -0.43-len/2, 0.003); fg.rotation.x=-0.12; }
+    const th=add(new THREE.CapsuleGeometry(0.0195, 0.07, 4, 10), fore, -sx*0.079, -0.365, 0.02); th.rotation.z=-sx*0.7; }
   // the bottom half of her two-piece, in the black of the top, over her hips; and from behind, a rear
   { const bp=[[0.305, -0.862], [0.348, -0.885], [0.393, -0.96], [0.373, -1.04], [0.287, -1.13], [0.226, -1.175], [0.001, -1.19]];
     const bot2=new THREE.Mesh(new THREE.LatheGeometry(bp.map(([r, y])=>new THREE.Vector2(r, y)), 72), bra); bot2.scale.set(1, 1, 0.79); fig.add(bot2);
@@ -15692,7 +15785,7 @@ async function rcFind(t){
   if (!what || what==='veh' && !F) return { error:'Tell me what to look for: a car, truck, pickup, semi, bus, motorcycle, bicycle or person, and anything it is carrying, like a bike, a dog or a boat.' };
   const col0=(RC_COLOURS.exec(String(t).toLowerCase())||[])[1] || '', desc0x=MM ? [col0, MM.phrase].filter(Boolean).join(' ') : null;
   const desc0=desc0x || (String(F ? tw : t).match(/\b(?:a|an|any|the)\s+((?:[a-z-]+\s+){0,3}?(?:semi|tractor[- ]trailer|18[- ]wheeler|pickup(?: truck)?|truck|bus|motorcycle|motorbike|bicycle|bike|car|suv|van|person|pedestrian|vehicle))\b/i)||[])[1] || (what==='veh' ? 'vehicle' : what), desc=F ? desc0+' '+F.desc : desc0;
-  if (F && F.k!=='bicycle'){ const s0=await aiS(); let l0=null; try { l0=s0 && await s0.limits(); } catch(e){self.QF?.('rcFind',e)} if (!s0 || !l0 || !l0.images) return { error:`Looking for a vehicle ${F.desc} needs Claude to look at the pictures, so it works in the installed app with Claude switched on. Without it I can only find vehicles by type.`, what:desc }; }
+  if (F && F.k!=='bicycle'){ const s0=await aiS(); let l0=null; try { l0=s0 && await s0.limits(); } catch(e){self.QF?.('rcFind',e)} if (!s0 || !l0 || !l0.images) return { error:`Looking for a vehicle ${F.desc} needs Claude to look at the pictures, and ${!s0 ? 'Claude is not available in this window' : 'picture questions are not offered in this window'}. Without it I can only find vehicles by type.`, what:desc, look_failed:!s0 ? 'no Claude' : 'no pictures' }; }
   const P=rcPickCams(t, rcFindNum(t)); if (!P.cams.length) return { error:`I don't see any working DOT cameras ${P.where}.` };
   // what the model can tell apart: pickups, SUVs and vans score as car or truck, so both are candidates and the look decides
   const loose=!!MM || /pickup|suv|van\b/.test(desc0), targets=new Set(what==='veh' ? [2, 7, 5] : what==='truck' || what==='car' ? (loose || what==='car' && /suv|van/.test(desc0) ? [2, 7] : [what==='truck' ? 7 : 2]) : [+Object.keys(RCD_CLS).find(k=>RCD_CLS[k]===what)]), cands=[], hits=new Set();
@@ -15708,28 +15801,33 @@ async function rcFind(t){
   // Claude looks at the best candidates in batches of 8 (up to 32 in all, so a big search still has a ceiling)
   const ask=async(s, top, prompt)=>{ const out=[]; for (let i=0; i<top.length; i+=8){ const part=top.slice(i, i+8), blobs=await Promise.all(part.map(x=>new Promise(res=>x.cv.toBlob(res, 'image/jpeg', 0.85))));
     const r=await s(prompt(part.length), { images:blobs, cache:false, modelTier:'quick' }); for (const n of String(r.text||'').match(/\d+/g)||[]){ const x=part[+n-1]; if (x && !out.includes(x)) out.push(x); } } return out; };
-  cands.sort((a, b)=>b.sc-a.sc); let picked=cands, checkedColour=false, checkedFeat=false;
-  if (F){ const s=await aiS(); let lim=null; try { lim=s && await s.limits(); } catch(e){self.QF?.('rcFind',e)}
-    if (s && lim && lim.images){ const top=cands.slice(0, Math.min(32, Math.max(10, P.cams.length)));
-      try { picked=await ask(s, top, n=>`These ${n} small pictures are cut from public road-camera stills. Which of them show ${desc}? Judge only the vehicle and what it is carrying or towing; ignore people, faces and number plates. Reply with the picture numbers (1 to ${n}) separated by commas, or NONE.`);
-        checkedFeat=true; checkedColour=RC_COLOURS.test(desc0); } catch(e){ aeErr('camera search check', e); } }
-    if (!checkedFeat){ if (F.k!=='bicycle') return { error:`Looking for a vehicle ${F.desc} needs Claude to look at the pictures, so it works in the installed app with Claude switched on. Without it I can only find vehicles by type.`, what:desc };
+  cands.sort((a, b)=>b.sc-a.sc); let picked=cands, checkedColour=false, checkedFeat=false, why='';
+  // Claude looks at the pictures: asked once, and once more after a short wait if that fails (a busy moment, usually). When it
+  // still cannot, `why` holds the real reason, and she says that instead of guessing at one
+  const look=async(top, prompt)=>{ const s=await aiS(); if (!s){ why='Claude is not available in this window'; return null; }
+    let lim=null; try { lim=await s.limits(); } catch(e){ self.QF?.('rcFind', e); } if (!lim || !lim.images){ why='picture questions are not offered in this window'; return null; }
+    for (let go=0; go<2; go++){ try { const r=await ask(s, top, prompt); why=''; return r; }
+      catch(e){ aeErr('camera search check', e); const c=e && e.code; why = c==='rate_limited' ? 'Claude is busy right now (too many requests)' : c==='not_granted' ? 'Claude requests are turned off for this app' : 'the picture check failed'+(c || e && e.message ? ' ('+String(c || e.message).slice(0, 60)+')' : '');
+        if (c==='not_granted') break; if (!go) await new Promise(r=>setTimeout(r, c==='rate_limited' ? 4000 : 1200)); } }
+    return null; };
+  RC.lookWhy=''; const soon=()=>/busy|failed/.test(why) ? ' Ask me again in a minute.' : ' Without it I can only find vehicles by type.';
+  if (F){ const got=await look(cands.slice(0, Math.min(32, Math.max(10, P.cams.length))), n=>`These ${n} small pictures are cut from public road-camera stills. Which of them show ${desc}? Judge only the vehicle and what it is carrying or towing; ignore people, faces and number plates. Reply with the picture numbers (1 to ${n}) separated by commas, or NONE.`);
+    if (got){ picked=got; checkedFeat=true; checkedColour=RC_COLOURS.test(desc0); }
+    if (!checkedFeat){ RC.lookWhy=why; if (F.k!=='bicycle') return { error:`Looking for a vehicle ${F.desc} needs Claude to look at the pictures, and ${why}.${soon()}`, what:desc, look_failed:why };
       picked=cands.filter(x=>x.bike); } }
   else if (MM || RC_COLOURS.test(desc) || /pickup|semi|tractor|18|van|suv/.test(desc)){
-    const s=await aiS(); let lim=null; try { lim=s && await s.limits(); } catch(e){self.QF?.('rcFind',e)}
-    if (s && lim && lim.images){ const top=cands.slice(0, Math.min(32, Math.max(8, P.cams.length)));
-      try { picked=await ask(s, top, n=>`These ${n} small pictures are cut from public road-camera stills. Which of them show ${MM ? 'a '+desc : desc}? Judge only the vehicle or person, by type and colour${MM ? ', and the make and model as far as you can tell from its shape (grille, lights, body lines); leave out any you cannot tell' : ''}. Reply with the picture numbers (1 to ${n}) separated by commas, or NONE.`);
-        checkedColour=true; } catch(e){ aeErr('camera search check', e); } } }
-  if (MM && !checkedColour) return { error:`Looking for ${guA(desc)} ${desc} needs Claude to look at the pictures, so it works in the installed app with Claude switched on. Without it I can only find vehicles by type.`, what:desc };
+    const got=await look(cands.slice(0, Math.min(32, Math.max(8, P.cams.length))), n=>`These ${n} small pictures are cut from public road-camera stills. Which of them show ${MM ? 'a '+desc : desc}? Judge only the vehicle or person, by type and colour${MM ? ', and the make and model as far as you can tell from its shape (grille, lights, body lines); leave out any you cannot tell' : ''}. Reply with the picture numbers (1 to ${n}) separated by commas, or NONE.`);
+    if (got){ picked=got; checkedColour=true; } else RC.lookWhy=why; }
+  if (MM && !checkedColour) return { error:`Looking for ${guA(desc)} ${desc} needs Claude to look at the pictures, and ${why || 'it could not'}.${soon()}`, what:desc, look_failed:why };   /* a make is never guessed from the type alone */
   for (const x of picked) hits.add(x.c);
   if (hits.size) rcGallery(`🔎 ${desc.toUpperCase()} · ${P.where.toUpperCase()}`, [...hits].slice(0, 30), (checkedColour || checkedFeat) ? 'FOUND ON THIS MAC, THEN CHECKED BY CLAUDE. CLICK A PICTURE TO SEE IT LARGE, WITH THE MATCH OUTLINED AND A CLOSE-UP. STILL PICTURES, A FEW MINUTES OLD.' : 'FOUND ON THIS MAC BY TYPE. CLICK A PICTURE TO SEE IT LARGE. STILL PICTURES, A FEW MINUTES OLD.', rcMatchPics(picked));
-  return { found:hits.size, what:desc, where:P.where, checked:P.cams.length, cameras_there:P.total, colour_checked:checkedColour, colour_unchecked:!checkedColour && RC_COLOURS.test(desc0), make_model:MM ? MM.phrase+' (a best guess from small pictures)' : null, feature:F ? F.desc : null, feature_checked:F ? (checkedFeat ? 'by Claude' : 'by the detector only') : null, cameras:[...hits].slice(0, 6).map(rcSpoken), note:F ? 'Road cameras are small, far-off still pictures: a dog in a window or a bike on a rack is often too small to see, so nothing found does not mean it is not there.' : undefined };
+  return { found:hits.size, what:desc, where:P.where, checked:P.cams.length, cameras_there:P.total, colour_checked:checkedColour, colour_unchecked:!checkedColour && RC_COLOURS.test(desc0), look_failed:!checkedColour && why ? why : undefined, make_model:MM ? MM.phrase+' (a best guess from small pictures)' : null, feature:F ? F.desc : null, feature_checked:F ? (checkedFeat ? 'by Claude' : 'by the detector only') : null, cameras:[...hits].slice(0, 6).map(rcSpoken), note:F ? 'Road cameras are small, far-off still pictures: a dog in a window or a bike on a rack is often too small to see, so nothing found does not mean it is not there.' : undefined };
 }
 function rcFindSay(r){ if (r.error) return r.error;
   const more=r.cameras_there>r.checked ? ` There are ${r.cameras_there} there: say "check all the cameras" to look at more.` : '';
   if (!r.found) return `I checked ${r.checked} camera${r.checked===1 ? '' : 's'} ${r.where} and didn't spot ${guA(r.what)} ${r.what.replace(/^(a|an) /, '')} right now.${r.feature ? ' These are small, far-off pictures, so small details are easy to miss.' : ''}${more}`;
   const w=r.what.replace(/^(a|an) /, '');
-  return `I spotted ${r.make_model ? 'what looks like ' : ''}${guA(w)} ${w} on ${r.found} of the ${r.checked} camera${r.checked===1 ? '' : 's'} I checked${r.cameras[0] ? ', including '+r.cameras[0] : ''}. They're on screen.${r.make_model ? ' Make and model are my best guess from small, far-off pictures.' : ''}${r.colour_unchecked ? ' I could only match the type, not the colour, without Claude.' : ''}`; }
+  return `I spotted ${r.make_model ? 'what looks like ' : ''}${guA(w)} ${w} on ${r.found} of the ${r.checked} camera${r.checked===1 ? '' : 's'} I checked${r.cameras[0] ? ', including '+r.cameras[0] : ''}. They're on screen.${r.make_model ? ' Make and model are my best guess from small, far-off pictures.' : ''}${r.colour_unchecked ? ` I could only match the type, not the colour: ${r.look_failed || 'Claude could not look at the pictures'}.` : ''}`; }
 const rcSpoken = c=>{ const n=String(c.name||'').replace(/\s+/g, ' ').trim(); return (n && c.road && n.toUpperCase().startsWith(c.road.toUpperCase()) ? n : [c.road, n].filter(Boolean).join(' at ')).replace(/\bAT\b/g, 'at').replace(/\s+at\s+at\s+/g, ' at '); };   // "I-40 at Exit 301", read aloud
 function rcCamsSay(t){ const P=rcPickCams(t, 12); if (!P.cams.length) return `I don't see any working DOT cameras ${P.where}.`;
   rcGallery(`📷 DOT CAMERAS · ${P.where.toUpperCase()}`, P.cams, 'STILL PICTURES FROM THE STATE DOT, REFRESHED EVERY FEW MINUTES. SAY "COUNT THE TRUCKS" TO COUNT THEM.'); return P.cams.length===1 ? `Here's the DOT camera ${P.where}: ${rcSpoken(P.cams[0])}.` : `Here are ${P.cams.length} DOT cameras ${P.where}.`; }
@@ -15738,7 +15836,7 @@ function guLocal12(q){
   const roadish=/\b(cameras?|cams?|dot|on the road|roads?|highway|interstate|i-?\d|us ?\d|nc ?\d|in \w+ county|county)\b/.test(t) || !!guRoadRef(t) || rcStRe().test(t);
   if (/^(how many|count|number of|what'?s the count of|give me a count of)\b/.test(t) && rcWhat(t) && roadish && !/\b(plane|aircraft|flight|ship|boat|satellite|drone|shark)/.test(t) && !/\b(live|lives|living|population|residents?|registered|own|owned|sold|died|killed)\b/.test(t))
     return async()=>{ GUIDO.busy=true; guSet('thinking'); guSay('Counting on the cameras now.'); const r=await rcAskCount(t); GUIDO.busy=false; await guSay(rcAskSay(r)); };
-  if (/^(find|spot|look for|search for|is there|are there|any|show me)\b/.test(t) && (rcWhat(t) && rcWhat(t)!=='veh' || rcFeat(t) || rcMM(t) || RC_MARKS.test(t)) && (!!guRoadRef(t) || /\b(cameras?|cams?|on the road|on i-?\d+|on (us|nc|sc|va|ga|tn) ?\d+|on the highway|on the interstate)\b/.test(t)))
+  if (/^(?:(?:can|could) you |please |do you |did you )?(find|spot|see|look for|search for|is there|are there|(?:is|are|r) the(?:re|r|ir|y're|yre)?(?: any)?|any|show me)\b/.test(t) && (rcWhat(t) && rcWhat(t)!=='veh' || rcFeat(t) || rcMM(t) || RC_MARKS.test(t)) && (!!guRoadRef(t) || /\b(cameras?|cams?|on the road|on i[- ]?\d+|on (us|nc|sc|va|ga|tn) ?\d+|on the highway|on the interstate)\b/.test(t)))
     return async()=>{ GUIDO.busy=true; guSet('thinking'); guSay('Looking.'); const r=await rcFind(t); GUIDO.busy=false; await guSay(rcFindSay(r)); };
   if (/^(show|open|pull up|bring up)( me)?( the)? (nc ?dot |dot |traffic |road |highway )?cameras?\b/.test(t) && (RD.key || rcStateIn(t)))
     return async()=>{ GUIDO.busy=true; const E=await rcEnsure(rcTargetSt(t)); GUIDO.busy=false; await guSay(E.error ? E.error+' For public webcams, say webcams on, and the road.' : rcCamsSay(t)); };
@@ -15748,7 +15846,15 @@ GU_TOOLS2.push(
   { name:'road_camera_counts', description:'Counts vehicles (cars, trucks incl. pickups and semis, buses, motorcycles) and people seen right now on state DOT traffic cameras, on this Mac. Cameras: NC, and other states with a public feed (CA with no key; WA, OH, AZ, GA, FL, LA, NV, UT, ID, AK, CT, WI, NY, ME, NH, VT once their free key is saved). Optional road (e.g. "I-40"), county (e.g. "Wake") and state; with none, cameras near the user. Shows the marked-up pictures. A count is what the cameras see, not traffic volume.', inputSchema:{ type:'object', properties:{ road:{ type:'string' }, county:{ type:'string' }, state:{ type:'string', description:'US state name or code, e.g. "California" or "CA". Leave out for the home state' }, vehicle:{ type:'string' } } },
     execute:async i=>rcAskCount([i && i.vehicle || 'vehicles', i && i.road ? 'on '+i.road : '', i && i.county ? 'in '+i.county+' county' : '', i && i.state ? 'in '+rcStSay(i.state) : ''].join(' ')) },
   { name:'find_on_road_cameras', description:'Looks for a kind of vehicle (by type, colour, make and model, and what it carries or tows) or a person on state DOT traffic cameras (NC and other states with a feed; optional state) (e.g. "a red pickup", "a bus", "a semi", "a pedestrian", "a truck with a bicycle in the back", "a car with a dog", "a pickup towing a boat", "a car with a kayak on the roof"), optionally on a road or in a county. Type is found on this Mac; colour and what it carries are checked by looking at the crops. Never plates, faces, dents, damage or stickers: those single out one vehicle, and following one vehicle is tracking a person, so decline.', inputSchema:{ type:'object', properties:{ what:{ type:'string' }, road:{ type:'string' }, county:{ type:'string' }, state:{ type:'string', description:'US state name or code; leave out for the home state' } }, required:['what'] },
-    execute:async i=>rcFind(['find a', i.what, i.road ? 'on '+i.road : '', i.county ? 'in '+i.county+' county' : '', i.state ? 'in '+rcStSay(i.state) : '', 'on the cameras'].join(' ')) });
+    execute:async i=>{ const t=['find a', i.what, i.road ? 'on '+i.road : '', i.county ? 'in '+i.county+' county' : '', i.state ? 'in '+rcStSay(i.state) : '', 'on the cameras'].join(' '), tl=t.toLowerCase();
+      if (GUIDO.inClaude && !RC_MARKS.test(tl) && (rcFeat(tl) || rcMM(t) || RC_COLOURS.test(tl) || /pickup|semi|tractor|18|van|suv/.test(tl))) return guAfter(async()=>rcFindSay(await rcFind(t)), 'The camera search has started. It has Claude look at the pictures, so AEGIS runs it as soon as you finish and speaks the result itself. Reply with one short line saying you are looking now. Do not guess the result, do not say it cannot be done, and do not ask whether to run it.');
+      return rcFind(t); } });
+// a job a tool hands on to run right after her answer (one Claude request at a time: a picture check inside another request can be refused)
+GU_TOOLS2.push(
+  { name:'why_so_few', description:'Explains why few aircraft, satellites or ships are on screen: how many are loaded, how many are showing, and the count hidden by each filter (ATC-READY ONLY, categories, country filter, layer off), plus whether the worldwide aircraft list is in. Use for "why so few planes", "where did the satellites go".', inputSchema:{ type:'object', properties:{ kind:{ type:'string', enum:['aircraft', 'satellites', 'ships'] } }, required:['kind'] },
+    execute:async i=>{ const r=guWhyFew(/sat/.test(i.kind) ? 'sat' : /ship/.test(i.kind) ? 'sea' : 'air'); return { loaded:r.total, showing:r.shown, hidden_by:r.hid, summary:r.say }; } },
+  { name:'show_everything', description:'Turns every filter off so all loaded aircraft, satellites and ships show: layers on, all categories on, country filter cleared, ATC-READY ONLY and LIVE-FEED SATS ONLY off. Only when the user asks to show everything or reset the filters.', inputSchema:{ type:'object', properties:{} }, execute:async()=>{ const r=guShowAll(); return { showing:r.after, was:r.before }; } });
+function guAfter(fn, note){ (GUIDO.after ||= []).push(fn); return { started:true, note }; }
 function rcStSay(x){ x=String(x||'').trim(); return RC_STN[x.toUpperCase()] || x; }
 
 /* ==================== LEAST-WATCHED PLACES: where the fewest surveillance devices are mapped, per state and county ====================
@@ -16612,7 +16718,10 @@ function hsSources(){ const N=self.DQNET || {}, now=Date.now(); return Object.en
 function hsSpeed(){ const F=window.__FPS || {}, mem=performance.memory ? Math.round(performance.memory.usedJSHeapSize/1048576) : null, T=hsTimers();
   return { frames_per_s:F.fps || 0, slowest_frame_ms:F.worst || 0, slow_frames:F.slow || 0, long_tasks:F.long || 0, long_task_ms:Math.round(F.longMs || 0), memory_mb:mem, start_s:HS.boot!=null ? Math.round(HS.boot/100)/10 : null, code_load_ms:window.__modT0 && window.__bootT0 ? window.__modT0-window.__bootT0 : null,
     timers:T.length, timer_ms_last_10_min:HS.tWin, background_full_speed:!!(window.__SCH && window.__SCH.bgFull), requests_shared:HS.shared, detector:RCW.mode || 'not loaded', saved_copies_used:JX_LOG.filter(x=>x.how==='kept').length, backups_used:JX_BACKUP.n }; }
-var HS = { boot:null, tPrev:0, tWin:0, shared:0, conf:[], perf:lsJ('aegis.perf', null) || { days:[] } };
+/* The speed log used to be saved under the same name as the PERFORMANCE MODE switch ('aegis.perf'), so each wrote over the other:
+   the switch never stayed on after a restart, and a switch that was on broke the log. The log has its own name now. */
+var HS = { boot:null, tPrev:0, tWin:0, shared:0, conf:[], perf:(x=>x && typeof x==='object' && Array.isArray(x.days) ? x : { days:[] })(lsJ('aegis.hsPerf', null) || lsJ('aegis.perf', null)) };
+try { const v=localStorage.getItem('aegis.perf'); if (v!=null && v!=='1' && v!=='0') localStorage.removeItem('aegis.perf'); } catch(e){}
 // requests shared with one already on its way (counted where getJx shares them)
 { const g0=getJx; getJx=function(u, sec, h){ const k=u+(h ? '|'+JSON.stringify(h) : ''); if (JX_FLY.has(k)) HS.shared++; return g0(u, sec, h); }; }
 // once a day's worth: what AEGIS itself cost, for the weekly report
@@ -16622,7 +16731,7 @@ function hsPerfTick(){ try { const S=hsSpeed(), now=Date.now(), day=Math.floor(n
     d.slow+=Math.max(0, S.slow_frames-p.slow); d.long+=Math.max(0, S.long_tasks-p.long); d.longMs+=Math.max(0, S.long_task_ms-p.longMs); d.req+=Math.max(0, req-p.req); d.fail+=Math.max(0, fail-p.fail); d.quiet+=Math.max(0, quiet-p.quiet);
     d.miss=(NV.miss || []).filter(m=>m.t && m.t>=day).length; d.mem=S.memory_mb; d.start=S.start_s ?? d.start;
     HS.last={ slow:S.slow_frames, long:S.long_tasks, longMs:S.long_task_ms, req, fail, quiet };
-    HS.perf.days=D.filter(x=>now-x.t<15*864e5); lsS('aegis.perf', JSON.stringify(HS.perf));
+    HS.perf.days=D.filter(x=>now-x.t<15*864e5); lsS('aegis.hsPerf', JSON.stringify(HS.perf));
     const T=hsTimers(), tot=T.reduce((s, x)=>s+x.total_ms, 0); HS.tWin=Math.round(tot-HS.tPrev); HS.tPrev=tot; } catch(e){ QF('hsPerfTick', e); } }
 setInterval(hsPerfTick, 10*60e3);
 function hsWeek(){ const now=Date.now(), D=HS.perf.days.filter(x=>now-x.t<7*864e5); if (!D.length) return null; const s=k=>D.reduce((a, x)=>a+(x[k] || 0), 0), fn=D.reduce((a, x)=>a+x.fpsN, 0);
@@ -16635,7 +16744,7 @@ function hsHTML(){ const S=hsSpeed(), Q=hsQuiet(10), Src=hsSources(), T=hsTimers
   const fc=S.frames_per_s<20 ? '#ff6a6a' : S.frames_per_s<40 ? '#ffd84a' : '#7dffb0';
   return `<div>SPEED · <b style="color:${fc}">${S.frames_per_s} FRAMES/S</b> · SLOWEST FRAME ${S.slowest_frame_ms} MS · SLOW FRAMES ${S.slow_frames} · LONG TASKS ${S.long_tasks} (${(S.long_task_ms/1000).toFixed(1)} S)${S.memory_mb!=null ? ` · MEMORY ${S.memory_mb} MB` : ''}${S.start_s!=null ? ` · STARTED IN ${S.start_s} S` : ''}${S.code_load_ms!=null ? ` (CODE LOADED IN ${S.code_load_ms} MS)` : ''}</div>`
     +`<div>REQUESTS SHARED (ASKED TWICE AT ONCE, FETCHED ONCE): ${S.requests_shared} · SAVED COPIES REUSED: ${S.saved_copies_used} · BACKUP SOURCE USED: ${S.backups_used}${JX_BACKUP.last ? ` (LAST ${esc(JX_BACKUP.last.from)} → ${esc(JX_BACKUP.last.to)}, ${hsAge(Date.now()-JX_BACKUP.last.t)} AGO)` : ''}</div>`
-    +(()=>{ const M=tileStats(); return `<div id="hsMap">MAP PICTURES · ASKED ${M.asked} · NOT NEEDED, NEVER SENT ${M.not_needed_cancelled} · DOWNLOADED ${M.downloaded} IN ${M.download_runs} RUNS · FROM THIS MAC ${M.from_this_mac} · FAILED ${M.failed} · WAITING ${M.waiting}${M.last_view_sharp_s!=null ? ` · LAST VIEW SHARP IN ${M.last_view_sharp_s} S` : ''}</div>`; })()
+    +(()=>{ const M=tileStats(); return `<div id="hsMap">MAP PICTURES · ASKED ${M.asked} · NOT NEEDED, NEVER SENT ${M.not_needed_cancelled} · DOWNLOADED ${M.downloaded} IN ${M.download_runs} RUNS · FROM THIS MAC ${M.from_this_mac} · FAILED ${M.failed} · WAITING ${M.waiting}${M.last_view_sharp_s!=null ? ` · LAST VIEW: PHOTOS SHARP IN ${M.last_view_sharp_s} S${M.names_and_roads_s!=null ? `, NAMES AND ROADS IN ${M.names_and_roads_s} S` : ''}` : ''}${M.sharper_map ? ' · SHARPER MAP ON' : ''}</div>`; })()
     +`<div class="iwH" style="margin-top:6px">QUIET FAILURES · LAST 10 MIN</div>`+(Q.length ? Q.slice(0, 8).map(x=>`<div class="catN" style="margin:0">${esc(x.part)} · ${x.times}× · ${esc(cut(x.last || '', 90))}</div>`).join('') : '<div class="catN" style="margin:0;color:#7dffb0">NONE: NOTHING FAILED WITHOUT SAYING SO.</div>')
     +`<div class="iwH" style="margin-top:6px">SOURCES</div>`+(Src.length ? `<table class="iwT" style="width:100%"><tr><th>SITE</th><th>ASKED</th><th>FAILED</th><th>TYPICAL</th><th>LAST GOOD</th></tr>${Src.slice(0, 18).map(x=>`<tr><td style="word-break:break-all">${esc(x.site)}${x.paused_min ? ` <b style="color:#ff6a6a">PAUSED ${x.paused_min} MIN</b>` : ''}${x.saved_copy_age_min!=null ? ` <b style="color:#ffd84a">SAVED COPY (${x.saved_copy_age_min} MIN OLD)</b>` : ''}</td><td>${x.asked}</td><td style="color:${!x.failed ? '#7dffb0' : x.fail_pct>=50 ? '#ff6a6a' : '#ffd84a'}">${x.failed}${x.failed ? ' · '+x.fail_pct+'%' : ''}${x.why ? '<br><span class="m">'+esc(x.why)+'</span>' : ''}</td><td>${x.typical_ms!=null ? x.typical_ms+' MS' : '—'}</td><td>${x.last_good_ago_s!=null ? hsAge(x.last_good_ago_s*1000)+' AGO' : '—'}</td></tr>`).join('')}</table>` : '<div class="catN" style="margin:0">NO REQUESTS YET.</div>')
     +`<div class="iwH" style="margin-top:6px">TIMERS · MOST COSTLY (${S.timers} RUNNING)</div>`+T.map(x=>`<div class="catN" style="margin:0">${esc(cut(x.name, 70))} · EVERY ${x.every_s} S · ${x.runs} RUNS · ${x.avg_ms} MS EACH · ${x.skipped} SKIPPED WHILE HIDDEN${x.errors ? ` · <span style="color:#ff6a6a">${x.errors} ERRORS</span>` : ''}</div>`).join('')
@@ -17008,6 +17117,11 @@ $('guBack') && ($('guBack').onclick=()=>{ GUIDO.on=!GUIDO.on; GUIDO.min=false; l
    group to the top of CHANGELOG the next time something ships. */
 const CHANGELOG = [
   { date:'2026-12-21', items:[
+    'Planes and satellites: with something that is not a plane selected, planes near the view are still fetched (they used to stop, leaving only the military list). The worldwide aircraft list is kept on this Mac across restarts, so restarting no longer uses up OpenSky\'s daily allowance, and the status line says why when it is missing. PERFORMANCE MODE hides commercial satellites; turning it off now brings them back (a settings mix-up used to leave them hidden). SPACE in the header shows shown/loaded. Ask Veronica "why so few planes" or "why so few satellites" for the count behind each filter, or say "show everything".',
+    'An aircraft a Veronica watch points out can be clicked: the ring follows the plane, it stays on screen for 10 minutes even when ATC-READY ONLY would hide it, and a click on the ring, the plane or the notice opens it in the information pane.',
+    'Camera search by colour or make ("any green Chevy trucks on I-95"): the picture check by Claude is tried twice, a loosely typed question goes straight to the search, a search asked through Claude runs right after her answer instead of inside it, and when Claude truly cannot look she says the real reason.',
+    'Map: the photos of a new view are fetched and shown first, with place names and roads laid over as they arrive, and the rows above and below the window are no longer fetched. New Display switch SHARPER MAP: one level finer for Retina screens, at about four times the pictures. HEALTH & SPEED shows both times.',
+    'Veronica: arms about half as thick again with hands close to twice the size, smooth shoulders and elbows, a slightly thicker neck. Say "spin around slowly", "turn around", "give me a twirl" or "show me your back" and she makes one slow turn ("twice" for two, "fast" for a quick spin).',
     'Zooming and flying are smooth again with Veronica on screen. Her new hair was about 190 separate pieces drawn 30 times a second beside the globe; it is now 3 combined pieces with a lighter surface, and while the globe is zooming, flying or being dragged she is redrawn 5 times a second so the globe gets the graphics card (her own gestures and talking still play smoothly).',
     'ATIS for a selected aircraft: under its LiveATC links, the airport nearest the aircraft and the airport it is flying to now show their current ATIS as text: the information letter and time, the runways in use for landing and departing, and the full text on request. It comes from the FAA\'s digital ATIS (via atis.info), which about 80 larger US airports publish; for any other airport its latest weather report is shown instead. Veronica can read it: "what\'s the ATIS at RDU".',
     'Tell Veronica to fly somewhere and she spins round as she takes you there.',
@@ -17683,6 +17797,7 @@ try {
 
 /* ==================== boot sequence ==================== */
 let booted=false;
+try { if (perfComBack(true)) setTimeout(()=>{ try { intelToast('#7dffb0', '🛰', 'COMMERCIAL SATELLITES ARE BACK ON', 'PERFORMANCE MODE HAD LEFT THEM HIDDEN (STARLINK AND THE LIKE). HIDE THEM AGAIN IN GLOBE › CATEGORIES IF YOU PREFER.'); } catch(e){} }, 6000); } catch(e){ QF('satellite category repair', e); }
 window.__aegisStarted = true;
 try { localStorage.setItem('aegis.boot', JSON.stringify({ inProgress:false, fails:0, t:Date.now() })); } catch(e){}   // this start got through every line of the app
 if (window.__aegisSafe){ try { GUIDO.on=false; GWAKE.on=false; } catch(e){self.QF?.('booted',e)}

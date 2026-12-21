@@ -29,7 +29,7 @@ const MODEL={ ipc:4, spawn:60, tls:200, xfer:100, feed:900 };
     await p.evaluate(()=>{ const x=document.getElementById('boot'); x && x.classList.add('done'); }); return { ctx, p, errs }; };
   const { ctx, p, errs }=await open(1); const E=(f, a)=>p.evaluate(f, a), st=()=>E(()=>__G.state());
   const mark=()=>E(()=>__LOG.spawns.length), since=m=>E(m=>{ const S=__LOG.spawns.slice(m), t=S.filter(x=>x.tile); return { runs:t.length, pictures:t.reduce((a, x)=>a+x.n, 0), biggest:Math.max(0, ...t.map(x=>x.n)), firstAt:t.length ? t[0].t : null, feeds:S.filter(x=>!x.tile && !x.ver).length }; }, m);
-  const sharp=async(sec, frac=0.85)=>{ const t0=Date.now(); let s, minShown=1e9; for (;;){ await p.waitForTimeout(200); s=await st(); minShown=Math.min(minShown, s.shown); if (s.zt==null && s.n>0 && s.ready>=s.n*frac) return { ok:true, s:(Date.now()-t0)/1000, minShown, st:s }; if (Date.now()-t0>sec*1000) return { ok:false, s:sec, minShown, st:s }; } };
+  const sharp=async(sec, frac=0.85)=>{ const t0=Date.now(); let s, minShown=1e9; for (;;){ await p.waitForTimeout(200); s=await st(); minShown=Math.min(minShown, s.shown); if (s.zt==null && s.n>0 && s.ready>=s.n*frac && (frac<1 || s.wait===0)) return { ok:true, s:(Date.now()-t0)/1000, minShown, st:s }; if (Date.now()-t0>sec*1000) return { ok:false, s:sec, minShown, st:s }; } };
   ok('the desktop bridge stand-in is in use', (await st()).DESK===true);
   // 1. high over a test spot, settled
   await E(()=>__G.place(35.78, -78.64, 0.25)); await p.waitForTimeout(1200);   /* let the globe take in the new place before judging it */ const a0=await sharp(40); ok('a view high up fills in', a0.ok, a0);
@@ -41,8 +41,13 @@ const MODEL={ ipc:4, spawn:60, tls:200, xfer:100, feed:900 };
   ok('…downloading only what the view needs (under 1,000 pictures; it was about 3,400)', d1.pictures>0 && d1.pictures<1000, d1);
   ok('…in few download runs of up to 16 pictures (under 60 runs; it was 71 of 48, then 209 to 290 of 12)', d1.runs<60 && d1.biggest<=16, d1);
   ok('…and the screen is never left without a map picture while the new ones come', minShown>0, { minShown });
+  { const o=await E(a=>{ const zz='/tile/'+a.z+'/', U=__LOG.spawns.slice(a.m).filter(x=>x.tile).flatMap(x=>x.urls).filter(u=>u.includes(zz)), ph=U.map((u, i)=>/World_Imagery/.test(u) ? i : -1).filter(i=>i>=0), nm=U.map((u, i)=>/Boundaries_and_Places/.test(u) ? i : -1).filter(i=>i>=0);
+      return { photos:ph.length, names:nm.length, lastPhoto:Math.max(-1, ...ph), firstName:nm.length ? Math.min(...nm) : null, namesBeforeLastPhoto:nm.filter(i=>i<Math.max(-1, ...ph)).length }; }, { m, z:a1.st.z });
+    ok('…the photos of the view are fetched first, the place names after (a photo used to wait for its names before it was shown)', o.photos>20 && o.names>0 && o.namesBeforeLastPhoto<=o.names*0.2, o);
+    const w=await sharp(40, 1); ok('…and the names do arrive: every picture of the view ends up in, names laid over the photos', w.ok && w.st.wait===0 && w.st.named>=w.st.n*0.9, w.st);
+    ok('…a wide window asks for fewer rows than columns (the rows above and below the screen are not fetched)', w.st.rows<w.st.cols && w.st.rows>=5, { rows:w.st.rows, cols:w.st.cols }); }
   const s1=await E(()=>__G.stats()); ok('…the ones no longer needed were dropped before they were sent', s1.M.not_needed_cancelled>500 && s1.M.failed===0, s1.M);
-  ok('HEALTH & SPEED shows the map pictures: asked, never sent, downloaded, from this Mac, and how long the last view took', /MAP PICTURES · ASKED \d+ · NOT NEEDED, NEVER SENT \d+ · DOWNLOADED \d+ IN \d+ RUNS · FROM THIS MAC \d+ · FAILED 0 · WAITING \d+ · LAST VIEW SHARP IN [\d.]+ S/.test(s1.html), s1.html);
+  ok('HEALTH & SPEED shows the map pictures: asked, never sent, downloaded, from this Mac, and how long the last view took', /MAP PICTURES · ASKED \d+ · NOT NEEDED, NEVER SENT \d+ · DOWNLOADED \d+ IN \d+ RUNS · FROM THIS MAC \d+ · FAILED 0 · WAITING \d+ · LAST VIEW: PHOTOS SHARP IN [\d.]+ S/.test(s1.html), s1.html);
   // 3. a wave of 40 slow data-feed requests fills the feeds' 8 slots: the map has its own lanes and does not wait
   const q=await E(()=>__G.flood(40)); m=await mark(); const tF=await E(()=>performance.now()-__LOG.t0); await E(()=>__G.place(36.9, -76.2, 0.0006)); await p.waitForTimeout(1200);   /* let the globe take in the new place before judging it */
   const a2=await sharp(40), d2=await since(m), qEnd=await st();
@@ -62,6 +67,10 @@ const MODEL={ ipc:4, spawn:60, tls:200, xfer:100, feed:900 };
   const near=u=>{ const m=/\/tile\/(\d+)\/(\d+)\/(\d+)/.exec(u); if (!m) return /terrarium/.test(u); const z=+m[1], n=2**z, x=Math.floor((-122.3+180)/360*n), y=Math.floor((1-Math.log(Math.tan(Math.PI/4+47.6*Math.PI/360))/Math.PI)/2*n); return Math.abs(+m[3]-x)<=9 && Math.abs(+m[2]-y)<=9; };
   ok('a fly-to starts on the pictures of the place it is flying to (they used to be the ground it passed over)', mid.pictures>0 && urls.length>0 && urls.every(near), { mid, urls });
   ok('a tile asked for by another part of the app (a card, the weather view) is still fetched, not cancelled', await E(()=>__G.other())===true);
+  // 6b. SHARPER MAP: off unless switched on; on, the view is one level finer, and it is remembered
+  { await E(()=>__G.place(35.78, -78.64, 0.004)); await p.waitForTimeout(1200); const n0=await sharp(40, 1); const hi=await E(()=>__G.hi(true)); await p.waitForTimeout(600); const n1=await sharp(60, 1);
+    ok('SHARPER MAP is off unless chosen; switched on, the same view is one level finer with every photo in', n0.ok && n0.st.z===n0.st.z0 && hi.on && hi.saved==='1' && n1.ok && n1.st.z===n0.st.z+1 && n1.st.n>n0.st.n*2 && n1.st.failed===0, { normal:{ z:n0.st.z, n:n0.st.n }, sharper:{ z:n1.st.z, n:n1.st.n, s:n1.s } });
+    const off=await E(()=>__G.hi(false)); ok('…and off again', off.on===false && off.saved==='0', off); }
   ok('no uncaught errors', errs.length===0, errs); await ctx.close();
   // 7. SOFTER WHILE MOVING on a Retina screen: off unless switched on; when on, only your own moves count
   { const { ctx, p, errs }=await open(2); const E=(f, a)=>p.evaluate(f, a), pr=()=>E(()=>__G.state().pr);

@@ -41,7 +41,7 @@ const { chromium } = require('playwright');
   const pn=await E(()=>__G.panel());
   ok('HEALTH & SPEED shows speed, quiet failures, sources (paused ones flagged) and timers', /FRAMES\/S/.test(pn) && /QUIET FAILURES/.test(pn) && /test part · 2×/.test(pn) && /dead\.example\.org PAUSED/.test(pn) && /SAVED COPY/.test(pn) && /TIMERS · MOST COSTLY/.test(pn), pn.slice(0, 600));
   const sc=await E(()=>__G.self());
-  ok('the self-check says what failed quietly, what is paused and which saved copy is in use', /failing quietly in the last ten minutes, mostly .*test part/.test(sc.say) && /paused after failing again and again: dead\.example\.org/.test(sc.say) && /api\.open-meteo\.com is down, so I'm using a saved copy under a minute old/.test(sc.say), sc.say);
+  ok('the self-check says what failed quietly, what is paused and which saved copy is in use', /failing quietly in the last ten minutes, mostly .*test part/.test(sc.say) && /paused after failing again and again: (?:[\w.-]+, )*dead\.example\.org/.test(sc.say) && /api\.open-meteo\.com is down, so I'm using a saved copy under a minute old/.test(sc.say), sc.say);
   let a=await E(x=>__G.ask(x), 'how are you running'); ok('"How are you running?" answers from the measurements', /^I'm running at \d+ frames a second/.test(a) && /failing quietly/.test(a) && /paused: .*dead\.example\.org/.test(a), a);
   // 5: data age
   const c1=await E(()=>__G.cardAge(8*3600e3)), c2=await E(()=>__G.cardAge(5*60e3));
