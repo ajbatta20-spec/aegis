@@ -170,7 +170,7 @@ __G.vSize = async () => { const cv=()=>document.getElementById('guCv'), w=()=>Ma
   const a=guLocal('make yourself smaller'); if (a) await a(); await new Promise(r=>setTimeout(r, 300)); out.afterSay=GUIDO.size; out.w2=w(); out.notSize=!!(guLocal('fly me to a bigger city')||{}).__size;
   guSize(1.15); out.lane=/\], true\)/.test(String(gwPost)) && /\], true\)/.test(String(gwPing)); return out; };
 // translate: a card with text in another alphabet gets a TRANSLATE button; one click puts it in English, another brings the original back
-__G.trCard = async () => { const tg=trGoogle, c0=TRN.c, on0=CTR.on; TRN.c={}; CTR.on=false; const out={}, nap=ms=>new Promise(r=>setTimeout(r, ms)); let asked=[];
+__G.trCard = async () => { const tg=trGoogle, c0=TRNS.c, on0=CTR.on; TRNS.c={}; CTR.on=false; const out={}, nap=ms=>new Promise(r=>setTimeout(r, ms)); let asked=[];
   trGoogle=async x=>{ asked.push(x); return { t:/ГОЛУБИЦКОЕ/i.test(x) ? 'Golubitskoe rural settlement Russia' : x, lang:'ru' }; };
   try { openIntel({ type:'cam', item:{ title:'GOLUBITSKOE › NORTH', city:'ГОЛУБИЦКОЕ СЕЛЬСКОЕ ПОСЕЛЕНИЕ', country:'RUSSIA', lat:45.3, lon:37.3, img:null, page:null }, col:'#3fd0ff', icon:'◉', title:'GOLUBITSKOE › NORTH', sub:'' }); await nap(200);
     const bar=document.getElementById('icTr'), txt=()=>document.getElementById('icB').innerText; out.bar=!bar.hidden; out.btn=(bar.querySelector('button')||{}).textContent; out.before=/ГОЛУБИЦКОЕ/.test(txt());
@@ -181,7 +181,7 @@ __G.trCard = async () => { const tg=trGoogle, c0=TRN.c, on0=CTR.on; TRN.c={}; CT
     openIntel({ type:'cam', item:{ title:'MAIN STREET', city:'RALEIGH', country:'UNITED STATES', lat:35.7, lon:-78.6, img:null, page:null }, col:'#3fd0ff', icon:'◉', title:'MAIN STREET', sub:'' }); await nap(200); out.englishHidden=bar.hidden;
     guLightbox([{ img:'data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA=', title:'x' }], 0); await nap(100); out.picBtn=!!document.querySelector('#guLbB [data-lbtr]'); document.getElementById('guLbX').click(); closeCard();
     out.salty=/swear freely/.test(GU_SALTY_TXT); out.attitude=/full of attitude/.test(guSys()); return out; }
-  finally { trGoogle=tg; TRN.c=c0; CTR.on=on0; } };
+  finally { trGoogle=tg; TRNS.c=c0; CTR.on=on0; } };
 // ATIS for a selected aircraft: under the LiveATC links (which stay), the nearest airport's ATIS and the arrival airport's
 __G.atis = async () => { const g=getJx, na=nearestAirport, sel=state.selected, asked=[]; ATIS.clear();
   const RDU='RDU ATIS INFO C 2351Z. 23007KT 10SM CLR 07/M02 A3007 (THREE ZERO ZERO SEVEN). VISUAL APCH TO RWY 23L, RWY 23R, RWY 32, IN USE. LDG RWY 23L, RWY 23R, RWY 32, DEPG RWY 23L, RWY 23R. NOTAMS... TWY F4 CLSD. ILS RWY 5L LOC OTS. RWY 23R RVRM U/S. ...ADVS YOU HAVE INFO C.';
@@ -446,4 +446,82 @@ __G.round13 = async () => { const out={}, H=LU.home, gs=guSay, said=[], c0=SD.ca
     guHilite([{ lat:35.78, lon:-78.64, label:'⚡ 13 OUT', sub:'' }, { lat:35.79, lon:-78.65, label:'⚡ 26 OUT', sub:'' }], 'duke'); out.rings=mapNowSay('what are the flashing yellow lights i\'m looking at'); out.ringsRoute=!!guLocal22('what are the flashing yellow lights I\'m looking at'); }
   catch(e){ out.err=String(e && e.stack || e).slice(0, 400); }
   finally { guSay=gs; flyTo=f0; LU.home=H; SD.calls=c0; STX.pins=p0; SD.watch=w0; try { localStorage.setItem('aegis.sdWatch', w0); } catch(e){} GTRG.list=L0; GTRG.on=on0; GTRG.fast=false; GTRG.q.length=0; gtrgSave(); Object.assign(NETW, n0); Object.assign(DUKE, d0); Object.assign(GUHL, hl); try { localStorage.removeItem('aegis.netLog'); } catch(e){} }
+  return out; };
+// round 14: what flew over the house (sky memory), and learning from corrections
+__G.round14 = async () => { const out={}, H=LU.home, gs=guSay, said=[], F0={ log:FLY.log, on:FLY.on, elev:FLY.elev, km:FLY.km }, X0=GFIX.list, a0=airs.slice(), la0=liveAir, sel0=state.selected, M0=GMAC.list, f0=flyTo, cl0=guClaude, ag0=aiGoto; let calls=0;
+  try { guSay=async m=>{ if (GUIDO.pre){ m=GUIDO.pre.s+m; GUIDO.pre=null; } said.push(String(m)); }; LU.home={ lat:35.78, lon:-78.64, name:'TEST' }; FLY.on=true; FLY.elev=400; FLY.km=5; GFIX.list=[]; GMAC.list=[];
+    const D=(ago, h, m)=>{ const d=new Date(); d.setDate(d.getDate()-ago); d.setHours(h, m||0, 0, 0); return d.getTime(); }, P=(t, o)=>Object.assign({ t, h:'a00001', n:'N100AB', ty:'C172', r:'N100AB', c:'A1', m:0, hl:0, md:0, d:1.6, a:2400, g:110, tr:90, p:[35.8, -78.7, 35.78, -78.64, 35.76, -78.6], db:60 }, o);
+    // reading times out of a question, at a fixed "now" (a Wednesday, 3 pm)
+    const N=new Date(2026, 10, 18, 15, 0, 0).getTime(), w=q=>{ const r=skyWin(q, N); if (!r) return null; const z=x=>{ const d=new Date(x); return `${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`; }; return z(r[0])+' > '+z(r[1]); };
+    out.win={ a:w('what flew over between 2 and 4 last night'), b:w('between 2 and 4 a.m. this morning'), c:w('any helicopters around 3 am'), d:w('last night'), e:w('yesterday'), f:w('on Saturday'), g:w('between ten and eleven last night'), h:w('between 11 pm and 1 am'), i:w('yesterday afternoon'), j:w('in the last 3 hours'), k:w('from noon to 2 pm yesterday'), l:w('between 2 and 4'), m:w('this week') }; out.winNone=['what flew over my house', 'have you seen this plane before', 'at 3000 feet'].filter(q=>skyWin(q, N));
+    // which questions are hers
+    const yes=q=>!!guLocal24(q); state.selected=null;
+    out.yesMiss=['what flew over last night', 'what flew over my house between 2 and 4 last night', 'any helicopters over my house last night', 'were there any helicopters last night', 'how many planes flew over today', 'what was the lowest plane this week', 'what was the loudest plane last night', 'when was the last helicopter over my house', 'who are the regulars', 'what planes fly over every day', 'which flights come over the most often', 'what is coming over next', "what's about to fly over my house", 'what plane is next', 'how often does Delta 1234 fly over', 'have you seen N123AB before', 'when does DAL1234 usually fly over', 'have you seen this plane before', 'did any military aircraft fly over yesterday', 'show me the helicopters that flew over this week'].filter(q=>!yes(q));
+    out.noMiss=["what's flying over my house", 'what is overhead', 'show me helicopters near home', 'how many planes are over Japan', 'what flew over Raleigh last night', 'any flight delays today', 'show me the planes', 'track Delta 1234', 'when is the next launch', 'what storms are coming next', 'any drones over my house last night', 'have you seen it before', 'when is it due', 'go home', "what's the next flight to Denver", 'any police calls last night', 'when will the power be back', 'what happened last night', 'have you seen the news', 'is it going to rain tonight'].filter(yes);
+    // an empty log says so; a log with a hole says it was closed, not that the sky was empty
+    const ask=async q=>{ said.length=0; await guAsk0(q); return said.join(' | '); };
+    FLY.log=[]; out.empty=await ask('what flew over last night');
+    // three weeks: DAL1234 every weekday about 6:40 pm (a different aircraft each day), a helicopter now and then, one low loud jet
+    const L=[]; let i=0; for (let k=20; k>=1; k--){ const t=D(k, 18, 35+(k*7)%11), wd=new Date(t).getDay(); if (wd>=1 && wd<=5) L.push(P(t, { h:'d'+(i++), n:'DAL1234', ty:'B738', c:'A3', a:11400, d:2.4, db:58 })); L.push(P(D(k, 12, (k*37)%60), { h:'e'+k, n:'N'+(200+k)+'ZZ' })); L.push(P(D(k, 17, 10), { h:'f'+k, n:'N'+(400+k)+'YY' })); }
+    L.push(P(D(1, 2, 14), { h:'h1', n:'LIFE1', ty:'EC45', c:'A7', hl:1, md:1, a:1500, d:0.6, db:79 }), P(D(5, 3, 0), { h:'h1', n:'LIFE1', ty:'EC45', c:'A7', hl:1, md:1, a:1900, d:1, db:75 }), P(D(9, 2, 40), { h:'h2', n:'LIFE2', ty:'EC45', hl:1, md:1 }), P(D(14, 2, 55), { h:'h2', n:'LIFE2', ty:'EC45', hl:1, md:1 }), P(D(18, 2, 20), { h:'h2', n:'LIFE2', ty:'EC45', hl:1, md:1 }), P(D(2, 14, 0), { h:'j1', n:'RCH77', ty:'C130', c:'A4', m:1, a:1200, d:0.4, db:84 }));
+    FLY.log=L.filter(r=>r.t<Date.now()).sort((a, b)=>a.t-b.t);
+    out.heli=await ask('any helicopters over my house this week'); out.card=!$('guWall').hidden && /HELICOPTERS/.test($('guWallT').textContent) && document.querySelectorAll('#skyBox svg circle').length===2 && document.querySelectorAll('#skyBox .it').length===2; out.low=await ask('what was the lowest plane this week'); out.many=await ask('what flew over this month'); out.mil=await ask('did any military aircraft fly over this week');
+    out.none=await ask('any Black Hawks over my house this week'); out.hole=await ask('what flew over yesterday between 4 am and 5 am'); out.last=await ask('when was the last helicopter over my house');
+    const R=skyRegs(); out.regs=R.map(x=>[skyName(x.r), x.p.kind, Math.round(x.p.usual), x.p.onDays, x.p.ofDays, x.p.next ? new Date(x.p.next).getDay() : null, x.p.next>Date.now()-20*60e3]); out.regSay=await ask('who are the regulars'); out.regCard=document.querySelectorAll('#skyBox [data-sky]').length;
+    document.querySelector('#skyBox [data-sky]').click(); out.regClick=document.querySelectorAll('#skyBox svg circle').length; out.often=await ask('how often does Delta 1234 fly over'); out.dl=skyFind('DL1234').length; out.newOne=await ask('have you seen N999XX before');
+    // "this plane": the one selected
+    state.selected={ hex:'h1', name:'LIFE1', kind:'air', live:true, reg:'' }; out.thisOne=await ask('have you seen this plane before'); out.it=yes('have you seen it before'); state.selected=null;
+    // what is coming next: one inbound that will pass overhead, one that will miss, one going away, one on the ground
+    liveAir=true; const A=(name, lat, lon, track, x)=>Object.assign({ kind:'air', live:true, ground:false, hex:name, name, lat, lon, track, gs:300, altFt:9000, type:'B738', reg:'' }, x), setA=L=>airs.splice(0, airs.length, ...L); setA([A('UAL55', 35.78, -79.14, 90), A('AAL9', 35.78, -79.14, 45), A('SWA3', 35.78, -78.3, 90), A('JBU4', 35.7, -78.64, 0, { ground:true }), A('N5', 36.1, -78.63, 180, { gs:120, altFt:2500, type:'C172' })]);
+    out.next=skyNext(20).map(x=>[x.o.name, Math.round(x.s/6)/10, Math.round(x.miss*10)/10]); out.nextSay=await ask("what's coming over next"); setA([]); out.nextNone=await ask("what's coming over next"); setA(a0); liveAir=la0;
+    const T=GU_TOOLS2.find(x=>x.name==='sky_memory'); const tr=await T.execute({ action:'regulars' }), tp=await T.execute({ action:'past', question:'helicopters this week' }), t1=await T.execute({ action:'plane', id:'Delta 1234' }); out.tool={ reg:tr.regulars[0] && tr.regulars[0].flight, past:tp.matched, plane:t1.passes, sched:t1.keeps_a_schedule };
+    out.btns=['skyReg', 'skyNxt', 'skyCal'].every(k=>typeof $(k).onclick==='function'); $('skyCal').click(); out.calDots=document.querySelectorAll('#skyBox svg circle').length===FLY.log.length;
+    // how long an answer takes with a full log (25,000 passes)
+    const big=[]; for (let k=0; k<25000; k++) big.push(P(Date.now()-k*100e3, { h:'x'+(k%3000), n:k%2 ? 'AAL'+(k%900) : 'N'+(k%1500)+'Q' })); const keep=FLY.log; FLY.log=big.reverse(); let t0=performance.now(); skyRegs(); out.msRegs=Math.round(performance.now()-t0); t0=performance.now(); skyPast('helicopters last night'); out.msPast=Math.round(performance.now()-t0); FLY.log=keep; $('guWallX').click();
+
+    // ----- corrections -----
+    const cl=[]; guClaude=async q=>{ calls++; cl.push(q); return guSay('CLAUDE:'+q); }; aiGoto=async o=>{ calls++; flyTo(10, 10, 0.05, true); return { flew_to:o.query }; }; const list=()=>GFIX.list.map(x=>x.say+'>'+x.to).join(';'); const full=async q=>{ said.length=0; GUIDO.inAsk=Date.now(); await guAsk(q); return said.join(' | '); };
+    GFIX.prev=null; out.cold=!!gfixRead('no, I meant go home');   /* nothing to correct yet */
+    // she guessed (a town), you meant home: the map goes there, and the words are learned
+    flyTo(LU.home.lat, LU.home.lon, 0.02, true); await full('go to hope'); out.wentWrong=fly && fly.lat===10; out.fix1=await full('No, I meant go home'); out.fix1Eye=fly && Math.abs(fly.lat-35.78)<0.01; out.fix1List=list(); calls=0; out.again=await full('go to hope'); out.againCalls=calls; out.used=GFIX.list[0] && GFIX.list[0].n;
+    out.kept=JSON.parse(localStorage.getItem('aegis.guFixes')||'[]').length; out.ui=document.querySelectorAll('#guFixL [data-fx]').length;
+    // "that's wrong": put back, asked, then told
+    GFIX.list=[]; flyTo(35.78, -78.64, 0.02, true); await full('go to the pad'); out.wrongSay=await full("That's wrong."); out.wrongBack=fly && Math.abs(fly.lat-35.78)<0.01 && Math.abs(zoomTarget-1.02)<1e-6; out.wrongThen=await full('take me home'); out.wrongList=list(); out.forget=await full('forget that'); out.forgetList=list();
+    // a detail changed: done, not learned; the same correction twice is learned
+    const mean=(a, b)=>{ const r=gfixMean(a, b); return r && r.q; }; out.mean=[mean('go to Paris', 'Paris Texas'), mean('go to springfield', 'the one in Illinois'), mean("what's the weather in Paris", 'London'), mean("what's the weather", 'tomorrow'), mean('show me the planes', 'ships'), mean('show me crashes near Durham', 'near Raleigh'), mean('jump', 'dance'), mean('take me to the pad', 'home')];
+    await full('go to Paris'); out.det=await full('no, I meant Paris Texas'); out.detList=list(); out.det2=await full('remember that'); out.det2List=list(); GFIX.list=[]; GFIX.once.clear();
+    await full('go to Rome'); await full('I meant Rome Georgia'); const one=list(); await full('go to Rome'); await full('I meant Rome Georgia'); out.twice=[one, list()];
+    // a good request of its own is not taken over without being told to
+    GFIX.list=[]; GFIX.once.clear(); await full('go home'); out.good=await full('no, I meant jump'); out.goodList=list();
+    // switches she flipped go back
+    GFIX.list=[]; { const c=nvControls().find(c=>c.kind==='switch' && c.name==='satellites') || nvControls().find(c=>c.kind==='switch' && c.el.dataset.l), was=nvOn(c); await full(`turn ${was ? 'off' : 'on'} ${c.name}`); const flipped=nvOn(c)!==was; await full('wrong'); out.sw=[c.name, flipped, nvOn(c)===was]; await full('never mind'); }
+    // you moved the map yourself after she did: it is left where you put it
+    flyTo(35.78, -78.64, 0.02, true); await full('go to nowhereville'); fly={ lat:50, lon:5 }; await full("that's not what I asked for"); out.mine=fly && fly.lat===50; await full('never mind');
+    // what is a correction, and what is not
+    GFIX.prev={ q:'go to hope', t:Date.now(), eye:gfixEye(), grp:NV.grp }; GFIX.wait=0; GFIX.last=null; const rd=q=>{ GFIX.wait=0; return !!gfixRead(q); };
+    out.corrMiss=['no, I meant go home', 'No I said go home.', 'I said go home', 'what I meant was go home', 'no, go home', "that's not what I meant", "That's wrong", 'wrong', 'you misunderstood', "that's not it, I wanted the weather", 'no no, I meant the scanner', 'not that, show me the ships'].filter(q=>!rd(q));
+    out.corrNo=['no', 'nope', 'I wanted to know the weather', 'no problem', 'no thanks', 'when I say bedtime I mean go home', "what's wrong with the radar", 'is the power out', 'go home', 'I mean it', 'wrong way drivers near me', 'no fly zones near me', 'sorry', 'not bad', "that's great"].filter(rd);
+    // a wrong lesson is dropped when the words are corrected again
+    GFIX.list=[]; GFIX.once.clear(); gfixAdd('hit the pad', 'dance'); await full('hit the pad'); await full('no, I meant go home'); out.relearn=list(); out.listSay=await full('what have you learned from me'); out.noLoop=(()=>{ GFIX.list=[{ say:'aa bb', to:'cc dd' }, { say:'cc dd', to:'aa bb' }]; return true; })(); await full('aa bb'); out.loopOk=true;
+    // the words you taught her yourself come first
+    GFIX.list=[]; gfixAdd('bedtime', 'dance'); gmacAdd('bedtime', 'say good night'); out.macroFirst=await full('bedtime');
+    const CT=GU_TOOLS2.find(x=>x.name==='corrections'); GFIX.list=[]; await CT.execute({ action:'learn', said:'the usual', meant:'give me the briefing' }); out.ctool=(await CT.execute({ action:'list' })).corrections.length===1 && (await CT.execute({ action:'forget', said:'the usual' })).ok && !GFIX.list.length;
+  } catch(e){ out.err=String(e && e.stack || e).slice(0, 500); }
+  finally { guSay=gs; LU.home=H; Object.assign(FLY, { log:F0.log, on:F0.on, elev:F0.elev, km:F0.km }); GFIX.list=X0; gfixSave(); GFIX.prev=null; GFIX.wait=0; GFIX.last=null; GMAC.list=M0; gmacSave(); airs.splice(0, airs.length, ...a0); liveAir=la0; state.selected=sel0; flyTo=f0; guClaude=cl0; aiGoto=ag0; fly=null; try { $('guWallX').click(); } catch(e){} }
+  return out; };
+// round 15: the training session (she says a word, you repeat it), what it learns, and the ring
+__G.round15 = async () => { const out={}, gs=guSay, said=[], T0={ map:TRNS.map, ok:TRNS.ok, gap:TRNS.gap }, p0=GWAKE.proc, m0=GWAKE.mine, gf=gwFollow, cl0=guClaude, X0=GFIX.list; let follows=0;
+  try { guSay=async m=>{ if (GUIDO.pre){ m=GUIDO.pre.s+m; GUIDO.pre=null; } said.push(String(m)); }; gwFollow=()=>{ follows++; return true; }; guClaude=async q=>guSay('CLAUDE:'+q); GFIX.list=[]; TRNS.map={}; TRNS.ok={}; TRNS.gap=0; GWAKE.mine=[]; const say=async(q, v=true)=>{ said.length=0; await guAsk(q, v); return said.join(' | '); };
+    GWAKE.proc=null; const d0=GUIDO.dict; GUIDO.dict=null; out.deaf=await say('training session'); GUIDO.dict=d0; GWAKE.proc={ kill(){} };
+    out.start=await say('Training session.'); out.words=TRNS.words.length; out.first=TRNS.words[0]; out.uniq=new Set(TRNS.words).size; out.follow=follows; TRNS.words=[guN(), 'home', 'radar', 'scanner', 'twirl', 'zoom in', 'jump', 'weather', 'traffic', 'dance'];
+    out.name=await say('Baronica'); out.mine=GWAKE.mine.slice(); out.typed=await say('home', false); out.near=await say('Hope.'); out.right=await say('radar'); out.far1=await say('banana bread'); out.far2=await say('scanner'); out.rep=await say('repeat'); out.skip=await say('skip');
+    trnQuiet(); await gsleep(20); out.quiet=said[said.length-1]; await say('zoom in'); await say('jump'); await say('whether'); await say('traffic'); out.end=await say('dance'); out.off=!TRNS.on; out.map={ ...TRNS.map }; out.kept=JSON.parse(localStorage.getItem('aegis.guEar')||'{}').hope; out.ui=document.querySelectorAll('#guTrnL [data-eh]').length;
+    // used: only a spoken request that makes no sense as heard, and does once put right
+    out.fix=[trnFix('go to hope'), trnFix('go to Hope Arkansas'), trnFix('turn on the radar'), trnFix('tell me whether it rains')];
+    out.next=trnPick().slice(1).some(w=>['home', 'radar', 'zoom in'].includes(w)); await say('training session'); out.stop=await say('stop'); await say('training session'); out.req=await say('what is the weather going to be like tomorrow morning'); out.reqOff=!TRNS.on;
+    await say('training session'); trnQuiet(); trnQuiet(); said.length=0; trnQuiet(); await gsleep(20); out.gone=said.join(' | '); out.cmdNo=['training', 'when is the next training session at the airport', 'any military training flights'].filter(q=>trnCmd(q));
+    // the ring: her right hand only, on the back of the middle finger, moving with it, small, one piece to draw
+    const A=GUIDO.R; if (A && A.arms){ const R=[]; A.bot.traverse(o=>{ if (o.userData && o.userData.ring) R.push(o); }); const u=A.arms[0].userData; out.ring={ n:R.length, right:u.sx===-1 && R[0] && R[0].parent===u.hand }; const at=()=>R[0].matrix.elements.slice(12, 15), keep=u.fp.rotation.x; u.fp.rotation.x=-0.1; u.pose(); const a=at(); u.fp.rotation.x=-1; u.pose(); const b=at(); u.fp.rotation.x=keep; u.pose(); R[0].geometry.computeBoundingBox(); const bb=R[0].geometry.boundingBox; out.ring.moves=Math.hypot(a[1]-b[1], a[2]-b[2])>0.01; out.ring.size=+(bb.max.z-bb.min.z).toFixed(4); out.ring.back=-bb.min.z>bb.max.z; }
+  } catch(e){ out.err=String(e && e.stack || e).slice(0, 500); }
+  finally { guSay=gs; gwFollow=gf; guClaude=cl0; GWAKE.proc=p0; GWAKE.mine=m0; try { localStorage.setItem('aegis.wakeMine', JSON.stringify(m0||[])); } catch(e){} Object.assign(TRNS, T0, { on:false }); trnSave(); GFIX.list=X0; GFIX.prev=null; }
   return out; };
