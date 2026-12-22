@@ -338,6 +338,23 @@ __G.round9 = async () => { const out={}, A=GUIDO.R, raf=window.requestAnimationF
     return out; }
   finally { if (A){ window.requestAnimationFrame=raf; A.R.render=r0; A.gest=null; A.last=0; } groundAt=ga; STX.pins=pins; state.selected=sel; state.follow=false; camera.position.copy(cp); mouse.x=mx.x; mouse.y=mx.y; measClear(); const b=$('feedFull'); if (b) b.remove(); } };
 
+// scanner CALL SOUND: off, AEGIS plays nothing by itself (SDRTrunk is already playing the calls live), yet lists, alerts and plays a call you click
+__G.scanSound = async () => { const A0=self.Audio, mt=sdMeta, it=intelToast, gs=guSay, keep={ snd:SD.snd, auto:SD.auto, watch:SD.watch, calls:SD.calls, q:SD.q }, on0=typeof STX!=='undefined' && STX.on, out={}, played=[], toasts=[], said=[]; let n=0;
+  const wait=()=>new Promise(r=>setTimeout(r, 40)), call=async name=>{ await sdNew({ p:'/t/'+(++n)+name+'.mp3', n:'20261222_12000'+n+'_'+name+'.mp3', s:10, t:Date.now() }); await wait(); };
+  try { self.Audio=function(){ return { pause(){}, play:async()=>{ played.push(SD.cur ? SD.cur.n.replace(/^.*_|\.mp3$/g, '') : ''); } }; };
+    sdMeta=(c, b)=>{ mt(c, b||new Uint8Array(4)); c.bytes=new Uint8Array(4); };   /* no disk here: a stand-in recording */ intelToast=(c, i, t)=>{ toasts.push(t); }; guSay=x=>{ said.push(x); }; if (on0) STX.on=false; SD.calls=[]; SD.q=[]; SD.auto=true; SD.watch='FIRE'; sdStopAudio(true);
+    const b=document.getElementById('sdSnd'); sdSound(true); await call('A'); await call('B'); out.on={ played:played.slice(), queued:SD.q.length, btn:b.classList.contains('on'), txt:b.textContent };
+    b.click(); out.cut={ cur:!!SD.cur, queued:SD.q.length, btn:b.classList.contains('on'), txt:b.textContent, saved:localStorage.getItem('aegis.sdSnd') };   // the call playing stops and the queue empties
+    played.length=0; toasts.length=0; await call('C'); await call('FIRE'); out.off={ played:played.slice(), queued:SD.q.length, listed:SD.calls.length, alert:toasts.length };
+    const c=SD.calls.find(x=>/_C\./.test(x.n)); c.hit=false; stxApply(c, 'structure fire on main', false); await wait(); out.spoken={ played:played.length, alert:toasts.length }; STX.geoQ=[];   // an alert word heard in the transcript: alerted, not played
+    sdPlay(c, true); await wait(); out.clicked=played.slice(); sdStopAudio(true);
+    sdNextQ(); played.length=0; b.click(); await wait(); out.backlog=played.length; await call('D'); out.back=played.slice(); sdStopAudio(true);
+    const by=async q=>{ SD.snd=!/\b(?:unmute|on|back)\b/.test(q); const was=SD.snd, p=played.length; await guAsk(q); return SD.snd!==was && played.length===p; };
+    out.say={}; for (const q of ['mute the scanner', 'Veronica, turn off the scanner sound', 'silence the scanner please', 'unmute the scanner', 'turn the scanner sound back on', 'scanner sound on']) out.say[q]=await by(q); out.words=said.slice(0, 2);
+    out.leaves=['turn off the scanner', 'what did the scanner hear last night', 'play the last scanner call', 'is the scanner sound on'].map(q=>guScanSoundCmd(q)===null); }
+  catch(e){ out.err=String(e && e.stack || e).slice(0, 400); }
+  finally { sdStopAudio(true); self.Audio=A0; sdMeta=mt; intelToast=it; guSay=gs; if (on0) STX.on=true; Object.assign(SD, keep); localStorage.removeItem('aegis.sdSnd'); sdUI(); }
+  return out; };
 // round 10: zooming by asking, going to the latest scanner call, long hair, the spring in her rear, bigger hands
 __G.round10 = async () => { const out={}, zt=zoomTarget, fl=fly, pins=STX.pins, gs=guSay, said=[], raf=window.requestAnimationFrame;
   try { guSay=x=>{ said.push(String(x)); };
