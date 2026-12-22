@@ -394,7 +394,9 @@ __G.round12 = async () => { const out={}, A=GUIDO.R, mr=Math.random; if (!A) ret
         GUIDO.yes=Date.now(); guSay('Heading home.'); out.yesSaid=GUIDO.said; GUIDO.yes=Date.now(); guSay("I couldn't find that."); out.yesBad=GUIDO.said; guHush();
         guSay=async x=>{ said.push(String(x)); }; await guDo(()=>{}, 'turn on the grid'); out.yesAlone=said.join('|'); said.length=0; GUIDO.yesOn=false; await guDo(()=>{}, 'turn on the grid'); out.yesOff=said.length===0; }
       finally { guSay=gs; GUIDO.yesOn=on; GUIDO.yes=0; guHush(); A.gest=null; } }
-    let neck=0; A.bot.traverse(o=>{ if (o.isMesh && o.geometry.type==='CylinderGeometry' && Math.abs(o.geometry.parameters.radiusTop-0.1725)<1e-6 && Math.abs(o.geometry.parameters.radiusBottom-0.2175)<1e-6) neck++; }); out.neck=neck; }
+    let neck=null, skin=new Set(); A.bot.traverse(o=>{ if (o.userData.neck) neck=o; if (o.isMesh && o.visible && o.material.isMeshPhysicalMaterial && o.material.color.getHex()===0x875037) skin.add(o.uuid); });
+    const P=neck.geometry.attributes.position, wide={}; for (let i=0; i<P.count; i++){ const k=P.getY(i).toFixed(3); wide[k]=Math.max(wide[k]||0, P.getX(i)); if (!isFinite(P.getX(i)+P.getY(i)+P.getZ(i))) out.neckBad=true; }   // its narrowest; that it meets her body and her head (wider at both ends) and follows her head
+    const L=Object.entries(wide).sort((a, b)=>a[0]-b[0]).map(e=>e[1]); out.neckMin=Math.min(...L); out.neckEnds=[L[0], L[L.length-1]]; const w=neck.geometry.attributes.hw; out.neckFollows=[w.getX(0), w.getX(w.count-1)]; out.skin=skin.size; out.neck=1; }
   catch(e){ out.err=String(e && e.message || e); } finally { Math.random=mr; try { guHush(); } catch(e){} A.gest=null; }
   return out; };
 
