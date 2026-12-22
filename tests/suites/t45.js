@@ -16,6 +16,9 @@ __G.jx = async () => { const o={}; const u='https://api.open-meteo.com/v1/elevat
   o.bk=await getJx('https://api.adsb.lol/v2/point/35.000/-78.000/60', 10); o.backups=JX_BACKUP.n; o.backupLast=JX_BACKUP.last;
   const errs=[]; for (let k=0; k<5; k++){ try { await getJx('https://dead.example.org/x.json?'+k, 5); } catch(e){ errs.push(String(e.message)); } } o.errs=errs; o.paused=(DESK_BRK.get('dead.example.org') || {}).until>Date.now();
   return o; };
+// Nothing but localhost answers in these tests, so the longer a slow machine takes, the more real sources fail and crowd the test's own
+// out of the short lists she reads. Only the test's own failures are left standing before each look.
+__G.own = () => { for (const h of [...DESK_BRK.keys()]) if (h!=='dead.example.org') DESK_BRK.delete(h); for (const k of [...(window.__QF || new Map()).keys()]) if (k!=='test part') window.__QF.delete(k); return DESK_BRK.size; };
 __G.panel = () => { const d=document.createElement('div'); d.innerHTML=hsHTML(); return d.textContent; };
 __G.rp = () => ({ play:!!RP.play, k:RP.k });
 __G.self = async () => { const r=await guSelfCheck(); return { r:{ q:r.quiet_failures.length, p:r.paused_sources, sc:r.saved_copies, fps:r.speed.frames_per_s }, say:guSelfCheckSay(r) }; };

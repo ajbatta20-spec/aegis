@@ -4,9 +4,10 @@
 # internet during the tests: every feed is either mocked or refused.
 #   ./run_all.sh            all suites
 #   ./run_all.sh 29 30      only those suites
+#   AEGIS_WORK=/dir AEGIS_PORT=8771 ./run_all.sh 4 6 7   a second run beside the first, in its own folder and port
 #   ./run_all.sh quick      the quick check (about 5 minutes): start-up and console errors, speed, the newest suites
 set -u
-HERE=$(cd "$(dirname "$0")" && pwd); ROOT=$(dirname "$HERE"); W="$HERE/.work"; SITE="$W/site"
+HERE=$(cd "$(dirname "$0")" && pwd); ROOT=$(dirname "$HERE"); W="${AEGIS_WORK:-$HERE/.work}"; PORT="${AEGIS_PORT:-8765}"; SITE="$W/site"
 mkdir -p "$SITE" "$W/out" "$W/deps"
 # libraries the page loads from a CDN, served from a local copy instead
 dep(){ local pkg=$1 dir=$2; [ -d "$W/deps/$dir/package" ] && return 0
@@ -31,9 +32,9 @@ for n, c in P.items():
     subprocess.run([sys.executable, here+'/build.py', idx, t, site+'/'+c['page']], check=True)
     if c.get('extra') == 'lkboom': subprocess.run([sys.executable, here+'/build.py', idx, t, site+'/lkboom.html', '--boom'], check=True)
 PY
-cp "$HERE"/suites/*.js "$W/"
+cp "$HERE"/suites/*.js "$W/"; [ "$PORT" = 8765 ] || sed -i "s/8765/$PORT/g" "$W"/*.js "$SITE"/*.html
 # serve
-(cd "$SITE" && exec python3 -m http.server 8765 --bind 127.0.0.1 >/dev/null 2>&1) & SRV=$!; trap 'kill $SRV 2>/dev/null' EXIT; sleep 1
+(cd "$SITE" && exec python3 -m http.server $PORT --bind 127.0.0.1 >/dev/null 2>&1) & SRV=$!; trap 'kill $SRV 2>/dev/null' EXIT; sleep 1
 LIST=${*:-$(python3 -c "import json;print(' '.join(json.load(open('$HERE/suites.json'))))")}
 [ "${1:-}" = quick ] && LIST="reg perf 18 25 32 39 42 44 45 46 47 48"
 bad=0; printf "%-8s %-6s %5s  %s\n" SUITE RESULT TIME DETAIL

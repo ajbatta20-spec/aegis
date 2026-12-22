@@ -29,7 +29,7 @@ const { chromium } = require('playwright');
   const cty=Object.fromEntries(pl.counties.map(x=>x.split('=')));
   ok('works out each camera\'s county from the outlines', cty['nc:101']==='Wake' && cty['nc:201']==='Durham' && cty['nc:301']==='Johnston' && cty['nc:401']==='Mecklenburg', cty);
   ok('feed diagnostics recorded', pl.diag && pl.diag.received===9 && pl.diag.usable===9 && pl.diag.fields.includes('Views'), pl.diag);
-  await E(()=>__G.fly(35.79, -78.66, 0.03)); await p.waitForTimeout(3000); ok('cameras drawn on the map when zoomed in', await E(()=>__G.marks())>=4, await E(()=>__G.marks()));
+  await E(()=>__G.fly(35.79, -78.66, 0.03)); await p.waitForTimeout(3000); const cw=Date.now(); while (Date.now()-cw<20000 && await E(()=>__G.marks())<4) await p.waitForTimeout(250); console.log('cameras drawn after a further', Date.now()-cw, 'ms'); ok('cameras drawn on the map when zoomed in', await E(()=>__G.marks())>=4, await E(()=>__G.marks()));
   const o1=await E(()=>__G.one('nc:101')); ok('detector counts the pickup once (not as car AND truck) and the bicycle', o1.veh===1 && o1.bicycle===1 && o1.annot, o1);
   const o3=await E(()=>__G.one('nc:103')); ok('a blank "unavailable" picture is not counted as zero traffic', o3.veh===undefined && /BLANK/.test(o3.err), o3);
   const o4=await E(()=>__G.one('nc:104')); ok('a missing picture gives a clear error', o4.veh===undefined && /no picture right now \(error 404\)/i.test(o4.err), o4);

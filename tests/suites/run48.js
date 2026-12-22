@@ -86,7 +86,7 @@ const MODEL={ ipc:4, spawn:60, tls:200, xfer:100, feed:900 };
     await E(()=>__G.place(35.78, -78.64, 0.05)); await p.waitForTimeout(1500); const base=await E(()=>__G.state().base);
     await E(()=>__G.zoom(0.7)); await p.waitForTimeout(250); const offMoving=await pr();
     ok('normally the globe stays at full sharpness while you zoom (the softer drawing is off unless you switch it on)', base===2 && offMoving===2, { base, offMoving });
-    const on=await E(()=>__G.soft(true)); await p.waitForTimeout(1200); await E(()=>__G.zoom(0.7)); await p.waitForTimeout(300); const moving=await pr(); await p.waitForTimeout(2500); const rest=await pr();
+    const on=await E(()=>__G.soft(true)); await p.waitForTimeout(1200); await E(()=>__G.zoom(0.7)); await p.waitForTimeout(300); const moving=await pr(); await p.waitForTimeout(2500); let rest=await pr(); for (let k=0; k<40 && rest!==2; k++){ await p.waitForTimeout(250); rest=await pr(); }
     ok('SOFTER WHILE MOVING on: softer while a zoom runs, full sharpness when it stops', on && moving===1 && rest===2, { moving, rest });
     const drops=await E(async()=>{ let last=__G.state().pr, n=0; const t0=performance.now(); while (performance.now()-t0<20000){ await new Promise(r=>setTimeout(r, 60)); const v=__G.state().pr; if (v<last-0.01) n++; last=v; } return n; });
     ok('…and a still view stays sharp (it went soft for half a second every 14 seconds as the camera turned with the Earth)', drops===0, { drops });

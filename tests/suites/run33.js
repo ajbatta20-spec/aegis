@@ -6,7 +6,7 @@ const { chromium } = require('playwright');
   p.on('pageerror', e=>errs.push(String(e.message).slice(0,200)));
   await p.goto('http://127.0.0.1:8765/ui.html'); await p.waitForFunction(()=>window.__G && window.__aegisStarted, null, { timeout:90000 }); await p.waitForTimeout(3000);
   const E=(f, a)=>p.evaluate(f, a), J=JSON.stringify; let pass=0, fail=0; const ok=(n, c, i)=>{ c ? pass++ : fail++; console.log(c ? 'PASS' : 'FAIL', n, i!==undefined ? J(i) : ''); };
-  let g=await E(()=>__G.togs());
+  let g=await E(()=>__G.togs()); for (let k=0; k<24 && g.miss.length; k++){ await p.waitForTimeout(500); g=await E(()=>__G.togs()); }   // switches drawn late get their line at the app's next 5-second round
   ok('every switch says what it does', g.n>=60 && g.miss.length===0, g);
   ok('the description is not part of the switch name (Nova finds layers by name)', g.inText===0 && /^"/.test(g.after) && /radial-gradient/.test(g.before), g);
   let l=await E(()=>__G.layer('graticule', false)); ok('Nova can still switch a layer by its name', l.ok && l.layer==='GRATICULE' && l.on===false, l);

@@ -6,6 +6,7 @@ __G.setup = () => { setHome(35.72, -79.18, 'Pittsboro, North Carolina'); liveAir
   UF.log.unshift({ t:n-3600e3, hex:'abc999', cs:'N911CS', kind:'hold', title:'HOLDING / CIRCLING', lat:35.75, lon:-79.2 });
   RID.drones.set('d1', { id:'DJI-1581F5', lat:35.721, lon:-79.181, t:Date.now(), h:60, spd:4 });
   flyTo(35.72, -79.18, 0.01); return 'ok'; };
+__G.there = async () => { for (let k=0; k<250 && fly; k++) await new Promise(r=>setTimeout(r, 100)); await new Promise(r=>setTimeout(r, 1000)); return !fly; };
 __G.ask = async (q) => { GUIDO.said=''; await guAsk(q); for (let k=0; k<120 && (GUIDO.state!=='idle' || GUIDO.busy); k++) await new Promise(r=>setTimeout(r, 100)); const pic=document.getElementById('guPic');
   return { said:GUIDO.said, pic:!pic.hidden && pic.dataset.k, picT:document.getElementById('guPicT').textContent, picC:document.getElementById('guPicC').textContent, img:!!document.querySelector('#guPicI img') }; };
 __G.point = name => { fly=null; let la, lo; if (name==='drone'){ const d=RID.drones.get('d1'); la=d.lat; lo=d.lon; } else { const o=airs.find(a=>String(a.name).trim()===name); la=o.lat; lo=o.lon; } const q=scr(la, lo, name==='drone' ? 1.0009 : 1.0006); GUIDO.ptr={ x:q[0], y:q[1], t:Date.now() }; return q; };

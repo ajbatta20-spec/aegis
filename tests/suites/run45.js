@@ -38,11 +38,11 @@ const { chromium } = require('playwright');
   ok('a site that fails 4 times in a row is paused instead of asked again', j.paused && /PAUSED/.test(j.errs[4]), j.errs);
   const g=await E(()=>__G.gdacs()); ok('when USGS is down, GDACS\'s quakes stand in', g.some(x=>/GDACS:.*TEST QUAKE/.test(x)), g);
   // 4: the panel and the self-check
-  const pn=await E(()=>__G.panel());
+  const pn=await E(()=>{ __G.own(); return __G.panel(); });
   ok('HEALTH & SPEED shows speed, quiet failures, sources (paused ones flagged) and timers', /FRAMES\/S/.test(pn) && /QUIET FAILURES/.test(pn) && /test part · 2×/.test(pn) && /dead\.example\.org PAUSED/.test(pn) && /SAVED COPY/.test(pn) && /TIMERS · MOST COSTLY/.test(pn), pn.slice(0, 600));
-  const sc=await E(()=>__G.self());
+  const sc=await E(()=>{ __G.own(); return __G.self(); });
   ok('the self-check says what failed quietly, what is paused and which saved copy is in use', /failing quietly in the last ten minutes, mostly .*test part/.test(sc.say) && /paused after failing again and again: (?:[\w.-]+, )*dead\.example\.org/.test(sc.say) && /api\.open-meteo\.com is down, so I'm using a saved copy under a minute old/.test(sc.say), sc.say);
-  let a=await E(x=>__G.ask(x), 'how are you running'); ok('"How are you running?" answers from the measurements', /^I'm running at \d+ frames a second/.test(a) && /failing quietly/.test(a) && /paused: .*dead\.example\.org/.test(a), a);
+  let a=await E(x=>{ __G.own(); return __G.ask(x); }, 'how are you running'); ok('"How are you running?" answers from the measurements', /^I'm running at \d+ frames a second/.test(a) && /failing quietly/.test(a) && /paused: .*dead\.example\.org/.test(a), a);
   // 5: data age
   const c1=await E(()=>__G.cardAge(8*3600e3)), c2=await E(()=>__G.cardAge(5*60e3));
   ok('cards with a report time show its age; an old one is marked stale', /DATA AGE<\/small> 8 H OLD · <b[^>]*>STALE/.test(c1.html) && c1.stale && /DATA AGE<\/small> 5 MIN OLD/.test(c2.html) && !c2.stale, [c1.html.slice(-300), c1.stale, c2.stale]);

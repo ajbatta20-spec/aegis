@@ -10,7 +10,7 @@ __G.off = () => { document.querySelector('.tog[data-l="sst"]').click(); return {
 __G.at = (la, lo) => { const v=sstAt(la, lo); return v==null ? null : [+v.toFixed(2), Math.round(sstF(v)), sstBand(v)[2]]; };
 __G.px = (la, lo) => { const c=SST.tex.image, x=c.getContext('2d'), X=Math.floor((lo+180)/360*c.width), Y=Math.floor((90-la)/180*c.height); return [...x.getImageData(X, Y, 1, 1).data]; };
 __G.key = () => document.getElementById('sstKey').innerText.replace(/\s+/g, ' ');
-__G.point = async () => { flyTo(0, -150, 1.2); await new Promise(r=>setTimeout(r, 3500)); mouse.x=W/2; mouse.y=H/2; await new Promise(r=>setTimeout(r, 700)); const t=document.getElementById('sstPt').textContent; mouse.x=-1; mouse.y=-1; return t; };
+__G.point = async () => { flyTo(0, -150, 1.2); for (let k=0; k<200 && fly; k++) await new Promise(r=>setTimeout(r, 100)); await new Promise(r=>setTimeout(r, 1500));   /* (there, however slowly this machine draws) */ mouse.x=W/2; mouse.y=H/2; await new Promise(r=>setTimeout(r, 700)); const t=document.getElementById('sstPt').textContent; mouse.x=-1; mouse.y=-1; return t; };
 __G.reload = async (force) => { while (SST.busy) await new Promise(r=>setTimeout(r, 50)); SST.grid=null; SST.t=0; SST.built=''; await sstLoad(force); return { src:SST.src, err:SST.err, grid:!!SST.grid }; };
 __G.restore = () => { SST.grid=null; sstRestore(); return { grid:!!SST.grid, day:SST.day, v:SST.grid ? +sstAt(0, -150).toFixed(2) : null }; };
 __G.ask = async (q) => { GUIDO.said=''; await guAsk(q); for (let k=0; k<300 && (GUIDO.state!=='idle' || GUIDO.busy); k++) await new Promise(r=>setTimeout(r, 100)); return GUIDO.said; };

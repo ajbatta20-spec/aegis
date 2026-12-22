@@ -18,7 +18,7 @@ const { chromium } = require('playwright');
   await p.goto('http://127.0.0.1:8765/dz.html'); await p.waitForFunction(()=>window.__G, null, { timeout:90000 }); await p.waitForTimeout(9000);
   await p.evaluate(()=>{ const x=document.getElementById('boot'); x && x.classList.add('done'); });
   const E=(f, a)=>p.evaluate(f, a), J=JSON.stringify;
-  console.log('SETUP', await E(()=>__G.setup())); await p.waitForTimeout(4000);
+  console.log('SETUP', await E(()=>__G.setup())); await p.waitForTimeout(4000); await E(()=>__G.there());
   await E(()=>__G.point('N55PD')); console.log('THAT heli', J(await E(()=>__G.ask("what's that"))));
   await p.waitForTimeout(1200); await p.screenshot({ path:'pic_heli.png' });
   await E(()=>__G.point('drone')); console.log('THAT drone', J(await E(()=>__G.ask("what's that"))));
