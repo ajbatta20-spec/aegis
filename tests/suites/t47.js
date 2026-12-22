@@ -402,6 +402,13 @@ __G.round11 = async () => { const out={}, gh=goHome, gt=guTrick, gs=guSay, gg=gu
   finally { goHome=gh; guTrick=gt; guSay=gs; guGest=gg; flyTo=ft; GUIDO.heard=heard; GUIDO.inAsk=ia; GMAC.list=list; GMAC.gap=gap; try { lsS('aegis.guMacros', list); gmacUI(); } catch(e){} }
   const A=GUIDO.R; out.hand=A ? +A.arms[1].userData.hand.scale.x.toFixed(3) : null; return out; };
 
+// her face, drawn alone and measured: forehead, both cheeks, chin and jaw, facing the viewer and with her head turned and bowed
+__G.faceTone = () => { const A=GUIDO.R, H=A.head, seen=[], out=[], rot=H.rotation.clone(), gl=A.R.getContext(), cv=A.R.domElement; let face=null; H.traverse(o=>{ if (o.isMesh && o.material.userData.even==='1.0') face=o; }); if (!face) return null;
+  A.S.traverse(o=>{ if ((o.isMesh || o.isSprite || o.isPoints || o.isLine) && o!==face && o.visible){ seen.push(o); o.layers.disable(0); } }); const C=new THREE.PerspectiveCamera(30, cv.width/cv.height, 0.1, 50), px=new Uint8Array(36), v=new THREE.Vector3(), c=new THREE.Vector3();
+  try { for (const [rx, ry] of [[0, 0], [0.3, 0.5], [-0.25, -0.5]]){ H.rotation.set(rx, ry, 0); A.S.updateMatrixWorld(true); H.getWorldPosition(c); C.position.set(c.x, c.y, c.z+6); C.lookAt(c); C.updateMatrixWorld(true); A.R.render(A.S, C);
+      const P=face.geometry.attributes.position, near=(x, y)=>{ let b=-1, d=9; for (let i=0; i<P.count; i++){ if (P.getZ(i)<=0) continue; const q=Math.hypot(P.getX(i)-x, P.getY(i)-y); if (q<d){ d=q; b=i; } } return b; };
+      out.push([[0, 0.6], [-0.45, -0.1], [0.45, -0.1], [0, -0.75], [0.3, -0.6]].map(([x, y])=>{ v.fromBufferAttribute(P, near(x, y)).applyMatrix4(face.matrixWorld).project(C); gl.readPixels(Math.round((v.x+1)/2*cv.width)-1, Math.round((v.y+1)/2*cv.height)-1, 3, 3, gl.RGBA, gl.UNSIGNED_BYTE, px); return [0, 1, 2].map(k=>[...Array(9)].map((_, i)=>px[i*4+k]).sort((a, b)=>a-b)[4]); /* the middle one of a 3 by 3 patch */ })); } }
+  finally { H.rotation.copy(rot); for (const o of seen) o.layers.enable(0); } return out; };
 // round 12: a move she was asked for is not swapped for a nod when she speaks; the kiss; her neck
 __G.round12 = async () => { const out={}, A=GUIDO.R, mr=Math.random; if (!A) return { noAvatar:true };
   try { Math.random=()=>0.01; A.gest=null; guTrick('jump'); out.jump=A.gest && A.gest.kind; A.gest=null; guTrick('kiss'); out.kiss=A.gest && A.gest.kind; out.moving=guMoving();
@@ -412,6 +419,7 @@ __G.round12 = async () => { const out={}, A=GUIDO.R, mr=Math.random; if (!A) ret
         guSay=async x=>{ said.push(String(x)); }; await guDo(()=>{}, 'turn on the grid'); out.yesAlone=said.join('|'); said.length=0; GUIDO.yesOn=false; await guDo(()=>{}, 'turn on the grid'); out.yesOff=said.length===0; }
       finally { guSay=gs; GUIDO.yesOn=on; GUIDO.yes=0; guHush(); A.gest=null; } }
     let neck=null, skin=new Set(); A.bot.traverse(o=>{ if (o.userData.neck) neck=o; if (o.isMesh && o.visible && o.material.isMeshPhysicalMaterial && o.material.color.getHex()===0x875037) skin.add(o.uuid); });
+    out.face=__G.faceTone();
     const P=neck.geometry.attributes.position, wide={}; for (let i=0; i<P.count; i++){ const k=P.getY(i).toFixed(3); wide[k]=Math.max(wide[k]||0, P.getX(i)); if (!isFinite(P.getX(i)+P.getY(i)+P.getZ(i))) out.neckBad=true; }   // its narrowest; that it meets her body and her head (wider at both ends) and follows her head
     const L=Object.entries(wide).sort((a, b)=>a[0]-b[0]).map(e=>e[1]); out.neckMin=Math.min(...L); out.neckEnds=[L[0], L[L.length-1]]; const w=neck.geometry.attributes.hw; out.neckFollows=[w.getX(0), w.getX(w.count-1)]; out.skin=skin.size; out.neck=1; }
   catch(e){ out.err=String(e && e.message || e); } finally { Math.random=mr; try { guHush(); } catch(e){} A.gest=null; }
