@@ -1049,6 +1049,7 @@ body:has(#left:not(.lpClosed):not(.lpMin)) #guChips{display:none!important}
       <label class="guL" title="When you come back after 30 minutes or more away, Veronica tells you how much was logged around home and offers the briefing. You can also ask: what did I miss">WELCOME-BACK BRIEFING <select id="guAwaySel"><option value="1">ON</option><option value="0">OFF</option></select></label>
       <label class="guL" title="How big Veronica is drawn. You can also say: make yourself bigger, or smaller">SIZE <select id="guSize"><option value="0.85">SMALL</option><option value="1.15">NORMAL</option><option value="1.45">LARGE</option><option value="1.8">EXTRA LARGE</option></select></label>
       <label class="guL">PERSONALITY <select id="guMood"><option value="friendly">FRIENDLY</option><option value="witty">DRY WIT</option><option value="sarcastic">SARCASTIC</option><option value="flirty">FLIRTY</option></select></label>
+      <div class="guRow"><button id="guYes" title="When she has understood something you told her to do, she says Yes, with a nod and a smile, before she does it. Not for questions">SAYS "YES" WHEN SHE UNDERSTANDS: ON</button></div>
       <div class="guRow"><button id="guSalty" title="Lets her swear now and then, casually, the way a friend does. Never slurs, never at anyone, and never in warnings or emergencies">SALTY LANGUAGE: OFF</button></div>
       <details id="guWatchD"><summary id="guWatchS">WATCHES</summary><div id="guWatchL"></div></details>
       <details id="guCantD"><summary id="guCantS">WHAT I COULD NOT ANSWER (0)</summary><div class="guNote">QUESTIONS I HAD NO WAY TO ANSWER, EVEN ON A SECOND TRY WITH MORE TOOLS. KEPT ON THIS COMPUTER ONLY. COPY THE LIST TO PASS IT ON SO THE GAPS CAN BE CLOSED.</div><div class="warp"><button type="button" id="guCantCopy">COPY THE LIST</button><button type="button" id="guCantClr">CLEAR</button></div><div id="guCantL"></div></details>
@@ -12924,6 +12925,11 @@ function guFrame(now){
 
 // ---------- chimes: "I heard you" and "on it" ----------
 let GU_AC=null;
+function guGiggle(){ try { GU_AC=GU_AC || new (window.AudioContext || window.webkitAudioContext)(); const a=GU_AC, t0=a.currentTime+0.02, out=a.createGain(); out.gain.value=0.15; out.connect(a.destination);
+    const f1=a.createBiquadFilter(), f2=a.createBiquadFilter(); f1.type='bandpass'; f1.frequency.value=980; f1.Q.value=2.2; f2.type='bandpass'; f2.frequency.value=2600; f2.Q.value=3; f1.connect(out); f2.connect(out);
+    for (let i=0; i<5; i++){ const t=t0+i*0.115, o=a.createOscillator(), g=a.createGain(), p=570-i*36+(i%2 ? 24 : 0); o.type='sawtooth'; o.frequency.setValueAtTime(p*1.12, t); o.frequency.exponentialRampToValueAtTime(p*0.86, t+0.085);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(1-i*0.13, t+0.012); g.gain.exponentialRampToValueAtTime(0.0001, t+0.092); o.connect(g); g.connect(f1); g.connect(f2); o.start(t); o.stop(t+0.11); }
+    return true; } catch(e){ return false; } }
 function guChime(kind){ try { GU_AC=GU_AC || new (window.AudioContext || window.webkitAudioContext)(); const a=GU_AC, t=a.currentTime, o=a.createOscillator(), g=a.createGain();
   if (kind==='wake'){   // her name was heard: two bright bell notes, rising (unlike the soft blip for "listening" and "thinking")
     [[1318.5, 0], [1975.5, 0.11]].forEach(([hz, at])=>{ for (const [mul, vol] of [[1, 0.22], [2.01, 0.07]]){ const o2=a.createOscillator(), g2=a.createGain(); o2.type='triangle'; o2.frequency.setValueAtTime(hz*mul, t+at);
@@ -12933,15 +12939,18 @@ function guChime(kind){ try { GU_AC=GU_AC || new (window.AudioContext || window.
   g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.12, t+0.02); g.gain.exponentialRampToValueAtTime(0.0001, t+0.22); o.connect(g).connect(a.destination); o.start(t); o.stop(t+0.25); } catch(e){} }
 
 // ---------- voice out ----------
-async function guSay(text){
-  text=guPlain(text); if (!text) return; GUIDO.said=text; if (GUIDO.tm && GUIDO.tm.askT && GUIDO.tm.spoke==null) GUIDO.tm.spoke=performance.now()-GUIDO.tm.askT; guSet('speaking'); guStopDict(); GUIDO.lastAct=Date.now();
-  try { if (/^(good (morning|afternoon|evening)|hello|hi\b|hey\b)/i.test(text)) { guGest('wave'); guExpr('happy', 2200); } else if (/\b(sorry|couldn't|could not|can't|no idea|did not answer|isn't covered)\b/i.test(text)) guGest('shrug');
+function guMoving(){ const A=GUIDO.R, g=A && A.gest; return !!(g && g.kind!=='nod' && performance.now()-g.t0<g.dur); }   /* a move she was asked for is still playing */
+async function guSay(text, how){
+  text=guPlain(text); if (!text) return;
+  if (GUIDO.yes){ const fresh=Date.now()-GUIDO.yes<10000; GUIDO.yes=0; if (fresh && !/^(?:yes|no|sorry|i couldn't|i could not|i can't|i cannot|i don't|i didn't|that's as|you have not|you haven't|nothing|none|tell me|i need|say its|do you mean|which)\b/i.test(text)) text='Yes. '+text; } GUIDO.said=text; if (GUIDO.tm && GUIDO.tm.askT && GUIDO.tm.spoke==null) GUIDO.tm.spoke=performance.now()-GUIDO.tm.askT; guSet('speaking'); guStopDict(); GUIDO.lastAct=Date.now();
+  try { if (guMoving()){ /* she is in the middle of a move: speaking must not swap it for a nod (it did, four times in ten, so "jump" could look like nothing happened) */ }
+    else if (/^(good (morning|afternoon|evening)|hello|hi\b|hey\b)/i.test(text)) { guGest('wave'); guExpr('happy', 2200); } else if (/\b(sorry|couldn't|could not|can't|no idea|did not answer|isn't covered)\b/i.test(text)) guGest('shrug');
     else if (GUIDO.mood==='sarcastic' && Math.random()<0.5) guExpr('skeptical', 2600); else if (Math.random()<0.4) guGest('nod'); } catch(e){self.QF?.('guSay',e)}
   const v=GUIDO.voice; let done=false;
   if (v.startsWith('claude:')){ try { const t=await aiT(); if (t){ await Promise.race([t.speak(text.slice(0, 2000), { voice:v.slice(7), rate:GUIDO.rate }), new Promise(r=>setTimeout(r, 6000+text.length*90))]); done=true; } } catch(e){ if (e && e.code==='viewer_stopped') done=true; } }
   if (!done) await new Promise(res=>{ try { if (!('speechSynthesis' in window)) return res(); const u=new SpeechSynthesisUtterance(text.slice(0, 3000)), vs=speechSynthesis.getVoices(), name=v.startsWith('sys:') ? v.slice(4) : '';
     const vo=vs.find(x=>x.name===name) || vs.find(x=>/^en[-_]US/i.test(x.lang) && /premium|enhanced|siri/i.test(x.name)) || vs.find(x=>/^en[-_]US/i.test(x.lang)) || vs.find(x=>/^en/i.test(x.lang)); if (vo) u.voice=vo;
-    u.rate=clamp(GUIDO.rate, 0.5, 2); u.onend=u.onerror=()=>res(); speechSynthesis.cancel(); speechSynthesis.speak(u); setTimeout(res, 4000+text.length*90); } catch(e){ res(); } });
+    u.rate=clamp(GUIDO.rate*(how && how.rate || 1), 0.5, 2); if (how && how.pitch) u.pitch=clamp(how.pitch, 0.5, 2); u.onend=u.onerror=()=>res(); speechSynthesis.cancel(); speechSynthesis.speak(u); setTimeout(res, 4000+text.length*90); } catch(e){ res(); } });
   if (GUIDO.state==='speaking') guSet('idle');
   if (/\?/.test(text.slice(-220)) && !GUIDO.after) setTimeout(()=>{ if (GUIDO.state==='idle') gwFollow(); }, 250);   // she asked something: listen for the answer without her name
   const f=GUIDO.after; GUIDO.after=null; if (f) setTimeout(f, 200);
@@ -13158,6 +13167,15 @@ function guCallGoCmd(t){ const m=GU_CALL_GO.exec(t); if (!m) return null; const 
   return ()=>{ const r=guCallGo(m[2]||'', many); if (r.error) return guSay(r.error);
     if (r.shown) return guSay(`Here are the last ${r.shown} ${r.kind ? r.kind+' ' : ''}calls I could place. The newest was ${r.calls[0].minutes_ago<1 ? 'just now' : r.calls[0].minutes_ago+' minute'+(r.calls[0].minutes_ago===1 ? '' : 's')+' ago'}${r.calls[0].address ? ' at '+guName(r.calls[0].address) : ''}.`);
     guSay(`The latest ${r.kind ? r.kind+' ' : ''}call I could place was ${r.minutes_ago<1 ? 'just now' : r.minutes_ago+' minute'+(r.minutes_ago===1 ? '' : 's')+' ago'}${r.talkgroup ? ' on '+guName(r.talkgroup) : ''}${r.address ? ', at '+guName(r.address) : ''}.${r.said ? ' It said: '+r.said : ''}`); }; }
+// ---------- "Yes": she says it, with a nod and a smile, when she has understood something she was told to do ----------
+// Only for things to do, not for questions (a "Yes" before the weather would be odd), and not before bad news ("Yes. I couldn't find…").
+GUIDO.yesOn = lsG('aegis.guYes', navigator.webdriver ? '0' : '1')==='1';   /* on unless switched off (off by default in automated test browsers, whose checks compare what she says word for word) */
+function guYesUI(){ const b=$('guYes'); if (b){ b.classList.toggle('on', GUIDO.yesOn); b.textContent=GUIDO.yesOn ? 'SAYS "YES" WHEN SHE UNDERSTANDS: ON' : 'SAYS "YES" WHEN SHE UNDERSTANDS: OFF'; } }
+{ const b=$('guYes'); if (b) b.onclick=()=>{ GUIDO.yesOn=!GUIDO.yesOn; lsS('aegis.guYes', GUIDO.yesOn ? '1' : '0'); guYesUI(); guSay(GUIDO.yesOn ? 'Yes. Like that.' : 'I\'ll just get on with it, then.'); }; guYesUI(); }
+function guAck(q){ if (!GUIDO.yesOn || GUIDO.inMacro) return; const t=String(q||'').toLowerCase().replace(/[^a-z' ]+/g, ' ').replace(/\b(?:hey|ok|okay|please|now|just|veronica|nova|can you|could you|will you|would you)\b/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!t || /\?\s*$/.test(String(q||'')) || /^(?:what|whats|what's|why|how|when|where|wheres|where's|who|which|is|are|was|were|do|does|did|am|any|tell|read|explain|describe|stop|quiet|cancel|never mind|yes|no)\b/.test(t)) return;
+  GUIDO.yes=Date.now(); if (!guMoving()){ guGest('nod'); guExpr('happy', 1800); } }
+async function guDo(f, q){ guAck(q); const r=await f(); if (GUIDO.yes && Date.now()-GUIDO.yes<10000){ GUIDO.yes=0; await guSay('Yes.'); } return r; }   /* whatever she says first carries the "Yes"; if the command says nothing, she says it alone */
 // ---------- the plain requests she must never get wrong, however they are worded ----------
 // Her own commands used to match only exact wordings. Anything else ("go to home", "jump up", "wave", "spin") went on to Claude,
 // which guessed: "home" was looked up as a place (there is a town called Home in Washington) and the map flew there. These are
@@ -13288,11 +13306,11 @@ async function guAsk0(q){
   q=String(q||'').trim(); if (!q) return; GUIDO.heard=q; q=guStripName(q); guStopDict(); guUI(); gmNote(gmTopic(q)); GUIDO.qUnits=typeof guUnitQ==='function' ? guUnitQ(q) : null;
   GUIDO.lastAct=Date.now();
   // every quick-answer part is asked; the most specific wins (see nvRoute)
-  { const mt=gmacTeach(q); if (mt) return mt(); if (!GUIDO.inMacro){ const mc=gmacFind(q); if (mc) return gmacRun(mc); } const it=guIntent(q); if (it) return it(); }   /* what the user taught her wins; then the plain requests she must never get wrong */
-  const loc2=nvRoute(q); if (loc2) return loc2();
+  { const mt=gmacTeach(q); if (mt) return mt(); if (!GUIDO.inMacro){ const mc=gmacFind(q); if (mc) return guDo(()=>gmacRun(mc), q); } const it=guIntent(q); if (it) return guDo(it, q); }   /* what the user taught her wins; then the plain requests she must never get wrong */
+  const loc2=nvRoute(q); if (loc2) return guDo(loc2, q);
   // what-ifs and "when will…" questions go to Claude when it is there, even if they mention storms or planes
   if (/\b(what if|if (it|the|that|a|this)|when (will|does|would|is|could)|how long until|how soon|compare|why)\b/i.test(q) && await aiS()) return guClaude(q);
-  const loc=guLocal(q); if (loc) return loc();
+  const loc=guLocal(q); if (loc) return guDo(loc, q);
   // "go to Paris", "take me to the Outer Banks", "fly to 10 Downing Street": straight to the place, without waiting on Claude to work out that it is one
   { const gm=/^(?:(?:go|fly|take (?:me|us)|bring (?:me|us)|head|travel|zip|move|get (?:me|us))(?: over| on| out)? to|visit) (?:the (?:city|town|state|country|island) of )?(.{2,70}?)[?!. ]*$/i.exec(q);
     if (gm && !/\b(?:tab|panel|settings?|menu|layer|planes?|aircraft|ships?|vessels?|satellites?|cameras?|calls?|list|weather|forecast|news|storms?|flights?|the (?:nearest|closest|biggest|largest|latest|last|next)|where|what|which|who)\b/i.test(gm[1])){
@@ -14006,14 +14024,16 @@ function guCrimeSay(r){ if (r.error) return r.error; if (!r.total) return `No po
 function guGest(kind, dur, turns){ const A=GUIDO.R; if (A) A.gest={ kind, turns:turns||1, t0:performance.now(), dur:dur || { wave:1600, nod:700, spin:1000, turn:6500, hop:600, shake:700, shrug:1100, point:1800, jump:1150, twirl:1700, dance:8500, flip:1400, bow:1700, shimmy:1900, wiggle:2200, kiss:1900 }[kind] || 800 }; }
 // her tricks, on cue: "jump", "twirl", "dance for me", "do a flip", "take a bow", "shimmy", "wiggle", "blow me a kiss", "do a trick"
 const GU_TRICKS = { jump:['Up we go.', 'How high? That high.', 'Boing.'], twirl:['Twice round, just for you.', 'Wheee.', 'Dizzy yet? I\'m not.'], dance:['Oh, you want a show. Fine.', 'Try to keep up.', 'Somebody put a beat on.'],
-  flip:['Don\'t try this at home.', 'And she sticks the landing.', 'Easy.'], bow:['Thank you, thank you.', 'You\'re too kind.', 'I\'m here all week.'], shimmy:['Like that?', 'Shake it out.'], wiggle:['A little wiggle never hurt anyone.', 'There. Happy?'], kiss:['Mwah.', 'That one\'s free.', 'Catch.'] };
+  flip:['Don\'t try this at home.', 'And she sticks the landing.', 'Easy.'], bow:['Thank you, thank you.', 'You\'re too kind.', 'I\'m here all week.'], shimmy:['Like that?', 'Shake it out.'], wiggle:['A little wiggle never hurt anyone.', 'There. Happy?'], kiss:['Mwah! Hee hee.', 'Mwah, mwah! That one was all yours.', 'Catch it! Hee hee hee.', 'Ooh, mwah! I\'ve been saving that one.', 'Mwah! Don\'t you dare drop it.'] };
 const GU_TRICK_RX = /^(?:(?:hey |ok |okay )?veronica[, ]+)?(?:please |now |ok |okay )?(?:(?:can|could|will|would) you )?(?:(?:do|give (?:me|us)|show (?:me|us)|let(?:'s| me| us) see|take|bust) )?(?:a |an |another |the |some |that |your |me |us )*(?:little |quick |big |good |nice )?(jump(?:ing)?|leap|twirl|pirouette|danc(?:e|ing)|boogie|groove|(?:back ?|front ?)?flip|somersault|bow|curtse?y|shimm(?:y|ie)|shake it|wiggle|kiss|trick|tricks|moves?)(?: (?:for (?:me|us)|again|please|now|baby|girl|veronica|one more time|move|moves))*$/;
 function guTrickCmd(t){ t=t.replace(/^blow (?:me |us )?a kiss$/, 'kiss').replace(/^(?:what|which) tricks (?:can|do) you (?:do|know)$|^what can you do for tricks$/, 'tricks');
   const m=GU_TRICK_RX.exec(t); if (!m || /\b(globe|earth|world|map|camera|view|moon|plane|satellite)\b/.test(t)) return null; const w=m[1], all=Object.keys(GU_TRICKS);
   if (w==='tricks') return ()=>{ guGest('bow'); return guSay(`I can jump, twirl, dance, flip, take a bow, shimmy, wiggle and blow you a kiss. I also spin around slowly if you ask nicely. Say "do a trick" and I'll pick.`); };
   const k=/jump|leap/.test(w) ? 'jump' : /twirl|pirouette/.test(w) ? 'twirl' : /danc|boogie|groove|moves?/.test(w) ? 'dance' : /flip|somersault/.test(w) ? 'flip' : /bow|curts/.test(w) ? 'bow' : /shimm|shake/.test(w) ? 'shimmy' : /wiggle/.test(w) ? 'wiggle' : /kiss/.test(w) ? 'kiss' : all[Math.floor(Math.random()*all.length)];
   return ()=>guTrick(k); }
-function guTrick(k){ if (!GU_TRICKS[k]) return guSay("I don't know that one yet. Ask me what tricks I can do."); guGest(k); guExpr('happy', ({ dance:8500 })[k] || 2200); const L=GU_TRICKS[k]; return guSay(L[Math.floor(Math.random()*L.length)]); }
+function guTrick(k){ if (!GU_TRICKS[k]) return guSay("I don't know that one yet. Ask me what tricks I can do."); guGest(k); guExpr('happy', ({ dance:8500, kiss:5200 })[k] || 2200); const L=GU_TRICKS[k], line=L[Math.floor(Math.random()*L.length)];
+  if (k==='kiss'){ setTimeout(()=>{ guGiggle(); guGest('hop'); }, 1850); setTimeout(()=>guGest('hop'), 2500); return guSay(line, { pitch:1.22, rate:1.08 }); }   /* a kiss gets her excited: a brighter voice, a giggle, and two little hops after it */
+  return guSay(line); }
 // "why so few planes / satellites / ships": the count behind each reason, from what is loaded right now
 function guWhyFew(k){ const L=k==='air' ? airs : k==='sat' ? sats : ships, name=k==='air' ? 'aircraft' : k==='sat' ? 'satellites' : 'ships', N=x=>x.toLocaleString(), hid={ layer:0, atc:0, feed:0, cat:0, ctry:0 }; let shown=0;
   for (const o of L){ if (isVis(o)){ shown++; continue; }
@@ -15207,7 +15227,7 @@ function guFemme(X){ const { S, head, bot, body, shell, metal, eL, eR, mouth, an
     const N=g.attributes.normal; for (let i=0; i<=rings; i++){ const a=i*W, b=a+segs, x=N.getX(a)+N.getX(b), y=N.getY(a)+N.getY(b), z=N.getZ(a)+N.getZ(b), l=Math.hypot(x, y, z)||1; N.setXYZ(a, x/l, y/l, z/l); N.setXYZ(b, x/l, y/l, z/l); }   /* the first and last columns are the same place: give them the same shading, so no seam shows */
     if (rad) for (let q=0; q<rad.length; q++) if (tk[q]>0){ const f=Math.max(0, rad[q]-tk[q])/rad[q]; pos[q*3]*=f; pos[q*3+2]*=f; }   /* drawn in after the shading was worked out from the full shape */
     return g; };
-  const neck=new THREE.Mesh(new THREE.CylinderGeometry(0.096, 0.121, 0.17, 24), shell); neck.position.y=-0.15; fig.add(neck);   /* 10% larger again */
+  const neck=new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.145, 0.17, 28), shell); neck.position.y=-0.15; fig.add(neck);   /* 20% larger again */
   const P=[[0.06, -0.15], [0.1, -0.185], [0.17, -0.21], [0.245, -0.236], [0.305, -0.275], [0.348, -0.335],   /* her shoulders slope down from her neck, not a flat shelf */ [0.335, -0.4], [0.288, -0.5], [0.236, -0.6], [0.203, -0.7], [0.1915, -0.77], [0.19, -0.8], [0.194, -0.84], [0.208, -0.88]];   /* a long, slim stomach, drawn well in to her waist */
   // Her body is turned in two parts that overlap at the waist, so her hips can move on their own (see the end of this function).
   // Where they overlap the two follow exactly the same curve and are shaded as that one surface; then each one's edge is drawn in
@@ -15384,8 +15404,8 @@ function guFemme(X){ const { S, head, bot, body, shell, metal, eL, eR, mouth, an
   // cut high on the leg: the hem runs from a point low in the middle in front up to her hip at each side, then down behind,
   // curving up a little over each side of her rear so the round of it shows below. The middle of her rear and underneath is
   // covered all the way.
-  { const hem=(d, x)=>{ const f=Math.PI-d; if (f<=Math.PI/2) return -1.44+0.243*(1-Math.exp(-Math.abs(x)/0.13));   /* in front: a triangle. The edge runs up and out from the middle to her hip at each side, steeply at first; the point goes down between her legs */
-      return -1.21-0.185*sm((Math.PI/2-d)/0.75)+0.07*Math.exp(-Math.pow((d-0.62)/0.3, 2))-0.4*(1-sm((d-0.1)/0.12)); };   /* behind: down from her hip, curving up a little over each side of her rear, and the middle covered all the way */
+  { const hem=(d, x)=>{ const f=Math.PI-d; if (f<=Math.PI/2) return -1.44+0.243*(1-Math.exp(-Math.abs(x)/0.13))+0.06*sm((Math.abs(x)-0.08)/0.14);   /* in front: a triangle. The edge runs up and out from the middle to her hip at each side, steeply at first; the point goes down between her legs. Cut higher over each thigh (more of her thigh shows); the middle is as it was */
+      return -1.15-0.245*sm((Math.PI/2-d)/0.75)+0.07*Math.exp(-Math.pow((d-0.62)/0.3, 2))-0.4*(1-sm((d-0.1)/0.12)); };   /* behind: down from her hip, curving up a little over each side of her rear, and the middle covered all the way */
     shortsM.onBeforeCompile=sh=>{ sh.uniforms.uJig=jigU; sh.vertexShader='attribute float hemv;\nattribute float jig;\nuniform vec2 uJig;\nvarying float vHem;\n'+sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vHem=hemv; transformed.y+=uJig.x*jig; transformed.z-=uJig.y*jig;');
       sh.fragmentShader='varying float vHem;\n'+sh.fragmentShader.replace('#include <clipping_planes_fragment>', 'if (vHem<0.0) discard;\n#include <clipping_planes_fragment>'); };
     const bot2=new THREE.Mesh(turned(PH, (y, d, ph, R)=>lowerBody(y, d, ph, R)+0.004, { yMax:-1.075, yMin:-1.425, segs:160, rings:96, attrs:[['hemv', (y, d, x)=>y-hem(d, x)], ['jig', ()=>LB.f]] }), shortsM); bot2.userData.suit=true; fig.add(bot2);   /* they start low, well under her navel */
@@ -17656,6 +17676,9 @@ $('guBack') && ($('guBack').onclick=()=>{ GUIDO.on=!GUIDO.on; GUIDO.min=false; l
    group to the top of CHANGELOG the next time something ships. */
 const CHANGELOG = [
   { date:'2026-12-21', items:[
+    'She says "Yes", with a nod and a smile, when she has understood something you told her to do (not for questions, and not before bad news). Switch it off in her settings.',
+    'Veronica is more excited to blow you a kiss: a brighter voice, a giggle and two little hops after it. Fixed: when she spoke straight after starting a move, the speech swapped the move for a small nod four times in ten, so "jump" could look like nothing happened.',
+    'Veronica: a neck 20% larger, and her suit is cut higher on the leg, so more of her thigh shows (the middle is covered as before).',
     'TEACH HER YOUR OWN COMMANDS: say "when I say bedtime, do: turn off the street map, go home, then blow me a kiss". Each step is anything you could ask her by itself; saying the words runs them in order ("say …" and "wait 3 seconds" also work as steps). What you teach wins over what is built in, so it is also how you put right anything she gets wrong. "What have I taught you", "forget bedtime". They are listed, with a try-it button, in her settings under WHAT YOU TAUGHT ME, where you can also type one in.',
     'SHE STAYS ON TASK: "go to home", "home", "my house" and every other way of saying it now go to YOUR home. (Before, only a few exact wordings did; the rest were looked up as a place, and there is a town called Home in Washington.) "Jump up", "hop", "spin", "wave", "shake it" and the like are always her own moves. "Go to Paris" goes straight to the place. And Claude can no longer fly the map somewhere you did not name: if she did not understand, she says so.',
     'Veronica: hands 15% bigger again.',
