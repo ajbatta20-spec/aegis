@@ -397,3 +397,53 @@ __G.round12 = async () => { const out={}, A=GUIDO.R, mr=Math.random; if (!A) ret
     let neck=0; A.bot.traverse(o=>{ if (o.isMesh && o.geometry.type==='CylinderGeometry' && Math.abs(o.geometry.parameters.radiusTop-0.1725)<1e-6 && Math.abs(o.geometry.parameters.radiusBottom-0.2175)<1e-6) neck++; }); out.neck=neck; }
   catch(e){ out.err=String(e && e.message || e); } finally { Math.random=mr; try { guHush(); } catch(e){} A.gest=null; }
   return out; };
+
+// round 13: outages at home, triggers, scanner tools, and what the flashing rings are
+__G.round13 = async () => { const out={}, H=LU.home, gs=guSay, said=[], c0=SD.calls, p0=STX.pins, w0=SD.watch, L0=GTRG.list, on0=GTRG.on, n0={ ...NETW, log:NETW.log.slice() }, d0={ list:DUKE.list, t0:DUKE.t0, st:DUKE.st, t:DUKE.t }, hl={ ...GUHL }, f0=flyTo; let flew=null;
+  try { guSay=async m=>{ said.push(String(m)); }; LU.home={ lat:35.78, lon:-78.64, name:'TEST' }; GTRG.list=[]; GTRG.on=true; GTRG.fast=true; const yes=q=>!!guLocal23(q), now=Date.now();
+    // which questions are hers
+    out.routeYes=['is the power out at my house', 'is the power out', 'is my power out', 'when will the power be back', 'when will the electricity be restored', 'did the power go out here', 'is the internet down', 'is my wifi working', 'when will the internet be back', 'any outages at home', 'is the power or the internet out', 'what did fire say in the last hour', 'listen for main street on the scanner', 'where are the scanner calls clustering', 'search the scanner for alarm', 'did anyone mention main street'].filter(q=>!yes(q));
+    out.routeNo=['are there any power outages', 'what is the weather', 'go home', 'jump', 'what did the president say', 'show me the network exposure check', 'turn on the lights layer'].filter(yes);
+    // what she says, from set-up results
+    const P=(o)=>({ home_set:true, travelling:false, power:{ duke_answered:true, duke_checked:'just now', outage_at_home_likely:false, nearest:null, outages_within_5mi:0, customers_out_within_5mi:0, this_computer:{ on:'mains', battery_percent:100, has_battery:false }, ...(o.power||{}) }, internet:{ up:true, down_since:null, why:'', router_answers:null, drops_last_24h:0, last_drop:null, restore_estimate:null, ...(o.internet||{}) } });
+    const etr=new Date(); etr.setHours(23, 30, 0, 0); const nearO={ miles:0.3, direction:'northeast', customers:42, cause:'Tree', status:'Crew assigned', since:now-40*60e3, restore_at:etr.getTime(), restore_by:guWhenT(etr.getTime()), lat:35.783, lon:-78.637 };
+    out.sayNone=guHomeOutSay(P({}), 'power'); out.sayHome=guHomeOutSay(P({ power:{ outage_at_home_likely:true, nearest:nearO, this_computer:{ on:'battery', battery_percent:63, has_battery:true } } }), 'power');
+    out.sayNetUp=guHomeOutSay(P({}), 'internet'); out.sayNetDown=guHomeOutSay(P({ internet:{ up:false, down_since:now-12*60e3, why:'your router answers but nothing beyond it does, so the fault is with your internet provider or the modem', router_answers:true } }), 'internet');
+    out.sayBoth=guHomeOutSay(P({ power:{ outage_at_home_likely:true, nearest:nearO }, internet:{ up:false, down_since:now-12*60e3, why:'', router_answers:false } }), 'both');
+    // the live path: Duke's list as read, the connection as it is
+    DUKE.list=[{ lat:35.783, lon:-78.637, cust:42, cause:'Tree', status:'Crew assigned', start:now-40*60e3, etr:etr.getTime(), d:0.43, id:'t1' }, { lat:35.9, lon:-78.6, cust:300, cause:'', status:'', start:null, etr:null, d:13.8, id:'t2' }]; DUKE.t0=true; DUKE.st='1 OUTAGE'; DUKE.t=now;
+    { const dp=dukePoll; try { dukePoll=async()=>{}; const r=await guHomeOut(); out.live={ likely:r.power.outage_at_home_likely, miles:r.power.nearest && r.power.nearest.miles, by:r.power.nearest && r.power.nearest.restore_by, n5:r.power.outages_within_5mi, net:r.internet.up, note:/login/.test(r.internet.note), est:r.internet.restore_estimate }; } finally { dukePoll=dp; } }
+    // the connection going down and coming back: logged, announced, and it sets off a trigger
+    out.addNet=gtrgAdd('when the internet goes down, tell me').ok; out.addBack=gtrgAdd('when the internet comes back, say we are back').ok; NETW.up=true; NETW.log=[]; said.length=0;
+    netSet(false, 'this computer cannot reach your router, so it is the Wi-Fi or the router itself', false); await gsleep(300); out.downLog=NETW.log.length===1 && !NETW.log[0].u && NETW.up===false; out.downSaid=said.join(' | ');
+    said.length=0; netSet(true); await gsleep(300); out.upLog=!!NETW.log[0].u && NETW.up===true; out.upSaid=said.join(' | ');
+    // reading "when" and "what" out of a sentence
+    const pz=x=>{ const p=gtrgParse(x); return p ? (p.kind==='time' ? `T ${p.hh}:${p.mm} ${p.days} | ${p.cmd}` : `E ${p.re}${p.word ? ' ['+p.word+']' : ''}${p.km ? ' <'+Math.round(p.km)+'km' : ''} | ${p.cmd}`) : null; };
+    out.parse={ a:pz('every day at 7 am, give me the briefing'), b:pz('At 7:30 p.m. on weekdays go home then tell me the weather'), c:pz('every morning at seven give me the briefing'), d:pz('give me the briefing every Monday at 9 am'), e:pz('at noon, say lunch time'),
+      f:pz('when a plane squawks emergency within 50 miles, go there and tell me'), g:pz('When the power goes out, tell me'), h:pz('tell me when the scanner mentions Main Street'), i:pz('whenever the internet comes back blow me a kiss'), j:pz('if there is a tornado near home, go there and tell me'), k:pz('at 5 show me the traffic') };
+    out.parseNo=['when I say bedtime, do: go home', 'what is the weather at 7 pm', 'when is the next launch', 'at what time is sunset', 'when will the power be back', 'if it rains tell me'].filter(x=>gtrgParse(x));
+    // a time trigger runs once when its minute comes, not before and not twice
+    GTRG.list=[]; said.length=0; const ra=gtrgAdd('every day at 7 am, say good morning'); out.timeAdd=ra.ok && ra.when; const D=(h, m)=>{ const d=new Date(); d.setHours(h, m, 5, 0); return d; };
+    out.tickEarly=gtrgTick(D(6, 59)); out.tick=gtrgTick(D(7, 0)); out.tickAgain=gtrgTick(D(7, 1)); out.tickLate=gtrgTick(D(7, 30)); await gsleep(400); out.timeSaid=said.join(' | ');
+    // an event trigger: the right alert, near enough, runs it; the place and the alert reach its steps
+    GTRG.list=[]; said.length=0; flyTo=(la, lo)=>{ flew=[la, lo]; }; gtrgAdd('when a plane squawks emergency within 50 miles, go there and tell me');
+    out.evFar=gtrgAlert('EMERGENCY SQUAWK 7700 · N123AB', 'CESSNA · 4,500 FT', 40.7, -74.0); out.evOther=gtrgAlert('LIGHTNING NEAR HOME', '3 STRIKES', 35.79, -78.65); out.evNear=gtrgAlert('EMERGENCY SQUAWK 7700 · N123AB', 'CESSNA · 4,500 FT', 35.9, -78.8); await gsleep(400);
+    out.evFlew=!!flew && Math.abs(flew[0]-35.9)<1e-6; out.evSaid=said.join(' | '); GTRG.fast=false; const pn=performance.now; performance.now=()=>60000; out.evAgain=gtrgAlert('EMERGENCY SQUAWK 7700 · N123AB', 'CESSNA', 35.9, -78.8); performance.now=pn;
+    // listing, forgetting, pausing; the panel
+    GTRG.fast=false; GTRG.list=[]; gtrgAdd('every day at 7 am, give me the briefing'); gtrgAdd('when the power goes out, tell me'); out.panel=document.querySelectorAll('#guTrgL [data-ti]').length; said.length=0;
+    const run=async q=>{ const f=gtrgTeach(q); if (f) await f(); return !!f; }; out.list=await run('what are my triggers'); out.listSaid=said.join(' | '); out.forget=await run('forget the 7 am trigger'); out.left=GTRG.list.length; out.pause=await run('pause triggers') && GTRG.on===false; out.resume=await run('resume triggers') && GTRG.on===true;
+    out.paused=(()=>{ GTRG.on=false; GTRG.fast=true; const k=gtrgAlert('POWER OUTAGE 0.4 MI NE OF HOME', '42 CUSTOMERS', 35.78, -78.64); GTRG.on=true; return k; })();
+    const tl=GU_TOOLS2.filter(x=>['home_outage_status', 'add_trigger', 'triggers', 'scanner_search', 'scanner_hotspots', 'scanner_alert_words'].includes(x.name)); out.tools=tl.length; const tr=await tl.find(x=>x.name==='triggers').execute({}); out.toolList=tr.triggers.length;
+    // the scanner: who said what, the words to listen for, and where the calls are
+    const C=(t, tg, tx)=>({ id:1, p:'/x/'+t, t, tg, text:(tg+' '+tx).toUpperCase(), tx, hit:false, played:true });
+    SD.calls=[C(now-10*60e3, 'Chatham Fire Dispatch', 'Engine 12 respond to a fire alarm at 400 Main Street'), C(now-30*60e3, 'Chatham Fire Dispatch', 'Smoke investigation on Oak Lane'), C(now-20*60e3, 'Chapel Hill PD Dispatch', 'Traffic stop on Main Street'), C(now-5*3600e3, 'Chatham Fire Dispatch', 'Earlier call')];
+    STX.pins=[{ lat:35.72, lon:-79.17, a:'400 MAIN ST', tg:'Chatham Fire Dispatch', t:now-10*60e3, tx:'fire alarm', p:'a' }, { lat:35.721, lon:-79.171, a:'MAIN ST & OAK LN', tg:'Chapel Hill PD Dispatch', t:now-20*60e3, tx:'traffic stop', p:'b' }, { lat:35.9, lon:-79.05, a:'10 ELM ST', tg:'Chapel Hill PD Dispatch', t:now-60*60e3, tx:'alarm', p:'c' }];
+    const s1=scSearch({ who:'fire', window:' in the last hour' }); out.sc1={ n:s1.calls, w:s1.window, say:scSearchSay(s1) }; const s2=scSearch({ word:'main street', window:'today' }); out.sc2={ n:s2.calls, pins:s2.pins.length }; out.sc3=scSearch({ who:'zebra patrol unit' }).error ? 'none' : 'found';
+    const h=scHot({}); out.hot={ placed:h.placed, top:h.spots[0] && h.spots[0].calls, around:h.spots[0] && h.spots[0].around, n:h.spots.length, say:scHotSay(h) };
+    SD.watch=''; out.wAdd=scWordAdd('Main Street') && sdWords().includes('MAIN STREET') && SD.calls[0].hit===true; out.wDel=scWordDel('main street') && !sdWords().length;
+    GTRG.list=[]; gtrgAdd('tell me when the scanner mentions Oak Lane'); out.wTrig=sdWords().includes('OAK LANE');
+    // what the flashing rings are
+    guHilite([{ lat:35.78, lon:-78.64, label:'⚡ 13 OUT', sub:'' }, { lat:35.79, lon:-78.65, label:'⚡ 26 OUT', sub:'' }], 'duke'); out.rings=mapNowSay('what are the flashing yellow lights i\'m looking at'); out.ringsRoute=!!guLocal22('what are the flashing yellow lights I\'m looking at'); }
+  catch(e){ out.err=String(e && e.stack || e).slice(0, 400); }
+  finally { guSay=gs; flyTo=f0; LU.home=H; SD.calls=c0; STX.pins=p0; SD.watch=w0; try { localStorage.setItem('aegis.sdWatch', w0); } catch(e){} GTRG.list=L0; GTRG.on=on0; GTRG.fast=false; GTRG.q.length=0; gtrgSave(); Object.assign(NETW, n0); Object.assign(DUKE, d0); Object.assign(GUHL, hl); try { localStorage.removeItem('aegis.netLog'); } catch(e){} }
+  return out; };
