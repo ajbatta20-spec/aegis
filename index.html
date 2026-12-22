@@ -15280,6 +15280,7 @@ function guFemme(X){ const { S, head, bot, body, shell, metal, eL, eR, mouth, an
     const b=a*TH.deep/0.78, cz=TH.z/0.78, sn=Math.sin(ph), cs=Math.cos(ph); let best=0;
     for (const sx of [-1, 1]){ const cx=sx*(TH.x+TH.lean*Math.min(0, ly)), A=sn*sn/(a*a)+cs*cs/(b*b), B=-2*(cx*sn/(a*a)+cz*cs/(b*b)), C=cx*cx/(a*a)+cz*cz/(b*b)-1, D=B*B-4*A*C; if (D>=0) best=Math.max(best, (-B+Math.sqrt(D))/(2*A)); }
     return best; };
+  const thN=(ex, ez, a, b, ly)=>{ const q=Math.hypot(ex, ez)||1, x=ex/q/a, z=ez/q/b, y=-(thR(ly+0.04)-thR(ly-0.04))/0.08/a, l=Math.hypot(x, y, z); return [x/l, y/l, z/l]; };   /* which way the surface of a thigh faces (before its lean): her hips and her legs are both shaded from this, so they match where they meet */
   const smax=(a, b, k)=>{ const h=Math.max(k-Math.abs(a-b), 0)/k; return Math.max(a, b)+h*h*k/4; };   /* the larger of two, with the corner between them rounded */
   // Her rear. A soft bell-shaped swell reads as a breast, and a square block with a straight ledge under it reads as a box. A rear
   // is one round, full shape on each side: it turns over steeply into the seam down the middle and into the fold underneath, and
@@ -15287,7 +15288,7 @@ function guFemme(X){ const { S, head, bot, body, shell, metal, eL, eR, mouth, an
   // fullest point, with a steep edge toward the middle and below and a soft edge above and outside. Its lower edge is then a
   // curve that rises toward her hip, not a straight line across.
   const LB={ th:0, f:0 };   /* set by lowerBody for the point it has just worked out: 1 where her skin there is her thigh */
-  const lowerBody=(y, d, ph, R)=>{ LB.th=0; LB.f=0; const b=lumbar(y, d)+abs(y, d)+flat(y, d)+belly(y, d, R), y0=-1.19, d0=0.42; if (y>-0.84) return b;
+  const lowerRaw=(y, d, ph, R)=>{ LB.th=0; LB.f=0; const b=lumbar(y, d)+abs(y, d)+flat(y, d)+belly(y, d, R), y0=-1.19, d0=0.42; if (y>-0.84) return b;
     let f=0; if (y>=y0-0.24){ const full=(u, v)=>{ const rho=Math.hypot(u, v); if (rho<1e-4) return 1; const a=Math.max(0, -u/rho), c=Math.max(0, -v/rho), crisp=Math.min(1, a*a+c*c*(1-sm((u+0.15)/0.6)));   /* the fold underneath is only under her rear: round toward her hip it fades out softly, so no edge runs round her side */
         return crisp*(rho<1 ? Math.pow(1-Math.pow(rho, 2.2), 0.55) : 0)+(1-crisp)*Math.exp(-Math.pow(rho*1.6, 2)); };
       const v=(y-y0)/(y>y0 ? 0.36 : 0.235); let u=(d-d0)/(d<d0 ? d0 : 0.85); if (u<0) u=-Math.pow(-u, 4.5);   /* each side stays full almost to the middle, so the two press together in a thin line */
@@ -15310,7 +15311,26 @@ function guFemme(X){ const { S, head, bot, body, shell, metal, eL, eR, mouth, an
     const KF=0.11*(1-sm((fr-0.75)/0.35))*sm((tb-0.12)/0.4)*(1-sm((tb-0.8)/0.2)),   /* (only once the panel has drawn back behind her thighs: higher up the two are level and there is nothing to fill) */ fill=KF>0.001 ? smax(rt, bridge, KF)-Math.max(rt, bridge) : 0;   /* where each thigh meets the panel between them the corner is filled in, so there is a soft hollow and not a sharp crease */
     const r=smax(base+0.2*f, rt+0.0015, 0.006+0.012*sm((1.1-fr)/0.4))+fill;   /* a soft crease where they meet in front; only a hair at her sides, where the two are nearly the same */ if (y<-1.33 && rt>0.06) LB.th=1-sm((r-rt-0.0015)/0.006);   /* how much this point is her thigh: all of it, down to none where her rear stands clear of it */
     return r-R; };
-  const lowerSkin=new THREE.Mesh(turned(PH, lowerBody, { segs:160, rings:96, yMin:-1.425, attrs:[['jig', ()=>LB.f]], tuck:y=>0.007*sm((y+0.8)/0.03)+LB.th*0.012*sm((-1.397-y)/0.012) }), torso.material)   /* where the legs take over, her skin is drawn in under them after the shading is worked out, so no line shows there */; lowerSkin.frustumCulled=false; fig.add(lowerSkin);   /* both sides drawn, so what is behind her front never shows through it */
+  // In front, where her stomach, the panel between her legs and each thigh run into one another, small level folds were left beside
+  // the edge of her suit. There the shape is averaged with its surroundings (from a table worked out once), so the skin of her
+  // thigh is one even curve from her hip to her leg.
+  const phC=new THREE.SplineCurve(PH.map(([r, y])=>new THREE.Vector2(r, y))).getPoints(400), RofY=y=>{ let a=0, b=phC.length-1; while (b-a>1){ const m=(a+b)>>1; if (phC[m].y>y) a=m; else b=m; } const t=(phC[a].y-y)/Math.max(1e-6, phC[a].y-phC[b].y); return phC[a].x+(phC[b].x-phC[a].x)*Math.max(0, Math.min(1, t)); };
+  const SY=0.006, SF=0.03, SNY=66, SNF=78, SV=(()=>{ const V=new Float32Array(SNY*SNF), Q=new Float32Array(SNY*SNF); for (let i=0; i<SNY; i++){ const y=-1.06-i*SY, yy=Math.max(-1.424, y), R=RofY(yy); for (let j=0; j<SNF; j++){ const f=j*SF; V[i*SNF+j]=R+lowerRaw(yy, Math.PI-f, f, R)-(yy>y ? 0.12*(yy-y) : 0); } }
+    const blur=(src, dst, n, w, along)=>{ for (let i=0; i<SNY; i++) for (let j=0; j<SNF; j++){ let a=0, k=0; for (let q=-n; q<=n; q++){ const I=along ? Math.max(0, Math.min(SNY-1, i+q)) : i, J=along ? j : Math.min(SNF-1, Math.abs(j+q)), g=Math.exp(-(q*q)/(w*w)); a+=src[I*SNF+J]*g; k+=g; } dst[i*SNF+j]=a/k; } }; blur(V, Q, 14, 8, true); blur(Q, V, 7, 4, false); return V; })();
+  const lowerBody=(y, d, ph, R)=>{ const o=lowerRaw(y, d, ph, R), fr=Math.PI-d; if (y>-1.12 || y<=-1.43 || fr>1.75) return o;
+    const w=sm((-1.12-y)/0.09)*sm((fr-0.1)/0.22)*(1-sm((fr-1.35)/0.4))*(1-sm((-1.335-y)/0.08)); if (w<=0) return o; const a=Math.min(SNY-1.001, (-1.06-y)/SY), b=Math.min(SNF-1.001, fr/SF), i=a|0, j=b|0, u=a-i, v=b-j, q=i*SNF+j;
+    const rt=thigh(ph, y, R), r=smax((SV[q]*(1-v)+SV[q+1]*v)*(1-u)+(SV[q+SNF]*(1-v)+SV[q+SNF+1]*v)*u, rt+0.0015, 0.02), z=R+o+(r-R-o)*w; if (y<-1.33 && rt>0.06) LB.th=1-sm((z-rt-0.0015)/0.006); return z-R; };
+  const lowerSkin=new THREE.Mesh(turned(PH, lowerBody, { segs:160, rings:96, yMin:-1.425, attrs:[['jig', ()=>LB.f]], tuck:y=>0.007*sm((y+0.8)/0.03)+LB.th*0.012*sm((-1.397-y)/0.012) }), torso.material)   /* where the legs take over, her skin is drawn in under them after the shading is worked out, so no line shows there */; lowerSkin.frustumCulled=false; fig.add(lowerSkin);
+  { // going down each thigh the shading eases into the leg's own, so the two are lit alike where the leg takes over: no line there
+    const P=lowerSkin.geometry.attributes.position, N=lowerSkin.geometry.attributes.normal; for (let i=0; i<P.count; i++){ const y=P.getY(i); if (y>-1.24) continue; const x=P.getX(i), z=P.getZ(i), ly=y-TH.y, a=thR(ly), b=a*TH.deep, sx=x<0 ? -1 : 1, cx=sx*(TH.x+TH.lean*Math.min(0, ly)), ex=(x-cx)/a, ez=(z-TH.z)/b, q=Math.hypot(ex, ez); if (q<0.5) continue;
+      const w=sm((-1.24-y)/0.15)*(1-sm((q-1.015)/(0.06+0.3*sm((0.02-z)/0.08)))); if (w<=0) continue; const n=thN(ex, ez, a, b, ly), t=-sx*TH.lean, ct=Math.cos(t), st=Math.sin(t), nx=N.getX(i)*(1-w)+(n[0]*ct-n[1]*st)*w, ny=N.getY(i)*(1-w)+(n[0]*st+n[1]*ct)*w, nz=N.getZ(i)*(1-w)+n[2]*w; const m=Math.hypot(nx, ny, nz)||1; N.setXYZ(i, nx/m, ny/m, nz/m); } }
+  { // Behind, the fold where her hip meets each thigh crosses the mesh at a slant and its shadow came out as saw teeth: there the
+    // shading is averaged with what is around it, so the shadow has one soft edge.
+    const P=lowerSkin.geometry.attributes.position, N=lowerSkin.geometry.attributes.normal, W=161, H=P.count/W|0, A=N.array, w=new Float32Array(P.count);
+    for (let i=0; i<P.count; i++) w[i]=sm((-1.1-P.getY(i))/0.08)*sm((0.02-P.getZ(i))/0.08)*(1-0.85*sm((-1.36-P.getY(i))/0.05));
+    if (W*H===P.count) for (let k=0; k<24; k++){ const o=A.slice(); for (let r=1; r<H-1; r++) for (let c=0; c<W; c++){ const i=r*W+c; if (!w[i]) continue; const l=r*W+(c ? c-1 : W-2), q=r*W+(c<W-1 ? c+1 : 1), v=[0, 0, 0];
+      for (let j=0; j<3; j++) v[j]=o[i*3+j]*(1-w[i]*0.66)+(o[l*3+j]+o[q*3+j]+o[(i-W)*3+j]+o[(i+W)*3+j])*0.165*w[i]; const m=Math.hypot(v[0], v[1], v[2])||1; A[i*3]=v[0]/m; A[i*3+1]=v[1]/m; A[i*3+2]=v[2]/m; } } }
+    /* both sides drawn, so what is behind her front never shows through it */
   // the bust, in a bra: pink cups over the lower part, a band underneath and straps up to the shoulders
   const bra=new THREE.MeshPhysicalMaterial({ color:0x111116, roughness:0.28, metalness:0.1, clearcoat:1, clearcoatRoughness:0.12, sheen:0.5, sheenColor:new THREE.Color(0x553355), side:THREE.DoubleSide });   // black, with a soft sheen
   const BR=0.265, CR=BR*1.04, bust=new THREE.Group(); fig.add(bust);   /* her bust moves as one piece, with a little bounce of its own when she moves (see the frame loop) */
@@ -15369,7 +15389,7 @@ function guFemme(X){ const { S, head, bot, body, shell, metal, eL, eR, mouth, an
     // that side faces in toward her body, thumb forward, the way a hand hangs. It is drawn as two pieces: the palm (with the
     // wrist run into it), and her fingers and thumb. Each finger has three bones and the thumb two, every one tapering and
     // turning at its own joint; the piece is re-shaped from those joints whenever her hand opens or closes.
-    const hand=new THREE.Group(); hand.position.set(0, -0.285, 0); hand.rotation.order='YXZ'; hand.rotation.y=-sx*1.15; hand.scale.setScalar(1.455); fore.add(hand);   /* hands 15% bigger, then 10%, then 15% again */ k.userData.fore=fore; k.userData.hand=hand; k.userData.sx=sx;
+    const hand=new THREE.Group(); hand.position.set(0, -0.285, 0); hand.rotation.order='YXZ'; hand.rotation.y=-sx*1.15; hand.scale.setScalar(1.28); fore.add(hand);   /* (1.455 was too big: 12% smaller) */ k.userData.fore=fore; k.userData.hand=hand; k.userData.sx=sx;
     const part=(par, x, y, z)=>{ const g=new THREE.Group(); g.position.set(x||0, y||0, z||0); (par||hand).add(g); return g; };
     const bake=g=>{ g.updateMatrixWorld(true); const inv=new THREE.Matrix4().copy(g.matrixWorld).invert(), parts=[]; let n=0;   /* every mesh under g becomes one piece to draw */
       g.traverse(o=>{ if (!o.isMesh) return; const q=o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone(); q.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld)); parts.push(q); n+=q.attributes.position.count; });
@@ -15377,7 +15397,7 @@ function guFemme(X){ const { S, head, bot, body, shell, metal, eL, eR, mouth, an
       const one=new THREE.BufferGeometry(); one.setAttribute('position', new THREE.BufferAttribute(pos, 3)); one.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); g.clear(); g.add(new THREE.Mesh(one, shell)); return g; };
     const tx=sx;   /* the thumb's side of the hand before it is turned: after the turn the thumb points forward */
     const FB=f=>[tx*(1.5-f)*0.037, -0.148+FY[f], 0.001];
-    { const g=part(hand); add(new THREE.SphereGeometry(1, 20, 16).scale(0.0286, 0.046, 0.0246), g, 0, -0.018, 0);            // the wrist runs into the hand: no step, no cuff
+    { const g=part(hand); add(new THREE.SphereGeometry(1, 20, 16).scale(0.0325, 0.046, 0.028), g, 0, -0.018, 0);            // the wrist runs into the hand: no step, no cuff
       add(palmOf(tx), g, 0, 0, 0); for (let f=1; f<3; f++) add(new THREE.SphereGeometry(1, 12, 10).scale(0.018, 0.02, 0.015), g, FB(f)[0], FB(f)[1]+0.006, -0.006); bake(g); }   /* (only over her two middle fingers: the outer two stood out as a round bump at each side of her hand) */   /* a soft knuckle on the back of her hand over each finger */
     const fp=part(hand), fd=part(hand), thb=part(hand); fp.rotation.x=-0.3; fd.rotation.x=-0.35; thb.rotation.set(-0.15, 0, tx*0.72);   /* these hold how far her fingers and thumb are bent (the frame loop sets them); pose() below shapes what is drawn from them */
     const segs=[]; let count=0; const piece=(q, id)=>{ if (q.index) q=q.toNonIndexed(); segs.push({ id, p:q.attributes.position.array, n:q.attributes.normal.array }); count+=q.attributes.position.count; };
@@ -15436,8 +15456,8 @@ function guFemme(X){ const { S, head, bot, body, shell, metal, eL, eR, mouth, an
   // size, because the frame loop sizes the flame itself as she speeds up.
   const twin={ plume:null, jet:null };
   const boostGeo=new THREE.LatheGeometry([[0.001, -0.0625], [0.15, -0.0625], [0.1485, -0.045], [0.1435, -0.018], [0.1375, 0.012], [0.134, 0.04], [0.1332, 0.062], [0.1352, 0.085], [0.1385, 0.105]].map(([r, y])=>new THREE.Vector2(r, y)), 64);   /* listed bottom to top; the top two points follow her leg */
-  for (const sx of [-1, 1]){ const th=new THREE.Mesh(new THREE.LatheGeometry([[0.001, -0.5], ...TH.pts, [0.18, 0.06], [0.115, 0.11], [0.001, 0.13]].map(([r, y])=>new THREE.Vector2(r, y)), 96), shell);
-    th.geometry.scale(1, 1, TH.deep/1.1); th.position.set(sx*TH.x, TH.y, TH.z); th.rotation.z=-sx*TH.lean; th.scale.set(1, 1, 1.1); fig.add(th);   /* deeper front to back than wide; her hips are shaped to run into exactly this */
+  for (const sx of [-1, 1]){ const th=new THREE.Mesh(new THREE.LatheGeometry([[0.001, -0.5], ...TH.pts.filter(q=>q[1]<-0.45), ...Array.from({ length:43 }, (_, i)=>[thR(-0.45+i*0.01), -0.45+i*0.01]), [0.185, 0], [0.115, 0.08], [0.001, 0.1]].map(([r, y])=>new THREE.Vector2(r, y)), 96), shell);
+    { const g=th.geometry, k=TH.deep/1.1; g.scale(1, 1, k); const P=g.attributes.position, N=g.attributes.normal; for (let i=0; i<P.count; i++){ const y=P.getY(i); if (y<-0.45 || y>0) continue; const a=thR(y), n=thN(P.getX(i)/a, P.getZ(i)/(a*k), a, a*TH.deep, y); N.setXYZ(i, n[0], n[1], n[2]*1.1); } } th.position.set(sx*TH.x, TH.y, TH.z); th.rotation.z=-sx*TH.lean; th.scale.set(1, 1, 1.1); fig.add(th);   /* deeper front to back than wide; her hips are shaped to run into exactly this */
     const first=sx<0, unit=new THREE.Group(); unit.position.set(0, -0.47, 0); th.add(unit);
     const T=first ? thr : thr && thr.clone(), N=first ? nozzle : nozzle && nozzle.clone(), P=first ? plume : plume && plume.clone(true), J=first ? jet : jet && jet.clone();
     // The booster starts flush with her leg (a thin edge lying on her skin), carries her leg's taper on down to a narrow throat, and
@@ -18202,6 +18222,7 @@ const CHANGELOG = [
     'Scanner: NOTIFY EVERY CALL (Local tab, My Scanner). On, every new call shows in the alerts on the right with who is talking, read from the talkgroup name and coloured by kind: sheriff, police, fire, EMS, highway patrol, dispatch. Click one to play it. Calls that match your alert words show either way.',
     'Scanner transcripts work without the larger speech model: if it is not on your Mac, the small one Veronica listens with is used, and a line says so (it mishears more).',
     'Veronica answers more: when she would have said "I can\'t check that", she tries once more with the full model and with tools Claude picks from her whole list (she used to get 8, chosen by keyword). She keeps the last 8 turns in mind for follow-up questions (it was 4). What she still cannot answer is kept in her settings under WHAT I COULD NOT ANSWER, with a COPY button.',
+    'Veronica: her thighs are one smooth surface under her suit (the faint line and small bumps there are gone), and her hands are 12% smaller.',
     'Veronica\'s size: a little bigger, and a SIZE choice in her settings (small, normal, large, extra large). You can also say "make yourself bigger" or "smaller". Her bounce is a little livelier.',
     'Aircraft: requests to the two aircraft networks are now spaced a second apart. AEGIS was sending several at the same instant, being told "too many requests", and then pausing the feed.',
     'Veronica\'s wake-word listener has its own lane to the speech model on your Mac. It used to hold one of the 8 data-feed slots about once a second.',
