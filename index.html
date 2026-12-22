@@ -146,7 +146,8 @@ body.chase #chaseBar{display:flex} #cbMsg{flex-basis:100%;background:rgba(2,16,1
 #alWrap.cap2 #alerts>.toast:nth-last-child(n+3){display:none}   /* above an open map key: only the newest two */
 #guido{position:fixed;left:12px;bottom:56px;z-index:7;display:flex;gap:4px;align-items:flex-end;width:min(578px,calc(100vw - 24px));pointer-events:none}
 #guido[hidden],#guOpen[hidden],#guPanel[hidden]{display:none} #guido.nobox #guBody{display:none} #guLb[hidden]{display:none!important}
-#guCv{width:calc(288px*var(--guK,1.15));height:calc(342px*var(--guK,1.15));flex:none;pointer-events:auto;filter:drop-shadow(0 6px 12px rgba(0,0,0,.6))}
+/* as tall as asked, but never so tall that her head goes behind the menus; the empty strip under her boosters hangs a little lower */
+#guido{--guD:.05;--guH:max(170px,min(calc(342px*var(--guK,1.15)),calc(122.5vh - 214px),calc((100vw - 320px)*1.1875)))} #guCv{width:calc(var(--guH)*.8421);height:var(--guH);margin-bottom:calc(var(--guH)*var(--guD)*-1);flex:none;pointer-events:none;filter:drop-shadow(0 6px 12px rgba(0,0,0,.6))}
 #guBody{flex:1;min-width:0;background:rgba(2,14,9,.9);border:1px solid rgba(157,255,196,.4);border-radius:8px;padding:6px 8px;pointer-events:auto;font-size:11.5px;line-height:1.45;color:#d8f5e2;max-height:60vh;overflow:auto}
 #guHd{display:flex;align-items:center;gap:6px} #guHd b{font:700 14px var(--head);letter-spacing:.14em;color:#9dffc4} #guState{flex:1;font-size:9.5px;color:#6fae88;letter-spacing:.06em} #guHd button{padding:1px 7px;min-width:26px}
 #guHeard{color:#9fc2ff;font-style:italic;margin-top:3px} #guHeard:empty{display:none} #guSaid{margin:3px 0 5px;color:#eafff1}
@@ -174,7 +175,8 @@ body.chase #chaseBar{display:flex} #cbMsg{flex-basis:100%;background:rgba(2,16,1
 #guMemD{margin-top:4px} #guMemD summary{cursor:pointer;color:#9dffc4;font-size:10px} #guLearn.on{border-color:#38ff8b;color:#7dffb0} #guRouteX[hidden]{display:none}
 body.chase #guWall,body.cine #guWall{display:none!important}
 body.chase #guido,body.chase #guOpen,body.cine #guido,body.ops #guido{display:none!important}
-@media (max-width:700px){#guCv{width:calc(174px*var(--guK,1.15));height:calc(206px*var(--guK,1.15))}}
+@media (max-width:700px){#guido{--guD:0;--guH:max(150px,min(calc(206px*var(--guK,1.15)),calc(115vh - 200px),calc((100vw - 70px)*1.1875)))}}
+#guHit{position:absolute;left:calc(var(--guH)*.23);bottom:calc(var(--guH)*(.09 - var(--guD)));width:calc(var(--guH)*.38);height:calc(var(--guH)*.8);pointer-events:auto;cursor:pointer}   /* only she can be clicked: the clear space round her lets the map through */
 #alHd[hidden]{display:none} #alHd b{color:#ffb347} #alWrap.min #alerts{display:none}
 body.trk #legend,body.trk #shipLegend,body.trk #intelLegend,body.trk #hint,body.trk #zoomBox{right:374px}
 @media (max-width:1180px){body.trk #legend,body.trk #shipLegend,body.trk #intelLegend,body.trk #hint{display:none}}
@@ -533,7 +535,7 @@ body.vBasic #left .sec.xp:not(.xpShow){display:none!important}
 #topbar .brand small{font-family:var(--ui)!important;font-size:var(--uC)!important;letter-spacing:.03em!important}
 #topbar button,#topbar .btn{font-family:var(--ui)!important;font-size:var(--uC)!important;letter-spacing:.03em!important}
 /* 6. Veronica: readable text and buttons */
-#guido{width:min(calc(350px + 288px*var(--guK,1.15)),calc(100vw - 24px))!important}
+#guido{width:min(calc(350px + var(--guH)*.8421),calc(100vw - 24px))!important}
 #guBody,#guBody *{font-family:var(--ui)!important;letter-spacing:.01em!important}
 #guBody{font-size:16px!important;line-height:1.45!important;padding:8px 10px!important;border-radius:10px!important}
 #guBody :is(.guNote,.guL,#guState,#guWakeSt,.guMi,.guDoss,.guBoard,.guCam,#guFlt,summary,small){font-size:var(--uM)!important}
@@ -1032,7 +1034,7 @@ body:has(#left:not(.lpClosed):not(.lpMin)) #guChips{display:none!important}
 </aside>
 
 <div id="guido" hidden data-st="idle">
-  <canvas id="guCv" title="Veronica, your voice guide. Double-click her to open or close her text box"></canvas>
+  <canvas id="guCv"></canvas><div id="guHit" title="Veronica, your voice guide. Double-click her to open or close her text box"></div>
   <div id="guBody">
     <div id="guHd"><b>VERONICA</b><span id="guState"></span><button id="guSet" title="Voice, speed and hands-free listening" aria-label="Veronica settings">⚙</button><button id="guMin" title="Fold Veronica away" aria-label="Fold Veronica away">▾</button></div>
     <div id="guHeard"></div><div id="guSaid">Hello, I'm Veronica. Hold G, or the button, and talk to me. Try "take me on a tour of my house", "fastest route to work", "flights delayed by weather", "live cameras in Charlotte" or "what's 18% of 240".</div>
@@ -1048,7 +1050,7 @@ body:has(#left:not(.lpClosed):not(.lpMin)) #guChips{display:none!important}
       <label class="guL">SPEED <input id="guRate" type="range" min="0.7" max="1.5" step="0.05"> <span id="guRateL"></span></label>
       <label class="guL" title="AUTO: quick answers for everyday questions, the full model for what-ifs, comparisons and plans">ANSWERS <select id="guSpeed"><option value="fast">FAST (DEFAULT)</option><option value="auto">AUTO (FAST, THOROUGH FOR WHAT-IFS)</option><option value="deep">ALWAYS THOROUGH</option></select></label>
       <label class="guL" title="When you come back after 30 minutes or more away, Veronica tells you how much was logged around home and offers the briefing. You can also ask: what did I miss">WELCOME-BACK BRIEFING <select id="guAwaySel"><option value="1">ON</option><option value="0">OFF</option></select></label>
-      <label class="guL" title="How big Veronica is drawn. You can also say: make yourself bigger, or smaller">SIZE <select id="guSize"><option value="0.85">SMALL</option><option value="1.15">NORMAL</option><option value="1.45">LARGE</option><option value="1.8">EXTRA LARGE</option></select></label>
+      <label class="guL" title="How big Veronica is drawn. You can also say: make yourself bigger, or smaller">SIZE <select id="guSize"><option value="0.85">SMALL</option><option value="1.15">NORMAL</option><option value="1.45">LARGE</option><option value="2.2">EXTRA LARGE</option><option value="2.8">HUGE</option><option value="3.6">GIANT</option></select></label>
       <label class="guL">PERSONALITY <select id="guMood"><option value="friendly">FRIENDLY</option><option value="witty">DRY WIT</option><option value="sarcastic">SARCASTIC</option><option value="flirty">FLIRTY</option></select></label>
       <div class="guRow"><button id="guYes" title="When she has understood something you told her to do, she says Yes, with a nod and a smile, before she does it. Not for questions">SAYS "YES" WHEN SHE UNDERSTANDS: ON</button></div>
       <div class="guRow"><button id="guSalty" title="Lets her swear now and then, casually, the way a friend does. Never slurs, never at anyone, and never in warnings or emergencies">SALTY LANGUAGE: OFF</button></div>
@@ -12766,7 +12768,7 @@ document.addEventListener('click', e=>{ const a=e.target.closest && e.target.clo
 /* ==================== VERONICA: a talking 3D guide ====================
    Voice in: hold-to-talk (Claude dictation) or "Hey Veronica" heard on this Mac (ffmpeg + whisper.cpp, nothing leaves the computer).
    Brain: quick local answers for the common asks, Claude with AEGIS's own tools for the rest. Voice out: a Claude voice or a Mac voice. */
-var GU_SIZES = [0.85, 1.15, 1.45, 1.8];   // how big she can be drawn (her settings › SIZE)
+var GU_SIZES = [0.85, 1.15, 1.45, 2.2, 2.8, 3.6];   // how big she can be drawn (her settings › SIZE); the window's height is the limit
 var GUIDO = { on:lsG('aegis.guOn', '1')==='1', voice:lsG('aegis.guVoice', 'claude:buttery'), rate:+lsG('aegis.guRate', '1') || 1, min:lsG('aegis.guMin', '0')==='1', box:lsG('aegis.guBox', '0')==='1',   /* box: her text box is on screen (it stays away until you double-click her; she still listens and answers aloud) */
   state:'idle', said:'', heard:'', msgs:[], busy:false, tour:null, dict:null, dictText:'', ptt:false, R:null, after:null, look:{ x:0, y:0 } };
 var GWAKE = { on:lsG('aegis.guWake', '0')==='1', proc:null, state:'OFF', err:'', prev:null, busy:false, cap:null, ff:null, w:null, model:null, pend:[], last:null,
@@ -12778,7 +12780,7 @@ const guSet = s=>{ GUIDO.state=s; guUI(); };
 async function guAvatar(){
   const cv=$('guCv'); if (!cv || GUIDO.R) return; let R;
   try { R=new THREE.WebGLRenderer({ canvas:cv, antialias:true, alpha:true, powerPreference:'low-power' }); } catch(e){ return; }
-  const W=cv.clientWidth||288, H=cv.clientHeight||342; R.setPixelRatio(Math.min(devicePixelRatio, 2)); R.setSize(W, H, false);
+  const W=cv.clientWidth||288, H=cv.clientHeight||342; R.setPixelRatio(guRatio(W, H)); R.setSize(W, H, false);
   R.toneMapping=THREE.ACESFilmicToneMapping; R.toneMappingExposure=1.1; R.outputColorSpace=THREE.SRGBColorSpace;
   const S=new THREE.Scene(), C=new THREE.PerspectiveCamera(28, W/H, 0.1, 50); C.position.set(0, 0.05, 6.6); C.lookAt(0, -0.2, 0);
   try { const { RoomEnvironment }=await import('three/addons/environments/RoomEnvironment.js'); const pm=new THREE.PMREMGenerator(R); S.environment=pm.fromScene(new RoomEnvironment(), 0.04).texture; pm.dispose(); } catch(e){self.QF?.('guAvatar',e)}
@@ -13276,8 +13278,8 @@ function guLocal(q){ let m0;
   if (/\b(tour|show me around|look around|walk me through)\b/.test(t) && /\b(house|home|neighbou?rhood|area|place|around)\b/.test(t)) return ()=>guTour();
   if (/\b(fly|go|take|zip|bring|head|jet|send|beam|rocket|launch)\b.*\b(to|on|at) (the )?moon\b|^(the )?moon( please)?$|\bfly me to the moon\b/.test(t) && !/\b(rise|set|phase|tonight|when)\b/.test(t)) return ()=>{ moonSelect(); guGest('spin'); guExpr('happy', 3000); guSay(['Buckle up, we\'re going to the Moon!', 'Fly me to the Moon? Gladly. Hold on tight.', 'Next stop, the Moon. Enjoy the view.'][Math.floor(Math.random()*3)]); };
   { const tc=guTurnCmd(t) || guTrickCmd(t) || guFewCmd(t) || guAwayCmd(t) || guHomeMapCmd(t) || guMeasCmd(t) || guCallGoCmd(t) || guZoomCmd(t); if (tc) return tc; }
-  if ((m0=/\b(?:make|get)\s+(?:yourself|you|veronica|her)\s+(?:a (?:little|bit|lot) |much |way )?(bigger|larger|huge|smaller|tinier|normal size)\b|\b(?:be|go|get)\s+(bigger|larger|smaller)\b/.exec(t)) && (m0[1]=m0[1]||m0[2])) return ()=>{ const i=GU_SIZES.indexOf(GUIDO.size||1.15), up=/bigger|larger|huge/.test(m0[1]), j=/normal/.test(m0[1]) ? 1 : clamp(i+(up ? 1 : -1), 0, GU_SIZES.length-1);
-    if (j===i){ guSay(up ? "That's as big as I get." : "That's as small as I get."); return; } guSize(GU_SIZES[j]); guSay(up ? 'Bigger it is.' : /normal/.test(m0[1]) ? 'Back to normal size.' : 'Smaller it is.'); };
+  if ((m0=/\b(?:make|get)\s+(?:yourself|you|veronica|her)\s+(?:a (?:little|bit|lot) |much |way )?(bigger|larger|huge|smaller|tinier|normal size)\b|\b(?:be|go|get)\s+(bigger|larger|smaller)\b/.exec(t)) && (m0[1]=m0[1]||m0[2])) return ()=>{ const i=GU_SIZES.indexOf(GUIDO.size||1.15), up=/bigger|larger|huge/.test(m0[1]), j=/normal/.test(m0[1]) ? 1 : /huge/.test(m0[1]) ? GU_SIZES.length-1 : clamp(i+(up ? 1 : -1), 0, GU_SIZES.length-1);
+    if (up && j>i && guAtMost()){ guSay("I already fill this window. Make the window bigger and I'll grow with it."); return; } if (j===i){ guSay(up ? "That's as big as I get." : "That's as small as I get."); return; } guSize(GU_SIZES[j]); guSay(up ? 'Bigger it is.' : /normal/.test(m0[1]) ? 'Back to normal size.' : 'Smaller it is.'); };
   if (/\b(translate|in english|what does (?:that|this|it) say)\b/.test(t) && /\b(this|that|it|card|window|screen|camera|label|one)\b/.test(t) && !/\b(map|place|town|city|here)\b/.test(t) && card.m) return async()=>{ cardTrGo(true, true); GUIDO.busy=true; guSet('thinking');
       for (let k=0; k<40 && CTR.busy; k++) await new Promise(r=>setTimeout(r, 150)); GUIDO.busy=false; const ttl=String(($('icT')||{}).innerText||'').replace(/^[^A-Za-z0-9]+/, '').trim(); guSay(`Translated. It says: ${cut(ttl, 90) || 'see the card'}. It is a machine translation, so take names loosely.`); };
   if (/\b(translate|in english)\b.*\b(map|labels?|place names?|names)\b|\bwhat (?:place|town|city|country|area) is (?:this|that)\b|\bwhere (?:is this|am i looking)\b/.test(t)) return async()=>{ const v=flowView(); GUIDO.busy=true; guSet('thinking'); const n=await geoPlace(v.lat, v.lon); GUIDO.busy=false;
@@ -13422,7 +13424,7 @@ function guUI(){
   const tx=$('guTxt'); tx && tx.addEventListener('keydown', e=>{ e.stopPropagation(); if (e.key==='Enter'){ const v=tx.value.trim(); tx.value=''; if (v) guAsk(v); } });
   $('guSet') && ($('guSet').onclick=()=>{ const p=$('guPanel'); p.hidden=!p.hidden; guVoices(); gmUI(); });
   $('guSpeed') && ($('guSpeed').value=GUIDO.speed) && $('guSpeed').addEventListener('change', e=>{ GUIDO.speed=e.target.value; lsS('aegis.guSpeed', GUIDO.speed); });
-  { const k=+lsG('aegis.guSize', '1.15'); GUIDO.size=GU_SIZES.includes(k) ? k : 1.15; document.documentElement.style.setProperty('--guK', String(GUIDO.size)); const sel=$('guSize'); if (sel){ sel.value=String(GUIDO.size); sel.addEventListener('change', e=>guSize(e.target.value)); } }
+  { let k=+lsG('aegis.guSize', '1.15'); if (k===1.8) k=2.2;   /* (extra large used to be 1.8) */ GUIDO.size=GU_SIZES.includes(k) ? k : 1.15; document.documentElement.style.setProperty('--guK', String(GUIDO.size)); const sel=$('guSize'); if (sel){ sel.value=String(GUIDO.size); sel.addEventListener('change', e=>guSize(e.target.value)); } }
   $('guNameIn') && $('guNameIn').addEventListener('keydown', e=>{ e.stopPropagation(); if (e.key!=='Enter') return; const v=e.target.value.trim().replace(/[^A-Za-z' -]/g, '').slice(0, 20); e.target.value=''; if (!v) return; GUIDO.name=v.replace(/\b\w/g, c=>c.toUpperCase()); lsS('aegis.guName', GUIDO.name); guNameUI(); guUI(); guSay(`From now on I'm ${GUIDO.name}. Say "${GUIDO.name}" to wake me.`); });
   $('guMood') && $('guMood').addEventListener('change', e=>{ GUIDO.mood=e.target.value; lsS('aegis.guMood', GUIDO.mood); guSay({ friendly:'Friendly it is.', witty:'Dry wit, then. I will try to contain myself.', sarcastic:'Oh good. Sarcasm. My favourite setting, obviously.', flirty:`Ooh, flirty mode. Behave yourself, ${guYou()}.` }[GUIDO.mood] || 'Done.'); });
   $('guLearn') && ($('guLearn').onclick=()=>{ GMEM.learn=!GMEM.learn; if (!GMEM.learn){ GMEM.convo=[]; GMEM.asks={}; } gmSave(); gmUI(); });
@@ -14104,9 +14106,16 @@ function guExpr(kind, ms){ const A=GUIDO.R; if (A) A.expr={ kind, until:performa
 const GU_POKE_MORE = ['Are you trying to make me jiggle?', 'Want me to poke you back?', 'Careful. I poke back.', 'Keep that up and I\'m charging admission.', 'Hey. Eyes up here.', 'You know I can feel that, right?', 'Again? You\'re easily entertained.', 'Hands on the mouse, mister.', 'Is that your idea of flirting?', 'One more and I\'m telling the scanner on you.'];
 const GU_POKE = { friendly:['Hi there!', 'That tickles.', 'Need something?'], witty:['Careful, I bruise easily. I don\'t, but still.', 'Yes? I was busy hovering.'],
   sarcastic:['Do you mind? I\'m working here.', 'Poke me again and I\'ll reroute you through Atlanta traffic.', 'Personal space. Look it up.', 'Oh good, you found the button that is me.', 'I have a thousand satellites to babysit and you want to play.', 'Keep that up and I\'m telling everyone you still use the light theme.', 'Bold move, poking the robot who controls your weather radar.'] };
-// how big she is drawn: SMALL, NORMAL, LARGE or EXTRA LARGE (her settings, or "make yourself bigger / smaller")
+// how big she is drawn: SMALL up to GIANT (her settings, or "make yourself bigger / smaller")
 function guSize(k){ k=GU_SIZES.includes(+k) ? +k : 1.15; GUIDO.size=k; lsS('aegis.guSize', String(k)); document.documentElement.style.setProperty('--guK', String(k)); const sel=$('guSize'); if (sel) sel.value=String(k);
-  try { if (GUIDO.R) guRebuild(); } catch(e){ QF('Veronica size', e); } return k; }
+  guFit(); return k; }
+// Her picture follows the space she is given: a new size, or a window made bigger or smaller. On a very large picture it draws a
+// little less finely, so a big Veronica does not slow the map.
+function guRatio(W, H){ return Math.min(devicePixelRatio||1, 2, Math.sqrt(3.2e6/Math.max(1, W*H))); }
+function guFit(){ try { const A=GUIDO.R, cv=$('guCv'); if (!A || !cv) return; const W=cv.clientWidth, H=cv.clientHeight; if (!W || !H) return; A.R.setPixelRatio(guRatio(W, H)); A.R.setSize(W, H, false); A.C.aspect=W/H; A.C.updateProjectionMatrix(); } catch(e){ QF('Veronica size', e); } }
+{ let t=0; addEventListener('resize', ()=>{ clearTimeout(t); t=setTimeout(guFit, 200); }); }
+// the size is already held back by the window: a bigger one would look the same
+const guAtMost=()=>{ const cv=$('guCv'), h=cv && cv.clientHeight; return !!h && h<(innerWidth<=700 ? 206 : 342)*(GUIDO.size||1.15)-2; };
 function guBox(on){ GUIDO.box = on==null ? !GUIDO.box : !!on; lsS('aegis.guBox', GUIDO.box ? '1' : '0'); guUI(); if (GUIDO.box){ const t=$('guTxt'); try { t && t.focus(); } catch(e){} } return GUIDO.box; }   // her text box, on or off the screen
 function guPoke(){ guGest('hop'); guExpr('surprised', 900); const L=(GU_POKE[GUIDO.mood] || GU_POKE.friendly).concat(GUIDO.persona==='nova' ? GU_POKE_MORE : GU_POKE_MORE.slice(1, 3)); if (GUIDO.state==='idle' && Date.now()-(GUIDO.lastPoke||0)>2500){ GUIDO.lastPoke=Date.now(); guSay(L[Math.floor(Math.random()*L.length)]); } }
 
@@ -15312,6 +15321,7 @@ function guHandSkin(){ if (GU_HAND.g) return GU_HAND.g; const { FG, TH }=GU_HAND
     B[i]=best; let jo=0; if (best>=0){ const f=best, L=f<4 ? FG[f][0] : TH[0], t=-q.set(x, y, z).applyMatrix4(inv[f<4 ? f*3 : 12]).y, near=1-sm((bd-0.012)/0.02); W[i*3]=sm(f<4 ? (t+0.018)/0.036 : (t+0.034)/0.056)*near; W[i*3+1]=sm((t-L[0]+0.013)/0.026); if (f<4) W[i*3+2]=sm((t-L[0]-L[1]+0.011)/0.022);
       const J=(a, w)=>Math.exp(-(((t-a)/w)**2)), tip=L.reduce((a, b)=>a+b, 0); jo=(z<0.004 ? 0.8 : 0.35)*(J(L[0], 0.009)+(f<4 ? J(L[0]+L[1], 0.007) : 0))+(f<4 && gz<0 ? 0.8*J(0, 0.014) : 0)+0.9*sm((t-tip+0.012)/0.016); }
     const pa=Math.max(0, gz)*sm((-0.005-y)/0.04)*0.35, r=Math.min(1, jo*0.55+pa); T[i*3]=0.03*r; T[i*3+1]=-0.13*r; T[i*3+2]=-0.12*r; }   // pinker at the knuckles, the fingertips and the palm
+  for (let i=0; i<P.length; i+=3){ const f=1+0.1*guSm((P[i+1]+0.045)/0.045); P[i]*=f; P[i+2]*=f; }   // the heel of her hand is fuller too, to match the arm above it
   return GU_HAND.g={ P:new Float32Array(P), N, W, B, T, ix, inv }; }
 
 function guArm(k, sx, shell){ const tx=sx, sm=guSm, UP=0.32, LO=0.285, HS=1.455; k.position.set(sx*0.458, -0.345, 0); k.scale.setScalar(1.1); for (const c of k.children) c.visible=false;
@@ -15322,8 +15332,8 @@ function guArm(k, sx, shell){ const tx=sx, sm=guSm, UP=0.32, LO=0.285, HS=1.455;
   const RX=guCurve([[-0.645, 0.0455], [-0.605, 0.0465], [-0.57, 0.0475], [-0.53, 0.0508], [-0.47, 0.0596], [-0.41, 0.0708], [-0.365, 0.0739], [-0.32, 0.0699], [-0.275, 0.0716], [-0.22, 0.0779], [-0.16, 0.0859], [-0.1, 0.0981], [-0.05, 0.1028], [0, 0.1009], [0.035, 0.0926], [0.062, 0.073], [0.08, 0.048], [0.09, 0.023], [0.093, 0]]),
     RZ=guCurve([[-0.645, 0.0325], [-0.605, 0.0325], [-0.57, 0.036], [-0.53, 0.0427], [-0.47, 0.0547], [-0.41, 0.0676], [-0.365, 0.0712], [-0.32, 0.069], [-0.275, 0.0721], [-0.22, 0.0797], [-0.16, 0.0877], [-0.1, 0.0986], [-0.05, 0.1014], [0, 0.099], [0.035, 0.0912], [0.062, 0.072], [0.08, 0.048], [0.09, 0.023], [0.093, 0]]),
     CZ=guCurve([[-0.62, 0], [-0.45, 0.003], [-0.33, -0.003], [-0.2, 0.004], [-0.05, 0.002], [0.09, 0]]);
-  const Y=[]; { const den=y=>1+1.5*Math.exp(-(((y+UP)/0.07)**2))+1.4*Math.exp(-(((y+0.605)/0.04)**2))+2.5*Math.exp(-(((y-0.08)/0.03)**2)); let y=0.093; while (y>-0.632){ Y.push(y); y-=0.019/den(y); } Y.push(-0.632); }
-  const NC=28, W=NC+1, NR=Y.length, geo=new THREE.BufferGeometry(), pos=new Float32Array(NR*W*3), nor=new Float32Array(NR*W*3), tin=new Float32Array(NR*W*3), ring0=Y.map(y=>({ y, uT:sm((-0.02-y)/0.27), w1:sm((-UP+0.095-y)/0.19), v:sm((-UP-0.02-y)/0.235), w2:sm((0.04-(y+UP+LO))/0.08), rx:RX(y), rz:RZ(y), cz:CZ(y), tk:0.0045*sm((-0.603-y)/0.02) }));
+  const Y=[]; { const den=y=>1+1.4*Math.exp(-(((y+UP)/0.11)**2))+1.4*Math.exp(-(((y+0.605)/0.04)**2))+2.5*Math.exp(-(((y-0.08)/0.03)**2)); let y=0.093; while (y>-0.632){ Y.push(y); y-=0.016/den(y); } Y.push(-0.632); }
+  const NC=40, W=NC+1, NR=Y.length, geo=new THREE.BufferGeometry(), pos=new Float32Array(NR*W*3), nor=new Float32Array(NR*W*3), tin=new Float32Array(NR*W*3), ring0=Y.map(y=>({ y, uT:sm((-0.02-y)/0.27), w1:sm((-UP+0.095-y)/0.19), v:sm((-UP-0.02-y)/0.235), w2:sm((0.04-(y+UP+LO))/0.08), rx:RX(y)*(1+0.1*sm((-0.42-y)/0.11)), rz:RZ(y)*(1+0.1*sm((-0.42-y)/0.11)), cz:CZ(y),   /* a tenth fuller from just above her wrist, so her hand does not look bony */ tk:0.0045*sm((-0.603-y)/0.02) }));
   for (let i=0; i<NR; i++) for (let j=0; j<W; j++){ const a=j/NC*Math.PI*2, b=Math.max(0, -Math.sin(a)), t=Math.exp(-(((Y[i]+UP)/0.035)**2))*b*b, q=(i*W+j)*3; tin[q]=0.03*t; tin[q+1]=-0.12*t; tin[q+2]=-0.11*t; }   // a little pinker at the point of her elbow
   geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); geo.setAttribute('tint', new THREE.BufferAttribute(tin, 3)); geo.setIndex(guGrid(NR, W, true)); { const o=new THREE.Mesh(geo, shell); o.frustumCulled=false; o.userData.arm=true; k.add(o); }
   // the hand
@@ -15344,8 +15354,13 @@ function guArm(k, sx, shell){ const tx=sx, sm=guSm, UP=0.32, LO=0.285, HS=1.455;
   const Mx=Array.from({ length:14 }, ()=>new THREE.Matrix4()), Sk=Array.from({ length:14 }, ()=>new THREE.Matrix4()), tmp=new THREE.Matrix4(), eu=new THREE.Euler(), R1=new THREE.Matrix4(), R2=new THREE.Matrix4(), HI=new THREE.Matrix4(), flip=new THREE.Matrix4().makeScale(tx, 1, 1), inv=H.inv.map(m=>new THREE.Matrix4().multiplyMatrices(flip, new THREE.Matrix4().multiplyMatrices(m, flip))); let was='', wasH='';
   const pose=()=>{ const F=fore.rotation, Q=hand.rotation, key=[F.x, F.y, F.z, Q.x, Q.y, Q.z].map(v=>Math.round(v*250)).join('/');   /* (a change too small to see is not worth re-shaping for) */
     if (key!==was){ was=key;
-      for (let i=0; i<NR; i++){ const g=ring0[i]; R1.makeRotationFromEuler(eu.set(F.x*g.w1, F.y*g.uT, F.z*g.w1, 'YXZ')); R2.makeRotationFromEuler(eu.set(Q.x*g.w2, Q.y*g.v, Q.z*g.w2, 'YXZ')); const a=R1.elements, b=R2.elements, y=g.y+UP+LO, bend=Math.min(1, Math.abs(F.x)/1.5)*Math.exp(-(((g.y+UP)/0.045)**2));
-        for (let j=0; j<W; j++){ const an=(j%NC)/NC*Math.PI*2, c=Math.cos(an), s=Math.sin(an), X=(g.rx-g.tk)*c, Z=g.cz+(g.rz-g.tk)*s-(s<0 ? bend*0.012*s*s : 0), fx=b[0]*X+b[4]*y+b[8]*Z, fy=b[1]*X+b[5]*y+b[9]*Z-LO, fz=b[2]*X+b[6]*y+b[10]*Z, q=(i*W+j)*3; pos[q]=a[0]*fx+a[4]*fy+a[8]*fz; pos[q+1]=a[1]*fx+a[5]*fy+a[9]*fz-UP; pos[q+2]=a[2]*fx+a[6]*fy+a[10]*fz; } }
+      // Her elbow bends round a curve, the way a real one does. (Every ring used to turn about one point, which folded the inside of
+      // her elbow shut and left a notch there.) The curve touches the upper arm and the forearm TB from the joint, so both stay
+      // where they were; the point of the elbow is kept on the outside.
+      R1.makeRotationFromEuler(eu.set(F.x, 0, F.z, 'YXZ')); const m1=R1.elements, dx=-m1[4], dy=-m1[5], dz=-m1[6], th=Math.acos(Math.max(-1, Math.min(1, -dy))), TB=0.125-0.045*sm((th-1.5)/0.6), rho=th>0.02 ? TB/Math.tan(th/2) : 0, nl=Math.hypot(dx, dz)||1, nx0=dx/nl, nz0=dz/nl, cy=Math.cos(F.y), sy=Math.sin(F.y), tip=th>0.02 ? rho*(1/Math.cos(Math.min(1.35, th/2))-1)*0.62 : 0;
+      for (let i=0; i<NR; i++){ const g=ring0[i], w=Math.max(0, Math.min(1, (-UP+TB-g.y)/(2*TB))); R1.makeRotationFromEuler(eu.set(F.x*w, F.y*g.uT, F.z*w, 'YXZ')); let ox=0, oy=g.y, oz=0; if (g.y<=-UP-TB){ const l=-UP-g.y; ox=dx*l; oy=-UP+dy*l; oz=dz*l; } else if (w>0){ if (th>0.02){ const f=w*th, q=rho*(1-Math.cos(f)); ox=nx0*q; oz=nz0*q; oy=-UP+TB-rho*Math.sin(f); } }
+        const cx=ox*cy+oz*sy, cz=-ox*sy+oz*cy, ex=(nx0*cy+nz0*sy)*Math.cos(w*th), ez=(-nx0*sy+nz0*cy)*Math.cos(w*th), ey=Math.sin(w*th), pt=tip*Math.exp(-(((w-0.5)/0.2)**2)); R2.makeRotationFromEuler(eu.set(Q.x*g.w2, Q.y*g.v, Q.z*g.w2, 'YXZ')); const a=R1.elements, b=R2.elements, y=g.y+UP+LO, bend=Math.min(1, Math.abs(F.x)/1.5)*Math.exp(-(((g.y+UP)/0.045)**2));
+        for (let j=0; j<W; j++){ const an=(j%NC)/NC*Math.PI*2, c=Math.cos(an), s=Math.sin(an), X=(g.rx-g.tk)*c, Z=g.cz+(g.rz-g.tk)*s-(s<0 ? bend*0.012*s*s : 0), fx=b[0]*X+b[4]*y+b[8]*Z, fy=b[1]*X+b[5]*y+b[9]*Z-LO, fz=b[2]*X+b[6]*y+b[10]*Z, q=(i*W+j)*3; const ly=fy-(g.y+UP), px=a[0]*fx+a[4]*ly+a[8]*fz, py=a[1]*fx+a[5]*ly+a[9]*fz, pz=a[2]*fx+a[6]*ly+a[10]*fz, o=Math.max(0, -(px*ex+py*ey+pz*ez))/Math.max(0.01, g.rx), u=pt*o*o; pos[q]=cx+px-ex*u; pos[q+1]=oy+py-ey*u; pos[q+2]=cz+pz-ez*u; } }
       for (let i=0; i<NR; i++) for (let j=0; j<W; j++){ const q=(i*W+j)*3, l=(i*W+(j ? j-1 : NC-1))*3, r=(i*W+(j<NC ? j+1 : 1))*3, e1=Math.max(0, Math.min(NR-1, ring0[i].tk>0 ? i-1 : i+1)), d=(Math.max(0, i-1)*W+j)*3, e=(e1*W+j)*3; if (ring0[i].tk>0){ const p=((i-1)*W+j)*3; nor[q]=nor[p]; nor[q+1]=nor[p+1]; nor[q+2]=nor[p+2]; continue; }
         const ax=pos[r]-pos[l], ay=pos[r+1]-pos[l+1], az=pos[r+2]-pos[l+2], bx=pos[e]-pos[d], by=pos[e+1]-pos[d+1], bz=pos[e+2]-pos[d+2]; let nx=ay*bz-az*by, ny=az*bx-ax*bz, nz=ax*by-ay*bx, L=Math.hypot(nx, ny, nz); if (L<1e-9){ nx=0; ny=1; nz=0; L=1; } nor[q]=nx/L; nor[q+1]=ny/L; nor[q+2]=nz/L; }
       geo.attributes.position.needsUpdate=true; geo.attributes.normal.needsUpdate=true; }
@@ -15438,7 +15453,7 @@ function guFemme(X){ const { S, head, bot, body, shell, metal, eL, eR, mouth, an
     return g; };
   // Her neck, the slope of her shoulders and her chest are one surface: the neck opens out into the muscle that runs down to each
   // shoulder, and her collarbones and the two cords of her neck are shaped into it.
-  const P=[[0.1, 0.25], [0.128, 0.215], [0.146, 0.175], [0.154, 0.13], [0.159, 0.09], [0.163, 0.045], [0.165, 0], [0.166, -0.04], [0.169, -0.075], [0.175, -0.105], [0.186, -0.132], [0.203, -0.157], [0.225, -0.18], [0.25, -0.203], [0.276, -0.228], [0.303, -0.258], [0.328, -0.295], [0.345, -0.34], [0.335, -0.4], [0.288, -0.5], [0.236, -0.6], [0.203, -0.7], [0.1915, -0.77], [0.19, -0.8], [0.194, -0.84], [0.208, -0.88]];   /* a long, slim stomach, drawn well in to her waist */
+  const P=[[0.1, 0.25], [0.128, 0.215], [0.146, 0.175], [0.154, 0.13], [0.159, 0.09], [0.163, 0.045], [0.165, 0], [0.166, -0.04], [0.169, -0.075], [0.175, -0.105], [0.186, -0.132], [0.203, -0.157], [0.225, -0.18], [0.25, -0.203], [0.276, -0.228], [0.303, -0.258], [0.328, -0.295], [0.345, -0.34], [0.335, -0.4], [0.288, -0.5], [0.236, -0.6], [0.203, -0.7], [0.1915, -0.77], [0.19, -0.8], [0.194, -0.84], [0.208, -0.88]].map(([r, y])=>[r*(1-0.08*sm((y+0.25)/0.17)), y]);   /* a long, slim stomach, drawn well in to her waist; her neck 8% slimmer, easing into her shoulders as they were */
   // Her body is turned in two parts that overlap at the waist, so her hips can move on their own (see the end of this function).
   // Where they overlap the two follow exactly the same curve and are shaded as that one surface; then each one's edge is drawn in
   // a little under the other. So at her waist the surface passes from one part to the other with no edge and no line.
@@ -15484,6 +15499,7 @@ function guFemme(X){ const { S, head, bot, body, shell, metal, eL, eR, mouth, an
     const b=a*TH.deep/0.78, cz=TH.z/0.78, sn=Math.sin(ph), cs=Math.cos(ph); let best=0;
     for (const sx of [-1, 1]){ const cx=sx*(TH.x+TH.lean*Math.min(0, ly)), A=sn*sn/(a*a)+cs*cs/(b*b), B=-2*(cx*sn/(a*a)+cz*cs/(b*b)), C=cx*cx/(a*a)+cz*cz/(b*b)-1, D=B*B-4*A*C; if (D>=0) best=Math.max(best, (-B+Math.sqrt(D))/(2*A)); }
     return best; };
+  const thN=(ex, ez, a, b, ly)=>{ const q=Math.hypot(ex, ez)||1, x=ex/q/a, z=ez/q/b, y=-(thR(ly+0.04)-thR(ly-0.04))/0.08/a, l=Math.hypot(x, y, z); return [x/l, y/l, z/l]; };   /* which way the surface of a thigh faces (before its lean): her hips and her legs are both shaded from this, so they match where they meet */
   const smax=(a, b, k)=>{ const h=Math.max(k-Math.abs(a-b), 0)/k; return Math.max(a, b)+h*h*k/4; };   /* the larger of two, with the corner between them rounded */
   // Her rear. A soft bell-shaped swell reads as a breast, and a square block with a straight ledge under it reads as a box. A rear
   // is one round, full shape on each side: it turns over steeply into the seam down the middle and into the fold underneath, and
@@ -15491,7 +15507,7 @@ function guFemme(X){ const { S, head, bot, body, shell, metal, eL, eR, mouth, an
   // fullest point, with a steep edge toward the middle and below and a soft edge above and outside. Its lower edge is then a
   // curve that rises toward her hip, not a straight line across.
   const LB={ th:0, f:0 };   /* set by lowerBody for the point it has just worked out: 1 where her skin there is her thigh */
-  const lowerBody=(y, d, ph, R)=>{ LB.th=0; LB.f=0; const b=lumbar(y, d)+abs(y, d)+flat(y, d)+belly(y, d, R), y0=-1.19, d0=0.42; if (y>-0.84) return b;
+  const lowerRaw=(y, d, ph, R)=>{ LB.th=0; LB.f=0; const b=lumbar(y, d)+abs(y, d)+flat(y, d)+belly(y, d, R), y0=-1.19, d0=0.42; if (y>-0.84) return b;
     let f=0; if (y>=y0-0.24){ const full=(u, v)=>{ const rho=Math.hypot(u, v); if (rho<1e-4) return 1; const a=Math.max(0, -u/rho), c=Math.max(0, -v/rho), crisp=Math.min(1, a*a+c*c*(1-sm((u+0.15)/0.6)));   /* the fold underneath is only under her rear: round toward her hip it fades out softly, so no edge runs round her side */
         return crisp*(rho<1 ? Math.pow(1-Math.pow(rho, 2.2), 0.55) : 0)+(1-crisp)*Math.exp(-Math.pow(rho*1.6, 2)); };
       const v=(y-y0)/(y>y0 ? 0.36 : 0.235); let u=(d-d0)/(d<d0 ? d0 : 0.85); if (u<0) u=-Math.pow(-u, 4.5);   /* each side stays full almost to the middle, so the two press together in a thin line */
@@ -15514,7 +15530,20 @@ function guFemme(X){ const { S, head, bot, body, shell, metal, eL, eR, mouth, an
     const KF=0.11*(1-sm((fr-0.75)/0.35))*sm((tb-0.12)/0.4)*(1-sm((tb-0.8)/0.2)),   /* (only once the panel has drawn back behind her thighs: higher up the two are level and there is nothing to fill) */ fill=KF>0.001 ? smax(rt, bridge, KF)-Math.max(rt, bridge) : 0;   /* where each thigh meets the panel between them the corner is filled in, so there is a soft hollow and not a sharp crease */
     const r=smax(base+0.2*f, rt+0.0015, 0.006+0.012*sm((1.1-fr)/0.4))+fill;   /* a soft crease where they meet in front; only a hair at her sides, where the two are nearly the same */ if (y<-1.33 && rt>0.06) LB.th=1-sm((r-rt-0.0015)/0.006);   /* how much this point is her thigh: all of it, down to none where her rear stands clear of it */
     return r-R; };
-  const lowerSkin=new THREE.Mesh(turned(PH, lowerBody, { segs:160, rings:96, yMin:-1.425, attrs:[['jig', ()=>LB.f]], tuck:y=>0.007*sm((y+0.8)/0.03)+LB.th*0.012*sm((-1.397-y)/0.012) }), torso.material)   /* where the legs take over, her skin is drawn in under them after the shading is worked out, so no line shows there */; lowerSkin.frustumCulled=false; fig.add(lowerSkin);   /* both sides drawn, so what is behind her front never shows through it */
+  // In front, where her stomach, the panel between her legs and each thigh run into one another, small level folds were left beside
+  // the edge of her suit. There the shape is averaged with its surroundings (from a table worked out once), so the skin of her
+  // thigh is one even curve from her hip to her leg.
+  const phC=new THREE.SplineCurve(PH.map(([r, y])=>new THREE.Vector2(r, y))).getPoints(400), RofY=y=>{ let a=0, b=phC.length-1; while (b-a>1){ const m=(a+b)>>1; if (phC[m].y>y) a=m; else b=m; } const t=(phC[a].y-y)/Math.max(1e-6, phC[a].y-phC[b].y); return phC[a].x+(phC[b].x-phC[a].x)*Math.max(0, Math.min(1, t)); };
+  const SY=0.006, SF=0.03, SNY=66, SNF=78, SV=(()=>{ const V=new Float32Array(SNY*SNF), Q=new Float32Array(SNY*SNF); for (let i=0; i<SNY; i++){ const y=-1.06-i*SY, yy=Math.max(-1.424, y), R=RofY(yy); for (let j=0; j<SNF; j++){ const f=j*SF; V[i*SNF+j]=R+lowerRaw(yy, Math.PI-f, f, R)-(yy>y ? 0.12*(yy-y) : 0); } }
+    const blur=(src, dst, n, w, along)=>{ for (let i=0; i<SNY; i++) for (let j=0; j<SNF; j++){ let a=0, k=0; for (let q=-n; q<=n; q++){ const I=along ? Math.max(0, Math.min(SNY-1, i+q)) : i, J=along ? j : Math.min(SNF-1, Math.abs(j+q)), g=Math.exp(-(q*q)/(w*w)); a+=src[I*SNF+J]*g; k+=g; } dst[i*SNF+j]=a/k; } }; blur(V, Q, 14, 8, true); blur(Q, V, 7, 4, false); return V; })();
+  const lowerBody=(y, d, ph, R)=>{ const o=lowerRaw(y, d, ph, R), fr=Math.PI-d; if (y>-1.12 || y<=-1.43 || fr>1.75) return o;
+    const w=sm((-1.12-y)/0.09)*sm((fr-0.1)/0.22)*(1-sm((fr-1.35)/0.4))*(1-sm((-1.335-y)/0.08)); if (w<=0) return o; const a=Math.min(SNY-1.001, (-1.06-y)/SY), b=Math.min(SNF-1.001, fr/SF), i=a|0, j=b|0, u=a-i, v=b-j, q=i*SNF+j;
+    const rt=thigh(ph, y, R), r=smax((SV[q]*(1-v)+SV[q+1]*v)*(1-u)+(SV[q+SNF]*(1-v)+SV[q+SNF+1]*v)*u, rt+0.0015, 0.02), z=R+o+(r-R-o)*w; if (y<-1.33 && rt>0.06) LB.th=1-sm((z-rt-0.0015)/0.006); return z-R; };
+  const lowerSkin=new THREE.Mesh(turned(PH, lowerBody, { segs:160, rings:96, yMin:-1.425, attrs:[['jig', ()=>LB.f]], tuck:y=>0.007*sm((y+0.8)/0.03)+LB.th*0.012*sm((-1.397-y)/0.012) }), torso.material)   /* where the legs take over, her skin is drawn in under them after the shading is worked out, so no line shows there */; lowerSkin.frustumCulled=false; fig.add(lowerSkin);
+  { // going down each thigh the shading eases into the leg's own, so the two are lit alike where the leg takes over: no line there
+    const P=lowerSkin.geometry.attributes.position, N=lowerSkin.geometry.attributes.normal; for (let i=0; i<P.count; i++){ const y=P.getY(i); if (y>-1.24) continue; const x=P.getX(i), z=P.getZ(i), ly=y-TH.y, a=thR(ly), b=a*TH.deep, sx=x<0 ? -1 : 1, cx=sx*(TH.x+TH.lean*Math.min(0, ly)), ex=(x-cx)/a, ez=(z-TH.z)/b, q=Math.hypot(ex, ez); if (q<0.5) continue;
+      const w=sm((-1.24-y)/0.15)*(1-sm((q-1.015)/0.06)); if (w<=0) continue; const n=thN(ex, ez, a, b, ly), t=-sx*TH.lean, ct=Math.cos(t), st=Math.sin(t), nx=N.getX(i)*(1-w)+(n[0]*ct-n[1]*st)*w, ny=N.getY(i)*(1-w)+(n[0]*st+n[1]*ct)*w, nz=N.getZ(i)*(1-w)+n[2]*w; const m=Math.hypot(nx, ny, nz)||1; N.setXYZ(i, nx/m, ny/m, nz/m); } }
+    /* both sides drawn, so what is behind her front never shows through it */
   // the bust, in a bra: pink cups over the lower part, a band underneath and straps up to the shoulders
   const bra=new THREE.MeshPhysicalMaterial({ color:0x111116, roughness:0.28, metalness:0.1, clearcoat:1, clearcoatRoughness:0.12, sheen:0.5, sheenColor:new THREE.Color(0x553355), side:THREE.DoubleSide });   // black, with a soft sheen
   const BR=0.265, CR=BR*1.04, bust=new THREE.Group(); fig.add(bust);   /* her bust moves as one piece, with a little bounce of its own when she moves (see the frame loop) */
@@ -15555,21 +15584,30 @@ function guFemme(X){ const { S, head, bot, body, shell, metal, eL, eR, mouth, an
   const shortsM=new THREE.MeshStandardMaterial({ map:shortsTex, roughness:0.72, metalness:0, side:THREE.DoubleSide, emissive:0xffffff, emissiveMap:shortsTex, emissiveIntensity:0.3 });   /* a soft fill of its own colour, as her skin has, so the parts turned away from the light are a deeper red and not black */
   // Her shorts: her own shape, a hair's breadth larger, so they lie on her everywhere, ending in a cleanly cut hem. They are
   // cut high on the leg: the hem runs from a point low in the middle in front up to her hip at each side, then down behind,
-  // curving up a little over each side of her rear so the round of it shows below. The middle of her rear and underneath is
-  // covered all the way.
-  { const hem=(d, x)=>{ const f=Math.PI-d; if (f<=Math.PI/2) return -1.44+0.243*(1-Math.exp(-Math.abs(x)/0.13))+0.06*sm((Math.abs(x)-0.08)/0.14);   /* in front: a triangle. The edge runs up and out from the middle to her hip at each side, steeply at first; the point goes down between her legs. Cut higher over each thigh (more of her thigh shows); the middle is as it was */
-      return -1.15-0.245*sm((Math.PI/2-d)/0.75)+0.07*Math.exp(-Math.pow((d-0.62)/0.3, 2))-0.4*(1-sm((d-0.1)/0.12)); };   /* behind: down from her hip, curving up a little over each side of her rear, and the middle covered all the way */
+  // in one even line across under her rear. All of her rear and underneath is covered.
+  { // The gap between cloth and skin is measured straight out from her skin, not sideways: where she curves under steeply, a sideways gap
+    // is hardly any gap at all, and the skin came through the cloth in tatters.
+    // Behind, the cloth is drawn taut from the fullest part of her down to her thighs. It spans the fold there instead of being
+    // tucked into it, so its lower edge is one flat line on her thighs.
+    const e=0.008, over=(y, d, ph, R)=>{ const a=Math.min(-1.0, y+e), b=Math.max(-1.424, y-e), g=(RofY(a)+lowerBody(a, d, ph, RofY(a))-RofY(b)-lowerBody(b, d, ph, RofY(b)))/(a-b); return lowerBody(y, d, ph, R)+0.0045*Math.min(5, Math.hypot(1, g)); };
+    const CY=0.006, CD=0.025, CN=72, CM=78, CV=(()=>{ const V=new Float32Array(CN*CM), Q=new Float32Array(CN*CM);
+      for (let j=0; j<CM; j++){ const d=j*CD, ph=Math.PI-d; let hang=0; for (let i=0; i<CN; i++){ const y=-1.06-i*CY, R=RofY(y), r=y>-1.424 ? Math.max(R+over(y, d, ph, R), thigh(ph, y, R)+0.007) : thigh(ph, y, R)+0.007; hang=Math.max(r, hang-1.5*CY); V[i*CM+j]=hang; } }
+      for (let i=0; i<CN; i++) for (let j=0; j<CM; j++){ let a=0, k=0; for (let q=-4; q<=4; q++){ const g=Math.exp(-q*q/6); a+=V[Math.max(0, Math.min(CN-1, i+q))*CM+j]*g; k+=g; } Q[i*CM+j]=Math.max(a/k, y0(i, j)); }
+      function y0(i, j){ const y=-1.06-i*CY; return y>-1.424 ? 0 : thigh(Math.PI-j*CD, y, RofY(y))+0.006; } return Q; })();
+    const cloth=(y, d, ph, R)=>{ const w=(1-sm((d-1.5)/0.3))*sm((-1.1-y)/0.1), o=y>-1.428 ? over(y, d, ph, R) : 0.0005-R; if (w<=0) return o; const f=LB.f, a=Math.min(CN-1.001, (-1.06-y)/CY), b=Math.min(CM-1.001, d/CD), i=a|0, j=b|0, u=a-i, v=b-j, q=i*CM+j, r=(CV[q]*(1-v)+CV[q+1]*v)*(1-u)+(CV[q+CM]*(1-v)+CV[q+CM+1]*v)*u; LB.f=y>-1.428 ? f : 0; return y>-1.428 ? o+(Math.max(r-R, o)-o)*w : r-R; };
+    const hem=(d, x)=>{ const f=Math.PI-d; if (f<=Math.PI/2) return -1.425+0.228*(1-Math.exp(-Math.abs(x)/0.13))+0.06*sm((Math.abs(x)-0.08)/0.14);   /* in front: a triangle. The edge runs up and out from the middle to her hip at each side, steeply at first; the point goes down between her legs. Cut higher over each thigh (more of her thigh shows); the middle is as it was */
+      return -1.15-0.305*sm((Math.PI/2-d)/1.0); };   /* behind: one even line down from her hip and across under her rear, and the middle covered all the way */
     shortsM.onBeforeCompile=sh=>{ sh.uniforms.uJig=jigU; sh.vertexShader='attribute float hemv;\nattribute float jig;\nuniform vec2 uJig;\nvarying float vHem;\n'+sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vHem=hemv; transformed.y+=uJig.x*jig; transformed.z-=uJig.y*jig;');
       sh.fragmentShader='varying float vHem;\n'+sh.fragmentShader.replace('#include <clipping_planes_fragment>', 'if (vHem<0.0) discard;\n#include <clipping_planes_fragment>'); };
-    const bot2=new THREE.Mesh(turned(PH, (y, d, ph, R)=>lowerBody(y, d, ph, R)+0.004, { yMax:-1.075, yMin:-1.425, segs:160, rings:96, attrs:[['hemv', (y, d, x)=>y-hem(d, x)], ['jig', ()=>LB.f]] }), shortsM); bot2.userData.suit=true; fig.add(bot2);   /* they start low, well under her navel */
+    const bot2=new THREE.Mesh(turned(PH, cloth, { yMax:-1.075, yMin:-1.475, segs:160, rings:130, attrs:[['hemv', (y, d, x)=>y-hem(d, x)], ['jig', ()=>LB.f]] }), shortsM); bot2.userData.suit=true; fig.add(bot2);   /* they start low, well under her navel */
   }
   // Her legs to just above the knee, and a small hover jet on the end of each (it was one wide jet under both). The first leg wears
   // the original jet's parts, made smaller; the second wears copies. The flame and glow of each sit in a holder that sets their
   // size, because the frame loop sizes the flame itself as she speeds up.
   const twin={ plume:null, jet:null };
   const boostGeo=new THREE.LatheGeometry([[0.001, -0.0625], [0.15, -0.0625], [0.1485, -0.045], [0.1435, -0.018], [0.1375, 0.012], [0.134, 0.04], [0.1332, 0.062], [0.1352, 0.085], [0.1385, 0.105]].map(([r, y])=>new THREE.Vector2(r, y)), 64);   /* listed bottom to top; the top two points follow her leg */
-  for (const sx of [-1, 1]){ const th=new THREE.Mesh(new THREE.LatheGeometry([[0.001, -0.5], ...TH.pts, [0.18, 0.06], [0.115, 0.11], [0.001, 0.13]].map(([r, y])=>new THREE.Vector2(r, y)), 96), shell);
-    th.geometry.scale(1, 1, TH.deep/1.1); th.position.set(sx*TH.x, TH.y, TH.z); th.rotation.z=-sx*TH.lean; th.scale.set(1, 1, 1.1); fig.add(th);   /* deeper front to back than wide; her hips are shaped to run into exactly this */
+  for (const sx of [-1, 1]){ const th=new THREE.Mesh(new THREE.LatheGeometry([[0.001, -0.5], ...TH.pts.filter(q=>q[1]<-0.45), ...Array.from({ length:43 }, (_, i)=>[thR(-0.45+i*0.01), -0.45+i*0.01]), [0.185, 0], [0.115, 0.08], [0.001, 0.1]].map(([r, y])=>new THREE.Vector2(r, y)), 96), shell);
+    { const g=th.geometry, k=TH.deep/1.1; g.scale(1, 1, k); const P=g.attributes.position, N=g.attributes.normal; for (let i=0; i<P.count; i++){ const y=P.getY(i); if (y<-0.45 || y>0) continue; const a=thR(y), n=thN(P.getX(i)/a, P.getZ(i)/(a*k), a, a*TH.deep, y); N.setXYZ(i, n[0], n[1], n[2]*1.1); } } th.position.set(sx*TH.x, TH.y, TH.z); th.rotation.z=-sx*TH.lean; th.scale.set(1, 1, 1.1); fig.add(th);   /* deeper front to back than wide; her hips are shaped to run into exactly this */
     const first=sx<0, unit=new THREE.Group(); unit.position.set(0, -0.47, 0); th.add(unit);
     const T=first ? thr : thr && thr.clone(), N=first ? nozzle : nozzle && nozzle.clone(), P=first ? plume : plume && plume.clone(true), J=first ? jet : jet && jet.clone();
     // The booster starts flush with her leg (a thin edge lying on her skin), carries her leg's taper on down to a narrow throat, and
@@ -18272,7 +18310,7 @@ setTimeout(hsWrapTools, 0);
   const t=document.querySelector('.tog[data-l="replay"]'); if (t) t.addEventListener('click', ()=>{ if (!state.layers.replay && RP.play){ clearInterval(RP.play); RP.play=null; } rpUI(); }); rpUI(); }
 { const d2=drawX; drawX=M=>{ d2(M); try { drawReplay(M); } catch(e){ aeErr('replay draw', e); } }; }
 gmUI(); guRouteUI(); guChips(); gwUI(); gflUI(); guNameUI(); dukeUI(); rcScopeUI(); rcUI(); poaUI(); try { speechSynthesis.addEventListener('voiceschanged', ()=>{ if (GUIDO.persona==='nova' && GUIDO.voice==='claude:airy' && lsG('aegis.guVoiceSet', '')!=='1'){ const v=guPickFemale(); if (v!=='claude:airy'){ GUIDO.voice=v; lsS('aegis.guVoice', v); guVoices(); } } }); } catch(e){} if (GFL.f) setTimeout(()=>gflTick(true), 8000);
-$('guCv') && $('guCv').addEventListener('click', ()=>guPoke()); $('guCv') && $('guCv').addEventListener('dblclick', e=>{ e.preventDefault(); guBox(); });
+for (const id of ['guCv', 'guHit']) if ($(id)){ $(id).addEventListener('click', ()=>guPoke()); $(id).addEventListener('dblclick', e=>{ e.preventDefault(); guBox(); }); }
 { const c=$('guChat'), ui=()=>{ if (c){ c.classList.toggle('on', GUIDO.chatty); c.textContent = GUIDO.chatty ? '◉ HEADS-UP: ON' : '○ HEADS-UP: OFF'; } }; ui(); c && (c.onclick=()=>{ GUIDO.chatty=!GUIDO.chatty; lsS('aegis.guChatty', GUIDO.chatty ? '1' : '0'); ui(); }); }
 
 { const b=$('wxSmB'), ui=()=>{ if (b) b.textContent = WXSM.on ? 'RADAR CLOSE-UP: SMOOTH' : 'RADAR CLOSE-UP: SHARP'; }; ui();
@@ -18333,6 +18371,8 @@ const CHANGELOG = [
     'Scanner: NOTIFY EVERY CALL (Local tab, My Scanner). On, every new call shows in the alerts on the right with who is talking, read from the talkgroup name and coloured by kind: sheriff, police, fire, EMS, highway patrol, dispatch. Click one to play it. Calls that match your alert words show either way.',
     'Scanner transcripts work without the larger speech model: if it is not on your Mac, the small one Veronica listens with is used, and a line says so (it mishears more).',
     'Veronica answers more: when she would have said "I can\'t check that", she tries once more with the full model and with tools Claude picks from her whole list (she used to get 8, chosen by keyword). She keeps the last 8 turns in mind for follow-up questions (it was 4). What she still cannot answer is kept in her settings under WHAT I COULD NOT ANSWER, with a COPY button.',
+    'Veronica\'s size: EXTRA LARGE is bigger, and there are two new sizes, HUGE and GIANT (or say "make yourself huge"). She grows as far as your window is tall. Only she can be clicked now; the clear space round her lets the map through.',
+    'Veronica: smooth thighs, elbows that bend without a notch, and shorts with one clean, flat hem.',
     'Veronica\'s size: a little bigger, and a SIZE choice in her settings (small, normal, large, extra large). You can also say "make yourself bigger" or "smaller". Her bounce is a little livelier.',
     'Aircraft: requests to the two aircraft networks are now spaced a second apart. AEGIS was sending several at the same instant, being told "too many requests", and then pausing the feed.',
     'Veronica\'s wake-word listener has its own lane to the speech model on your Mac. It used to hold one of the 8 data-feed slots about once a second.',
