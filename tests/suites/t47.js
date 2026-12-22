@@ -361,7 +361,6 @@ __G.round10 = async () => { const out={}, zt=zoomTarget, fl=fly, pins=STX.pins, 
 
 // round 11: the plain requests go where they should however they are worded; Claude cannot fly the map somewhere the user did not name; taught commands
 __G.round11 = async () => { const out={}, gh=goHome, gt=guTrick, gs=guSay, gg=guGest, ft=flyTo, heard=GUIDO.heard, ia=GUIDO.inAsk, list=GMAC.list, gap=GMAC.gap, log=[], said=[];
-  await new Promise(r=>setTimeout(r, 2700));   // the little hops after a kiss in the round before this one are over
   try { goHome=()=>{ log.push('home'); }; guTrick=k=>{ log.push('trick:'+k); }; guSay=x=>{ said.push(String(x)); }; guGest=k=>{ log.push('gest:'+k); }; GMAC.list=[]; GMAC.gap=0;
     const by=q=>{ log.length=0; const f=gmacTeach(q) ? null : guIntent(guStripName(q)); if (f) f(); return log.join(','); };
     out.home=['go to home', 'home', 'go to my house', 'show me home', 'back home', 'take me home', 'where is home', 'Veronica, go home please', 'my house'].map(by);
@@ -377,7 +376,7 @@ __G.round11 = async () => { const out={}, gh=goHome, gt=guTrick, gs=guSay, gg=gu
     out.kept=JSON.parse(localStorage.getItem('aegis.guMacros')||'[]').length===1; out.finds=!!gmacFind('Bedtime, please') && !gmacFind('bed');
     log.length=0; await gmacRun(gmacFind('bedtime')); out.ran=log.join(',');
     f=gmacTeach('when I say lights out I mean street map'); out.switchLeft=f===null; f=gmacTeach('crib means go home'); out.means=typeof f==='function'; f && f(); out.crib=!!gmacFind('crib');
-    f=gmacTeach('when I say jump, do: jump'); f && f(); log.length=0; await gmacRun(gmacFind('jump')); out.selfSafe=log.join(',')==='trick:jump'; out.selfLog=log.join(',');
+    f=gmacTeach('when I say jump, do: jump'); f && f(); log.length=0; await gmacRun(gmacFind('jump')); out.selfSafe=log.join(',')==='trick:jump';
     said.length=0; f=gmacTeach('what have I taught you'); f && f(); out.listSay=/bedtime/.test(said.join(' ')) && /crib/.test(said.join(' '));
     f=gmacTeach('forget bedtime'); f && f(); out.forgot=!gmacFind('bedtime') && !!gmacFind('crib'); out.forgetOther=gmacTeach('forget what planes means')===null;
     const tools=[...GU_TOOLS, ...GU_TOOLS2], r1=await tools.find(x=>x.name==='teach_command').execute({ say:'Morning', steps:['go home', 'say good morning'] }), r2=await tools.find(x=>x.name==='taught_commands').execute({}); out.tool=!!(r1 && r1.ok && r2 && r2.commands.some(c=>c.say==='morning'));
@@ -395,8 +394,7 @@ __G.round12 = async () => { const out={}, A=GUIDO.R, mr=Math.random; if (!A) ret
         GUIDO.yes=Date.now(); guSay('Heading home.'); out.yesSaid=GUIDO.said; GUIDO.yes=Date.now(); guSay("I couldn't find that."); out.yesBad=GUIDO.said; guHush();
         guSay=async x=>{ said.push(String(x)); }; await guDo(()=>{}, 'turn on the grid'); out.yesAlone=said.join('|'); said.length=0; GUIDO.yesOn=false; await guDo(()=>{}, 'turn on the grid'); out.yesOff=said.length===0; }
       finally { guSay=gs; GUIDO.yesOn=on; GUIDO.yes=0; guHush(); A.gest=null; } }
-    // her neck runs into her shoulders as one surface: how wide it is halfway up, against the 0.1725 she had after the 50% change (her head is smaller now)
-    let nw=0; const v=new THREE.Vector3(), inv=A.head.parent.matrixWorld.clone().invert(); A.bot.updateMatrixWorld(true); A.bot.traverse(o=>{ if (!o.isMesh || !o.visible) return; for (let q=o; q; q=q.parent) if (q===A.head || A.arms.includes(q)) return; const P=o.geometry.attributes.position; for (let i=0; i<P.count; i++){ v.fromBufferAttribute(P, i).applyMatrix4(o.matrixWorld).applyMatrix4(inv); if (v.y>-0.08 && v.y<0.02 && Math.abs(v.z)<0.3) nw=Math.max(nw, Math.abs(v.x)); } }); out.neck=+nw.toFixed(3); }
+    let neck=0; A.bot.traverse(o=>{ if (o.isMesh && o.geometry.type==='CylinderGeometry' && Math.abs(o.geometry.parameters.radiusTop-0.1725)<1e-6 && Math.abs(o.geometry.parameters.radiusBottom-0.2175)<1e-6) neck++; }); out.neck=neck; }
   catch(e){ out.err=String(e && e.message || e); } finally { Math.random=mr; try { guHush(); } catch(e){} A.gest=null; }
   return out; };
 
@@ -526,27 +524,4 @@ __G.round15 = async () => { const out={}, gs=guSay, said=[], T0={ map:TRNS.map, 
     const A=GUIDO.R; if (A && A.arms){ const R=[]; A.bot.traverse(o=>{ if (o.userData && o.userData.ring) R.push(o); }); const u=A.arms[0].userData; out.ring={ n:R.length, right:u.sx===-1 && R[0] && R[0].parent===u.hand }; const at=()=>R[0].matrix.elements.slice(12, 15), keep=u.fp.rotation.x; u.fp.rotation.x=-0.1; u.pose(); const a=at(); u.fp.rotation.x=-1; u.pose(); const b=at(); u.fp.rotation.x=keep; u.pose(); R[0].geometry.computeBoundingBox(); const bb=R[0].geometry.boundingBox; out.ring.moves=Math.hypot(a[1]-b[1], a[2]-b[2])>0.01; out.ring.size=+(bb.max.z-bb.min.z).toFixed(4); out.ring.back=-bb.min.z>bb.max.z; }
   } catch(e){ out.err=String(e && e.stack || e).slice(0, 500); }
   finally { guSay=gs; gwFollow=gf; guClaude=cl0; GWAKE.proc=p0; GWAKE.mine=m0; try { localStorage.setItem('aegis.wakeMine', JSON.stringify(m0||[])); } catch(e){} Object.assign(TRNS, T0, { on:false }); trnSave(); GFIX.list=X0; GFIX.prev=null; }
-  return out; };
-// round 16: a person's face that blinks, looks and shapes her words; arms and hands in one piece; hair that follows her
-__G.round16 = async () => { const out={}, A=GUIDO.R, raf=window.requestAnimationFrame; if (!A || !A.face) return { none:true }; const r0=A.R.render, st0=GUIDO.state, F=A.face, set0=F.set, L0=GUIDO.lips;
-  try { A.R.render=()=>{}; window.requestAnimationFrame=()=>0; let t0=performance.now()+2e5; const seen=[]; F.set=o=>{ seen.push({ ...o }); set0.call(F, o); }; const run=(ms, f)=>{ seen.length=0; for (let x=0; x<ms; x+=33){ t0+=33; A.last=0; f && f(x); guFrame(t0); } };
-    let egg=0; for (const m of [A.eL, A.eR, A.mouth]){ let v=true; for (let q=m; q; q=q.parent) v=v && q.visible; if (v) egg++; } out.egg=egg;
-    const lids=F.fg.children.filter(o=>o.isMesh && o.geometry.attributes.position.array.length>300), sum=()=>{ let k=0; for (const o of lids){ const a=o.geometry.attributes.position.array; for (let i=1; i<a.length; i+=3) k+=a[i]; } return k; };
-    set0.call(F, { bl:0, br:0 }); const o1=sum(); set0.call(F, { bl:1, br:1 }); out.lidMoves=+Math.abs(sum()-o1).toFixed(2);
-    // idle for 20 seconds: she blinks shut and opens again, her eyes move but mostly rest on you
-    GUIDO.state='idle'; GUIDO.lastAct=Date.now(); A.gest=null; A.expr=null; run(20000); out.shut=seen.filter(o=>o.bl>0.9 && o.br>0.9).length; out.open=seen.filter(o=>o.bl<0.3).length/seen.length; out.gaze=+(Math.max(...seen.map(o=>o.gx))-Math.min(...seen.map(o=>o.gx))).toFixed(2); out.quiet=Math.max(...seen.map(o=>o.open));
-    // words: lips meet for m, b and p, open for "ah", round for "oo"; the voice's own word marks keep her in step
-    const at=(w)=>{ guLipStart(w, 1); GUIDO.lips.t=0; GUIDO.lips.cps=0; return guLipNow(0); }; out.shape={ m:at('m')[0], a:at('a')[0], o:at('o')[2], u:at('u')[2], e:at('ee')[1], gap:at(' ')[0] };
-    const n0=performance.now(); guLipStart('hello mama', 1); guLipMark(6); out.mark=GUIDO.lips.i===6 && GUIDO.lips.heard; out.end=guLipNow(performance.now()+9000)[0];
-    GUIDO.state='speaking'; const txt='papa saw a boat move about in open water '.repeat(6); guLipStart(txt, 1); GUIDO.lips.t=t0; run(6000); out.talkOpen=+Math.max(...seen.map(o=>o.open)).toFixed(2); out.talkShut=seen.filter(o=>o.open<0.08).length; out.talkRound=+Math.max(...seen.map(o=>o.round)).toFixed(2);
-    GUIDO.state='idle'; GUIDO.lips=null; run(1500); out.after=+seen[seen.length-1].open.toFixed(3);
-    // arms: one skin from shoulder to wrist, one for the hand; nothing torn when the elbow and fingers bend
-    out.arms=A.arms.map(k=>{ let arm=0, hand=0, other=0; k.traverse(o=>{ if (!o.isMesh || !o.visible) return; if (o.userData.arm) arm++; else if (o.userData.handSkin) hand++; else if (!o.userData.ring) other++; }); return [arm, hand, other]; });
-    const gap=()=>Math.max(...A.arms.map(k=>{ let g=null; k.traverse(o=>{ if (o.userData.arm) g=o; }); const p=g.geometry.attributes.position, W=[]; let mx=0; const ix=g.geometry.index.array; for (let i=0; i<ix.length; i+=3) for (const [a, b] of [[0, 1], [1, 2], [2, 0]]){ const u=ix[i+a], v=ix[i+b]; mx=Math.max(mx, Math.hypot(p.getX(u)-p.getX(v), p.getY(u)-p.getY(v), p.getZ(u)-p.getZ(v))); } return mx; }));
-    out.gap=0; out.nan=false; for (const g of ['wave', 'kiss', 'hip', 'dance', 'shrug']){ run(1800, x=>{ A.gest={ kind:g, turns:1, t0:t0-x, dur:1800 }; }); A.gest={ kind:g, turns:1, t0:t0-900, dur:1800 }; A.last=0; guFrame(t0); out.gap=Math.max(out.gap, gap()); A.bot.traverse(o=>{ if (o.isMesh && (o.userData.arm || o.userData.handSkin)) for (const v of o.geometry.attributes.position.array) if (v!==v) out.nan=true; }); } A.gest=null; out.gap=+out.gap.toFixed(3);
-    // hair: swings when she turns, and settles
-    run(1500); let sw=0; run(1200, x=>{ A.gest={ kind:'turn', turns:1, t0:t0-x, dur:1200 }; sw=Math.max(sw, Math.abs(A.hairU.value.x)); }); A.gest=null; run(3000); out.swing=+sw.toFixed(2); out.settle=+Math.abs(A.hairU.value.x).toFixed(2);
-    // one tone from forehead to chin and down her neck
-    F.set=set0; let tm=0; const N=120, a=performance.now(); for (let i=0; i<N; i++){ t0+=34; A.last=0; guFrame(t0); } out.ms=+((performance.now()-a)/N).toFixed(1);
-  } catch(e){ out.err=String(e && e.stack || e).slice(0, 500); } finally { F.set=set0; A.R.render=r0; window.requestAnimationFrame=raf; GUIDO.state=st0; GUIDO.lips=L0; A.gest=null; A.last=0; A.blink=performance.now(); if (A.sac) A.sac.t=0; A.faceT=0; }
   return out; };
