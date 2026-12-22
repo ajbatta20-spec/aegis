@@ -9,7 +9,8 @@ __G.err = () => Object.fromEntries([...AE_ERR.entries()].map(([k, r])=>[k, r.n+'
 __G.breakNews = () => { drawNews = ()=>{ throw new Error('boom from news'); }; return 1; };
 __G.breakFlow = () => { drawFlow = ()=>{ throw new TypeError('flow broke'); }; return 1; };
 __G.tiles = () => [tiles.size, [...tiles.values()].filter(t=>t.ready).length, [...tiles.keys()].sort().join(',').slice(0, 60)];
-__G.tileNew = async (n) => { const t0=performance.now(); while (performance.now()-t0<20000 && [...tiles.values()].filter(t=>t.ready).length<=n) await new Promise(r=>setTimeout(r, 200)); return Math.round(performance.now()-t0); };
+__G.tileKeys = () => [...tiles].filter(([, t])=>t.ready).map(([k])=>k);   // which map pictures are loaded, by name: the total can stay the same while old ones are swapped for new
+__G.tileNew = async (had) => { const old=new Set(had), t0=performance.now(), fresh=()=>__G.tileKeys().filter(k=>!old.has(k)).length; while (performance.now()-t0<20000 && fresh()<5) await new Promise(r=>setTimeout(r, 200)); return { fresh:fresh(), ms:Math.round(performance.now()-t0) }; };
 __G.trip = () => { guHere(36.1, -80.2, 'MY LOCATION'); return [LU.home.name, TRV.on && TRV.on.real.name]; };
 __G.goHome = () => { goHome(); return fly ? [fly.lat, fly.lon] : null; };
 __G.ask = async (q) => { GUIDO.said=''; await guAsk(q); for (let k=0; k<120 && (GUIDO.state!=='idle' || GUIDO.busy); k++) await new Promise(r=>setTimeout(r, 100)); return [GUIDO.said, GUIDO.busy, GUIDO.state]; };
