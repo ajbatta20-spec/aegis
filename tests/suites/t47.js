@@ -446,6 +446,33 @@ __G.round12 = async () => { const out={}, A=GUIDO.R, mr=Math.random; if (!A) ret
   catch(e){ out.err=String(e && e.message || e); } finally { Math.random=mr; try { guHush(); } catch(e){} A.gest=null; }
   return out; };
 
+// weather she reads out is weather near home; what an event sets off takes its turn with the scanner
+__G.nearAlerts = async () => { const out={}, H=LU.home, gs=guSay, sn=sayNow, L0=GTRG.list, on0=GTRG.on, f0=GTRG.fast, W0=GW.list, ch=GUIDO.chatty, st0=GUIDO.state, lc=GUIDO.lastChat, he=GUIDO.heard, sa=GUIDO.said, m0=AUD.mode, k={ on:SD.on, state:SD.state, snd:SD.snd, q:SD.q, cur:SD.cur }, sx=state.intel.wx, gj=getJ, qa=queueAlert, ix=intel.wx, iq={ tfr:intel.tfr, tfrTotal:intel.tfrTotal, ntas:intel.ntas }; let said=[];
+  const w=ms=>new Promise(r=>setTimeout(r, ms)), OK=['TORNADO WARNING', 'CLEVELAND, OK; GRADY, OK; MCCLAIN, OK · NWS NORMAN OK', 35.2, -97.4], fire=async(...a)=>{ said=[]; gtrgAlert(...a); await w(60); return said.join(' | '); }, set=q=>{ GTRG.list=[]; gtrgAdd(q); return gtrgLabel(GTRG.list[0]); };
+  try { LU.home={ lat:35.0, lon:-80.0, name:'TEST' }; GTRG.on=true; GTRG.fast=true; GW.list=[]; guSay=async(x, how)=>{ said.push((how && how.tell ? 'tell:' : 'answer:')+x); };
+    out.label=set('tell me when there is a tornado warning'); out.far=await fire(...OK); out.near=await fire('TORNADO WARNING', 'TEST COUNTY · NWS TEST', 35.2, -80.2);
+    GTRG.list=[{ id:'old', on:true, last:0, kind:'event', ev:'there is a tornado signature or warning', re:'TORNADO', km:null, word:'', cmd:'tell me' }]; out.oldFar=await fire(...OK); out.oldNear=await fire('TORNADO WARNING', 'TEST', 35.2, -80.2);
+    set('tell me when a warning is raised'); out.sat=await fire('CONJUNCTION WARNING', 'A × B'); out.usWide=await fire('INDICATOR: FLOOD WARNING', 'X', null, null, 'us'); out.homeWide=await fire('INDICATOR: FLOOD WARNING', 'X', null, null, 'home'); out.sc=await fire('STORM COMMAND: TORNADO WATCH', 'X');
+    out.anyLabel=set('tell me when there is a tornado anywhere'); out.any=await fire(...OK); out.flood=set('tell me when there is flooding'); out.quake=set('tell me when there is an earthquake'); out.quakeFar=await fire('EARTHQUAKE M6.1', 'JAPAN', 36, 140);
+    LU.home=null; set('tell me when there is a tornado warning'); out.noHome=await fire(...OK); LU.home={ lat:35.0, lon:-80.0, name:'TEST' };
+    // the distance is from the edge of the area: home inside a wide one, near a long side, and far off
+    const box=(a, b, c, d)=>({ shapes:[[[a, c], [a, d], [b, d], [b, c], [a, c]]] }); out.km=[box(34, 36, -81, -76), box(35.2, 36.2, -84, -76), box(35, 36, -98, -97)].map(a=>Math.round(wxHomeKm(a)));
+    // the real path: warnings as they are read, on to her trigger
+    GTRG.list=[]; gtrgAdd('tell me when there is a tornado warning'); said=[]; state.intel.wx=true; queueAlert=f=>f(); const al=(id, b, la, lo)=>({ id, event:'TORNADO WARNING', area:id, sev:'Extreme', sender:'NWS TEST', lat:la, lon:lo, ...b });
+    getJ=async()=>({ nws:{ data:[al('FARVILLE', box(35, 36, -98, -97), 35.5, -97.5)] }, tfr:{ data:{ list:[], total:0 } }, ntas:{ data:[] } }); await pollUS(); await w(60); out.pollFar=said.join(' | ');
+    getJ=async()=>({ nws:{ data:[al('WIDE COUNTY', box(34, 36, -81, -76), 35, -78.5)] }, tfr:{ data:{ list:[], total:0 } }, ntas:{ data:[] } }); await pollUS(); await w(60); out.pollHome=said.join(' | '); out.kmReset=toastKm===null;
+    // a call is playing: an ordinary trigger waits, a tornado warning near home does not
+    GUIDO.state='idle'; Object.assign(SD, { on:true, state:'WATCHING', snd:true, q:[], cur:{ n:'x' } }); AUD.mode='first'; AUD.q=[]; AUD.tell=null; AUD.talk=0;
+    set('when a drone is heard, tell me'); out.wait=await fire('DRONE · 400 FT', 'NEAR HOME', 35.01, -80.01); out.waiting=AUD.q.length; SD.cur=null; AUD.last=0; await w(900); out.then=said.join(' | '); SD.cur={ n:'x' };
+    set('tell me when there is a tornado warning'); out.breaksIn=await fire('TORNADO WARNING', 'TEST', 35.2, -80.2); SD.cur=null; AUD.q=[]; AUD.last=0; SD.on=false;
+    // an announcement is not shown under your last question
+    guSay=gs; GUIDO.heard='what did I say'; const p=guSay('Tornado warning.', { tell:1 }); out.heard=GUIDO.heard; guHush(); GUIDO.state='idle'; GUIDO.heard='what time is it'; const p2=guSay('Noon.'); out.heardAns=GUIDO.heard; guHush(); GUIDO.state='idle';
+    guSay=async x=>{ said.push(String(x)); }; GTRG.list=[]; gtrgAdd('tell me when there is a tornado warning'); said=[]; await guAsk('What did I say about notifications?'); out.ask=said.join(' | '); out.leaves=['what did I say about dinner', 'what is the weather', 'what alerts are there in Texas'].map(q=>gtrgTeach(q)===null);
+    out.stop=[]; for (const q of ['stop reading the tornado alerts', "don't read me all the tornado warnings aloud", 'stop the weather alerts', 'no more tornado alerts']){ GTRG.list=[]; gtrgAdd('tell me when there is a tornado warning'); gtrgAdd('when the power goes out, tell me'); said=[]; await guAsk(q); out.stop.push([GTRG.list.length, said.join(' | ')]); }
+    out.stopLeaves=['stop', 'stop talking', 'stop the scanner', 'show the tornado warnings'].map(q=>gtrgTeach(q)===null); }
+  catch(e){ out.err=String(e && e.stack || e).slice(0, 500); }
+  finally { guSay=gs; sayNow=sn; getJ=gj; queueAlert=qa; state.intel.wx=sx; intel.wx=ix; Object.assign(intel, iq); LU.home=H; GTRG.list=L0; GTRG.on=on0; GTRG.fast=f0; GTRG.q.length=0; gtrgSave(); GW.list=W0; GUIDO.chatty=ch; GUIDO.state=st0; GUIDO.lastChat=lc; GUIDO.heard=he; GUIDO.said=sa; AUD.mode=m0; AUD.q=[]; AUD.tell=null; AUD.talk=0; Object.assign(SD, k); }
+  return out; };
 // round 13: outages at home, triggers, scanner tools, and what the flashing rings are
 __G.round13 = async () => { const out={}, H=LU.home, gs=guSay, said=[], c0=SD.calls, p0=STX.pins, w0=SD.watch, L0=GTRG.list, on0=GTRG.on, n0={ ...NETW, log:NETW.log.slice() }, d0={ list:DUKE.list, t0:DUKE.t0, st:DUKE.st, t:DUKE.t }, hl={ ...GUHL }, f0=flyTo; let flew=null;
   try { guSay=async m=>{ said.push(String(m)); }; LU.home={ lat:35.78, lon:-78.64, name:'TEST' }; GTRG.list=[]; GTRG.on=true; GTRG.fast=true; const yes=q=>!!guLocal23(q), now=Date.now();
