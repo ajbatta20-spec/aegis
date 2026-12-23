@@ -13609,7 +13609,8 @@ function fcFlags(q, a, bad, ran, z){ const F=[], add=(red, why)=>{ if (why && !F
   if (bad.length) add(true, `${bad.slice(0, 3).map(x=>x.s).join(', ')} could not be confirmed by any check`); { const g=SELF.work.find(w=>w.guess); if (g) add(false, `the calculation uses my own estimate: ${g.guess.slice(0, 3).join(', ')}`); } if (!fcAdvice(q)) return F;
   const fr=SELF.now.filter(x=>!x.ok).length; if (ran && fr===SELF.now.length) add(true, 'every check behind this failed'); else if (fr) add(false, `${fr} of ${SELF.now.length} checks failed`);
   if (!ran && FC_LIVE.test(q)) add(true, 'there is no live check behind this');
-  if (FC_OUT.test(q)) for (const w of ((typeof IW!=='undefined' && IW.list) || []).filter(x=>x.scope==='home' && x.sev>=3).slice(0, 2)) add(true, `an official warning covers home right now: ${guSent(w.title)}`);
+  if (FC_OUT.test(q)){ const now=Date.now(); for (const w of (HSI.nws||[]).filter(x=>!x.end || x.end>now).sort((x, y)=>/warning/i.test(y.ev)-/warning/i.test(x.ev)).slice(0, 3)) add(/warning/i.test(w.ev), `the National Weather Service has a ${w.ev.toLowerCase()} out for home right now`);
+    for (const w of ((IW && IW.list) || []).filter(x=>x.scope==='home' && x.sev>=3).slice(0, 1)) add(false, `AEGIS's own estimate for home: ${guSent(w.title)}`); }
   let old=0; for (const c of SELF.src) for (const b of Object.values(c.by||{})) old=Math.max(old, b.saved_copy_minutes_old||0, b.kept_copy_minutes_old||0); if (old>=60) add(old>=360, `part of the data is ${old<90 ? Math.round(old)+' minutes' : Math.round(old/60)+' hours'} old`);
   if (z===false) add(false, 'the second look did not run this time');
   const D=SELF.dec; if (D && D.winner){ if (D.how_sure==='too close to call') add(false, 'the options score too close to call'); if (D.est>0.5) add(false, `it rests mostly on my own estimates: ${D.resting_on_estimates.slice(0, 3).join(', ')}`); }
