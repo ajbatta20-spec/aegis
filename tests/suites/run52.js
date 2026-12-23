@@ -5,7 +5,7 @@ const { chromium } = require('playwright');
   await ctx.route(u=>!/^http:\/\/127\.0\.0\.1/.test(u.href), r=>r.abort());
   await ctx.route(/unpkg\.com\/three@0\.160\.0\//, r=>{ const u=r.request().url().replace(/^.*three@0\.160\.0\//,''); r.fulfill({ path:process.env.T_THREE+'/'+u, contentType:'application/javascript' }); });
   p.on('pageerror', e=>errs.push(String(e.message).slice(0,200)));
-  await p.goto('http://127.0.0.1:8765/vera10.html'); await p.waitForFunction(()=>window.__G && window.__aegisStarted, null, { timeout:90000 }); await p.waitForTimeout(3000);
+  await p.goto('http://127.0.0.1:8765/vera11.html'); await p.waitForFunction(()=>window.__G && window.__aegisStarted, null, { timeout:90000 }); await p.waitForTimeout(3000);
   await p.evaluate(()=>{ const x=document.getElementById('boot'); x && x.classList.add('done'); });
   const E=(f, a)=>p.evaluate(f, a), J=JSON.stringify; let pass=0, fail=0; const ok=(n, c, i)=>{ c ? pass++ : fail++; console.log(c ? 'PASS' : 'FAIL', n, i!==undefined ? J(i).slice(0, 1400) : ''); };
   ok('she is there', await E(async()=>{ for (let i=0; i<40; i++){ if (__G.setup()) return true; await new Promise(z=>setTimeout(z, 500)); } return false; })); let r;
