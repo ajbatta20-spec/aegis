@@ -446,6 +446,20 @@ __G.round12 = async () => { const out={}, A=GUIDO.R, mr=Math.random; if (!A) ret
   catch(e){ out.err=String(e && e.message || e); } finally { Math.random=mr; try { guHush(); } catch(e){} A.gest=null; }
   return out; };
 
+// "show me all cameras in my view": cameras on screen, never a place called "cameras"
+__G.camView = async () => { const out={}, k={ say:guSay, ens:rcEnsure, gal:rcGallery, wall:guWall, get:getJ, res:aiResolvePlace, cl:guClaude, list:RC.list, home:LU.home, web:CAM.list, key:CAM.key, fly:flyTo, focus:CAM.focus }; let said=[], gal=[], looked=[], flew=[], pos=camera.position.clone();
+  try { guSay=async x=>{ said.push(String(x)); }; guClaude=async q=>{ said.push('[CLAUDE]'); }; rcEnsure=async st=>{ state.intel.rcam=1; return { ok:true }; }; rcGallery=(t, c)=>{ gal=c.map(x=>x.id); }; guWall=()=>{}; aiResolvePlace=async q=>{ looked.push(q); return { lat:19.4, lon:-99.1, name:'Taller Cameras, Calle Melchor Ocampo, Mexico' }; }; flyTo=(...a)=>flew.push(a.map(Number));
+    const cv=vecLat(viewGround()); const at=()=>guViewCenter(); camera.position.setLength(1.02); camera.updateMatrixWorld(true); await new Promise(r=>setTimeout(r, 300)); const c=at(); CAM.key=''; CAM.list=[]; CAM.focus=null;
+    RC.list=[...Array(30)].map((_, i)=>({ id:'v'+i, st:'NC', src:'nc', name:'I-40 AT MILE '+i, road:'I-40', lat:c.lat+(i%6-2.5)*0.01, lon:c.lon+(i-15)*0.004 })).concat([{ id:'off', st:'NC', src:'nc', off:true, name:'OFF', lat:c.lat, lon:c.lon }, { id:'far', st:'NC', src:'nc', name:'FAR', lat:c.lat+30, lon:c.lon+30 }]);
+    const ask=async q=>{ said=[]; gal=[]; await guAsk(q); return { say:said.join(' | '), n:gal.length, far:gal.includes('far'), off:gal.includes('off') }; };
+    out.view=await ask('Show me all cameras in my view.'); out.forms=[]; for (const q of ['show all cameras in view', 'show me the cameras here', 'what cameras are in my view', 'show me the traffic cameras on my screen', 'are there any cameras around here', 'can you show me the cameras on the map']) out.forms.push((await ask(q)).n);
+    LU.home={ lat:c.lat, lon:c.lon, name:'TEST' }; out.home=await ask('show me cameras near home'); LU.home=k.home;
+    const f=await guFind({ what:'cameras', near:'view' }); out.tool=[f.kind, f.found]; out.lookedUp=looked.slice(); looked=[];
+    out.shop=await ask('show me the bakeries in my view'); out.shopLooked=looked.length; out.ring=GUHL.list.length;
+    RC.list=[]; out.none=await ask('show me the cameras in my view');
+    out.leaves=['how many trucks are on the cameras near me', 'turn on the cameras', 'close the cameras', 'show me cameras in raleigh', 'show me the camera on i-40', 'what can you do with cameras'].filter(q=>guCamsAsk(q));
+    camera.position.setLength(3); camera.updateMatrixWorld(true); out.high=await ask('show me all cameras in my view'); }
+  catch(e){ out.err=String(e && e.stack || e).slice(0, 500); } finally { guSay=k.say; rcEnsure=k.ens; rcGallery=k.gal; guWall=k.wall; aiResolvePlace=k.res; guClaude=k.cl; RC.list=k.list; LU.home=k.home; CAM.list=k.web; CAM.key=k.key; CAM.focus=k.focus; flyTo=k.fly; camera.position.copy(pos); GUHL.list=[]; } return out; };
 // her tone: lower and slower, never for an urgent warning
 __G.tone = async () => { const out={}, U0=self.SpeechSynthesisUtterance, sp=speechSynthesis.speak, k={ tone:GUIDO.tone, voice:GUIDO.voice, rate:GUIDO.rate }, at=aiT, got=[], cl=[]; const say=async(x, how)=>{ got.length=0; await guSay(x, how); const u=got[0]; return u ? [+u.pitch.toFixed(2), +u.rate.toFixed(2)] : null; };
   try { self.SpeechSynthesisUtterance=function(x){ this.text=x; this.pitch=1; this.rate=1; }; speechSynthesis.speak=u=>{ got.push(u); setTimeout(()=>u.onend && u.onend(), 5); }; out.start=GUIDO.tone; GUIDO.voice='sys:Test'; GUIDO.rate=1;

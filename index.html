@@ -13247,8 +13247,25 @@ async function guDo(f, q){ guAck(q); const r=await f(); if (GUIDO.yes && Date.no
 // Her own commands used to match only exact wordings. Anything else ("go to home", "jump up", "wave", "spin") went on to Claude,
 // which guessed: "home" was looked up as a place (there is a town called Home in Washington) and the map flew there. These are
 // answered here first, by what the request is about, not by its exact words.
+// "show me all cameras in my view": the road cameras and webcams on screen (or near home), never a place that happens to be called "cameras"
+function guCamsAsk(t){ const N='(?:(?:road|traffic|street|highway|dot|public|live|nearby|local) )*(web ?cams?|cameras?|cams?)', L="(?:(?:in|on|around|near|by|within|close to|from) )?(?:(?:the|this|my|our) )?(?:current )?(view|screen|map|area|here|me|us|home|house|nearby)";
+  const m=new RegExp(`^(?:(?:show|find|open|bring up|pull up|get|see|give|display|list|ring|highlight)(?: me| us)?|let me see|i want to see|what|which|are there|is there|do you see|do you have|any)?(?: ?(?:any|all|of|the|every|what))* ?${N}(?: (?:that are|there are|are there|are|is|do you see|can you see|can i see))?(?: right)? ${L}$`).exec(t); if (!m) return null;
+  return { web:/^web/.test(m[1]), home:/^(?:me|us|home|house)$/.test(m[2]) }; }
+async function guCamsView(o){ o=o||{}; const H=LU.home; if (o.home && !H) return { error:'You have not set a home yet, so I can only look for cameras in the view.' };
+  const c=o.home ? { lat:H.lat, lon:H.lon } : guViewCenter(); if (!c) return { error:'I could not tell where you are looking.' };
+  if (!o.home && camera.position.length()-1>0.12) return { error:'That is a lot of ground. Zoom in to a town or a county and ask me again, and I will show you its cameras.' };
+  let why=''; if (!o.web){ const st=rcStAt(c.lat, c.lon); if (st){ const E=await rcEnsure(st); if (E.error) why=E.error; } }
+  if (CAM.key && (o.web || state.intel.cams)){ if (!state.intel.cams) guLayer('webcams', true); if (CAM.focus){ CAM.focus=null; CAM.at=''; } if (!o.home){ CAM.t=0; try { await Promise.race([pollCams(), gsleep(9000)]); } catch(e){ QF('guCamsView', e); } } }
+  const inV=x=>o.home ? gcKm(c.lat, c.lon, x.lat, x.lon)<=24 : !!guOnScreen(x.lat, x.lon), by=(a, b)=>gcKm(c.lat, c.lon, a.lat, a.lon)-gcKm(c.lat, c.lon, b.lat, b.lon);
+  const road=o.web ? [] : RC.list.filter(x=>!x.off && inV(x)).sort(by), web=(CAM.list||[]).filter(inV).sort(by), top=road.slice(0, 24), wh=o.home ? 'within 15 miles of home' : 'in view';
+  if (o.home && (road.length || web.length)) flyTo(H.lat, H.lon, 0.012);
+  if (top.length) rcGallery(`📷 ROAD CAMERAS · ${o.home ? 'NEAR HOME' : 'IN VIEW'}`, top, 'STILL PICTURES FROM THE STATE DOT, REFRESHED EVERY FEW MINUTES. NEAREST FIRST.'); else if (web.length){ CAM.focus={ name:o.home ? 'NEAR HOME' : 'IN VIEW', live:false, t:Date.now(), all:web.length, nLive:0 }; guWall(web.slice(0, 24)); }
+  return { where:wh, road:road.length, web:web.length, showing:top.length || Math.min(24, web.length), why:why || (o.web && !CAM.key ? 'Webcams need a free Windy key, in the Intel tab under Webcams.' : '') }; }
+function guCamsViewSay(r){ if (r.error) return r.error; const n=(k, w)=>`${k} ${w}${k===1 ? '' : 's'}`, L=[r.road && n(r.road, 'road camera'), r.web && n(r.web, 'webcam')].filter(Boolean), all=r.road+r.web;
+  if (!all) return r.why || `I don't have any cameras ${r.where}.`;
+  return `${all===1 ? 'There is' : 'There are'} ${L.join(' and ')} ${r.where}. ${r.showing<(r.road || r.web) ? `The nearest ${r.showing} are` : r.road===1 || !r.road && r.web===1 ? 'It is' : r.road && r.web ? 'The road cameras are' : 'They are'} up in pictures, and ${all===1 ? 'it is' : 'all of them are'} marked on the map.${r.why && !r.road ? ' '+r.why : ''}`; }
 function guIntent(q){ const t=String(q||'').toLowerCase().replace(/[^a-z0-9' ]+/g, ' ').replace(/\b(?:(?:can|could|will|would) you|i want you to|i'd like you to|let me see you|let's see you|go ahead and)\b/g, ' ').replace(/\b(?:hey|ok|okay|please|now|just|veronica|nova|baby|girl|honey|sweetie|for me|for us)\b/g, ' ').replace(/\s+/g, ' ').trim();
-  if (!t) return null; { const sc=guScanSoundCmd(t); if (sc) return sc; const tc=guToneCmd(t); if (tc) return ()=>{ guTone(tc); guSay(tc==='normal' ? 'Back to my normal voice.' : tc==='warm' ? 'A little warmer. How is that?' : 'Slow and low. Is this more like it?'); }; } const n=t.split(' ').length, HOME="(?:home|house|home base|homebase|(?:my|our) (?:crib|pad|place))";
+  if (!t) return null; { const sc=guScanSoundCmd(t); if (sc) return sc; const tc=guToneCmd(t); if (tc) return ()=>{ guTone(tc); guSay(tc==='normal' ? 'Back to my normal voice.' : tc==='warm' ? 'A little warmer. How is that?' : 'Slow and low. Is this more like it?'); }; const cv=guCamsAsk(t); if (cv) return async()=>{ GUIDO.busy=true; guSet('thinking'); let r; try { r=await guCamsView(cv); } catch(e){ QF('cameras in view', e); r={ error:'I could not load the cameras just now. Try me again.' }; } GUIDO.busy=false; if (!r.error && r.road+r.web) guGest('nod'); await guSay(guCamsViewSay(r)); }; } const n=t.split(' ').length, HOME="(?:home|house|home base|homebase|(?:my|our) (?:crib|pad|place))";
   if (new RegExp(`^(?:(?:go|fly|take|bring|get|head|return|come|jump|show|move|send|beam|zip|run|scoot)(?: (?:me|us))?(?: (?:back|on|over|straight))?(?: to)? )?(?:(?:the|my|our) )?${HOME}(?: again| base)?$|^back (?:to )?(?:(?:the|my|our) )?${HOME}$|^where(?:'s| is) (?:(?:the|my|our) )?${HOME}$|^(?:show|find|see)(?: me| us)? (?:(?:the|my|our) )?${HOME}$`).test(t))
     return ()=>{ goHome(); return guSay(LU.home ? 'Heading home.' : 'You have not set a home yet. Search your address, then press Set As Home on its card.'); };
   if (n<=8 && !/\b(?:globe|earth|world|map|camera|view|moon|plane|aircraft|satellite|ship|storm|call|calls|to|into|near|over|what|why|how|when|where|who|which|say|means?)\b/.test(t)){   /* her own moves */
@@ -13929,6 +13946,8 @@ async function guFind(i){
   const inA=(la, lo, r)=>!near || (near.view ? !!guOnScreen(la, lo, r) : gcKm(near.lat, near.lon, la, lo)<=R);
   const home=(la, lo)=>H ? Math.round(gcKm(H.lat, H.lon, la, lo)*0.621371) : null, where=(la, lo)=>{ try { return regionOf(la, lo) || ''; } catch(e){ return ''; } };
   let C=[], kind='';
+  if (/^(?:all |the |any |live |public |nearby |road |traffic |street |highway |dot )*(?:web ?cams?|cameras?|cams?)$/.test(what.trim()) && !name){ const pl=near && !near.view && near.name!=='home', c=pl ? await guCams(i.near) : await guCamsView({ web:/web/.test(what), home:!!near && near.name==='home' });
+    if (c.error) return c; const k=pl ? c.webcams_found : c.road+c.web; return { kind:'cameras', found:k, showing:pl ? c.showing : c.showing, note:pl ? guCamSay(c) : guCamsViewSay(c), results:k ? [{ rank:1, name:'cameras', description:pl ? guCamSay(c) : guCamsViewSay(c) }] : [] }; }
   if (/shark|whale|turtle|seal|dolphin|animal|ocearch|tagged/.test(what)){ kind='tagged animal';
     await guEnsure('ocearch', ()=>ocePoll(), ()=>OCE.list);
     const sp=/shark/.test(what) ? /SHARK/ : /whale/.test(what) ? /WHALE/ : /turtle/.test(what) ? /TURTLE/ : /seal/.test(what) ? /SEAL|SEA LION/ : /dolphin/.test(what) ? /DOLPHIN/ : null;
@@ -13972,7 +13991,8 @@ async function guFind(i){
   else if (/hurricane|typhoon|cyclone|tropical|storm/.test(what)){ kind='tropical storm';
     C=(intel.tc||[]).filter(e=>isFinite(e.lat)).map(e=>({ lat:e.lat, lon:e.lon, label:tcMarker(e).title.toLowerCase(), v:e.wind||0, sub:tcMarker(e).sub, card:()=>openIntel(tcMarker(e)), d:{ name:e.name, wind:e.wind||null, where:where(e.lat, e.lon), miles_from_home:home(e.lat, e.lon) } }));
     C.sort((a, b)=>b.v-a.v); }
-  else return guFree(name || i.what, i.stay || (near && near.view));
+  else if (near && near.view) return guInView(name || i.what);
+  else return guFree(name || i.what, i.stay);
   if (near) C=C.filter(x=>inA(x.lat, x.lon, x.r)); if (near && !rank) C.sort((a, b)=>dist(a.lat, a.lon)-dist(b.lat, b.lon));
   if (!C.length) return { kind, found:0, note:near && near.view ? 'Nothing like that in view right now.' : near ? `Nothing like that within ${Math.round(R*0.621371)} miles of ${near.name==='home' ? 'home' : guShort(near.name)}.` : 'Nothing like that in the data right now.' };
   const top=C.slice(0, n); guHilite(top, kind); GROUTE && (GROUTE.r=null);
@@ -13985,7 +14005,7 @@ const guA = w=>/^(eu|uni|use|one|ur)/i.test(String(w||'')) ? 'a' : /^[aeiou]/i.t
 const guAgo = t=>{ if (!t || !isFinite(t)) return 'at an unknown time'; const m=Math.round((Date.now()-t)/60e3); return m<2 ? 'just now' : m<60 ? m+' minutes ago' : m<120 ? 'an hour ago' : m<48*60 ? Math.round(m/60)+' hours ago' : Math.round(m/1440)+' days ago'; };
 function guFindSay(r){
   if (r.results && r.results[0] && (r.results[0].description || /^(saved place|airport|place|map item|anything)$/.test(r.kind))) return guFreeSay(r);
-  if (r.error) return r.error; if (!r.found) return r.note+guQuip('empty');
+  if (r.error) return r.error; if (!r.found) return r.note+(r.kind==='place' || r.kind==='cameras' ? '' : guQuip('empty'));
   const a=r.results[0], k=r.kind;
   const one = k==='buoy' ? `Buoy ${a.buoy} wins, with ${Object.entries(a).filter(([x])=>!/^(rank|buoy|waves_ft|wind_kt|water_f)$/.test(x)).map(([x, v])=>x+' '+v)[0] || (a.waves_ft+' foot waves')}`
     : k==='tagged animal' ? `${a.name || 'An unnamed one'}, ${guA(a.species||'animal')} ${String(a.species||'tagged animal').toLowerCase()}, pinged ${a.last_ping}`
@@ -14463,6 +14483,7 @@ function guViewSay(r){ const A=r.aircraft, bits=[];
   return `You're looking at ${r.center ? guPl(r.center) : 'the globe'} from about ${r.altitude_miles.toLocaleString()} miles up. ${bits.length ? 'In view: '+bits.join(', ')+'.' : 'Nothing tracked is in view.'}${A.emergencies ? ` ${A.emergencies} aircraft in view ${A.emergencies>1 ? 'are' : 'is'} squawking an emergency.` : ''}${r.highest_aircraft ? ` The highest plane is ${r.highest_aircraft.callsign} at ${r.highest_aircraft.altitude_ft} feet.` : ''}`; }
 function guCount(what){
   const w=String(what||'').toLowerCase(), r=guViewSum();
+  if (/\bcam(?:era)?s?\b/.test(w)) return { n:(intel.markers||[]).filter(m=>(m.type==='cam' || m.type==='rcam') && m.x>=0 && m.y>=60 && m.x<=W && m.y<=H).length, label:'camera' };
   if (/heli/.test(w)) return { n:r.aircraft.helicopters, label:'helicopter' }; if (/military/.test(w)) return { n:r.aircraft.military, label:'military aircraft' };
   if (/plane|aircraft|jet|flight|airliner/.test(w)) return { n:r.aircraft.total, label:'aircraft', extra:`${r.aircraft.airborne} in the air` };
   if (/ship|vessel|boat/.test(w)) return { n:r.ships.total, label:'ship', extra:`${r.ships.moving} moving` }; if (/satellite/.test(w)) return { n:r.satellites_overhead, label:'satellite' };
@@ -14663,7 +14684,7 @@ function guLocal5(q){
   if (/^what am i looking at$|^what('s| is) (in |on )(the |this |my )?(view|screen)$|^what('s| is) here$|^describe (the |this |my )?(view|screen)$/.test(t)) return ()=>guSay(guViewSay(guViewSum()));
   if ((m=/^how many (.+?)(?: are there)? (?:are )?(?:in|on) (?:the |this |my )?(?:view|screen|map|display)$|^how many (.+?) (?:can i see|do i see|are visible|are on screen|are in view)$/.exec(t))){ const r=guCount(m[1]||m[2]);
     if (r) return ()=>{ guGest('nod'); guSay(r.n ? `${r.n} ${r.label}${r.n===1 || /aircraft$/.test(r.label) ? '' : 's'} in view${r.extra ? ', '+r.extra : ''}.` : `No ${r.label}${/aircraft$/.test(r.label) ? '' : 's'} in view right now.`+guQuip('empty')); }; }
-  if ((m=/^(?:what|which|where)(?:'s| is| are)? (?:the )?(.+?) (?:in|on) (?:the |this |my )?(?:view|screen|map|display)$|^(?:find|show|ring|highlight) (?:the |all )?(.+?) (?:in|on) (?:the |this |my )?(?:view|screen|map)$/.exec(t))){ const w=m[1]||m[2], rk=(/(highest|lowest|fastest|biggest|largest|strongest|newest|closest|nearest|slowest)/.exec(w)||[''])[0];
+  if ((m=/^(?:what|which|where)(?:'s| is| are)? (?:the )?(.+?)(?: are| is)? (?:in|on) (?:the |this |my )?(?:view|screen|map|display)$|^(?:find|show|ring|highlight)(?: me| us)? (?:(?:the|all|all of the) )*(.+?) (?:in|on) (?:the |this |my )?(?:view|screen|map)$/.exec(t))){ const w=m[1]||m[2], rk=(/(highest|lowest|fastest|biggest|largest|strongest|newest|closest|nearest|slowest)/.exec(w)||[''])[0];
     return async()=>{ const r=await guFind({ what:w.replace(/\b(highest|lowest|fastest|biggest|largest|strongest|newest|closest|nearest|slowest|only|all)\b/g, '').trim() || w, rank:rk+' '+w, near:'view', stay:true }); await guSay(guFindSay(r)); }; }
   if (/^(what|who)('s| is) (that|this|it)( thing| one| plane| ship| dot| marker| satellite| red one| blue one| yellow one)?( (there|right there|here|over there|on the map|i'?m pointing at))?$|^what am i pointing at$|^(identify|explain) (that|this)$/.test(t)) return ()=>guSay(guThat());
   if (/^follow\b/.test(t)) return ()=>guSay(guFollow(guFollowTarget(t)));
@@ -15627,6 +15648,13 @@ async function oceByName(q){ const n=oceNm(String(q||'').replace(/\b(the|shark|w
 function oceSay(a){ const age=a.t && isFinite(a.t) ? Date.now()-a.t : null, rg=regionOf(a.lat, a.lon) || '';
   const when=age==null ? 'Its last position date is unknown' : `Its last position was ${age<864e5 ? 'today' : age<45*864e5 ? Math.round(age/864e5)+' days ago' : age<730*864e5 ? Math.round(age/(30.44*864e5))+' months ago' : Math.round(age/(365.25*864e5))+' years ago'}`;
   return `${a.name} is ${guA(a.species||'tagged animal')} ${String(a.species||'tagged animal').toLowerCase()} tagged by OCEARCH${a.length ? ', '+String(a.length).toLowerCase() : ''}. ${when}${rg ? (/\bOFF\b/i.test(rg) ? ', off '+shoreWhere(rg) : ', in the '+shoreWhere(rg).replace(/^the /, '')) : ''}${age!=null && age>60*864e5 ? '. The tag has been quiet since, so that is only where it was then' : ''}. It's ringed on the map.`; }
+// something by name IN THE VIEW: what is on screen first, then a place, but only one you can actually see
+async function guInView(q){ const w=String(q||'').toLowerCase().replace(/^(?:me|us) /, '').replace(/\b(?:all|any|the|of|every)\b/g, ' ').replace(/ (?:are|is)$/, '').replace(/\s+/g, ' ').trim(); if (!w) return { error:'Find what?' };
+  const k=w.replace(/ies$/, 'y').replace(/s$/, ''), L=k.length<3 ? [] : (intel.markers||[]).filter(m=>m.x>=0 && m.y>=60 && m.x<=W && m.y<=H && (String(m.title||'').toLowerCase().includes(k) || String(GU_MTYPE[m.type]||'').toLowerCase().includes(k)));
+  if (L.length){ guHilite(L.filter(m=>m.item && isFinite(m.item.lat)).map(m=>({ lat:m.item.lat, lon:m.item.lon, label:String(m.title).slice(0, 40), sub:m.sub||'' })), 'mk');
+    return { kind:'map item', found:L.length, showing:Math.min(12, L.length), results:[{ rank:1, name:String(L[0].title), description:L.length===1 ? `One in view: ${guSent(String(L[0].title))}. It's ringed on the map.` : `${L.length} in view, starting with ${guSent(String(L[0].title))}. ${L.length>12 ? 'The first 12 are' : "They're"} ringed on the map.` }] }; }
+  const r=await guFree(w, true), h=GUHL.list[0]; if (r.kind!=='place' || h && guOnScreen(h.lat, h.lon)) return r;
+  GUHL.list=[]; const nm=String(r.results[0].name).split(',').map(x=>x.trim()).filter(Boolean); return { kind:'place', found:0, note:`I don't see ${w} in this view. The closest match by name is ${nm[0]}${nm.length>1 ? ' in '+nm[nm.length-1] : ''}, which is off the screen.` }; }
 async function guFree(q, stay){
   const raw=String(q||'').trim(); if (!raw) return { error:'Find what?' }; const n=raw.toUpperCase().replace(/[^A-Z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim(), k=n.replace(/ /g, '');
   const sp=gmPlaceFind(raw.toLowerCase()); if (sp){ if (!stay) flyTo(sp.lat, sp.lon, 0.01); guHilite([{ lat:sp.lat, lon:sp.lon, label:(sp.icon||'📍')+' '+sp.name.toUpperCase(), sub:sp.label }], 'place'); return { kind:'saved place', found:1, showing:1, results:[{ rank:1, name:sp.name, where:sp.label }] }; }
@@ -18314,6 +18342,7 @@ const CHANGELOG = [
     'Scanner transcripts work without the larger speech model: if it is not on your Mac, the small one Veronica listens with is used, and a line says so (it mishears more).',
     'Veronica answers more: when she would have said "I can\'t check that", she tries once more with the full model and with tools Claude picks from her whole list (she used to get 8, chosen by keyword). She keeps the last 8 turns in mind for follow-up questions (it was 4). What she still cannot answer is kept in her settings under WHAT I COULD NOT ANSWER, with a COPY button.',
     'Scanner: CALL SOUND (Local tab, My Scanner). Off, AEGIS plays no call by itself, so with SDRTrunk playing live you hear each call once. The list, alerts and transcripts carry on, and clicking a call still plays it. Or say "mute the scanner" and "unmute the scanner".',
+    'Veronica: "show me all cameras in my view" shows the road cameras and webcams on your screen, in pictures and on the map. Before, she looked the words up as a place name and could answer with a shop in Mexico. "Cameras near home" works too.',
     'Veronica: a TONE setting (her settings, under VOICE): NORMAL, WARM or SULTRY, which is lower and slower. It starts on SULTRY. Say "use your sultry voice" or "normal voice". Urgent warnings always use her normal tone.',
     'Scanner: opening or reloading AEGIS no longer plays the last half hour of calls again. Earlier calls are listed and transcribed, not played. If calls pile up, the ones over 3 minutes old are skipped (still in the list), so what you hear stays close to live.',
     'Aircraft alerts (medical flight, overhead, police circling) now put the aircraft on the map for 10 minutes even when ATC-READY ONLY or another filter hides it; medical and circling ones get a ring you can click.',
