@@ -176,6 +176,10 @@
   "test": "t51.js",
   "page": "vera10.html"
  },
+ "52": {
+  "test": "t52.js",
+  "page": "vera10.html"
+ },
  "reg": {
   "test": null,
   "page": "reg.html"
