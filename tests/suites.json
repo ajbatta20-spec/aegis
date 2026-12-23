@@ -195,5 +195,9 @@
  "54": {
   "test": "t54.js",
   "page": "radar.html"
+ },
+ "55": {
+  "test": "t55.js",
+  "page": "shoot.html"
  }
 }
