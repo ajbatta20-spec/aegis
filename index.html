@@ -1046,6 +1046,7 @@ body:has(#left:not(.lpClosed):not(.lpMin)) #guChips{display:none!important}
       <label class="guL">CALLS YOU <input id="guYouIn" type="text" autocomplete="off" spellcheck="false" maxlength="30" placeholder="NICKNAME ↵" title="What the guide calls you. You can also say: call me …" style="flex:1;min-width:0"></label>
       <label class="guL">NAME <input id="guNameIn" type="text" autocomplete="off" spellcheck="false" maxlength="20" placeholder="NAME ↵" style="flex:1;min-width:0"></label>
       <label class="guL">VOICE <select id="guVoice"></select></label>
+      <label class="guL" title="How she says it. SULTRY is lower and slower; WARM is in between. Claude voices can only be slowed; the voices on this computer are lowered too. Urgent warnings always use her normal tone. You can also say: use your sultry voice, or normal voice">TONE <select id="guTone"><option value="normal">NORMAL</option><option value="warm">WARM</option><option value="sultry">SULTRY</option></select></label>
       <label class="guL">SPEED <input id="guRate" type="range" min="0.7" max="1.5" step="0.05"> <span id="guRateL"></span></label>
       <label class="guL" title="AUTO: quick answers for everyday questions, the full model for what-ifs, comparisons and plans">ANSWERS <select id="guSpeed"><option value="fast">FAST (DEFAULT)</option><option value="auto">AUTO (FAST, THOROUGH FOR WHAT-IFS)</option><option value="deep">ALWAYS THOROUGH</option></select></label>
       <label class="guL" title="When you come back after 30 minutes or more away, Veronica tells you how much was logged around home and offers the briefing. You can also ask: what did I miss">WELCOME-BACK BRIEFING <select id="guAwaySel"><option value="1">ON</option><option value="0">OFF</option></select></label>
@@ -12990,6 +12991,11 @@ function guChime(kind){ try { GU_AC=GU_AC || new (window.AudioContext || window.
   g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.12, t+0.02); g.gain.exponentialRampToValueAtTime(0.0001, t+0.22); o.connect(g).connect(a.destination); o.start(t); o.stop(t+0.25); } catch(e){} }
 
 // ---------- voice out ----------
+const GU_TONES={ normal:{ pitch:1, rate:1 }, warm:{ pitch:0.93, rate:0.95 }, sultry:{ pitch:0.84, rate:0.88 } };
+GUIDO.tone=lsG('aegis.guTone', 'sultry'); if (!Object.hasOwn(GU_TONES, GUIDO.tone)) GUIDO.tone='sultry';
+function guTone(k){ if (!Object.hasOwn(GU_TONES, k)) return; GUIDO.tone=k; lsS('aegis.guTone', k); const e=$('guTone'); if (e) e.value=k; }
+function guToneCmd(t){ if (/^(?:(?:can you |could you |please )*(?:use|do|try|give me|switch to|go back to|turn on)\s+)?(?:your |a |the )?(normal|regular|usual|warm|sultry|sexy|sexier|seductive|husky|breathy|smoky|low|deep)(?: voice| tone)(?: please| again)?$/.test(t)){ const w=RegExp.$1; return /normal|regular|usual/.test(w) ? 'normal' : w==='warm' ? 'warm' : 'sultry'; }
+  if (/^(?:(?:can you |could you |please )*(?:talk|speak|sound|make your voice|say it))\s+(?:more |a (?:little|bit) (?:more )?)?(sexy|sexier|sultry|sultrier|seductive|seductively|husky|warmer|warm|normal|normally)(?: please| again)?$/.test(t)){ const w=RegExp.$1; return /normal/.test(w) ? 'normal' : /warm/.test(w) ? 'warm' : 'sultry'; } return null; }
 function guMoving(){ const A=GUIDO.R, g=A && A.gest; return !!(g && g.kind!=='nod' && performance.now()-g.t0<g.dur); }   /* a move she was asked for is still playing */
 async function guSay(text, how){
   text=guPlain(text); if (!text) return; if (how && how.tell) GUIDO.heard='';   /* an announcement is not the answer to your last question: do not show it under it */
@@ -12998,11 +13004,11 @@ async function guSay(text, how){
   try { if (guMoving()){ /* she is in the middle of a move: speaking must not swap it for a nod (it did, four times in ten, so "jump" could look like nothing happened) */ }
     else if (/^(good (morning|afternoon|evening)|hello|hi\b|hey\b)/i.test(text)) { guGest('wave'); guExpr('happy', 2200); } else if (/\b(sorry|couldn't|could not|can't|no idea|did not answer|isn't covered)\b/i.test(text)) guGest('shrug');
     else if (GUIDO.mood==='sarcastic' && Math.random()<0.5) guExpr('skeptical', 2600); else if (Math.random()<0.4) guGest('nod'); } catch(e){self.QF?.('guSay',e)}
-  const v=GUIDO.voice, ans=!(how && how.tell && !how.urgent); let done=false; if (ans) audPause();   /* an answer to you: a scanner call that is playing pauses for it */
-  if (v.startsWith('claude:')){ try { const t=await aiT(); if (t){ await Promise.race([t.speak(text.slice(0, 2000), { voice:v.slice(7), rate:GUIDO.rate }), new Promise(r=>setTimeout(r, 6000+text.length*90))]); done=true; } } catch(e){ if (e && e.code==='viewer_stopped') done=true; } }
+  const v=GUIDO.voice, ans=!(how && how.tell && !how.urgent), tn=how && how.urgent ? GU_TONES.normal : GU_TONES[GUIDO.tone] || GU_TONES.normal, slow=1/Math.min(1, GUIDO.rate*tn.rate); let done=false; if (ans) audPause();   /* an answer to you: a scanner call that is playing pauses for it */
+  if (v.startsWith('claude:')){ try { const t=await aiT(); if (t){ await Promise.race([t.speak(text.slice(0, 2000), { voice:v.slice(7), rate:clamp(GUIDO.rate*tn.rate, 0.7, 1.5) }), new Promise(r=>setTimeout(r, 6000+text.length*90*slow))]); done=true; } } catch(e){ if (e && e.code==='viewer_stopped') done=true; } }
   if (!done) await new Promise(res=>{ try { if (!('speechSynthesis' in window)) return res(); const u=new SpeechSynthesisUtterance(text.slice(0, 3000)), vs=speechSynthesis.getVoices(), name=v.startsWith('sys:') ? v.slice(4) : '';
     const vo=vs.find(x=>x.name===name) || vs.find(x=>/^en[-_]US/i.test(x.lang) && /premium|enhanced|siri/i.test(x.name)) || vs.find(x=>/^en[-_]US/i.test(x.lang)) || vs.find(x=>/^en/i.test(x.lang)); if (vo) u.voice=vo;
-    u.rate=clamp(GUIDO.rate*(how && how.rate || 1), 0.5, 2); if (how && how.pitch) u.pitch=clamp(how.pitch, 0.5, 2); u.onend=u.onerror=()=>res(); speechSynthesis.cancel(); speechSynthesis.speak(u); setTimeout(res, 4000+text.length*90); } catch(e){ res(); } });
+    u.rate=clamp(GUIDO.rate*tn.rate*(how && how.rate || 1), 0.5, 2); u.pitch=clamp(tn.pitch*(how && how.pitch || 1), 0.5, 2); u.onend=u.onerror=()=>res(); speechSynthesis.cancel(); speechSynthesis.speak(u); setTimeout(res, 4000+text.length*90*slow); } catch(e){ res(); } });
   if (ans) audResume(); if (GUIDO.state==='speaking') guSet('idle');
   if (/\?/.test(text.slice(-220)) && !GUIDO.after) setTimeout(()=>{ if (GUIDO.state==='idle') gwFollow(); }, 250);   // she asked something: listen for the answer without her name
   const f=GUIDO.after; GUIDO.after=null; if (f) setTimeout(f, 200);
@@ -13242,7 +13248,7 @@ async function guDo(f, q){ guAck(q); const r=await f(); if (GUIDO.yes && Date.no
 // which guessed: "home" was looked up as a place (there is a town called Home in Washington) and the map flew there. These are
 // answered here first, by what the request is about, not by its exact words.
 function guIntent(q){ const t=String(q||'').toLowerCase().replace(/[^a-z0-9' ]+/g, ' ').replace(/\b(?:(?:can|could|will|would) you|i want you to|i'd like you to|let me see you|let's see you|go ahead and)\b/g, ' ').replace(/\b(?:hey|ok|okay|please|now|just|veronica|nova|baby|girl|honey|sweetie|for me|for us)\b/g, ' ').replace(/\s+/g, ' ').trim();
-  if (!t) return null; { const sc=guScanSoundCmd(t); if (sc) return sc; } const n=t.split(' ').length, HOME="(?:home|house|home base|homebase|(?:my|our) (?:crib|pad|place))";
+  if (!t) return null; { const sc=guScanSoundCmd(t); if (sc) return sc; const tc=guToneCmd(t); if (tc) return ()=>{ guTone(tc); guSay(tc==='normal' ? 'Back to my normal voice.' : tc==='warm' ? 'A little warmer. How is that?' : 'Slow and low. Is this more like it?'); }; } const n=t.split(' ').length, HOME="(?:home|house|home base|homebase|(?:my|our) (?:crib|pad|place))";
   if (new RegExp(`^(?:(?:go|fly|take|bring|get|head|return|come|jump|show|move|send|beam|zip|run|scoot)(?: (?:me|us))?(?: (?:back|on|over|straight))?(?: to)? )?(?:(?:the|my|our) )?${HOME}(?: again| base)?$|^back (?:to )?(?:(?:the|my|our) )?${HOME}$|^where(?:'s| is) (?:(?:the|my|our) )?${HOME}$|^(?:show|find|see)(?: me| us)? (?:(?:the|my|our) )?${HOME}$`).test(t))
     return ()=>{ goHome(); return guSay(LU.home ? 'Heading home.' : 'You have not set a home yet. Search your address, then press Set As Home on its card.'); };
   if (n<=8 && !/\b(?:globe|earth|world|map|camera|view|moon|plane|aircraft|satellite|ship|storm|call|calls|to|into|near|over|what|why|how|when|where|who|which|say|means?)\b/.test(t)){   /* her own moves */
@@ -13464,6 +13470,7 @@ function guUI(){
   $('guMin') && ($('guMin').onclick=()=>{ GUIDO.min=true; lsS('aegis.guMin', '1'); guUI(); });
   $('guOpen') && ($('guOpen').onclick=()=>{ GUIDO.min=false; lsS('aegis.guMin', '0'); guUI(); guAvatar(); });
   $('guVoice') && $('guVoice').addEventListener('change', e=>{ GUIDO.voice=e.target.value; lsS('aegis.guVoice', GUIDO.voice); guSay('Hello. This is how I sound now.'); });
+  if ($('guTone')){ $('guTone').value=GUIDO.tone; $('guTone').addEventListener('change', e=>{ guTone(e.target.value); guSay('Hello. This is how I sound now.'); }); }
   $('guRate') && $('guRate').addEventListener('input', e=>{ GUIDO.rate=clamp(+e.target.value||1, 0.7, 1.5); lsS('aegis.guRate', String(GUIDO.rate)); guUI(); });
   $('guWake') && ($('guWake').onclick=()=>{ if (GWAKE.proc){ GWAKE.on=false; lsS('aegis.guWake', '0'); gwStop(); } else { GWAKE.on=true; lsS('aegis.guWake', '1'); if (!lxOK()){ GWAKE.state='NEEDS THE INSTALLED DESKTOP APP'; guUI(); } else gwStart(); } });
   $('guHide') && ($('guHide').onclick=()=>{ GUIDO.on=false; lsS('aegis.guOn', '0'); gwStop(); guUI(); });
@@ -18307,6 +18314,7 @@ const CHANGELOG = [
     'Scanner transcripts work without the larger speech model: if it is not on your Mac, the small one Veronica listens with is used, and a line says so (it mishears more).',
     'Veronica answers more: when she would have said "I can\'t check that", she tries once more with the full model and with tools Claude picks from her whole list (she used to get 8, chosen by keyword). She keeps the last 8 turns in mind for follow-up questions (it was 4). What she still cannot answer is kept in her settings under WHAT I COULD NOT ANSWER, with a COPY button.',
     'Scanner: CALL SOUND (Local tab, My Scanner). Off, AEGIS plays no call by itself, so with SDRTrunk playing live you hear each call once. The list, alerts and transcripts carry on, and clicking a call still plays it. Or say "mute the scanner" and "unmute the scanner".',
+    'Veronica: a TONE setting (her settings, under VOICE): NORMAL, WARM or SULTRY, which is lower and slower. It starts on SULTRY. Say "use your sultry voice" or "normal voice". Urgent warnings always use her normal tone.',
     'Scanner: opening or reloading AEGIS no longer plays the last half hour of calls again. Earlier calls are listed and transcribed, not played. If calls pile up, the ones over 3 minutes old are skipped (still in the list), so what you hear stays close to live.',
     'Aircraft alerts (medical flight, overhead, police circling) now put the aircraft on the map for 10 minutes even when ATC-READY ONLY or another filter hides it; medical and circling ones get a ring you can click.',
     'Veronica: weather alerts she reads out (tornado, storm, flood, lightning, warnings) are now only those within 50 miles of home, measured from the edge of the warning area, unless you say "anywhere". Her heads-ups and triggers now take turns with the scanner too, except a tornado warning near home. Ask "what did I say about notifications?" to hear what she will speak up for.',
