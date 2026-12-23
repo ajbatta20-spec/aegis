@@ -168,6 +168,10 @@
   "test": "t49.js",
   "page": "vera8.html"
  },
+ "50": {
+  "test": "t50.js",
+  "page": "vera9.html"
+ },
  "reg": {
   "test": null,
   "page": "reg.html"
