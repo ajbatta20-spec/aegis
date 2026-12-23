@@ -143,7 +143,8 @@ __G.pace = async () => { DESK_GATE.clear(); const t0=performance.now(), at=[]; a
   const free=performance.now(); await deskPace('api.weather.gov'); const g=DESK_GATE.get('opendata.adsb.fi'); DESK_GATE.clear();
   return { at, gaps:[at[1]-at[0], at[2]-at[1]], notSent:many.filter(x=>x===false).length, freeMs:Math.round(performance.now()-free), skipped:g && g.skipped }; };
 // ESPN refuses AEGIS: asked once, then not again for a week
-__G.nfl = async () => { const g=getJx; let n=0; getJx=async()=>{ n++; throw new Error('HTTP 403'); }; NFL.off=0; localStorage.removeItem('aegis.nflOff');
+__G.nfl = async () => { NFL._t=Date.now(); for (let k=0; k<300 && NFL.busy; k++) await new Promise(r=>setTimeout(r, 100));   /* the page's own schedule check may be under way: let it end, and hold the next */
+  const g=getJx; let n=0; getJx=async()=>{ n++; throw new Error('HTTP 403'); }; NFL.off=0; localStorage.removeItem('aegis.nflOff');
   try { await nflRun(); const e1=NFL.err; await nflRun(); await nflRun(); return { asked:n, e1, e2:NFL.err, saved:+localStorage.getItem('aegis.nflOff')>0 }; } finally { getJx=g; NFL.off=0; localStorage.removeItem('aegis.nflOff'); } };
 // scanner: every call on the right, named by who is talking
 __G.scanAll = () => { const it=intelToast, T=[]; intelToast=(col, icon, title, detail)=>{ T.push({ col, title, detail }); }; const all0=SD.all; SD.seenT=new Map(); const now=Date.now();
