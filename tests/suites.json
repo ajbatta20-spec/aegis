@@ -180,6 +180,10 @@
   "test": "t52.js",
   "page": "vera11.html"
  },
+ "53": {
+  "test": "t53.js",
+  "page": "vera12.html"
+ },
  "reg": {
   "test": null,
   "page": "reg.html"

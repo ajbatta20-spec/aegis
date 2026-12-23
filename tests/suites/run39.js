@@ -49,8 +49,8 @@ const { chromium } = require('playwright');
   // hands-free listening
   const wk=await E(()=>__G.wake(['hey noba what is up', 'Nuva, show the radar', 'hey novak', 'okay now let us go', 'hey now', 'Nobra open settings', 'I bought a casanova record', 'the novel was good', 'hey nova']));
   ok('more ways the speech model writes "Nova" wake her; "okay now" and lookalikes do not', J(wk)===J([true, true, true, false, false, false, false, false, true]), wk);
-  const learned=await E(()=>__G.teach('Nobra open settings')); const wk2=await E(()=>__G.wake(['Nobra what time is it']));
-  ok('THAT WAS HER NAME teaches the way it wrote her name', learned==='nobra' && wk2[0]===true, [learned, wk2]);
+  const learned=await E(()=>__G.teach('Bettaboo open settings')); const wk2=await E(()=>__G.wake(['Bettaboo what time is it']));
+  ok('THAT WAS HER NAME teaches the way it wrote her name', learned==='bettaboo' && wk2[0]===true, [learned, wk2]);
   const qd=await E(()=>__G.queue());
   ok('while busy, slices queue up (last 3) instead of overwriting, and are all listened to next', J(qd.pend)==='["b","c","d"]' && J(qd.seen[0])==='["b","c","d","e"]', qd);
   ok('no uncaught errors', errs.length===0, errs);

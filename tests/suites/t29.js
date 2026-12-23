@@ -21,3 +21,8 @@ __G.wake = (L) => L.map(t=>{ const m=guWakeMatch(t); return [t, m ? t.slice(m.in
 __G.strip = (L) => L.map(guStripName);
 __G.duke = () => { DUKE.on=true; DUKE.list=[{ lat:35.73, lon:-79.17, cust:5, cause:'', status:'', start:null, etr:null, county:'', d:1 }, { lat:35.7, lon:-79.2, cust:0, cause:'TREE', status:'', start:Date.now()-3600e3, etr:Date.now()+3600e3, county:'Chatham', d:2 }]; return 1; };
 __G.dbgCells = () => { const out=[]; for (const c of SC.list){ const q=scr(c.lat, c.lon, 1.0009); out.push({ q, dbz:c.dbz, hail:c.hail, kt:c.kt, t:c.t }); } let called=0; const o=drawCells; const M=[]; __G.txt=[]; try { o(M); } catch(e){ return ['threw', String(e)]; } return { out, M:M.length, txt:__G.txt.slice(0, 5), alt:camera.position.length()-1, cells:state.intel.cells, replay:state.replayOn }; };
+
+__G.bbName = () => { const keep=GWAKE.mine, last=GWAKE.last, out={ name:guN(), head:document.querySelector('#guHd b').textContent, ver:localStorage.getItem('aegis.guVer') };
+  try { GWAKE.mine=[]; out.learn=['Eddie boop, show me ships', 'hey bettyboo', 'show me the radar', 'ready'].map(t=>{ GWAKE.last={ t, at:Date.now() }; return gwTeach(); }); out.wakes=!!guWakeMatch('eddie boop zoom in'); out.half=!!guWakeMatch('eddie is here');
+    out.cmds=['hey betty boop zoom in', 'betty zoom in', 'veronica zoom in'].map(q=>!!guZoomCmd(q)); out.left=(document.body.innerText.match(/veronica/gi) || []).length;
+  } finally { GWAKE.mine=keep; GWAKE.last=last; localStorage.setItem('aegis.wakeMine', JSON.stringify(keep || [])); } return out; };
