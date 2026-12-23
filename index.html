@@ -15337,7 +15337,7 @@ function guFemme(X){ const { S, head, bot, body, shell, metal, eL, eR, mouth, an
   // A toned stomach: a faint line down the middle, a softer one each side of it, and a line each side running down and in toward
   // her hips. They are shallow dips in the surface, so they show as shading, the way they do on skin.
   const abs=(y, d)=>{ const f=Math.PI-d; if (f>1.2 || y>-0.44 || y<-1.16) return 0; const band=(y0, y1, e)=>sm((y0-y)/e)*sm((y-y1)/e), G=(x, w)=>Math.exp(-x*x/(w*w));
-    return -0.011*G(f, 0.035)*band(-0.46, -1.04, 0.07)-0.006*G(f-0.3, 0.04)*band(-0.52, -0.92, 0.08)-0.008*G(f-(0.64-0.4*sm((-0.88-y)/0.26)), 0.045)*band(-0.86, -1.14, 0.06); };
+    return -0.0095*G(f, 0.05)*band(-0.46, -1.04, 0.09)-0.0052*G(f-0.3, 0.072)*band(-0.5, -0.87, 0.22)-0.0072*G(f-(0.64-0.4*sm((-0.88-y)/0.26)), 0.078)*band(-0.85, -1.15, 0.11); };   /* the lines beside her navel are wide and shallow: there, but with no edge */
   const flat=(y, d)=>-0.03*sm((-0.5-y)/0.15)*Math.exp(-Math.pow((Math.PI-d)/0.9, 2));   /* a flat front from under her ribs down */
   // Her hips are wide but not deep: seen from above they are an oval in front, not a circle, so from the side her front runs
   // nearly straight down from her waist with no pouch.
