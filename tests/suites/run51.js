@@ -1,0 +1,20 @@
+// Suite 51: her poses (no arms in the air), thumbs up, hug, burp and fart, and the trimmed suit.
+const { chromium } = require('playwright');
+(async()=>{ const b=await chromium.launch(); const ctx=await b.newContext({ viewport:{ width:1400, height:900 } }); const p=await ctx.newPage(); const errs=[];
+  await p.addInitScript(()=>{ window.__forceLive=true; try { localStorage.clear(); } catch(e){} try { window.speechSynthesis.speak=u=>{ setTimeout(()=>{ u.onend && u.onend(); }, 20); }; } catch(e){} });
+  await ctx.route(u=>!/^http:\/\/127\.0\.0\.1/.test(u.href), r=>r.abort());
+  await ctx.route(/unpkg\.com\/three@0\.160\.0\//, r=>{ const u=r.request().url().replace(/^.*three@0\.160\.0\//,''); r.fulfill({ path:process.env.T_THREE+'/'+u, contentType:'application/javascript' }); });
+  p.on('pageerror', e=>errs.push(String(e.message).slice(0,200)));
+  await p.goto('http://127.0.0.1:8765/vera10.html'); await p.waitForFunction(()=>window.__G && window.__aegisStarted, null, { timeout:90000 }); await p.waitForTimeout(3000);
+  await p.evaluate(()=>{ const x=document.getElementById('boot'); x && x.classList.add('done'); });
+  const E=(f, a)=>p.evaluate(f, a), J=JSON.stringify; let pass=0, fail=0; const ok=(n, c, i)=>{ c ? pass++ : fail++; console.log(c ? 'PASS' : 'FAIL', n, i!==undefined ? J(i).slice(0, 1400) : ''); };
+  ok('she is there', await E(()=>__G.setup())); let r;
+  r=await E(()=>__G.poses()); const low=v=>v[0]<-0.45 && v[1]===0;
+  ok('LEFT ALONE her hands stay below her chest in every pose', Object.keys(r.fids).length>=6 && Object.values(r.fids).every(low), r.fids);
+  ok('…also while she talks, thumbs up and hug included: nothing goes over her head', r.talk[0]<-0.1 && !r.talk[1] && Object.values(r.ges).every(v=>v[0]<0 && !v[1]), { talk:r.talk, ges:r.ges });
+  r=await E(()=>__G.quiet()); ok('…the old stretch and hair moves are gone; now and then a thumbs up, a kiss or a hug, never a rude noise by herself', !r.dead.length && !r.rude && r.list.length===3, r);
+  r=await E(()=>__G.cmds()); ok('ON CUE: thumbs up, hug, burp, fart and their other names; questions about them are not commands; "do a trick" stays polite', !r.wrong.length && !r.not.length && !r.random.length, r);
+  r=await E(()=>__G.rude()); ok('BURP and FART: the sound, a pause, then her line; silent when she is sent away', ['toot', 'burp'].every(k=>r[k].snd>300 && r[k].said>r[k].snd+500 && r[k].ok) && r.gone && r.len.every(Boolean), r);
+  r=await E(()=>__G.suit()); ok('HER SUIT: both sides alike, one even edge behind with no dip, the middle covered, the front with no bump', r.sym<0.006 && !r.dip && r.mid && !r.bump && r.wide>20, r);
+  ok('no uncaught errors', !errs.length, errs);
+  console.log(`RESULT ${pass} PASS, ${fail} FAIL`); await b.close(); process.exit(fail ? 1 : 0); })();
