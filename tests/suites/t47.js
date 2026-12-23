@@ -446,6 +446,26 @@ __G.round12 = async () => { const out={}, A=GUIDO.R, mr=Math.random; if (!A) ret
   catch(e){ out.err=String(e && e.message || e); } finally { Math.random=mr; try { guHush(); } catch(e){} A.gest=null; }
   return out; };
 
+// opening AEGIS does not play old calls again; falling behind skips the oldest; an aircraft alert puts its aircraft on the map
+__G.replay = async () => { const A0=self.Audio, mt=sdMeta, it=intelToast, sy=say, ss=sdStart, sh=sdHalt, H=LU.home, sel=select, keep={ snd:SD.snd, auto:SD.auto, watch:SD.watch, calls:SD.calls, q:SD.q, on:SD.on, state:SD.state, from:SD.from, seenT:SD.seenT, all:SD.all }, on0=STX.on, q0=STX.q, b0=STX.busy, cq=STX.cache, atc=state.layers.atconly, hl={ ...GUHL }, lf=LF.last, out={}, played=[], toasts=[]; let n=0, end=null;
+  const w=ms=>new Promise(r=>setTimeout(r, ms)), now=Date.now(), call=async(name, ageS)=>{ await sdNew({ p:'/t/r'+(++n)+name+'.mp3', n:'20261222_14000'+n+'_'+name+'.mp3', s:10, t:Date.now()-ageS*1000 }); await w(20); }, take=()=>played.splice(0).join(' ');
+  try { sdHalt=()=>{}; self.Audio=function(){ const a={ pause(){}, play:async()=>{ played.push(SD.cur.n.replace(/^.*_|\.mp3$/g, '')); } }; Object.defineProperty(a, 'onended', { set(f){ end=f; }, get(){ return end; } }); return a; };
+    sdMeta=(c, b)=>{ mt(c, b||new Uint8Array(4)); c.bytes=new Uint8Array(4); }; intelToast=(c, i, t)=>{ toasts.push(t); }; say=()=>{}; STX.on=true; STX.busy=true; STX.q=[]; STX.cache={};
+    Object.assign(SD, { calls:[], q:[], auto:true, snd:true, on:true, state:'WATCHING', watch:'alarm', all:false }); sdStopAudio(true); SD.from=Date.now()-5e3; AUD.talk=0; AUD.tell=null; AUD.q=[];
+    await call('old', 1500); await call('alarm', 600); await call('justnow', 30); out.past=take(); out.pastQ=SD.q.length; out.pastToasts=toasts.length; out.listed=SD.calls.length; stxApply(SD.calls.find(c=>/old/.test(c.n)), 'there is an alarm', false); await w(20); out.pastHeard=take()+toasts.length;
+    await call('live', 1); out.live=take(); out.tx=STX.q.map(c=>c.n.replace(/^.*_|\.mp3$/g, '')).join(' '); { const f=end; end=null; if (f) f(); } await w(20);
+    // the watcher starting by itself keeps its time; LISTEN pressed again sets it anew
+    const D=SD.from; SD.on=false; ss(true); out.keeps=SD.from===D; await w(5); ss(); out.anew=SD.from>D; SD.on=true; SD.from=0; SD.state='WATCHING';
+    // behind: what waited over 3 minutes is skipped, alert words get 10
+    await call('A', 1); const mk=(name, ageS, hit)=>({ id:900+(++n), p:'/t/'+name, n:'x_'+name+'.mp3', t:Date.now()-ageS*1000, hit:!!hit, played:false, tg:name, text:'', bytes:new Uint8Array(4) }); SD.q=[mk('stale', 400), mk('word', 400, 1), mk('fresh', 60)]; take();
+    for (let k=0; k<2; k++){ const f=end; end=null; if (f) f(); await w(20); } out.behind=take(); out.unplayed=SD.q.length;
+    SD.cur=SD.cur||mk('busy', 1); SD.q=[mk('hit', 1, 1), ...Array.from({ length:29 }, (_, i)=>mk('q'+i, 60-i))]; await call('newest', 1); out.cap=[SD.q.length, SD.q[0].tg, SD.q[1].tg, /newest/.test(SD.q[29].n)];
+    // the medical helicopter: hidden by ATC-READY ONLY, shown and ringed once it is announced
+    LU.home={ lat:35.0, lon:-80.0, name:'TEST' }; state.layers.atconly=1; const o={ kind:'air', live:true, hex:'tst911', name:'N911TS', lat:35.05, lon:-80.08, altFt:900, gs:100, track:90, type:'EC35', desc:'EUROCOPTER EC-135', threat:'none' }; toasts.length=0;
+    out.hid=!isVis(o); lfAlert(o, 9, null, true); out.shown=isVis(o); out.ring=GUHL.list.length===1 && GUHL.list[0].o===o && /LIFE FLIGHT · N911TS/.test(GUHL.list[0].label); out.toast=toasts[0]; const o2={ ...o, hex:'tst912', hl:0, routeInfo:null }; await ovAlert(o2, 2).catch(()=>{}); out.over=isVis(o2); o.hl=Date.now()-1; out.fades=!isVis(o); }
+  catch(e){ out.err=String(e && e.stack || e).slice(0, 500); }
+  finally { SD.cur=null; SD.q=[]; SD.audio=null; self.Audio=A0; sdMeta=mt; intelToast=it; say=sy; sdHalt=sh; Object.assign(SD, keep); STX.on=on0; STX.q=q0; STX.busy=b0; STX.cache=cq; lsS('aegis.stxCache', JSON.stringify(cq)); LU.home=H; state.layers.atconly=atc; Object.assign(GUHL, hl); LF.last=lf; AUD.last=0; sdUI(); lfUI(); }
+  return out; };
 // weather she reads out is weather near home; what an event sets off takes its turn with the scanner
 __G.nearAlerts = async () => { const out={}, H=LU.home, gs=guSay, sn=sayNow, L0=GTRG.list, on0=GTRG.on, f0=GTRG.fast, W0=GW.list, ch=GUIDO.chatty, st0=GUIDO.state, lc=GUIDO.lastChat, he=GUIDO.heard, sa=GUIDO.said, m0=AUD.mode, k={ on:SD.on, state:SD.state, snd:SD.snd, q:SD.q, cur:SD.cur }, sx=state.intel.wx, gj=getJ, qa=queueAlert, ix=intel.wx, iq={ tfr:intel.tfr, tfrTotal:intel.tfrTotal, ntas:intel.ntas }; let said=[];
   const w=ms=>new Promise(r=>setTimeout(r, ms)), OK=['TORNADO WARNING', 'CLEVELAND, OK; GRADY, OK; MCCLAIN, OK · NWS NORMAN OK', 35.2, -97.4], fire=async(...a)=>{ said=[]; gtrgAlert(...a); await w(60); return said.join(' | '); }, set=q=>{ GTRG.list=[]; gtrgAdd(q); return gtrgLabel(GTRG.list[0]); };

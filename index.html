@@ -5962,7 +5962,7 @@ async function ovAlert(o, d){
   const from = r ? String(r.origin.municipality||r.origin.iata_code||'') : '', to = r ? String(r.dest.municipality||r.dest.iata_code||'') : '';
   const detail = `${what} · ${uAltFt(alt)} · ${uDist(d, 1)} ${dir} OF HOME · ${uSpdKt(o.gs||0)}${r ? ' · '+from.toUpperCase()+' → '+to.toUpperCase() : ''}${r && r.airline ? ' · '+String(r.airline).toUpperCase() : ''}`;
   OV.last = `${luTime(Date.now())} ${o.name} · ${detail}`; ovUI();
-  intelToast('#7dffcf', '✈', `OVERHEAD · ${o.name}`, detail, o.lat, o.lon, ()=>select(o));
+  airPoint(o); intelToast('#7dffcf', '✈', `OVERHEAD · ${o.name}`, detail, o.lat, o.lon, ()=>select(o));
   const el = alertsEl.lastChild;
   if (OV.speak) say(`Overhead: ${r && r.airline ? r.airline+' flight' : 'aircraft'} ${o.name}, ${what.toLowerCase()}, at ${sayAlt(alt)}, ${sayDist(d)} ${dir.split('').map(c=>({N:'north',S:'south',E:'east',W:'west'})[c]).join('-')} of home${r ? `, from ${from} to ${to}` : ''}.`);
   try {   // a photo of this airframe, if planespotters.net has one
@@ -6519,6 +6519,9 @@ async function showInfo(o){
   }
 }
 
+/* an alert about an aircraft puts that aircraft on the map for 10 minutes, whatever the filters hide (ATC-READY ONLY hides nearly every helicopter), and rings it */
+function airPoint(o, label, ring){ if (!o || !o.kind) return; o.hl=Date.now()+10*60e3; try { refreshLayer(o.kind); } catch(e){ QF('alert aircraft', e); }
+  if (ring && typeof guHilite==='function' && o.lat!=null) try { guHilite([{ lat:o.lat, lon:o.lon, o, label:String(label||o.name||'').slice(0, 40), sub:'alert · click to open it' }], 'watch'); } catch(e){ QF('alert ring', e); } }
 /* ---- Life Flight: an air ambulance passing near home ---- */
 var LF = { on: localStorage.getItem('aegis.lf')!=='0', speak: localStorage.getItem('aegis.lfSpeak')!=='0', km: +(localStorage.getItem('aegis.lfKm')||10), seen:new Map(), busy:new Set(), last:'' };
 const LF_R = [5,10,15,25,40];
@@ -6539,8 +6542,8 @@ function lfAlert(o, d, a, heli){
   const h=LU.home, dir=compass(bearing(h.lat, h.lon, o.lat, o.lon)), owner=a && a.registered_owner ? String(a.registered_owner).toUpperCase() : '';
   const what=(a && [a.manufacturer, a.type].filter(Boolean).join(' ').toUpperCase()) || o.desc || o.type || (heli ? 'HELICOPTER' : 'AIRCRAFT');
   const detail=`${what}${owner ? ' · '+owner : o.emergency==='lifeguard' ? ' · BROADCASTING MEDICAL (LIFEGUARD) STATUS' : ' · MEDICAL CALLSIGN'} · ${o.ground ? 'ON THE GROUND' : uAltFt(o.altFt||0)} · ${uDist(d, 1)} ${dir} OF HOME · ${uSpdKt(o.gs||0)} HEADING ${compass(o.track||o.hdg||0)}`;
-  LF.last=`${luTime(Date.now())} ${o.name} · ${detail}`; lfUI();
-  intelToast('#ff4f6d', '✚', `LIFE FLIGHT · ${o.name}`, detail, o.lat, o.lon, ()=>select(o));
+  LF.last=`${luTime(Date.now())} ${o.name} · ${detail}`; lfUI(); airPoint(o, 'LIFE FLIGHT · '+o.name, true);
+  intelToast('#ff4f6d', '✚', `LIFE FLIGHT · ${o.name}`, detail+' · CLICK TO OPEN IT', o.lat, o.lon, ()=>select(o));
   beep(1050,.12,'sine',.07); setTimeout(()=>beep(1050,.12,'sine',.07), 220);
   if (LF.speak) say(`Medical ${heli?'helicopter':'flight'} ${sayDist(d)} ${dir.split('').map(c=>({N:'north',S:'south',E:'east',W:'west'})[c]).join('-')} of home${owner ? ', operated by '+a.registered_owner : ''}.`);
   if (document.hidden && 'Notification' in window && Notification.permission==='granted'){ try { new Notification('Life Flight near home', { body:`${o.name} · ${detail}` }); } catch(e){} }
@@ -7883,7 +7886,7 @@ setInterval(()=>{
     const orb=leOrbit(o.hex); if (orb) LE.orbits.set(o.hex, Object.assign(orb, { o, le })); else LE.orbits.delete(o.hex);
     if (orb && LE.orb && H){ const d=gcKm(H.lat, H.lon, orb.lat, orb.lon), last=LE.fired.get(o.hex)||0;
       if (d<=LE.km && now-last>30*60e3){ LE.fired.set(o.hex, now); const dir=compass(bearing(H.lat, H.lon, orb.lat, orb.lon)), heli=o.cat==='A7' || HELI_RX.test(String(o.type||'').toUpperCase());
-        queueAlert(()=>{ intelToast(le.col, '⚑', `${le.who.split(' (')[0]} ${heli?'HELICOPTER':'AIRCRAFT'} CIRCLING ${uDist(d,1)} ${dir} OF HOME`, `${o.name||o.hex} · ${o.type||''} · ${uAltFt(o.altFt||0)} · ${orb.turns.toFixed(1)} loops in ${Math.round(orb.mins)} min, about ${uDist(orb.r*2,1)} across · usually a search, a pursuit, an incident or surveillance${typeof sdLinkTxt==='function' ? sdLinkTxt(now-15*60e3) : ''}`, orb.lat, orb.lon, ()=>mrGo(o.hex));
+        queueAlert(()=>{ airPoint(o, `${heli?'HELICOPTER':'AIRCRAFT'} CIRCLING · ${o.name||o.hex}`, true); intelToast(le.col, '⚑', `${le.who.split(' (')[0]} ${heli?'HELICOPTER':'AIRCRAFT'} CIRCLING ${uDist(d,1)} ${dir} OF HOME`, `${o.name||o.hex} · ${o.type||''} · ${uAltFt(o.altFt||0)} · ${orb.turns.toFixed(1)} loops in ${Math.round(orb.mins)} min, about ${uDist(orb.r*2,1)} across · usually a search, a pursuit, an incident or surveillance${typeof sdLinkTxt==='function' ? sdLinkTxt(now-15*60e3) : ''}`, orb.lat, orb.lon, ()=>mrGo(o.hex));
           alertsEl.lastChild.classList.add('keep'); if (state.audio) say(`${le.who.split(' (')[0].toLowerCase()} ${heli?'helicopter':'aircraft'} circling ${sayDist(d)} ${dir.split('').map(c=>({N:'north',S:'south',E:'east',W:'west'})[c]).join('-')} of home`); }); } } }
   for (const h of LE.hist.keys()){ const o=airs.find(a=>a.hex===h && a.live); if (!o || now-LE.hist.get(h).slice(-1)[0].t>5*60e3){ LE.hist.delete(h); LE.orbits.delete(h); } }
   leLookup(); if ($('left').dataset.tab==='local') leUI();
@@ -8107,15 +8110,16 @@ function sdToast(c){ const w=sdWho(c), det=`${c.from ? 'RADIO '+c.from+' · ' : 
   const last=(SD.seenT ||= new Map()).get(w.name)||0; if (c.t-last<8000 && c.t>=last) return 'same'; SD.seenT.set(w.name, c.t); if (SD.seenT.size>200) SD.seenT.delete(SD.seenT.keys().next().value);
   intelToast(w.col, '📻', `${w.kind}: ${cut(w.name, 46)}`, det, null, null, ()=>sdPlay(c, true), 'scanner-all'); return 'all'; }
 async function sdNew(m){
-  const c={ id:++SD.n, p:m.p, n:m.n, s:m.s, t:m.t, tg:'', from:'', sys:'', info:'', text:'', bytes:null, hit:false, played:false };
+  const c={ id:++SD.n, p:m.p, n:m.n, s:m.s, t:m.t, tg:'', from:'', sys:'', info:'', text:'', bytes:null, hit:false, played:false, past:!m.old && m.t<(SD.from||0) };
   try { const b=await DESKAPI.fs.readFile(c.p); c.bytes = b instanceof Uint8Array ? b : new Uint8Array(b); } catch(e){self.QF?.('sdNew',e)}
   sdMeta(c, c.bytes); const w=sdWords(); c.hit = !!w.length && w.some(x=>c.text.includes(x));
   if (!m.old && typeof STX!=='undefined' && STX) setTimeout(()=>{ try { stxQueue(c); } catch(e){self.QF?.('sdNew',e)} }, 0);
   if (typeof STX!=='undefined' && STX && STX.cache[c.p]!=null) try { stxApply(c, STX.cache[c.p], true); } catch(e){self.QF?.('sdNew',e)}
   if (m.old){ c.played=true; c.hit=false; SD.calls.push(c); SD.calls.sort((a,b)=>b.t-a.t); if (SD.calls.length>300) SD.calls.length=300; sdUI(); return; }   // earlier calls: listed, never played or alerted
   SD.calls.unshift(c); if (SD.calls.length>300) SD.calls.length=300; for (const o of SD.calls.slice(60)) o.bytes=null;   // keep recent audio in memory, re-read older calls
+  if (c.past){ c.played=true; sdUI(); return; }   // from before AEGIS was opened (or LISTEN was pressed): you have heard it, or it is old news
   sdToast(c); AUD.last=Date.now();
-  if (SD.snd && (SD.auto || c.hit)){ if (c.hit) SD.q.unshift(c); else SD.q.push(c); if (SD.q.length>30) SD.q.length=30; if (!SD.cur) sdNextQ(); }
+  if (SD.snd && (SD.auto || c.hit)){ if (c.hit) SD.q.unshift(c); else SD.q.push(c); while (SD.q.length>30){ const i=SD.q.findIndex(x=>!x.hit); SD.q.splice(i<0 ? SD.q.length-1 : i, 1); } if (!SD.cur) sdNextQ(); }   /* too many waiting: the oldest goes, not the newest */
   sdUI();
 }
 function sdStopAudio(clear){ if (SD.cur) AUD.last=Date.now(); if (SD.audio){ try { SD.audio.pause(); } catch(e){} SD.audio=null; } if (SD.url){ URL.revokeObjectURL(SD.url); SD.url=null; } SD.cur=null; if (clear) SD.q=[]; sdUI(); }
@@ -8144,7 +8148,7 @@ function audPause(){ AUD.talk++; if (audOn() && SD.audio && SD.cur && !AUD.held)
 function audResume(){ AUD.talk=Math.max(0, AUD.talk-1); if (AUD.talk) return; const h=AUD.held; AUD.held=null;
   setTimeout(()=>{ if (AUD.talk) { if (h && !AUD.held) AUD.held=h; return; } if (h && h===SD.audio){ const r=h.play(); if (r && r.catch) r.catch(e=>QF('scanner resume', e)); } else if (!SD.cur && SD.snd && SD.q.length) sdNextQ(); }, 300); }
 function audSet(m){ if (!AUD_MODES[m]) return; AUD.mode=m; localStorage.setItem('aegis.sdPri', m); if (m==='only') AUD.q=[]; sdUI(); }
-function sdNextQ(){ if (audOn() && AUD.talk) return;   /* she is answering you: the next call waits */ const c=SD.q.shift(); if (c) sdPlay(c, false); else sdUI(); }
+function sdNextQ(){ if (audOn() && AUD.talk) return;   /* she is answering you: the next call waits */ let c=SD.q.shift(); while (c && Date.now()-c.t>(c.hit ? 10 : 3)*60e3) c=SD.q.shift();   /* fallen behind: a call that waited over 3 minutes stays in the list, unplayed (10 minutes for your alert words) */ if (c) sdPlay(c, false); else sdUI(); }
 async function sdPlay(c, now){
   if (now){ sdStopAudio(false); SD.q=SD.q.filter(x=>x!==c); } else if (SD.cur) return;
   let b=c.bytes; if (!b){ try { const r=await DESKAPI.fs.readFile(c.p); b=r instanceof Uint8Array ? r : new Uint8Array(r); } catch(e){ c.err='FILE GONE'; sdNextQ(); return; } }
@@ -8183,12 +8187,13 @@ function sdPoll(){
   };
   tick();
 }
-function sdStart(){
+function sdStart(again){
+  if (!again) SD.from=Date.now()-5e3;   /* calls that ended before this are listed and transcribed, not played or alerted; a watcher that restarts by itself keeps its time, so nothing is missed */
   sdHalt(); if (!SD.on){ SD.state='OFF'; sdUI(); return; }
   if (!DESK || !DESKAPI || !DESKAPI.childProcess){ SD.state='NEEDS THE INSTALLED APP'; sdUI(); return; }
   if (desk.os && desk.os!=='win32'){ sdPoll(); return; }
   const gen=SD.gen; let p, buf='', ended=false; SD.state='STARTING';
-  const end=()=>{ if (ended || gen!==SD.gen) return; ended=true; SD.proc=null; if (!SD.on) return; SD.fails++; SD.state='RESTARTING'; sdUI(); SD.timer=setTimeout(()=>{ if (SD.on) sdStart(); }, Math.min(120e3, 3e3*2**Math.min(SD.fails, 5))); };
+  const end=()=>{ if (ended || gen!==SD.gen) return; ended=true; SD.proc=null; if (!SD.on) return; SD.fails++; SD.state='RESTARTING'; sdUI(); SD.timer=setTimeout(()=>{ if (SD.on) sdStart(true); }, Math.min(120e3, 3e3*2**Math.min(SD.fails, 5))); };
   try { p=DESKAPI.childProcess.spawn('powershell.exe', ['-NoProfile','-NonInteractive','-ExecutionPolicy','Bypass','-EncodedCommand', psEnc(sdScript(SD.dir, SD.calls.length ? 2 : 30))]); }
   catch(e){ SD.state='COULD NOT START POWERSHELL'; sdUI(); return; }
   SD.proc=p;
@@ -12580,7 +12585,7 @@ var STX = { on:lsG('aegis.stxOn', '0')==='1', model:lsG('aegis.stxModel', '~/whi
   state:'OFF', err:'', cache:lsJ('aegis.stxCache', {}), pins:lsJ('aegis.stxPins', []), geoQ:[], geoBusy:false, done:0 };
 const STX_W = ['/opt/homebrew/bin/whisper-cli', '/usr/local/bin/whisper-cli', '/opt/homebrew/bin/whisper-cpp', '/usr/local/bin/whisper-cpp'], STX_F = ['/opt/homebrew/bin/ffmpeg', '/usr/local/bin/ffmpeg'];
 const STX_JUNK = /^(you|thank you\.?|thanks for watching\.?|bye\.?|\.+|okay\.?)$/i;   // what Whisper says about noise
-function stxQueue(c){ if (!STX.on || !c || c.tx!==undefined) return; const k=STX.cache[c.p]; if (k!=null){ stxApply(c, k, true); return; } if (!STX.q.includes(c)){ STX.q.push(c); if (STX.q.length>40) STX.q.shift(); } stxRun(); }
+function stxQueue(c){ if (!STX.on || !c || c.tx!==undefined) return; const k=STX.cache[c.p]; if (k!=null){ stxApply(c, k, true); return; } if (!STX.q.includes(c)){ const i=c.past ? -1 : STX.q.findIndex(x=>x.past); if (i<0) STX.q.push(c); else STX.q.splice(i, 0, c);   /* live calls are transcribed before earlier ones */ if (STX.q.length>40) STX.q.shift(); } stxRun(); }
 async function stxTools(){ if (!lxOK()) return false; if (!STX.w) STX.w=await lxFind(STX_W); if (!STX.f) STX.f=await lxFind(STX_F); return !!(STX.w && STX.f); }
 async function stxRun(){
   if (STX.busy || !STX.on || !STX.q.length) return; STX.busy=true;
@@ -12605,7 +12610,7 @@ function stxApply(c, text, cached){
   c.tx=text||''; if (!cached){ STX.cache[c.p]=c.tx; const ks=Object.keys(STX.cache); if (ks.length>400) for (const k of ks.slice(0, ks.length-400)) delete STX.cache[k]; lsS('aegis.stxCache', STX.cache); }
   if (!c.tx) return; c.text=(c.text+' '+c.tx.toUpperCase()).trim();
   const w=sdWords(), was=c.hit; c.hit = !!w.length && w.some(x=>c.text.includes(x));
-  if (c.hit && !was && !cached){ const m=w.find(x=>c.tx.toUpperCase().includes(x));
+  if (c.hit && !was && !cached && !c.past){ const m=w.find(x=>c.tx.toUpperCase().includes(x));
     intelToast('#4f8cff', '📻', `SCANNER: “${cut(m||'', 30)}” · ${cut(c.tg, 40)}`, `${luTime(c.t)} · “${cut(c.tx, 150)}”`, null, null, ()=>sdPlay(c, true)); if (SD.snd){ if (!SD.q.includes(c) && !c.played) SD.q.unshift(c); if (!SD.cur) sdNextQ(); } }
   if (!cached) for (const a of stxAddrs(c.tx)) STX.geoQ.push({ a, c }); stxGeo();
 }
@@ -18302,6 +18307,8 @@ const CHANGELOG = [
     'Scanner transcripts work without the larger speech model: if it is not on your Mac, the small one Veronica listens with is used, and a line says so (it mishears more).',
     'Veronica answers more: when she would have said "I can\'t check that", she tries once more with the full model and with tools Claude picks from her whole list (she used to get 8, chosen by keyword). She keeps the last 8 turns in mind for follow-up questions (it was 4). What she still cannot answer is kept in her settings under WHAT I COULD NOT ANSWER, with a COPY button.',
     'Scanner: CALL SOUND (Local tab, My Scanner). Off, AEGIS plays no call by itself, so with SDRTrunk playing live you hear each call once. The list, alerts and transcripts carry on, and clicking a call still plays it. Or say "mute the scanner" and "unmute the scanner".',
+    'Scanner: opening or reloading AEGIS no longer plays the last half hour of calls again. Earlier calls are listed and transcribed, not played. If calls pile up, the ones over 3 minutes old are skipped (still in the list), so what you hear stays close to live.',
+    'Aircraft alerts (medical flight, overhead, police circling) now put the aircraft on the map for 10 minutes even when ATC-READY ONLY or another filter hides it; medical and circling ones get a ring you can click.',
     'Veronica: weather alerts she reads out (tornado, storm, flood, lightning, warnings) are now only those within 50 miles of home, measured from the edge of the warning area, unless you say "anywhere". Her heads-ups and triggers now take turns with the scanner too, except a tornado warning near home. Ask "what did I say about notifications?" to hear what she will speak up for.',
     'Scanner: TALKS FIRST (Local tab, My Scanner) decides who speaks when a police call and an announcement meet. SCANNER: announcements wait until the call is over. SCANNER ONLY: they are shown, not spoken. Answers to you are always spoken. CALL SOUND is back on the Local tab too.',
     'Veronica: her whole face is now one colour, the same as her body. Her cheeks and chin no longer look darker than her forehead.',
