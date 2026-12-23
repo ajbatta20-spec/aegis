@@ -191,5 +191,9 @@
  "perf": {
   "test": "t8.js",
   "page": "f.html"
+ },
+ "54": {
+  "test": "t54.js",
+  "page": "radar.html"
  }
 }

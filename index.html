@@ -3433,7 +3433,7 @@ function animate(){
   if (now-orbitT>15000){ orbitT=now; buildOrbits(); }
   if (state.selected && now-selOrbT>3000){ selOrbT=now; buildSelOrbit(); if (state.selected.kind==='air') showATC(state.selected); }   // the nearest airport changes as the plane flies
   $('utc').textContent = new Date(state.simMs).toISOString().replace('T',' ').slice(0,19)+'Z';
-  renderer.render(scene, camera);
+  wxFade(now); renderer.render(scene, camera);
   try { drawOverlay(now, dt); } catch(e){ typeof aeErr==='function' && aeErr('overlay', e); try { if (DCL.on){ delete octx.fillText; DCL.on=false; } octx.restore(); octx.setLineDash([]); octx.globalAlpha=1; } catch(_){} }   // never leave the label declutterer swapped in   // the map tiles and the telemetry keep going whatever the overlay does
   try { recFrame(); } catch(e){ typeof aeErr==='function' && aeErr('recorder', e); }
   if (now - tileT > 250){ tileT = now; try { updateTiles(); } catch(e){ typeof aeErr==='function' && aeErr('map tiles', e); } }
@@ -5787,31 +5787,51 @@ function guLocal15(q){
   return async()=>{ GUIDO.busy=true; guSet('thinking'); const r=sea ? await sstAsk(sea.name, sea.lat, sea.lon) : await sstAsk(place); GUIDO.busy=false; await guSay(sstSay(r)); };
 }
 
-/* ==================== live weather radar: RainViewer's worldwide composite, last ~2 h, reprojected onto a shell over the globe ==================== */
-var WX = { frames:[], i:0, hold:0, busy:false, loadedAt:0, mesh:null, cur:0 };
+/* ==================== live weather radar ====================
+   Two pictures, one radar. The worldwide one (RainViewer, 2 hours) is a shell over the globe, about 20 km a dot. When you zoom in, a
+   sharp one covers the whole view with room to spare: the National Weather Service's composite over the lower 48 states, RainViewer's
+   finer tiles elsewhere. Both play on ONE clock and fade from picture to picture together, and the edge between them is blended.
+   (Until Dec 2026 the sharp one was a fixed block of 6 x 6 tiles and, over the US, a still picture: on a wide window the sides kept
+   the blurry worldwide radar, which was the only part that moved.) */
+var WX = { frames:[], hold:0, busy:false, loadedAt:0, mesh:null, cur:0 };
+var WXR = { mesh:null, on:false, cur:null, next:null, gen:0, busy:false, pend:'', pendN:0, usFail:0, failT:0, force:false, lag:false };
+const WXB = new THREE.DataTexture(new Uint8Array(4), 1, 1); WXB.needsUpdate = true;
+const WXU = { uCut:{value:new THREE.Vector4(0,0,0,0)}, uFe:{value:new THREE.Vector2(1,1)}, uIn:{value:0} };   // shared by both: where the sharp picture lies, how wide its blended edge is, and how far it has faded in
+const WX_GLSL = `uniform sampler2D mapA, mapB; uniform float uMix, uOp, uIn; uniform vec4 uCut; uniform vec2 uFe;
+  float edge(vec2 g){ float c=(uCut.x+uCut.z)*0.5; vec2 p=vec2(c+fract(g.x-c+0.5)-0.5, g.y); vec2 a=(p-uCut.xy)/uFe, b=(uCut.zw-p)/uFe; return uIn*clamp(min(min(a.x,b.x), min(a.y,b.y)), 0.0, 1.0); }
+  vec4 two(vec2 q){ vec4 a=texture2D(mapA,q), b=texture2D(mapB,q); float al=mix(a.a,b.a,uMix); return al<0.004 ? vec4(0.0) : vec4(mix(a.rgb*a.a, b.rgb*b.a, uMix)/al, al); }`;
+function wxMat(sharp){ const m=new THREE.ShaderMaterial({ transparent:true, depthWrite:false, uniforms:{ mapA:{value:WXB}, mapB:{value:WXB}, uMix:{value:1}, uOp:{value:.85}, uCut:WXU.uCut, uFe:WXU.uFe, uIn:WXU.uIn },
+    vertexShader:`${sharp ? 'attribute vec2 guv;' : ''} varying vec2 vUv, vG; void main(){ vUv=uv; vG=${sharp ? 'guv' : 'uv'}; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
+    fragmentShader:`varying vec2 vUv, vG; ${WX_GLSL}
+      void main(){ float e=edge(vG); vec4 c=two(vUv); gl_FragColor=vec4(c.rgb, c.a*uOp*${sharp ? 'e' : '(1.0-e)'});
+        #include <colorspace_fragment>
+      }` }); m.userData.t0=0; return m; }
+// the next picture: fades over the last one (snap = at once, when the picture's own place has changed)
+function wxTex(m, tex, snap){ const U=m.uniforms; tex=tex||WXB; if (U.mapB.value===tex && !snap) return; U.mapA.value = snap ? tex : U.mapB.value; U.mapB.value=tex; U.uMix.value = snap ? 1 : 0; m.userData.t0=performance.now(); }
+function wxFade(now){ if (!WX.mesh || !state.layers.wxradar) return; const inn=WXR.mesh && WXR.mesh.visible ? 1 : 0;
+  for (const h of [WX.mesh, WXR.mesh]) if (h && h.material.uniforms.uMix.value<1) h.material.uniforms.uMix.value=clamp((now-h.material.userData.t0)/420, 0, 1);
+  if (WXU.uIn.value!==inn) WXU.uIn.value = inn ? Math.min(1, WXU.uIn.value+Math.min(.1, (now-(WXR.fT||now))/450)) : 0; WXR.fT=now; }
+const wxFree = t=>{ if (t) setTimeout(()=>{ for (const h of [WX && WX.mesh, WXR && WXR.mesh]) if (h) for (const k of ['mapA','mapB']) if (h.material.uniforms[k].value===t) h.material.uniforms[k].value = h.material.uniforms.mapB.value!==t ? h.material.uniforms.mapB.value : WXB; t.dispose(); }, 1200); };   // after the fade that may still be showing it
+
 function wxRadarApply(){
   if (!WX) return;   // called from applyVisibility; harmless no-op if that ever runs before this block
   const on = !!state.layers.wxradar;
-  if (on && !WX.mesh){ WX.mesh = new THREE.Mesh(new THREE.SphereGeometry(1.0016, 160, 80), new THREE.ShaderMaterial({
-      uniforms:{ map:{value:null}, uCut:{value:new THREE.Vector4(0,0,0,0)}, uCutOn:{value:0} }, transparent:true, depthWrite:false,
-      vertexShader:`varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
-      fragmentShader:`uniform sampler2D map; uniform vec4 uCut; uniform float uCutOn; varying vec2 vUv;
-        bool inU(float u){ return u>=uCut.x && u<=uCut.z; }
-        void main(){ if (uCutOn>0.5 && vUv.y>=uCut.y && vUv.y<=uCut.w && (inU(vUv.x) || inU(vUv.x+1.0) || inU(vUv.x-1.0))) discard;   // the sharp regional layer covers this part
-          vec4 c=texture2D(map,vUv); gl_FragColor=vec4(c.rgb, c.a*0.85);
-          #include <colorspace_fragment>
-        }` }));
-    WX.mesh.renderOrder = 2; WX.mesh.visible = false; earthGroup.add(WX.mesh); }
+  if (on && !WX.mesh){ WX.mesh = new THREE.Mesh(new THREE.SphereGeometry(1.0016, 160, 80), wxMat(false)); WX.mesh.renderOrder = 2; WX.mesh.visible = false; earthGroup.add(WX.mesh); }
   if (WX.mesh) WX.mesh.visible = on && WX.frames.some(f=>f.tex);
   if (on && !WX.busy && Date.now()-WX.loadedAt > 600e3) wxLoad();
   wxSync(); wxLabel();
 }
 function wxImg(url){ return new Promise(res=>{ setTimeout(()=>res(null), 20000);   // a tile that hangs must not stall the radar
   deskLoad(url, u=>{ const im=new Image(); im.crossOrigin='anonymous'; im.onload=()=>res(im); im.onerror=()=>res(null); im.src=u; }, ()=>res(null)); }); }
+// a list of tiles, each drawn as it comes; the ones that failed or were slow are asked for once more, so one lost tile is not a hole for ten minutes
+async function wxTiles(list, draw, stale){ let left=list, got=0;
+  for (let k=0; k<2 && left.length; k++){ if (k) await new Promise(r=>setTimeout(r, 900)); if (stale && stale()) break; const miss=[];
+    await Promise.all(left.map(j=>wxImg(j.url).then(im=>{ if (!im){ miss.push(j); return; } if (stale && stale()) return; got++; draw(j, im); }))); left=miss; }
+  return got; }
 async function wxFrame(host, path){
   const Z=3, N=8, T=256, merc=document.createElement('canvas'); merc.width=merc.height=N*T; const mx=merc.getContext('2d'), jobs=[];
-  for (let y=0;y<N;y++) for (let x=0;x<N;x++) jobs.push(wxImg(`${host}${path}/256/${Z}/${x}/${y}/2/1_1.png`).then(im=>{ if (im) mx.drawImage(im, x*T, y*T); }));
-  await Promise.all(jobs);
+  for (let y=0;y<N;y++) for (let x=0;x<N;x++) jobs.push({ x, y, url:`${host}${path}/256/${Z}/${x}/${y}/2/1_1.png` });
+  await wxTiles(jobs, (j, im)=>mx.drawImage(im, j.x*T, j.y*T));
   const W2=2048, H2=1024, eq=document.createElement('canvas'); eq.width=W2; eq.height=H2; const ex=eq.getContext('2d');
   for (let j=0;j<H2;j++){ const lat=90-(j+.5)/H2*180; if (Math.abs(lat)>85) continue;   // web-mercator rows -> latitude rows
     const my=(1-Math.log(Math.tan(Math.PI/4+lat*DEG/2))/Math.PI)/2*N*T; ex.drawImage(merc, 0, Math.floor(my), N*T, 1, 0, j, W2, 1); }
@@ -5823,112 +5843,116 @@ async function wxLoad(){
     const d = await getJ('https://api.rainviewer.com/public/weather-maps.json', 20000), past = (d.radar && d.radar.past) || [];
     const pick = past.filter((_,i)=>(past.length-1-i)%2===0).slice(-7);   // one frame every 20 min
     const old = new Map(WX.frames.map(f=>[f.time, f])), frames = pick.map(p=>old.get(p.time) || { time:p.time, path:p.path, tex:null });
-    for (const f of WX.frames) if (!frames.includes(f) && f.tex) f.tex.dispose();
-    WX.frames = frames; WX.host = d.host; WX.loadedAt = Date.now(); if (WX.i >= frames.length) WX.i = 0;
-    for (const f of frames.slice().reverse()) if (!f.tex){ f.tex = await wxFrame(d.host, f.path); if (!WX.cur){ WX.cur=f.time; WX.mesh.material.uniforms.map.value=f.tex; wxSync(); } WX.busy=true; wxRadarApply(); }   // newest first
+    for (const f of WX.frames) if (!frames.includes(f) && f.tex) wxFree(f.tex);
+    WX.frames = frames; WX.host = d.host; WX.loadedAt = Date.now();
+    for (const f of frames.slice().reverse()) if (!f.tex){ f.tex = await wxFrame(d.host, f.path); wxRadarApply(); }   // newest first
   } catch(e){ console.warn('weather radar', e); WX.loadedAt = Date.now()-480e3; }
   WX.busy = false; wxLabel();
 }
 function wxLabel(){
   const el=$('wxLbl'); if (!el) return; const on=!!state.layers.wxradar; el.hidden=!on; if (!on) return;
-  const n=WX.frames.filter(f=>f.tex).length;
-  const sharp = WXR && WXR.on ? (WXR.us ? (WXR.usTex ? ` · CLOSE-UP: NWS NEXRAD (IOWA MESONET) ${agoShort(WXR.usT)}, LATEST PICTURE, NOT ANIMATED · DETAIL ABOUT 1 KM: CLOSER IN, THE RADAR CANNOT SHOW MORE${WXSM.on ? ', SO ITS SQUARES ARE SMOOTHED' : ''}` : ' · LOADING US CLOSE-UP RADAR…') : WXR.tex.has(WX.cur) ? ` · DETAIL ${WXR.tex.size}/${WX.frames.length}` : ' · LOADING DETAIL…') : '';
-  const t = n ? `☂ WEATHER RADAR ${WX.cur ? utcTxt(WX.cur*1000)+' · '+agoShort(WX.cur*1000) : ''} · RAINVIEWER${n<WX.frames.length ? ` · LOADING ${n}/${WX.frames.length}` : ''}${sharp}` : '☂ LOADING WEATHER RADAR…';
+  const n=WX.frames.filter(f=>f.tex).length, P=WXR.on ? WXR.cur : null, L=wxTimes(), when=WX.cur ? utcTxt(WX.cur*1000)+' · '+agoShort(WX.cur*1000) : '';
+  const span=L.length>1 ? `PLAYING THE LAST ${Math.max(10, Math.round((L[L.length-1]-L[0])/600)*10)} MIN` : 'LATEST PICTURE';
+  const t = P ? `☂ WEATHER RADAR ${when} · ${P.us ? 'NWS NEXRAD (IOWA MESONET)' : 'RAINVIEWER'} · ${span}${WXR.next ? ' · SHARPENING…' : L.length+P.skip.size<wxWantTimes(P).length ? ` · LOADING ${L.length}/${wxWantTimes(P).length}` : ''}${P.us && P.z>=WX_US.zMax ? ` · DETAIL ABOUT 1 KM: CLOSER IN, THE RADAR CANNOT SHOW MORE${WXSM.on ? ', SO ITS SQUARES ARE SMOOTHED' : ''}` : ''}`
+    : n ? `☂ WEATHER RADAR ${when} · RAINVIEWER${n<WX.frames.length ? ` · LOADING ${n}/${WX.frames.length}` : ''}${WXR.next ? ' · LOADING DETAIL…' : ''}` : '☂ LOADING WEATHER RADAR…';
   if (el.textContent!==t) el.textContent=t;
 }
-setInterval(()=>{   // play the frames, pausing on the latest
-  if (!WX.mesh || !WX.mesh.visible) return; const ok=WX.frames.filter(f=>f.tex); if (!ok.length) return;
-  if (WX.i >= ok.length) WX.i = 0;
-  if (WX.i === ok.length-1 && ++WX.hold < 5) return; WX.hold = 0;
-  WX.i = (WX.i+1) % ok.length; WX.mesh.material.uniforms.map.value=ok[WX.i].tex; WX.cur=ok[WX.i].time; wxSync(); wxLabel();
+// ---- the one clock: the sharp picture's times when it is up, else the worldwide ones; the worldwide shell shows its nearest picture ----
+function wxTimes(){ const P=WXR.on ? WXR.cur : null; return P && P.frames.size ? [...P.frames.keys()].sort((a, b)=>a-b) : WX.frames.filter(f=>f.tex).map(f=>f.time); }
+function wxShow(t, snap){ WX.cur=t; const P=WXR.cur; if (WXR.mesh && P && P.frames.has(t)) wxTex(WXR.mesh.material, P.frames.get(t), snap);
+  let g=null; for (const f of WX.frames) if (f.tex && (!g || Math.abs(f.time-t)<Math.abs(g.time-t))) g=f; if (g) wxTex(WX.mesh.material, g.tex, WX.mesh.material.uniforms.mapB.value===WXB); }
+function wxSync(){ if (!WX || !WX.mesh || !WXR) return; if (WXR.mesh) WXR.mesh.visible = !!(WXR.on && state.layers.wxradar && WXR.cur && WXR.cur.frames.size); const L=wxTimes(); if (L.length && !L.includes(WX.cur)){ WX.hold=0; wxShow(L[L.length-1]); } }
+setInterval(()=>{   // play the pictures, pausing on the latest
+  if (!WX.mesh || !state.layers.wxradar) return; const L=wxTimes(); if (!L.length) return; const i=L.indexOf(WX.cur);
+  if (i===L.length-1 && (L.length===1 || ++WX.hold < 5)) return; WX.hold = 0; wxShow(L[i<0 ? L.length-1 : (i+1) % L.length]); wxLabel();
 }, 650);
 setInterval(()=>{ if (state.layers.wxradar) wxRadarApply(); }, 120e3);
 
-/* sharp radar where you are looking: when zoomed in, a 6 × 6 block of finer RainViewer tiles (zoom 4–7, the most RainViewer serves) is laid over the view
-   and the blurry worldwide layer is cut away underneath it. It follows the view, and animates with the same frames. */
-var WXR = { mesh:null, on:false, z:0, x0:0, y0:0, n:6, gen:0, busy:false, tex:new Map(), pend:'', pendN:0, us:false, usTex:null, usT:0, usFail:0 };
-function wxSync(){
-  if (!WX || !WX.mesh || !WXR) return;
-  const t = WXR.on && WX.mesh.visible ? (WXR.us ? WXR.usTex : WXR.tex.get(WX.cur)) : null;
-  if (WXR.mesh){ WXR.mesh.visible = !!t; if (t && WXR.mesh.material.map!==t){ WXR.mesh.material.map=t; WXR.mesh.material.needsUpdate=true; } }
-  WX.mesh.material.uniforms.uCutOn.value = t ? 1 : 0;
-}
-const wxMercLat = (y, N)=>Math.atan(Math.sinh(Math.PI*(1-2*y/N)))/DEG;
-function wxPatchGeom(z, x0, y0, n){
-  const N=2**z, seg=48, pos=[], uv=[], idx=[], v=new THREE.Vector3();
-  for (let j=0;j<=seg;j++){ const lat=wxMercLat(y0+j/seg*n, N);
-    for (let i=0;i<=seg;i++){ latLonToVec(lat, (x0+i/seg*n)/N*360-180, 1.0016, v); pos.push(v.x,v.y,v.z); uv.push(i/seg, 1-j/seg); } }
-  for (let j=0;j<seg;j++) for (let i=0;i<seg;i++){ const a=j*(seg+1)+i, b=a+1, c=a+seg+1, d=c+1; idx.push(a,c,b, b,c,d); }
-  const g=new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos,3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv,2)); g.setIndex(idx); return g;
-}
-// NEXRAD's weakest returns (under about 10 dBZ: clear-air echo, insects, birds, ground clutter) come in greys, grey-blues and tans;
-// rain starts at the dark blues. Those weak greys made a close-up look like blocky static, so they are left out unless asked for.
-const wxWeakPx = (r, g, b)=>Math.abs(r-g)<16 && b>=75 && b<=185 && g<216 || b>=150 && b<=171 && g<=128 && r>=60 && g-r>=12 && g-r<=28 || r>=125 && r<=145 && g>=100 && g<=126 && b>=118 && b<=152;   // greys and tans (under 5 dBZ), the dim blues up to 10 dBZ, the purple-greys at the very bottom; checked against the radar's own legend: nothing stronger than 10 dBZ matches   // greys and tans (under 5 dBZ), then the darkening blues up to 10 dBZ
-function wxDropWeak(c){ const g=c.getContext('2d'), d=g.getImageData(0, 0, c.width, c.height), p=d.data; let n=0;
-  for (let i=0; i<p.length; i+=4) if (p[i+3] && wxWeakPx(p[i], p[i+1], p[i+2])){ p[i+3]=0; n++; }
-  g.putImageData(d, 0, 0); return n; }
-async function wxPatchTex(path, z, x0, y0, n, urlOf, blur, dropWeak){
-  const T=256, N=2**z, c=document.createElement('canvas'); c.width=c.height=n*T; const g=c.getContext('2d'), jobs=[]; let got=0;
-  urlOf = urlOf || ((z, x, y)=>`${WX.host}${path}/256/${z}/${x}/${y}/2/1_1.png`);
-  for (let y=0;y<n;y++) for (let x=0;x<n;x++){ const tx=(((x0+x)%N)+N)%N;
-    jobs.push(wxImg(urlOf(z, tx, y0+y)).then(im=>{ if (im){ got++; g.drawImage(im, x*T, y*T); } })); }
-  await Promise.all(jobs);
-  if (dropWeak && got) try { wxDropWeak(c); } catch(e){ QF('radar light returns', e); }   // a tile the browser will not let us read stays as it is
-  let out=c; if (blur && got){ out=document.createElement('canvas'); out.width=out.height=n*T; const o=out.getContext('2d'); o.filter=`blur(${blur}px)`; o.drawImage(c, 0, 0); }   // soften the radar's square cells instead of drawing them as blocks
-  const t=new THREE.CanvasTexture(out); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=8; t.got=got; return t;
-}
-/* US close-up: the National Weather Service NEXRAD composite (base reflectivity, about 1 km detail, new every 5 minutes),
-   as map tiles from the Iowa Environmental Mesonet, Iowa State University. Used instead of RainViewer when the view is over
-   the lower 48 states, because RainViewer's free tiles stop at zoom 7. Shows the latest picture (not animated). */
-const WX_US = { box:[23.5, 50.5, -126, -65.5], zMax:10, every:300e3,
-  url:(z, x, y)=>`https://mesonet.agron.iastate.edu/cache/tile.py/1.0.0/nexrad-n0q-900913/${z}/${x}/${y}.png?_=${Math.floor(Date.now()/300e3)}` };
+const wxMercLat = (y, N)=>Math.atan(Math.sinh(Math.PI*(1-2*y/N)))/DEG, wxMercY = lat=>(1-Math.log(Math.tan(Math.PI/4+clamp(lat, -84.9, 84.9)*DEG/2))/Math.PI)/2;
+/* Over the lower 48: the National Weather Service NEXRAD composite (base reflectivity, about 1 km detail, new every 5 minutes) as map tiles
+   from the Iowa Environmental Mesonet, Iowa State University. The latest picture, and the last hour from its archive, which names each
+   picture by its own time. Zoom 9 already holds every square the radar has; finer tiles only repeat it. */
+const WX_US = { box:[23.5, 50.5, -126, -65.5], zMax:9, every:300,
+  live:(z, x, y)=>`https://mesonet.agron.iastate.edu/cache/tile.py/1.0.0/nexrad-n0q-900913/${z}/${x}/${y}.png?_=${Math.floor(Date.now()/300e3)}`,
+  past:(t, z, x, y)=>WXR.lag ? `https://mesonet.agron.iastate.edu/cache/tile.py/1.0.0/nexrad-n0q-m${String(clamp(Math.round((Date.now()/1000-t)/300)*5, 5, 55)).padStart(2, '0')}m/${z}/${x}/${y}.png?_=${t}`
+    : `https://mesonet.agron.iastate.edu/c/tile.py/1.0.0/ridge::USCOMP-N0Q-${new Date(t*1000).toISOString().slice(0, 16).replace(/\D/g, '')}/${z}/${x}/${y}.png` };
 const wxInUS = (lat, lon)=>lat>=WX_US.box[0] && lat<=WX_US.box[1] && lon>=WX_US.box[2] && lon<=WX_US.box[3];
 var WXSM = { on:(()=>{ try { return localStorage.getItem('aegis.wxSmooth')==='1'; } catch(e){ return false; } })(), weak:(()=>{ try { return localStorage.getItem('aegis.wxWeak')==='1'; } catch(e){ return false; } })() };
-async function wxUsLoad(gen){
-  WXR.busy=true;
-  try { const t=await wxPatchTex('', WXR.z, WXR.x0, WXR.y0, WXR.n, WX_US.url, !WXSM.on ? 0 : WXR.z>=10 ? 4 : WXR.z>=9 ? 2.5 : WXR.z>=8 ? 1.2 : 0, !WXSM.weak);
-    if (gen!==WXR.gen){ t.dispose(); }
-    else if (!t.got){ t.dispose(); WXR.usFail=Date.now(); WXR.z=-1; console.warn('US radar tiles did not load: back to RainViewer for 10 min'); }   // z=-1 forces a rebuild from RainViewer
-    else { if (WXR.usTex) WXR.usTex.dispose(); WXR.usTex=t; WXR.usT=Date.now(); WXR.usFail=0; wxSync(); wxLabel(); }
-  } catch(e){ console.warn('US radar', e); WXR.usFail=Date.now(); WXR.z=-1; }
-  WXR.busy=false;
+// NEXRAD's weakest returns (under about 10 dBZ: clear-air echo, insects, birds, ground clutter) come in greys, grey-blues and tans;
+// rain starts at the dark blues. Those weak greys made a close-up look like blocky static, so they are left out unless asked for.
+const wxWeakPx = (r, g, b)=>Math.abs(r-g)<16 && b>=75 && b<=185 && g<216 || b>=150 && b<=171 && g<=128 && r>=60 && g-r>=12 && g-r<=28 || r>=125 && r<=145 && g>=100 && g<=126 && b>=118 && b<=152;   // greys and tans (under 5 dBZ), the dim blues up to 10 dBZ, the purple-greys at the very bottom; checked against the radar's own legend: nothing stronger than 10 dBZ matches
+
+// takes the weak returns out of one tile (unless they are asked for); .paint: how many dots of rain are left
+function wxDropWeak(c, keep){ const g=c.getContext('2d', { willReadFrequently:true }), d=g.getImageData(0, 0, c.width, c.height), p=d.data; let n=0, paint=0;
+  for (let i=0; i<p.length; i+=4) if (p[i+3]){ if (!keep && wxWeakPx(p[i], p[i+1], p[i+2])){ p[i+3]=0; n++; } else paint++; }
+  if (n) g.putImageData(d, 0, 0); wxDropWeak.paint=paint; return n; }
+
+// ---- what the view needs: the ground it covers (a fraction of the world map, x and y), and the tiles that cover that and a margin ----
+function wxView(alt){ const v=viewGround(), la=clamp(vecLat(v), -84, 84), lo=wrapLon(vecLon(v)-(state.gmst||0)/DEG), lim=Math.min(70, 2.2*alt/DEG), hz=Math.min(lim, Math.acos(1/(1+alt))/DEG), k=1/Math.max(.2, Math.cos(la*DEG));
+  let a0=la, a1=la, o0=0, o1=0; const add=(dla, dlo)=>{ a0=Math.min(a0, la+dla); a1=Math.max(a1, la+dla); o0=Math.min(o0, dlo); o1=Math.max(o1, dlo); };
+  for (const fx of [0, .25, .5, .75, 1]) for (const fy of [0, .25, .5, .75, 1]){ const g=groundAt(W*fx, H*fy); if (g) add(clamp(g[0]-la, -lim, lim), clamp(wrapLon(g[1]-lo), -lim*k, lim*k)); else { add(hz, hz*k); add(-hz, -hz*k); } }
+  return { lat:la, lon:lo, u0:(lo+Math.max(-179, o0)+180)/360, u1:(lo+Math.min(179, o1)+180)/360, v0:wxMercY(a1), v1:wxMercY(a0) }; }
+function wxPlan(V, alt, us){ const clip=R=>{ if (us){ R.u0=Math.max(R.u0, (WX_US.box[2]+180)/360); R.u1=Math.min(R.u1, (WX_US.box[3]+180)/360); R.v0=Math.max(R.v0, wxMercY(WX_US.box[1])); R.v1=Math.min(R.v1, wxMercY(WX_US.box[0])); } R.v0=Math.max(0, R.v0); R.v1=Math.min(1, R.v1); return R; };
+  const need=clip({ u0:V.u0, u1:V.u1, v0:V.v0, v1:V.v1 }), mw=(V.u1-V.u0)*.14, mh=(V.v1-V.v0)*.14, R=clip({ u0:V.u0-mw, u1:V.u1+mw, v0:V.v0-mh, v1:V.v1+mh });
+  let z=clamp(Math.round(Math.log2(30/Math.max(alt, 1e-4))), 4, us ? WX_US.zMax : 7), P;   // RainViewer's free tiles stop at zoom 7: beyond it they draw "Zoom Level Not Supported"
+  for (;; z--){ const N=2**(z-1), x0=Math.floor(R.u0*N), y0=Math.floor(R.v0*N), nx=Math.max(1, Math.ceil(R.u1*N)-x0), ny=Math.max(1, Math.ceil(R.v1*N)-y0); P={ z, x0, y0, nx, ny, N, us }; if (nx*ny<=28 && nx<=8 && ny<=8 || z<=2) break; }   /* close in 32 tiles or so for the latest picture (it was 36), 8 for each earlier one, one zoom coarser; all 48 states at once: 112 and 28 */
+  P.key=[us ? 'us' : 'rv', P.z, P.x0, P.y0, P.nx, P.ny].join('/'); P.rect=clip({ u0:P.x0/P.N, u1:(P.x0+P.nx)/P.N, v0:P.y0/P.N, v1:(P.y0+P.ny)/P.N }); P.need=need; P.frames=new Map(); P.skip=new Set(); return P; }
+const wxCovers = (P, n)=>[-1, 0, 1].some(k=>P.rect.u0<=n.u0+k+1e-6 && P.rect.u1>=n.u1+k-1e-6) && P.rect.v0<=n.v0+1e-6 && P.rect.v1>=n.v1-1e-6;
+function wxPatchGeom(P){
+  const seg=48, pos=[], uv=[], guv=[], idx=[], v=new THREE.Vector3();
+  for (let j=0;j<=seg;j++){ const lat=wxMercLat(P.y0+j/seg*P.ny, P.N);
+    for (let i=0;i<=seg;i++){ const u=(P.x0+i/seg*P.nx)/P.N; latLonToVec(lat, u*360-180, 1.0016, v); pos.push(v.x,v.y,v.z); uv.push(i/seg, 1-j/seg); guv.push(u, (lat+90)/180); } }
+  for (let j=0;j<seg;j++) for (let i=0;i<seg;i++){ const a=j*(seg+1)+i, b=a+1, c=a+seg+1, d=c+1; idx.push(a,c,b, b,c,d); }
+  const g=new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos,3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv,2)); g.setAttribute('guv', new THREE.Float32BufferAttribute(guv,2)); g.setIndex(idx); return g;
 }
-async function wxRegionLoad(gen){
-  WXR.busy=true;
-  try { for (const f of WX.frames.slice().reverse()){   // newest first: the latest picture sharpens first
-    if (gen!==WXR.gen) break; if (WXR.tex.has(f.time)) continue;
-    const t=await wxPatchTex(f.path, WXR.z, WXR.x0, WXR.y0, WXR.n);
-    if (gen!==WXR.gen){ t.dispose(); break; }
-    WXR.tex.set(f.time, t); wxSync(); wxLabel(); } } catch(e){ console.warn('sharp radar', e); }
-  WXR.busy=false;
+// one sharp picture. fine = the latest (full detail); earlier ones are one zoom coarser, a quarter of the tiles
+async function wxPatchTex(P, urlOf, fine, stale){
+  const T=256, k=fine ? 2 : 1, z=P.z-(fine ? 0 : 1), N=2**z, c=document.createElement('canvas'); c.width=P.nx*k*T; c.height=P.ny*k*T; const g=c.getContext('2d'), jobs=[]; let paint=0, seen=0, s=null;
+  for (let y=0;y<P.ny*k;y++) for (let x=0;x<P.nx*k;x++) jobs.push({ x, y, url:urlOf(z, (((P.x0*k+x)%N)+N)%N, P.y0*k+y) });
+  const got=await wxTiles(jobs, (j, im)=>{ if (!P.us){ g.drawImage(im, j.x*T, j.y*T); return; }
+    if (!s){ s=document.createElement('canvas'); s.width=s.height=T; s=s.getContext('2d', { willReadFrequently:true }); } s.clearRect(0, 0, T, T); s.drawImage(im, 0, 0, T, T);
+    try { wxDropWeak(s.canvas, WXSM.weak); paint+=wxDropWeak.paint; seen+=T*T; } catch(e){ QF('radar light returns', e); }   // a tile the browser will not let us read stays as it is
+    g.drawImage(s.canvas, j.x*T, j.y*T); }, stale);
+  const blur=P.us && WXSM.on ? (z>=9 ? 2.5 : z>=8 ? 1.2 : 0) : 0; let out=c; if (blur && got){ out=document.createElement('canvas'); out.width=c.width; out.height=c.height; const o=out.getContext('2d'); o.filter=`blur(${blur}px)`; o.drawImage(c, 0, 0); }   // soften the radar's square cells instead of drawing them as blocks
+  const t=new THREE.CanvasTexture(out); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=8; t.generateMipmaps=false; t.minFilter=THREE.LinearFilter; t.magFilter=P.us && !WXSM.on && z>=8 ? THREE.NearestFilter : THREE.LinearFilter;
+  t.got=got; t.all=jobs.length; t.fine=!!fine; t.paint=seen ? paint/seen : null; return t;
 }
+// the pictures to play, newest first (seconds). US: the latest and every 10 minutes back for an hour, so only one picture is new each time
+function wxWantTimes(P){ if (!P.us) return WX.frames.map(f=>f.time).sort((a, b)=>b-a); const now=Date.now()/1000, live=Math.floor(now/WX_US.every)*WX_US.every, h=Math.floor((now-420)/600)*600, L=[live]; for (let i=0; i<6; i++) if (h-i*600<live) L.push(h-i*600); return L; }
+async function wxFill(P, gen){ const stale=()=>gen!==WXR.gen; WXR.busy=true;
+  try { const L=wxWantTimes(P);
+    for (let i=0; i<L.length; i++){ if (stale()) break; const t=L[i], have=P.frames.get(t); if (P.skip.has(t) || have && (i || have.fine)) continue; if (WXR.lag && P.us && i && Date.now()/1000-t>3450){ P.skip.add(t); continue; }   /* the by-age copies go back 55 minutes */
+      const f=P.us ? null : WX.frames.find(x=>x.time===t); if (!P.us && !f) continue;
+      const tx=await wxPatchTex(P, P.us ? (i ? (z, x, y)=>WX_US.past(t, z, x, y) : WX_US.live) : (z, x, y)=>`${WX.host}${f.path}/256/${z}/${x}/${y}/2/1_1.png`, !i, stale);
+      if (stale()){ tx.dispose(); break; }
+      if (!i && !tx.got){ tx.dispose(); if (P.us && !P.frames.size){ WXR.usFail=Date.now(); console.warn('US radar tiles did not load: RainViewer for 10 min'); } WXR.failT=Date.now(); if (WXR.next===P) WXR.next=null; break; }
+      if (i){ const N0=P.frames.get(L[0]); if (tx.got<tx.all*.9 || P.us && N0 && N0.paint>.02 && tx.paint!=null && tx.paint<N0.paint*.1){   // a picture with holes, or an empty one, would blink: leave it out
+          if (P.us && !tx.got && !WXR.lag){ WXR.lag=true; tx.dispose(); i--; continue; } tx.dispose(); P.skip.add(t); continue; } }
+      if (have) wxFree(have); P.frames.set(t, tx); if (!i) for (const k of [...P.frames.keys()]) if (!L.includes(k)){ wxFree(P.frames.get(k)); P.frames.delete(k); }   // aged out
+      if (WXR.next===P) wxSwap(P); else if (WX.cur===t) wxShow(t);
+      wxSync(); wxLabel(); }
+  } catch(e){ console.warn('sharp radar', e); WXR.failT=Date.now(); if (WXR.next===P) WXR.next=null; }
+  if (!stale()){ WXR.busy=false; P.filled=Date.now(); }
+}
+// the new sharp picture is ready: only now does it take the old one's place, so moving the map never drops you back to the blurry one
+function wxSwap(P){ const old=WXR.cur, g=wxPatchGeom(P), R=P.rect, la0=(wxMercLat(R.v1, 1)+90)/180, la1=(wxMercLat(R.v0, 1)+90)/180; WXR.next=null; WXR.cur=P; WXR.on=true;
+  if (!WXR.mesh){ WXR.mesh=new THREE.Mesh(g, wxMat(true)); WXR.mesh.renderOrder=2; WXR.mesh.frustumCulled=false; earthGroup.add(WXR.mesh); } else { WXR.mesh.geometry.dispose(); WXR.mesh.geometry=g; }
+  WXU.uCut.value.set(R.u0, la0, R.u1, la1); WXU.uFe.value.set((R.u1-R.u0)*.05, (la1-la0)*.05); WX.hold=0; wxShow(Math.max(...P.frames.keys()), true);
+  if (old) for (const t of old.frames.values()) wxFree(t); }
+function wxReload(){ WXR.force=true; }
 setInterval(()=>{
-  if (!WX.mesh || !WX.mesh.visible || !WX.host){ if (WXR.on){ WXR.on=false; wxSync(); } return; }
-  const alt=camera.position.length()-1;
-  if (alt>0.9){ if (WXR.on){ WXR.on=false; wxSync(); wxLabel(); } return; }
-  const cv=viewGround(), lat=clamp(vecLat(cv), -84, 84), lon=wrapLon(vecLon(cv)-(state.gmst||0)/DEG);
-  const us=wxInUS(lat, lon) && !(WXR.usFail && Date.now()-WXR.usFail<600e3);   // over the lower 48: NWS radar, which goes much closer
-  const n=WXR.n, z=clamp(Math.round(Math.log2(30/Math.max(alt,1e-4))), 4, us ? WX_US.zMax : 7), N=2**z;   // RainViewer's free tiles stop at zoom 7: beyond it they draw "Zoom Level Not Supported"
-  const cx=Math.floor((lon+180)/360*N), cy=Math.floor((1-Math.log(Math.tan(Math.PI/4+lat*DEG/2))/Math.PI)/2*N);
-  let move = !WXR.mesh || WXR.z!==z || WXR.us!==us;
-  if (!move){ const dx=((((cx-(WXR.x0+n/2))%N)+N+N/2)%N)-N/2, dy=cy-(WXR.y0+n/2); move = Math.abs(dx)>1.5 || Math.abs(dy)>1.5; }
-  if (move){
-    const x0=cx-n/2, y0=clamp(cy-n/2, 0, N-n), key=z+'/'+x0+'/'+y0;
-    if (WXR.pend!==key){ WXR.pend=key; WXR.pendN=0; } if (++WXR.pendN<2) return;   // wait until the view settles
-    WXR.gen++; for (const t of WXR.tex.values()) t.dispose(); WXR.tex.clear(); if (WXR.usTex){ WXR.usTex.dispose(); WXR.usTex=null; }
-    Object.assign(WXR, { z, x0, y0, us });
-    const geo=wxPatchGeom(z, x0, y0, n);
-    if (!WXR.mesh){ WXR.mesh=new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ transparent:true, opacity:.85, depthWrite:false })); WXR.mesh.renderOrder=2; WXR.mesh.visible=false; earthGroup.add(WXR.mesh); }
-    else { WXR.mesh.geometry.dispose(); WXR.mesh.geometry=geo; }
-    WXR.mesh.material.opacity = z>=10 ? .55 : z>=9 ? .65 : z>=8 ? .75 : .85;   // closer in, let the map show through the radar
-    WX.mesh.material.uniforms.uCut.value.set(x0/N, (wxMercLat(y0+n, N)+90)/180, (x0+n)/N, (wxMercLat(y0, N)+90)/180);
-    WXR.busy=false;
-  }
-  WXR.on=true;
-  if (WXR.us){ if (!WXR.busy && (!WXR.usTex || Date.now()-WXR.usT>WX_US.every)) wxUsLoad(WXR.gen); wxSync(); return; }
-  const times=new Set(WX.frames.map(f=>f.time)); for (const [k,t] of WXR.tex) if (!times.has(k)){ t.dispose(); WXR.tex.delete(k); }   // frames that have aged out
-  if (!WXR.busy && WX.frames.some(f=>!WXR.tex.has(f.time))) wxRegionLoad(WXR.gen);
-  wxSync();
+  const alt=camera.position.length()-1, off=()=>{ if (WXR.on || WXR.next){ WXR.on=false; if (WXR.next){ WXR.next=null; WXR.gen++; WXR.busy=false; } wxSync(); wxLabel(); } };
+  if (!WX.mesh || !state.layers.wxradar || alt>0.9) return off();
+  const V=wxView(alt), us=wxInUS(V.lat, V.lon) && !(WXR.usFail && Date.now()-WXR.usFail<600e3);   // over the lower 48: NWS radar, which goes much closer
+  if (!us && (!WX.host || !WX.frames.length)) return off();
+  const P=wxPlan(V, alt, us), C=WXR.cur, zo=clamp(Math.round(Math.log2(30/Math.max(alt, 1e-4))), 4, us ? 10 : 7);
+  if (WXR.mesh) WXR.mesh.material.opacity=WXR.mesh.material.uniforms.uOp.value = zo>=10 ? .55 : zo>=9 ? .65 : zo>=8 ? .75 : .85;   // closer in, let the map show through the radar
+  if (C && !WXR.force && C.us===us && C.z>=P.z && wxCovers(C, P.need)){ if (WXR.next){ WXR.next=null; WXR.gen++; WXR.busy=false; } WXR.pend=''; WXR.on=true;
+    if (!WXR.busy && Date.now()-WXR.failT>60e3){ const L=wxWantTimes(C); if (L.some((t, i)=>!C.skip.has(t) && !(C.frames.has(t) && (i || C.frames.get(t).fine)))) wxFill(C, WXR.gen); } return wxSync(); }
+  if (WXR.next && WXR.next.us===us && WXR.next.z>=P.z && wxCovers(WXR.next, P.need) && !WXR.force) return;   // on its way
+  if (Date.now()-WXR.failT<20e3 && !WXR.force && C) return;
+  if (WXR.pend!==P.key){ WXR.pend=P.key; WXR.pendN=0; } if (++WXR.pendN<2 && !WXR.force) return;   // wait until the view settles
+  WXR.force=false; WXR.gen++; WXR.next=P; wxFill(P, WXR.gen); wxLabel();
 }, 1000);
 
 /* ==================== tour mode: the camera visits what is happening right now, with captions ==================== */
@@ -19085,9 +19109,9 @@ $('guCv') && $('guCv').addEventListener('click', ()=>guPoke()); $('guCv') && $('
 { const c=$('guChat'), ui=()=>{ if (c){ c.classList.toggle('on', GUIDO.chatty); c.textContent = GUIDO.chatty ? '◉ HEADS-UP: ON' : '○ HEADS-UP: OFF'; } }; ui(); c && (c.onclick=()=>{ GUIDO.chatty=!GUIDO.chatty; lsS('aegis.guChatty', GUIDO.chatty ? '1' : '0'); ui(); }); }
 
 { const b=$('wxSmB'), ui=()=>{ if (b) b.textContent = WXSM.on ? 'RADAR CLOSE-UP: SMOOTH' : 'RADAR CLOSE-UP: SHARP'; }; ui();
-  b && (b.onclick=()=>{ WXSM.on=!WXSM.on; try { localStorage.setItem('aegis.wxSmooth', WXSM.on ? '1' : '0'); } catch(e){} ui(); if (typeof WXR!=='undefined' && WXR) WXR.z=-1; }); }
+  b && (b.onclick=()=>{ WXSM.on=!WXSM.on; try { localStorage.setItem('aegis.wxSmooth', WXSM.on ? '1' : '0'); } catch(e){} ui(); if (typeof wxReload==='function') wxReload(); }); }
 { const b=$('wxWkB'), ui=()=>{ if (b) b.textContent = WXSM.weak ? 'RADAR LIGHT RETURNS: SHOWN' : 'RADAR LIGHT RETURNS: HIDDEN'; }; ui();
-  b && (b.onclick=()=>{ WXSM.weak=!WXSM.weak; try { localStorage.setItem('aegis.wxWeak', WXSM.weak ? '1' : '0'); } catch(e){} ui(); if (typeof WXR!=='undefined' && WXR) WXR.z=-1; }); }
+  b && (b.onclick=()=>{ WXSM.weak=!WXSM.weak; try { localStorage.setItem('aegis.wxWeak', WXSM.weak ? '1' : '0'); } catch(e){} ui(); if (typeof wxReload==='function') wxReload(); }); }
 // ---------- talking with her: listening on, a little mystery, facing what she tells you, and Q twice ----------
 // "conv": after an answer in a conversation she listens on for 8 seconds; "ask": only when she asked you something; "off": never
 GUIDO.fol=({ conv:'conv', ask:'ask', off:'off' })[lsG('aegis.guFollow', 'conv')] || 'conv'; GUIDO.conv=0; GUIDO.byV=false;
@@ -19535,6 +19559,10 @@ $('guBack') && ($('guBack').onclick=()=>{ if (GUIDO.gone) return guGone(false); 
    topbar button, and a small unseen-update dot driven by one localStorage key. Add a new { date, items }
    group to the top of CHANGELOG the next time something ships. */
 const CHANGELOG = [
+  { date:'2026-12-23 (RADAR)', items:[
+    'Weather radar rebuilt as one picture: zoomed in, the sharp radar now covers the whole screen instead of a block in the middle, and the edge where it meets the worldwide radar is blended.',
+    'The sharp US radar now plays the last hour. Before, it was a still picture, and only the blurry worldwide radar around it moved.',
+    'Moving the map no longer blinks the radar off: the old picture stays until the new one is ready.' ] },
   { date:'2026-12-23 (LATE)', items:[
     'SMALL THINGS SAID TO HER: "repeat that", "stop talking" and "show me what\'s new" now work without Claude, "any helicopters this week" is read from your own flyover log, and she says a trigger back properly ("I\'ll give you the briefing"). "Show the latest calls on the map" goes to the calls again instead of searching the map.',
     'SCANNER 10-CODES: every code heard in a transcript is explained in yellow under the call ("10-50 PI = VEHICLE CRASH, WITH INJURIES"), and the serious ones pop up as the call comes in. Ask "what does ten fifty mean", "show me the ten codes" or "what codes did you hear". Agencies differ: say "ten thirty eight means traffic stop" or change it in Local › My Scanner.',

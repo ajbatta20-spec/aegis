@@ -1,0 +1,13 @@
+window.__G = {};
+__G.go = (lat, lon, alt) => { for (const k of Object.keys(state.intel)) if (k!=='cells') state.intel[k]=0; rotY(latLonToVec(lat, lon, 1+alt, new THREE.Vector3()), state.gmst||0, camera.position); zoomTarget=null; fly=null; state.rotate=false; if (typeof controls!=='undefined') controls.autoRotate=false; camera.lookAt(0, 0, 0); state.layers.wxradar=1; state.layers.grid=0; state.layers.air=0; state.layers.sat=0; state.layers.clouds=0; wxRadarApply(); };
+__G.wx = () => { const P=WXR.cur; if (!P) return { on:WXR.on, next:!!WXR.next, frames:WX.frames.filter(f=>f.tex).length }; const c=WXU.uCut.value, f=WXU.uFe.value; let out=0, n=0; for (let i=0; i<=20; i++) for (let j=0; j<=10; j++){ const g=groundAt(W*i/20, H*j/10); n++; if (!g){ out++; continue; } const m=(c.x+c.z)/2, u0=(g[1]+180)/360, u=m+(((u0-m+0.5)%1)+1)%1-0.5, v=(g[0]+90)/180; if (u<c.x+f.x || u>c.z-f.x || v<c.y+f.y || v>c.w-f.y) out++; }
+  return { on:WXR.on, us:P.us, z:P.z, tiles:P.nx*P.ny*4, key:P.key, frames:P.frames.size, want:wxWantTimes(P).length, skip:P.skip.size, out, n, in:+WXU.uIn.value.toFixed(2), cur:WX.cur, t:[...P.frames.keys()].sort((a, b)=>a-b).map(x=>Math.round((Date.now()/1000-x)/60)), busy:WXR.busy, lag:WXR.lag, failT:!!WXR.failT, usFail:!!WXR.usFail, lbl:$('wxLbl').textContent, px:[W, H], op:WXR.mesh.material.uniforms.uOp.value, near:[...P.frames.values()].map(x=>x.magFilter===THREE.NearestFilter) }; };
+// the two radars, watched while they play: they must change together, and the sharp one must fade, not jump
+__G.watch = async ms => { const A=WX.mesh.material.uniforms, B=WXR.mesh.material.uniforms, S=[]; const t0=performance.now(); while (performance.now()-t0<ms){ await new Promise(r=>requestAnimationFrame(r)); S.push([WX.cur, B.mapB.value.id, A.mapB.value.id, +B.uMix.value.toFixed(2), WXR.mesh.visible]); } return { times:[...new Set(S.map(x=>x[0]))].length, sharp:[...new Set(S.map(x=>x[1]))].length, wide:[...new Set(S.map(x=>x[2]))].length, fades:S.filter(x=>x[3]>0 && x[3]<1).length, always:S.every(x=>x[4]), n:S.length }; };
+__G.at = (lat, lon) => scr(lat, lon, 1.0016);
+__G.latest = () => { const L=wxTimes(); WX.hold=-1e6; wxShow(L[L.length-1], true); return new Promise(r=>setTimeout(r, 500)); };
+__G.play = () => { WX.hold=0; };
+__G.fail = o => { Object.assign(WXR, o); };
+__G.off = () => { state.layers.wxradar=0; wxRadarApply(); return WX.mesh.visible; };
+__G.vis = () => [WX.mesh.visible, !!(WXR.mesh && WXR.mesh.visible), WXU.uIn.value];
+__G.fade = () => { const L=wxTimes(), m=WXR.mesh.material; wxShow(L[0], true); wxShow(L[1]); const t=m.userData.t0, o=[]; for (const k of [0, 210, 500]){ wxFade(t+k); o.push(+m.uniforms.uMix.value.toFixed(2)); } return o; };
