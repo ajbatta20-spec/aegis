@@ -164,6 +164,10 @@
   "test": "t48.js",
   "page": "mapsched.html"
  },
+ "49": {
+  "test": "t49.js",
+  "page": "vera8.html"
+ },
  "reg": {
   "test": null,
   "page": "reg.html"
