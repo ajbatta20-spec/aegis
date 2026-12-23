@@ -26,4 +26,5 @@ const { chromium } = require('playwright');
   r=await E(()=>__G.line()); ok('HER OUTLINE from the front: from her waist out to the tops of her thighs in one easy line, widest at the thigh, no step', r.most<0.025 && r.widest<=-1.3 && r.w.slice(1, 14).every((x, i)=>i<1 || x>=r.w[i]-0.001) && r.waist>0.18, r);
   const z=r.z, bend=z.slice(1, -1).map((x, i)=>z[i]-2*x+z[i+2]); ok('…and above her navel her front is one even curve: no level line', Math.max(...bend.map(Math.abs))<0.009, { z, bend });
   r=await E(()=>__G.gait()); ok('HER WALK: a real step, the knee low (not a march)', r.len>=0.3 && r.knee<0.22 && r.lift>0.12 && r.lift<0.42, r);
+  r=await E(()=>__G.fold()); ok('HER HIP BEND: hip, suit and leg fold by one rule and one turn (no edge can show), half of it by the hip crease', r.off<1e-5 && r.n>1000 && r.apart<1e-5 && r.half>-1.3, r);
   ok('no uncaught errors', !errs.length, errs); console.log('RESULT', pass, 'PASS,', fail, 'FAIL'); await b.close(); })();
