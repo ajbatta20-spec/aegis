@@ -12891,6 +12891,20 @@ async function guAvatar(){
   try { if (typeof wrApply==='function') wrApply(); } catch(e){ QF('wardrobe', e); }
   requestAnimationFrame(guFrame);
 }
+// ---------- small lifelike things: where her eyes go, what her mouth does with each word, her brows ----------
+// Her mouth: each vowel opens it its own amount, M, B and P close it, and it rests at commas and full stops
+const VZ_O={ a:0.95, e:0.6, i:0.5, o:0.85, u:0.5, y:0.4, w:0.35, l:0.32, r:0.3, m:0, b:0, p:0, f:0.12, v:0.12 }, VZ_R={ o:1, u:1, w:1 };
+function guVisPlan(text, rate){ const ev=[], q=String(text||'').toLowerCase().slice(0, 3000); let t=0; for (let i=0; i<q.length; i++){ const c=q[i]; let d=0.062, o=0.26, r=0; if (/[a-z]/.test(c)){ o=VZ_O[c] ?? 0.26; r=VZ_R[c]||0; d=/[aeiou]/.test(c) ? 0.085 : 0.052; if (c==='e' && !/[a-z]/.test(q[i+1]||' ')) { o=0.2; d=0.03; } if (c===q[i-1]) d*=0.4; } else if (/\d/.test(c)){ o=0.6; d=0.24; } else if (c===' '){ o=0.12; d=0.03; } else if (/[.!?]/.test(c) && !/\d/.test(q[i+1]||'')){ o=0; d=0.42; } else if (/[,;:]/.test(c)){ o=0; d=0.2; } else { o=0.1; d=0.02; } ev.push([t, o, r]); t+=d/(rate||1); } return { ev, len:t, t0:performance.now(), i:0 }; }
+function guVis(now){ const V=GUIDO.vis; if (!V || !V.ev.length) return null; const t=(now-V.t0)/1000; if (t<0) return { o:0, r:0 }; if (t>V.len) return null; if (V.ev[V.i][0]>t) V.i=0; while (V.i<V.ev.length-1 && V.ev[V.i+1][0]<=t) V.i++; return { o:V.ev[V.i][1], r:V.ev[V.i][2] }; }
+const guVisSync = i=>{ const V=GUIDO.vis; if (V && V.ev[i]){ V.t0=performance.now()-V.ev[i][0]*1000; V.i=0; } };   // the voice says which word it is on: her mouth goes there too
+// What she is talking about: the first ringed thing on the map, or a spot she pointed out. She looks at it about four seconds in ten
+function guLookAt(now){ const h=typeof GUHL!=='undefined' && GUHL.list[0]; if (!h || Date.now()-GUHL.t>45e3 || (now%7000)>2800) return null; const L=GUIDO.at; if (L && now-L.t<250) return L.v; let v=null; try { const q=scr(h.o && h.o.lat!=null ? h.o.lat : h.lat, h.o && h.o.lon!=null ? h.o.lon : h.lon, h.r||1.0012), b=GUIDO.R.R.domElement.getBoundingClientRect(); if (q && b.width){ const dx=q[0]-(b.left+b.width/2), dy=q[1]-(b.top+b.height*0.22); v={ x:clamp(dx/innerWidth*1.5, -0.6, 0.6), y:clamp(-dy/innerHeight*0.6, -0.22, 0.3) }; } } catch(e){ v=null; } GUIDO.at={ t:now, v }; return v; }
+// Her eyes get there first and her head follows
+function guEyes(A, dx, dy){ A.ex=(A.ex||0)+(clamp(dx*0.045, -0.014, 0.014)-(A.ex||0))*0.4; A.ey=(A.ey||0)+(clamp(dy*0.03, -0.007, 0.007)-(A.ey||0))*0.4; for (const e of [A.eL, A.eR]) for (let k=0; k<5; k++){ const m=e.children[k]; if (!m) continue; m.userData.p0 ||= m.position.clone(); const g=k<3 ? 1 : 0.55; m.position.x=m.userData.p0.x+A.ex*g; m.position.y=m.userData.p0.y+A.ey*g; } }
+function guBrows(A, X){ A.brows ||= A.head.children.filter(o=>o.isMesh && o.geometry.type==='TubeGeometry' && o.material.color && o.material.color.getHex()===0x1b1614).map(o=>{ o.geometry.computeBoundingBox(); return { o, c:o.geometry.boundingBox.getCenter(new THREE.Vector3()) }; }); const T=X==='concerned' ? [0.2, 0.012] : X==='surprised' ? [0.04, 0.03] : X==='happy' ? [0, 0.012] : X==='skeptical' ? [-0.06, 0] : [0, 0]; A.br ||= [0, 0]; for (let i=0; i<2; i++){ A.br[i]+=(T[i]-A.br[i])*0.15; if (Math.abs(A.br[i])<0.0005 && !T[i]) A.br[i]=0; } for (const { o, c } of A.brows){ const a=-Math.sign(c.x)*A.br[0]; o.rotation.z=a; o.position.set(c.x-(c.x*Math.cos(a)-c.y*Math.sin(a)), c.y-(c.x*Math.sin(a)+c.y*Math.cos(a))+A.br[1], 0); } }
+// Bad news gets a concerned look, good news a smile
+const GU_BAD=/\b(?:killed|dead|died|deaths?|fatal(?:ity|ities)?|injur(?:ed|ies)|shooting|crash(?:ed|es)?|tornado|hurricane|evacuat\w*|emergency|missing|warning|power is out|outage)\b/i, GU_GOOD=/\b(?:good news|all clear|nothing to worry|back on|restored|congratulations|beautiful|clear skies|won|happy|love|proud|great job)\b/i, GU_NOT=/\b(?:no|not|without|zero|cancel(?:led|ed)|don't|aren't|isn't)\b[^.!?]{0,30}\b(?:killed|dead|died|deaths?|fatal|injur|shooting|crash|tornado|hurricane|evacuat|emergency|missing|warning|outage)/i;
+const guFeel = x=>GU_BAD.test(x) && !GU_NOT.test(x) ? 'concerned' : GU_GOOD.test(x) ? 'happy' : '';
 function guFrame(now){
   const A=GUIDO.R; if (!A) return; requestAnimationFrame(guFrame);
   { const g0=A.gest, moving=(typeof zoomTarget!=='undefined' && zoomTarget!=null) || (typeof fly!=='undefined' && !!fly) || (typeof MV!=='undefined' && MV && MV.drag), gesturing=!!(g0 && now-g0.t0<g0.dur), talking=GUIDO.state==='speaking';
@@ -12899,15 +12913,18 @@ function guFrame(now){
   A.shadow.material.opacity=0.45-Math.sin(t*1.7)*0.08; A.shadow.scale.setScalar(1-Math.sin(t*1.7)*0.05);
   // where he looks: at you while listening or talking, scanning while thinking, glancing around when idle
   if (now>A.glance.t){ A.glance={ x:(Math.random()-0.5)*0.7, y:(Math.random()-0.5)*0.3, t:now+2500+Math.random()*3500 }; }
-  const tx = st==='thinking' ? Math.sin(t*2.2)*0.45 : st==='listening' || st==='speaking' ? GUIDO.look.x*0.4 : A.glance.x, ty = st==='thinking' ? 0.15 : st==='listening' || st==='speaking' ? GUIDO.look.y*0.25 : A.glance.y;
+  const at=st==='speaking' ? guLookAt(now) : null;   /* while she talks about something on the map she looks over at it now and then, and back at you */
+  const tx = st==='thinking' ? Math.sin(t*2.2)*0.45 : at ? at.x : st==='listening' || st==='speaking' ? GUIDO.look.x*0.4 : A.glance.x, ty = st==='thinking' ? 0.15 : at ? at.y : st==='listening' || st==='speaking' ? clamp(-GUIDO.look.y*0.18, -0.12, 0.3) : A.glance.y;
   A.head.rotation.y-=A.goY||0; A.head.rotation.x-=A.goX||0;   // take off last frame's gesture before easing the gaze
   A.head.rotation.y+=(tx-A.head.rotation.y)*0.08; A.head.rotation.x+=(-ty-A.head.rotation.x)*0.08;
-  // blink
-  if (now>A.nextBlink){ A.blink=now; A.nextBlink=now+2500+Math.random()*4000; }
-  const b=now-A.blink<130 ? 0.12 : 1, X=A.expr && now<A.expr.until ? A.expr.kind : (st==='idle' && now-(GUIDO.lastAct||0)>90e3 ? 'sleepy' : '');
-  const sl = X==='happy' ? 0.42 : X==='skeptical' ? 0.32 : X==='surprised' ? 1.4 : X==='sleepy' ? 0.3 : 1, sr = X==='skeptical' ? 1.1 : sl; A.eL.scale.y=b*sl*(A.eyeK||1); A.eR.scale.y=b*sr*(A.eyeK||1);
+  if (F) guEyes(A, tx-A.head.rotation.y, ty+A.head.rotation.x);
+  // blink: the lids close and open again, not all at once, and now and then twice in a row
+  if (now>A.nextBlink){ A.blink=now; A.blink2=!A.blink2 && Math.random()<0.18; A.nextBlink=now+(A.blink2 ? 240 : 2500+Math.random()*4000); }
+  const bk=(now-A.blink)/(F ? 170 : 130), b=bk<1 ? (F ? 1-0.88*Math.sin(Math.PI*Math.min(1, Math.max(0, bk*0.8+0.2))) : 0.12) : 1, X=A.expr && now<A.expr.until ? A.expr.kind : (st==='idle' && now-(GUIDO.lastAct||0)>90e3 ? 'sleepy' : '');
+  const sl = X==='happy' ? 0.42 : X==='skeptical' ? 0.32 : X==='surprised' ? 1.4 : X==='sleepy' ? 0.3 : X==='concerned' ? 0.86 : 1, sr = X==='skeptical' ? 1.1 : sl; A.eL.scale.y=b*sl*(A.eyeK||1); A.eR.scale.y=b*sr*(A.eyeK||1);
   // talking: the voice bar and eyes follow a speech-like rhythm
-  const talk = st==='speaking' ? 0.35+0.65*Math.abs(Math.sin(t*12.7)*Math.sin(t*7.9+1.3)) : 0; A.amp+=(talk-A.amp)*0.35;
+  const vz=st==='speaking' && F ? guVis(now) : null, talk = st!=='speaking' ? 0 : vz ? vz.o : 0.35+0.65*Math.abs(Math.sin(t*12.7)*Math.sin(t*7.9+1.3)); A.amp+=(talk-A.amp)*(vz ? 0.55 : 0.35);
+  if (F){ A.mr=(A.mr||0)+((vz ? vz.r : 0)-(A.mr||0))*0.4; if (A.mr<0.002) A.mr=0; A.msx ??= A.mouth.scale.x; A.mouth.scale.x=A.msx*(1-0.2*A.mr); guBrows(A, X); }
   if (F){ const U=A.mouth.userData||{}, o=A.amp*0.07; A.mouth.position.y=(U.y0 ?? A.mouth.position.y)-o*0.75; if (U.up) U.up.position.y=o; if (U.gap){ U.gap.position.y=o*0.5-0.004; U.gap.scale.y=Math.max(0.02, o/0.028); } }   /* closed at rest; her lips part as she talks */ else A.mouth.scale.set(1, 0.25+A.amp*2.4, 1); A.head.rotation.x+= st==='speaking' ? Math.sin(t*6.1)*0.012 : 0;
   const eyeCol = X==='alarm' ? 0xff4a4a : st==='listening' ? 0x6fb8ff : st==='thinking' ? 0xffd27a : X==='happy' ? (F ? 0xffb3ec : 0x9dffc4) : (F ? 0xd6a8ff : 0x7ff0ff); if (!F) A.eL.material.color.setHex(eyeCol); A.gL.material.color.setHex(eyeCol);   /* her eyes are white with an iris: only the glow shows the mood */ A.gR.material.color.setHex(eyeCol);
   const ear = st==='listening' ? 0x4f9dff : GWAKE.proc ? (F ? 0x8a3d6b : 0x2f6f5a) : (F ? 0xff8fd6 : 0x38ff8b); for (const r of A.ears){ r.material.color.setHex(ear); r.scale.setScalar(st==='listening' ? 1+Math.sin(t*8)*0.12 : 1); }
@@ -13011,12 +13028,14 @@ async function guSay(text, how){
   try { if (guMoving()){ /* she is in the middle of a move: speaking must not swap it for a nod (it did, four times in ten, so "jump" could look like nothing happened) */ }
     else if (/^(good (morning|afternoon|evening)|hello|hi\b|hey\b)/i.test(text)) { guGest('wave'); guExpr('happy', 2200); } else if (/\b(sorry|couldn't|could not|can't|no idea|did not answer|isn't covered)\b/i.test(text)) guGest('shrug');
     else if (GUIDO.mood==='sarcastic' && Math.random()<0.5) guExpr('skeptical', 2600); else if (Math.random()<0.4) guGest('nod'); } catch(e){self.QF?.('guSay',e)}
+  { const X=GUIDO.R && GUIDO.R.expr, k=guFeel(text); if (k && !(X && performance.now()<X.until)) guExpr(k, k==='happy' ? 1800 : Math.min(9000, 2500+text.length*40)); }
   const v=GUIDO.voice, ans=!(how && how.tell && !how.urgent), tn=how && how.urgent ? GU_TONES.normal : GU_TONES[GUIDO.tone] || GU_TONES.normal, slow=1/Math.min(1, GUIDO.rate*tn.rate); let done=false; if (ans) audPause();   /* an answer to you: a scanner call that is playing pauses for it */
-  if (v.startsWith('claude:')){ try { const t=await aiT(); if (t){ await Promise.race([t.speak(text.slice(0, 2000), { voice:v.slice(7), rate:clamp(GUIDO.rate*tn.rate, 0.7, 1.5) }), new Promise(r=>setTimeout(r, 6000+text.length*90*slow))]); done=true; } } catch(e){ if (e && e.code==='viewer_stopped') done=true; } }
+  GUIDO.vis=guVisPlan(text, GUIDO.rate*tn.rate*(how && how.rate || 1));
+  if (v.startsWith('claude:')){ try { const t=await aiT(); if (t){ GUIDO.vis.t0=performance.now()+350; await Promise.race([t.speak(text.slice(0, 2000), { voice:v.slice(7), rate:clamp(GUIDO.rate*tn.rate, 0.7, 1.5) }), new Promise(r=>setTimeout(r, 6000+text.length*90*slow))]); done=true; } } catch(e){ if (e && e.code==='viewer_stopped') done=true; } }
   if (!done) await new Promise(res=>{ try { if (!('speechSynthesis' in window)) return res(); const u=new SpeechSynthesisUtterance(text.slice(0, 3000)), vs=speechSynthesis.getVoices(), name=v.startsWith('sys:') ? v.slice(4) : '';
     const vo=vs.find(x=>x.name===name) || vs.find(x=>/^en[-_]US/i.test(x.lang) && /premium|enhanced|siri/i.test(x.name)) || vs.find(x=>/^en[-_]US/i.test(x.lang)) || vs.find(x=>/^en/i.test(x.lang)); if (vo) u.voice=vo;
-    u.rate=clamp(GUIDO.rate*tn.rate*(how && how.rate || 1), 0.5, 2); u.pitch=clamp(tn.pitch*(how && how.pitch || 1), 0.5, 2); u.onend=u.onerror=()=>res(); speechSynthesis.cancel(); speechSynthesis.speak(u); setTimeout(res, 4000+text.length*90*slow); } catch(e){ res(); } });
-  if (ans) audResume(); if (GUIDO.state==='speaking') guSet('idle');
+    u.rate=clamp(GUIDO.rate*tn.rate*(how && how.rate || 1), 0.5, 2); u.pitch=clamp(tn.pitch*(how && how.pitch || 1), 0.5, 2); u.onend=u.onerror=()=>res(); u.onstart=()=>guVisSync(0); u.onboundary=e=>{ if (e.name!=='sentence') guVisSync(e.charIndex); }; speechSynthesis.cancel(); speechSynthesis.speak(u); setTimeout(res, 4000+text.length*90*slow); } catch(e){ res(); } });
+  if (ans) audResume(); if (GUIDO.state==='speaking'){ guSet('idle'); GUIDO.vis=null; }
   if (/\?/.test(text.slice(-220)) && !GUIDO.after) setTimeout(()=>{ if (GUIDO.state==='idle') gwFollow(); }, 250);   // she asked something: listen for the answer without her name
   const f=GUIDO.after; GUIDO.after=null; if (f) setTimeout(f, 200);
 }
@@ -15337,7 +15356,7 @@ function guFemme(X){ const { S, head, bot, body, shell, metal, eL, eR, mouth, an
   // A toned stomach: a faint line down the middle, a softer one each side of it, and a line each side running down and in toward
   // her hips. They are shallow dips in the surface, so they show as shading, the way they do on skin.
   const abs=(y, d)=>{ const f=Math.PI-d; if (f>1.2 || y>-0.44 || y<-1.16) return 0; const band=(y0, y1, e)=>sm((y0-y)/e)*sm((y-y1)/e), G=(x, w)=>Math.exp(-x*x/(w*w));
-    return -0.0095*G(f, 0.05)*band(-0.46, -1.04, 0.09)-0.0052*G(f-0.3, 0.072)*band(-0.5, -0.87, 0.22)-0.0072*G(f-(0.64-0.4*sm((-0.88-y)/0.26)), 0.078)*band(-0.85, -1.15, 0.11); };   /* the lines beside her navel are wide and shallow: there, but with no edge */
+    return -0.0072*G(f, 0.058)*band(-0.46, -1.04, 0.11)-0.0036*G(f-0.3, 0.08)*band(-0.5, -0.87, 0.22)-0.0048*G(f-(0.64-0.4*sm((-0.88-y)/0.26)), 0.095)*band(-0.84, -1.15, 0.14); };   /* the lines beside her navel are wide and shallow: there, but with no edge */
   const flat=(y, d)=>-0.03*sm((-0.5-y)/0.15)*Math.exp(-Math.pow((Math.PI-d)/0.9, 2));   /* a flat front from under her ribs down */
   // Her hips are wide but not deep: seen from above they are an oval in front, not a circle, so from the side her front runs
   // nearly straight down from her waist with no pouch.
@@ -18421,7 +18440,8 @@ function wrApply(){ const A=GUIDO.R; if (!A || !A.dress) return; const W=wrWant(
   const hang=(par, L, mat, key)=>{ if (!L || !L.length) return; const m=new THREE.Mesh(wrJoin(L), mat); m.frustumCulled=false; m.userData.wear=key; par.add(m); A.wr[key].push(m); };
   if (A.wr.k!==W.out){ wrStrip(A, 'out'); A.wr.k=W.out; A.wr.ab=0; if (W.out) try { const g=wrMake(B, W.out); hang(B.fig, g.body, wrMat(B, g.mat), 'out'); A.wr.ab=g.ab; for (const [i, a] of A.arms.entries()){ const cp=L=>L && L.map(q=>i ? q : q.clone()); if (g.up){ const m=new THREE.Mesh(wrArm(a, g.up), wrMat(B, Object.assign({ free:true, arm:true }, g.mat))); m.frustumCulled=false; m.userData.wear='out'; B.fig.add(m); A.wr.out.push(m); } hang(a.userData.fore, cp(g.fore), wrMat(B, Object.assign({ free:true }, g.mat)), 'out'); } } catch(e){ QF('wardrobe', e); wrStrip(A, 'out'); A.wr.ab=0; }
     B.hip.traverse(o=>{ if (o.userData.navel) o.visible=!(A.wr.out.length && (W.out==='raincoat' || W.out==='dress')); }); }   /* a closed coat goes over her belly-button ring */
-  if (A.wr.h!==W.hat){ wrStrip(A, 'hat'); A.wr.h=W.hat; if (W.hat) try { const h=wrHat(W.hat), m=new THREE.Mesh(h.g, wrMat(B, Object.assign({ free:true }, h.mat))); m.userData.wear='hat'; A.head.add(m); A.wr.hat.push(m); } catch(e){ QF('wardrobe hat', e); wrStrip(A, 'hat'); } }
+  if (A.wr.h!==W.hat){ wrStrip(A, 'hat'); A.wr.h=W.hat; if (W.hat) try { const h=wrHat(W.hat); const m=new THREE.Mesh(h.g, wrMat(B, Object.assign({ free:true }, h.mat))); m.userData.wear='hat'; A.head.add(m); A.wr.hat.push(m); } catch(e){ QF('wardrobe hat', e); wrStrip(A, 'hat'); }
+    const as=A.C.aspect, w=1000*as; if (A.wr.hat.length) A.C.setViewOffset(w, 1000, 0, -62, w, 1000); else if (A.C.view) A.C.clearViewOffset(); A.C.aspect=as; A.C.updateProjectionMatrix(); }   /* room for a tall hat: she is framed a little lower while she wears one, at the same size */
   WR.on=W.out; WR.hatOn=W.hat; wrUI(); }
 function wrSet(out, hat){ if (out!=null){ WR.out=out; lsS('aegis.wrOut', out); } if (hat!=null){ WR.hat=hat; lsS('aegis.wrHat', hat); } wrApply(); wrUI(); }
 function wrUI(){ const a=$('guWear'), b=$('guHat'); if (a) a.value=WR.out; if (b) b.value=WR.hat; const c=$('guTop'); if (c) c.value=WR.top; }
