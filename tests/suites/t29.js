@@ -25,4 +25,5 @@ __G.dbgCells = () => { const out=[]; for (const c of SC.list){ const q=scr(c.lat
 __G.bbName = () => { const keep=GWAKE.mine, last=GWAKE.last, out={ name:guN(), head:document.querySelector('#guHd b').textContent, ver:localStorage.getItem('aegis.guVer') };
   try { GWAKE.mine=[]; out.learn=['Eddie boop, show me ships', 'hey bettyboo', 'show me the radar', 'ready'].map(t=>{ GWAKE.last={ t, at:Date.now() }; return gwTeach(); }); out.wakes=!!guWakeMatch('eddie boop zoom in'); out.half=!!guWakeMatch('eddie is here');
     out.cmds=['hey betty boop zoom in', 'betty zoom in', 'veronica zoom in'].map(q=>!!guZoomCmd(q)); out.left=(document.body.innerText.match(/veronica/gi) || []).length;
+    GWAKE.mine=['veronika', 'hey ronica', 'eddie boop']; guOldNames(); out.old=GWAKE.mine; out.rename=guN();
   } finally { GWAKE.mine=keep; GWAKE.last=last; localStorage.setItem('aegis.wakeMine', JSON.stringify(keep || [])); } return out; };

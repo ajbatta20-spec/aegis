@@ -1287,9 +1287,11 @@ function deskImg(url, sched){   // sched: one of the globe's own map pictures, w
   if (imgCache.size > 1500){ const k = imgCache.keys().next().value, old = imgCache.get(k); imgCache.delete(k); old.then(u=>{ if (u && u.startsWith('blob:')) URL.revokeObjectURL(u); }); }
   return p;
 }
+const RADAR_RX=/^https:\/\/(?:mesonet\.agron\.iastate\.edu\/(?:cache|c)\/tile\.py|tilecache\.rainviewer\.com)\//;
 async function flushImgs(){
   imgTimer = 0; const batch = imgBatch.splice(0, 48); if (imgBatch.length) imgTimer = setTimeout(flushImgs, 10);
-  return fetchImgs(batch); }
+  const rad=batch.filter(b=>RADAR_RX.test(b.url)); if (!rad.length) return fetchImgs(batch);   /* radar pictures never take one of the 8 slots the data feeds and Betty Boop's lookups share */
+  return Promise.all([fetchImgs(rad, 'radar'), fetchImgs(batch.filter(b=>!RADAR_RX.test(b.url)))]); }
 async function fetchImgs(batch, own){ if (!batch.length) return;
   const head = ['-s','-L','--fail','--max-time','60','-A',DESK_UA,'-w','%{urlnum} %{http_code} %{content_type}\\n'], files = [];   // one line per picture: which, its HTTP status and type, so a failure can say why
   for (const b of batch) files.push('-o', b.path, b.url);
@@ -1303,7 +1305,7 @@ async function fetchImgs(batch, own){ if (!batch.length) return;
     // a download that already failed left no file: don't read one (the reason below comes from curl's own status line)
     if (!b.st || (b.st.code>=200 && b.st.code<300)) try { const bytes = await DESKAPI.fs.readFile(b.path); n = bytes ? bytes.length : 0; if (bytes && bytes.length > 64) u = await bytesURL(bytes);
       if (!b.keep || !u) DESKAPI.fs.rm(b.path, { force:true }).catch(()=>{}); else { tileIdxLoad().add(b.key); tileIdxSave(); } } catch(e){self.QF?.('flushImgs',e)}
-    if (own){ if (u) TS.got++; else TS.failed++; }
+    if (own===true){ if (u) TS.got++; else TS.failed++; }
     if (!u){ imgCache.delete(b.url); const x=b.st || {}, c=x.code||0;
       imgWhy.set(b.url, c===0 ? 'NO ANSWER: THE SERVER DID NOT RESPOND IN TIME, OR NO INTERNET' : c===401 || c===403 ? `THE AGENCY'S SERVER REFUSED THE PICTURE (${c})` : c===404 ? 'NO PICTURE AT THAT ADDRESS (404): THE CAMERA MAY BE OFFLINE' : c===429 ? 'THE SERVER IS LIMITING REQUESTS (429): TRY AGAIN IN A MINUTE' : c>=500 ? `THE AGENCY'S SERVER HAD A PROBLEM (${c})`
         : c>=200 && c<300 ? (n<=64 ? 'THE SERVER SENT AN EMPTY PICTURE' : `THE SERVER SENT ${/html/i.test(x.ct||'') ? 'A WEB PAGE' : (x.ct||'SOMETHING').toUpperCase()}, NOT A PICTURE`) : `THE SERVER ANSWERED ${c}`);
@@ -3975,7 +3977,8 @@ let fly=null; const _fv=new THREE.Vector3();
 let FLY_MI = (()=>{ let v=30; try { v=+(localStorage.getItem('aegis.flyMi') || 30); } catch(e){} return [10, 20, 30, 50].includes(v) ? v : 30; })(), FLY_POINT = FLY_MI*1.609344/RE; const FLY_AREA = 0.0105;   // the height you chose (Globe tab), 30 miles unless you change it
 function flySetMi(mi){ if (![10, 20, 30, 50].includes(+mi)) return false; FLY_MI=+mi; FLY_POINT=FLY_MI*1.609344/RE; try { localStorage.setItem('aegis.flyMi', String(FLY_MI)); } catch(e){} flyMiUI(); return true; }
 function flyMiUI(){ const b=document.getElementById('flyMi'); if (b) b.querySelectorAll('[data-fmi]').forEach(x=>x.classList.toggle('on', +x.dataset.fmi===FLY_MI)); }   // going to a point (home, a saved spot, a camera, an incident: callers ask 0.01 or less) lands 10 miles above it; overviews (a storm, a county, a state) keep their framing
-function flyTo(lat, lon, alt=0.45, exact){ try { if (typeof GUIDO!=='undefined' && GUIDO && Date.now()-(GUIDO.inAsk||0)<25000 && Date.now()-(GUIDO.spunAt||0)>3000){ GUIDO.spunAt=Date.now(); guGest('spin'); } } catch(e){}   /* told to fly somewhere: she spins round and goes */
+function flyTo(lat, lon, alt=0.45, exact){ if (lat==null || lon==null || !isFinite(+lat) || !isFinite(+lon)) return;   /* no position: stay put (it used to count as 0, 0, in the sea off Africa) */
+  try { if (typeof GUIDO!=='undefined' && GUIDO && Date.now()-(GUIDO.inAsk||0)<25000 && Date.now()-(GUIDO.spunAt||0)>3000){ GUIDO.spunAt=Date.now(); guGest('spin'); } } catch(e){}   /* told to fly somewhere: she spins round and goes */
   if (state.selected) deselect(); if (alt < FLY_AREA && !exact) alt = FLY_POINT; fly={ lat, lon }; zoomTarget=1+alt; controls.autoRotate=false; }
 function flyToMoon(){ if (state.selected) deselect(); fly={ moon:true }; zoomTarget=moon.position.length()+1.3; controls.autoRotate=false; }   // camera parks just BEYOND the Moon (same direction, farther out) so looking back toward Earth's center puts the Moon in front of the camera, not behind it
 function flyStep(dt){
@@ -8286,10 +8289,13 @@ function sdUI(){
   $('sdDir').placeholder = 'FOLDER: '+SD.dir; $('sdWatch').placeholder = SD.watch ? 'ALERTS: '+SD.watch : 'ALERT WORDS OR TALKGROUPS, COMMA-SEPARATED ↵';
   let h='';
   if (SD.on && SD.state==='NO FOLDER YET') h+=`<div style="color:#ffb347">THE FOLDER ${esc(SD.path||SD.dir)} DOESN'T EXIST YET. IT APPEARS ONCE SDRTRUNK RECORDS ITS FIRST CALL (SEE SETUP BELOW), OR SET A DIFFERENT FOLDER.</div>`;
+  h+=tcxSum();
   if (SD.cur) h+=`<div style="color:#9dffc4">▶ NOW PLAYING: <b>${esc(SD.cur.tg)}</b>${SD.q.length ? ' · '+SD.q.length+' QUEUED' : ''}</div>`;
-  h += SD.calls.length ? SD.calls.slice(0,60).map(c=>`<div class="it" data-sd="${c.id}" style="color:${c.hit?'#7ab8ff':c.played?'#8fa79a':'inherit'}">${SD.cur===c?'🔊':'▶'} ${luTime(c.t)} · <b>${esc(cut(c.tg, 40))}</b>${c.from ? ' · '+esc(cut(c.from, 24)) : ''}${c.sys ? ' · <span style="color:#6fae88">'+esc(cut(c.sys, 30))+'</span>' : ''}${c.err ? ' · <span style="color:#ffb347">'+c.err+'</span>' : ''}${c.info ? '<br><span style="color:#6fae88">'+esc(cut(c.info, 90))+'</span>' : ''}${c.tx ? '<br><span style="color:#9fd9ff">“'+esc(cut(c.tx, 240))+'”</span>'+tcxHTML(c) : c.txErr ? '<br><span style="color:#ffb347">'+esc(c.txErr)+'</span>' : ''}${c.pin ? ' <span style="color:#4f8cff">📍 '+esc(c.pin.a)+' ON THE MAP</span>' : ''}</div>`).join('')
+  const only=TCX.only && SD.calls.filter(c=>tcxOf(c).length), show=only && only.length ? only : SD.calls;
+  h += SD.calls.length ? show.slice(0,60).map(c=>`<div class="it" data-sd="${c.id}" style="color:${c.hit?'#7ab8ff':c.played?'#8fa79a':'inherit'}">${SD.cur===c?'🔊':'▶'} ${luTime(c.t)} · <b>${esc(cut(c.tg, 40))}</b>${c.from ? ' · '+esc(cut(c.from, 24)) : ''}${c.sys ? ' · <span style="color:#6fae88">'+esc(cut(c.sys, 30))+'</span>' : ''}${c.err ? ' · <span style="color:#ffb347">'+c.err+'</span>' : ''}${c.info ? '<br><span style="color:#6fae88">'+esc(cut(c.info, 90))+'</span>' : ''}${c.tx ? '<br><span style="color:#9fd9ff">“'+esc(cut(c.tx, 240))+'”</span>'+tcxHTML(c) : c.txErr ? '<br><span style="color:#ffb347">'+esc(c.txErr)+'</span>' : ''}${c.pin ? ' <span style="color:#4f8cff">📍 '+esc(c.pin.a)+' ON THE MAP</span>' : ''}</div>`).join('')
     : (SD.on ? '<div style="color:#4f8a68">NO CALLS YET. NEW RECORDINGS APPEAR HERE WITHIN ABOUT 3 SECONDS.</div>' : '<div style="color:#4f8a68">PRESS LISTEN ONCE SDRTRUNK IS RECORDING CALLS (SETUP BELOW).</div>');
   if (h!==SD.html){ SD.html=h; el.innerHTML=h; }
+  if (!el._tcx){ el._tcx=1; el.addEventListener('click', e=>{ if (!e.target.closest('[data-tcxonly]')) return; e.preventDefault(); e.stopPropagation(); TCX.only=!TCX.only; sdUI(); }, true); }
   try { stxUI(); } catch(e){self.QF?.('sdUI',e)}
 }
 $('sdOn').onclick = ()=>{ SD.on=!SD.on; localStorage.setItem('aegis.sdOn', SD.on?'1':'0'); if (!SD.on){ sdHalt(); sdStopAudio(true); } sdStart(); };
@@ -9443,7 +9449,7 @@ function tcLandfalls(e){   // where the forecast track first crosses from sea on
 }
 
 // ---------- 3. ACTIVE SHOOTER WATCH: breaking reports, verified across outlets, pinned on the map ----------
-var AS = { list:[], t:0, busy:false, st:'…', seen:new Set(lsJ('aegis.asSeen', [])), geo:new Map(Object.entries(lsJ('aegis.asGeo', {}))) };
+var AS = { list:[], t:0, busy:false, st:'…', seen:new Set(lsJ('aegis.asSeen', [])), geo:new Map(Object.entries(lsJ('aegis.asGeo2', {}))) };
 const AS_Q = '("active shooter" OR "mass shooting" OR gunman OR "shots fired" OR "opened fire" OR "shooting at") when:1d';
 const AS_RX = /\b(ACTIVE SHOOTER|MASS SHOOTING|GUNMAN|GUNMEN|SHOTS FIRED|OPENED FIRE|SHOOTER|SHOOTING (AT|ON|IN|NEAR|OUTSIDE|INSIDE))\b/;
 const AS_NOT = /\b(FILM|MOVIE|TRAILER|VIDEO ?GAME|NETFLIX|SERIES|EPISODE|ALBUM|SONG|PHOTO ?SHOOT|PHOTOGRAPH|ANNIVERSARY|YEARS? AGO|MEMORIAL|VIGIL|REMEMBER|TRIAL|SENTENC\w*|VERDICT|CONVICT\w*|PLEADS?|PLEA|ACQUIT\w*|LAWSUIT|SUES|SUED|DRILL|TRAINING|EXERCISE|HOAX|BILL|LEGISLAT\w*|GUN CONTROL|NRA|NBA|NFL|MLB|NHL|WNBA|BASKETBALL|FOOTBALL|SOCCER|GOLF|HOCKEY|SHOOTING GUARD|3-POINT|FREE THROW|SHOOTING STAR|SHOOTING RANGE|DUCK|DEER|HUNTING)\b/;
@@ -9463,25 +9469,95 @@ function asSameAcc(r, acc){ return !AS_STRONG.test(r.title.toUpperCase()) && acc
 const AS_STN = (()=>{ const m=new Map(); for (const [n, p, ap] of AS_ST){ m.set(n, n); m.set(p, n); if (ap) m.set(ap, n); } return m; })();
 const AS_STRX = new RegExp(',\\s*(' + [...AS_STN.keys()].sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.]/g, '\\.')).join('|') + ')\\.?(?![A-Z])');
 const AS_LEAD = /^(.*\b(IN|AT|NEAR|OUTSIDE|OF|FROM|INSIDE)\s+)/;
-function asPlace(title){   // "… in Austin, Texas" → { city:'AUSTIN', state:'TEXAS' }; a state alone; or a world place the conflict-news list knows
-  const T=String(title).toUpperCase().replace(/[“”"]/g, ''), m=AS_STRX.exec(T);
-  if (m){ const P0=T.slice(0, m.index), lead=AS_LEAD.test(P0); let pre=P0.replace(AS_LEAD, '').replace(/^(THE|A|AN)\s+/, '').trim(); let w=pre.split(/\s+/).filter(Boolean); w = lead || w.length<=3 ? w.slice(-3) : [];
-    while (w.length && /^(SHOOTING|SHOOTER|GUNMAN|POLICE|SAY|SAYS|DEAD|KILLED|INJURED|HURT|WOUNDED|SCHOOL|HIGH|MALL|CHURCH|STORE|PARK|BAR|CLUB|DEPUTIES|OFFICERS|OFFICER|STUDENTS|MAN|WOMAN|TEEN)$/.test(w[0])) w.shift();
-    const st=AS_STN.get(m[1].replace(/\.$/, '')); if (w.length && st) return { city:w.join(' ').replace(/[^A-Z .'-]/g, '').trim(), state:st }; if (st) return { state:st }; }
-  for (const [n] of AS_ST) if (n.length>4 && new RegExp('\\b'+n+'\\b').test(T) && !(n==='WASHINGTON' && /WASHINGTON POST|WASHINGTON TIMES/.test(T))) return { state:n };
-  try { for (const p of newsPlaces()){ if (p[3].test(T)) return { world:p[0], lat:p[1], lon:p[2] }; } } catch(e){self.QF?.('asPlace',e)}
+// where each state is (a point on land near where its people live), and cities a headline names without their state
+const AS_STLL={ ALABAMA:[33.0,-86.8], ALASKA:[61.4,-149.6], ARIZONA:[33.4,-111.9], ARKANSAS:[34.8,-92.4], CALIFORNIA:[36.5,-119.6], COLORADO:[39.5,-104.9], CONNECTICUT:[41.6,-72.7], DELAWARE:[39.1,-75.5], FLORIDA:[28.1,-81.7], GEORGIA:[33.2,-83.9], HAWAII:[21.47,-157.98], IDAHO:[43.7,-115.6], ILLINOIS:[40.9,-88.9], INDIANA:[40.0,-86.3], IOWA:[41.9,-93.4], KANSAS:[38.5,-97.0], KENTUCKY:[37.8,-85.2], LOUISIANA:[30.6,-91.6], MAINE:[44.5,-69.7], MARYLAND:[39.1,-76.9], MASSACHUSETTS:[42.3,-71.6], MICHIGAN:[42.8,-84.2], MINNESOTA:[45.2,-93.8], MISSISSIPPI:[32.6,-89.7], MISSOURI:[38.5,-92.2], MONTANA:[46.6,-111.0], NEBRASKA:[41.2,-97.4], NEVADA:[37.4,-116.4], 'NEW HAMPSHIRE':[43.1,-71.5], 'NEW JERSEY':[40.35,-74.4], 'NEW MEXICO':[34.7,-106.4], 'NEW YORK':[41.7,-74.4], 'NORTH CAROLINA':[35.55,-79.6], 'NORTH DAKOTA':[47.3,-99.6], OHIO:[40.3,-82.7], OKLAHOMA:[35.6,-96.9], OREGON:[44.7,-122.6], PENNSYLVANIA:[40.5,-77.0], 'RHODE ISLAND':[41.78,-71.47], 'SOUTH CAROLINA':[34.0,-81.0], 'SOUTH DAKOTA':[44.0,-99.0], TENNESSEE:[35.8,-86.4], TEXAS:[30.9,-97.4], UTAH:[40.4,-111.8], VERMONT:[44.1,-72.8], VIRGINIA:[37.8,-77.8], WASHINGTON:[47.4,-121.8], 'WEST VIRGINIA':[38.7,-80.9], WISCONSIN:[43.7,-89.0], WYOMING:[42.7,-107.0], 'DISTRICT OF COLUMBIA':[38.905,-77.03] };
+const AS_CITY=(()=>{ const m=new Map(); for (const l of `AL|BIRMINGHAM,33.52,-86.80|HUNTSVILLE,34.73,-86.59|TUSCALOOSA,33.21,-87.57|MONTGOMERY,32.37,-86.30
+AK|ANCHORAGE,61.22,-149.90|FAIRBANKS,64.84,-147.72
+AZ|PHOENIX,33.45,-112.07|TUCSON,32.22,-110.97|SCOTTSDALE,33.49,-111.92|TEMPE,33.43,-111.94|CHANDLER,33.31,-111.84
+AR|LITTLE ROCK,34.75,-92.29|FAYETTEVILLE,36.08,-94.17|JONESBORO,35.84,-90.70
+CA|LOS ANGELES,34.05,-118.24|SAN FRANCISCO,37.77,-122.42|SAN DIEGO,32.72,-117.16|SAN JOSE,37.34,-121.89|SACRAMENTO,38.58,-121.49|OAKLAND,37.80,-122.27|FRESNO,36.74,-119.79|LONG BEACH,33.77,-118.19|BAKERSFIELD,35.37,-119.02|ANAHEIM,33.84,-117.91|STOCKTON,37.96,-121.29|SAN BERNARDINO,34.11,-117.29|MONTEREY PARK,34.06,-118.12|HOLLYWOOD,34.09,-118.33|COMPTON,33.90,-118.22|SANTA MONICA,34.02,-118.49
+CO|DENVER,39.74,-104.99|COLORADO SPRINGS,38.83,-104.82|BOULDER,40.01,-105.27
+CT|HARTFORD,41.77,-72.67|BRIDGEPORT,41.18,-73.19|NEW HAVEN,41.31,-72.92
+FL|MIAMI BEACH,25.79,-80.13|MIAMI,25.76,-80.19|ORLANDO,28.54,-81.38|TAMPA,27.95,-82.46|JACKSONVILLE,30.33,-81.66|TALLAHASSEE,30.44,-84.28|FORT LAUDERDALE,26.12,-80.14|ST. PETERSBURG,27.77,-82.64|GAINESVILLE,29.65,-82.32|DAYTONA BEACH,29.21,-81.02|PENSACOLA,30.42,-87.22
+GA|ATLANTA,33.75,-84.39|SAVANNAH,32.08,-81.09|MACON,32.84,-83.63|AUGUSTA,33.47,-81.97
+HI|HONOLULU,21.31,-157.86|WAIKIKI,21.28,-157.83|MAUI,20.80,-156.33
+ID|BOISE,43.62,-116.20
+IL|CHICAGO,41.88,-87.63|ROCKFORD,42.27,-89.09|PEORIA,40.69,-89.59|JOLIET,41.53,-88.08
+IN|INDIANAPOLIS,39.77,-86.16|FORT WAYNE,41.08,-85.14|SOUTH BEND,41.68,-86.25|EVANSVILLE,37.97,-87.57
+IA|DES MOINES,41.59,-93.62|CEDAR RAPIDS,41.98,-91.67
+KS|WICHITA,37.69,-97.34|TOPEKA,39.05,-95.68
+KY|LOUISVILLE,38.25,-85.76|LEXINGTON,38.04,-84.50
+LA|NEW ORLEANS,29.95,-90.07|BATON ROUGE,30.45,-91.15|SHREVEPORT,32.53,-93.75
+ME|LEWISTON,44.10,-70.21|BANGOR,44.80,-68.77
+MD|BALTIMORE,39.29,-76.61|ANNAPOLIS,38.98,-76.49
+MA|BOSTON,42.36,-71.06|WORCESTER,42.26,-71.80
+MI|DETROIT,42.33,-83.05|GRAND RAPIDS,42.96,-85.67|LANSING,42.73,-84.56|FLINT,43.01,-83.69|ANN ARBOR,42.28,-83.74
+MN|MINNEAPOLIS,44.98,-93.27|ST. PAUL,44.95,-93.09|DULUTH,46.79,-92.10
+MS|BILOXI,30.40,-88.89|GULFPORT,30.37,-89.09
+MO|KANSAS CITY,39.10,-94.58|ST. LOUIS,38.63,-90.20
+MT|BILLINGS,45.78,-108.50|MISSOULA,46.87,-113.99
+NE|OMAHA,41.26,-95.94
+NV|LAS VEGAS,36.17,-115.14|RENO,39.53,-119.81
+NJ|JERSEY CITY,40.73,-74.07|NEWARK,40.74,-74.17|ATLANTIC CITY,39.36,-74.42|TRENTON,40.22,-74.76|PATERSON,40.92,-74.17|CAMDEN,39.94,-75.12
+NM|ALBUQUERQUE,35.08,-106.65|SANTA FE,35.69,-105.94
+NY|NEW YORK CITY,40.71,-74.01|NYC,40.71,-74.01|BROOKLYN,40.65,-73.95|BRONX,40.85,-73.87|MANHATTAN,40.78,-73.97|TIMES SQUARE,40.758,-73.985|HARLEM,40.81,-73.95|STATEN ISLAND,40.58,-74.15|JAMAICA, QUEENS,40.70,-73.79|BUFFALO,42.89,-78.88|YONKERS,40.93,-73.90|LONG ISLAND,40.79,-73.13
+NC|CHARLOTTE,35.23,-80.84|RALEIGH,35.78,-78.64|GREENSBORO,36.07,-79.79|WINSTON-SALEM,36.10,-80.24|CHAPEL HILL,35.91,-79.06|ASHEVILLE,35.60,-82.55
+OH|CLEVELAND,41.50,-81.69|CINCINNATI,39.10,-84.51|TOLEDO,41.65,-83.54|AKRON,41.08,-81.52|DAYTON,39.76,-84.19|YOUNGSTOWN,41.10,-80.65
+OK|OKLAHOMA CITY,35.47,-97.52|TULSA,36.15,-95.99
+OR|PORTLAND,45.52,-122.68|EUGENE,44.05,-123.09
+PA|PHILADELPHIA,39.95,-75.17|PITTSBURGH,40.44,-80.00|HARRISBURG,40.27,-76.88|ALLENTOWN,40.60,-75.47|SCRANTON,41.41,-75.66
+RI|PROVIDENCE,41.82,-71.41
+SC|MYRTLE BEACH,33.69,-78.89
+SD|SIOUX FALLS,43.55,-96.73
+TN|NASHVILLE,36.16,-86.78|MEMPHIS,35.15,-90.05|KNOXVILLE,35.96,-83.92|CHATTANOOGA,35.05,-85.31|MURFREESBORO,35.85,-86.39
+TX|HOUSTON,29.76,-95.37|DALLAS,32.78,-96.80|AUSTIN,30.27,-97.74|SAN ANTONIO,29.42,-98.49|FORT WORTH,32.76,-97.33|EL PASO,31.76,-106.49|LUBBOCK,33.58,-101.86|AMARILLO,35.19,-101.83|CORPUS CHRISTI,27.80,-97.40|UVALDE,29.21,-99.79|GALVESTON,29.30,-94.79
+UT|SALT LAKE CITY,40.76,-111.89|PROVO,40.23,-111.66
+VT|BURLINGTON,44.48,-73.21
+VA|VIRGINIA BEACH,36.85,-75.98|NORFOLK,36.85,-76.29|CHARLOTTESVILLE,38.03,-78.48|NEWPORT NEWS,37.09,-76.47|ROANOKE,37.27,-79.94
+WA|SEATTLE,47.61,-122.33|TACOMA,47.25,-122.44|SPOKANE,47.66,-117.43
+WI|MILWAUKEE,43.04,-87.91|GREEN BAY,44.51,-88.01
+DC|WASHINGTON, D.C.,38.905,-77.03|WASHINGTON DC,38.905,-77.03`.split('\n')){ const [st, ...L]=l.split('|'); for (const c of L){ const q=c.split(','), lo=+q.pop(), la=+q.pop(); m.set(q.join(','), { city:q.join(','), state:AS_STN.get(st), lat:la, lon:lo }); } } return m; })();
+const AS_CITYRX=new RegExp('(?<![A-Z.])(' + [...AS_CITY.keys()].sort((a, b)=>b.length-a.length).map(k=>k.replace(/[.]/g, '\\.?').replace(/^ST/, 'S(?:AIN)?T')).join('|') + ")(?![A-Z])(?!'S? (?:MAYOR|POLICE CHIEF))", 'g');
+const AS_WHO=/^(?:-AREA)? (?:MAN|WOMAN|TEEN|NATIVE|RESIDENT|RAPPER|COUPLE|FAMILY|MOTHER|FATHER|BOY|GIRL|OFFICER|RESIDENTS)\b/;
+function asCity(T, state){   // a city that needs no state named beside it. "Houston man shot in Dallas" is Dallas: the one after in, at, near or outside wins
+  const L=[]; let m; AS_CITYRX.lastIndex=0; while ((m=AS_CITYRX.exec(T))){ const key=m[1].replace(/^SAINT/, 'ST.').replace(/^ST(?=[ ])/, 'ST.'), c=AS_CITY.get(key); if (c && !(state && c.state!==state)) L.push({ c, k:(/\b(?:IN|AT|NEAR|OUTSIDE|INSIDE|ON|OF)\s+(?:THE\s+|A\s+)?(?:(?:EAST|WEST|NORTH|SOUTH|NORTHEAST|NORTHWEST|SOUTHEAST|SOUTHWEST|DOWNTOWN|CENTRAL|SUBURBAN)\s+)?$/.test(T.slice(0, m.index)) ? 2 : 0)-(AS_WHO.test(T.slice(m.index+m[1].length)) ? 1 : 0) }); }
+  L.sort((a, b)=>b.k-a.k); return L[0] ? L[0].c : null; }
+// a mall, school, church, park or street named in the headline, for a closer look-up; "a Nashville high school" names none
+const AS_VEN='MALL|SCHOOL|ACADEMY|CHURCH|TEMPLE|SYNAGOGUE|MOSQUE|PARK|UNIVERSITY|COLLEGE|HOSPITAL|PLAZA|ARENA|STADIUM|AIRPORT|SQUARE|STREET|AVENUE|ROAD|BOULEVARD|BLVD|DRIVE|PARKWAY|HIGHWAY|CENTER|CENTRE|CASINO|FAIRGROUNDS|STATION|APARTMENTS|MARKET', AS_VRX=new RegExp(`\\b(?:AT|OUTSIDE|INSIDE|NEAR|ON|IN)\\s+(?:THE\\s+)?((?:[A-Z0-9.'&-]+\\s+){1,5}?(?:${AS_VEN}))\\b`, 'g');
+const AS_GEN=new RegExp(`^(?:${AS_VEN}|A|AN|THE|OF|AND|HIGH|ELEMENTARY|MIDDLE|PRIMARY|SHOPPING|LOCAL|PUBLIC|PRIVATE|COMMUNITY|MEDICAL|BUSY|CROWDED|PARTY|CITY|TOWN|COUNTY|STATE|NIGHT|DOWNTOWN|EAST|WEST|NORTH|SOUTH|NEAR|IN|AT|ON|OUTSIDE|INSIDE|TRAIN|BUS|GAS|POLICE|FIRE|PARKING|LOT|MAIN|CHRISTMAS|DAY|OUTDOOR|SUPER|CATHOLIC|BAPTIST|CHRISTIAN|METHODIST|SUBWAY|METRO|MULTIPLE|TWO|THREE|HOME|HOUSE|SHOOTING|SHOT|KILLED|DEAD|INJURED|WOUNDED|AFTER|LEAVES|LEFT|TRAILER|MOBILE|STRIP|POPULAR|HISTORIC|[0-9]+)$`);
+function asVenue(title, pl){ if (!pl || !pl.city) return ''; const T=String(title).toUpperCase().replace(/[“”"‘’]/g, "'"), cw=new Set(pl.city.split(/[ .,]+/)); let m, best=''; AS_VRX.lastIndex=0;
+  while ((m=AS_VRX.exec(T))){ let v=m[1].trim(); const cut1=v.split(/\s+(?:IN|AT|NEAR|OUTSIDE|INSIDE|ON)\s+(?:THE\s+)?/).pop(), w=cut1.split(/\s+/); while (w.length && /^(?:A|AN|THE)$/.test(w[0])) w.shift(); const own=w.map(x=>x.replace(/'S?$/, '')).filter(x=>!AS_GEN.test(x) && !cw.has(x)); if (own.length && w.length>=2 && w.join(' ').length>best.length) best=w.join(' '); } return best; }
+const AS_SEA=/\b(?:SEA|GULF|STRAIT|OCEAN|CANAL|HORMUZ|CARIBBEAN|BAB EL-?MANDEB|HEZBOLLAH|HAMAS|HOUTHIS?|KREMLIN)\b/, AS_AMB=/^(?:JERSEY|GUERNSEY|JORDAN|CHAD|TURKEY|MALI|CUBA|GEORGIA|DOMINICA|NIGER|GUINEA|TOGO|MONACO|ISRAEL|JAMAICA|LEBANON|PALESTINE|PERU|CYPRUS|GRENADA|MALTA|PANAMA|NORWAY|POLAND|MEXICO|IRELAND|HOLLAND|SAMOA|MACAO|GUAM)$/;   /* also names of people or of American towns: they count as the country only after "in" */
+function asPlace(title){   // "… in Austin, Texas" → { city:'AUSTIN', state:'TEXAS' }; a big city with no state; a state alone; or a country
+  const T=String(title).toUpperCase().replace(/[“”"]/g, '').replace(/[‘’]/g, "'"), q=asCity(T), m=AS_STRX.exec(T);
+  if (m){ const st=AS_STN.get(m[1].replace(/\.$/, '')), P0=T.slice(0, m.index), known=st && asCity(P0, st); if (known && P0.endsWith(known.city)) return known;
+    if (st==='DISTRICT OF COLUMBIA') return AS_CITY.get('WASHINGTON, D.C.'); const lead=AS_LEAD.test(P0) || /,\s*\S/.test(P0); let pre=(P0.replace(AS_LEAD, '').split(/[,;:]/).filter(x=>x.trim()).pop()||'').replace(/^(THE|A|AN)\s+/, '').trim(); let w=pre.split(/\s+/).filter(Boolean); w = lead || w.length<=3 ? w.slice(-3) : [];
+    while (w.length && /^(SHOOTING|SHOOTER|GUNMAN|POLICE|SAY|SAYS|DEAD|KILLED|INJURED|HURT|WOUNDED|SCHOOL|HIGH|MALL|CHURCH|STORE|PARK|BAR|CLUB|DEPUTIES|OFFICERS|OFFICER|STUDENTS|MAN|WOMAN|TEEN|DOWNTOWN)$/.test(w[0])) w.shift();
+    if (w.length && st) return { city:w.join(' ').replace(/[^A-Z .'-]/g, '').trim(), state:st }; if (known) return known; if (st) return { state:st }; }
+  let st0=null; for (const [n] of AS_ST) if (n.length>=4 && new RegExp('\\b'+n+'\\b').test(T) && !(n==='WASHINGTON' && /WASHINGTON (?:POST|TIMES|STREET|AVENUE|PARK|HIGH|SQUARE)/.test(T)) && !(n==='VIRGINIA' && /WEST VIRGINIA/.test(T))){ st0=n; break; }
+  if (st0){ const c=asCity(T, st0); if (c) return c; if (!q) return { state:st0 }; }
+  if (q) return q; if (/\bJERSEY SHORE\b/.test(T)) return { state:'NEW JERSEY' }; if (/\bBAY AREA\b/.test(T)) return AS_CITY.get('SAN FRANCISCO');
+  try { for (const p of newsPlaces()){ const N=String(p[0]).toUpperCase(), i=T.search(p[3]); if (i<0 || AS_SEA.test(N) || AS_AMB.test(N) && !/\b(?:IN|NEAR|ACROSS)\s+$/.test(T.slice(0, i)) || AS_AMB.test(N) && /^\w+ (?:CITY|COUNTY|TOWNSHIP|SHORE|HIGH|STREET|AVENUE|ROAD)\b/.test(T.slice(i))) continue; const L=asDry(p[1], p[2], N); if (L) return { world:p[0], lat:L[0], lon:L[1] }; } } catch(e){self.QF?.('asPlace',e)}
   return null;
 }
-async function asGeo(pl){   // Open-Meteo geocoding (free, no key): a US city within its state, or the state itself
-  const key=(pl.city||'')+'|'+pl.state, c=AS.geo.get(key); if (c !== undefined) return c;
+// a shooting is on land. A point in the water moves to that country's nearest shore; with no country to go by it is not used
+function asDry(lat, lon, name){ if (lat==null || !isFinite(lat) || !isFinite(lon)) return null; if (!geo.countries || countryAt(lat, lon)) return [lat, lon]; const n0=nearestCountry(lat, lon, 8); if (n0) return [lat, lon]; if (!name) return null;
+  const c=geo.countries.find(c=>String(c.name).toUpperCase()===name); if (!c) return null; let best=null, bd=Infinity, big=c.rings[0]; for (const f of c.rings) if (f.length>big.length) big=f; for (let i=0; i<big.length; i+=2){ const d=(big[i+1]-lat)**2+((big[i]-lon)*Math.cos(lat*DEG))**2; if (d<bd){ bd=d; best=[big[i+1], big[i]]; } } return best; }
+async function asGeo(pl){   // the built-in list first; else Open-Meteo geocoding (free, no key): a city within its state. "Opry Mills Nashville" is tried again as "Nashville"
+  if (pl.lat!=null) return { lat:pl.lat, lon:pl.lon, city:true }; if (!pl.city){ const L=AS_STLL[pl.state]; return L ? { lat:L[0], lon:L[1], city:false } : null; }
+  const key=pl.city+'|'+pl.state, c=AS.geo.get(key); if (c !== undefined) return c;
   let r=null;
-  try { const j=await getJx('https://geocoding-api.open-meteo.com/v1/search?count=10&language=en&format=json&countryCode=US&name='+encodeURIComponent(pl.city || pl.state), 20), L=(j && j.results) || [];
-    const hit = pl.city ? L.filter(x=>String(x.admin1||'').toUpperCase()===pl.state).sort((a,b)=>(b.population||0)-(a.population||0))[0]
-                        : L.find(x=>x.feature_code==='ADM1' && String(x.name).toUpperCase()===pl.state) || L.find(x=>String(x.name).toUpperCase()===pl.state);
-    if (hit) r={ lat:hit.latitude, lon:hit.longitude, city:!!pl.city };
+  try { for (let w=pl.city.split(' '); w.length && !r; w=w.slice(1)){ const nm=w.join(' '), k=AS_CITY.get(nm); if (k && k.state===pl.state){ r={ lat:k.lat, lon:k.lon, city:true, n:nm }; break; } if (nm.length<3) break;
+      const j=await getJx('https://geocoding-api.open-meteo.com/v1/search?count=10&language=en&format=json&countryCode=US&name='+encodeURIComponent(nm), 20), hit=((j && j.results) || []).filter(x=>String(x.admin1||'').toUpperCase()===pl.state && !/^(?:ADM1|PCLI)$/.test(x.feature_code||'') && asDry(+x.latitude, +x.longitude)).sort((a,b)=>(b.population||0)-(a.population||0))[0];
+      if (hit) r={ lat:+hit.latitude, lon:+hit.longitude, city:true, n:nm }; }
   } catch(e){ return null; }   // not cached: try again next poll
-  AS.geo.set(key, r); if (AS.geo.size>400) AS.geo.delete(AS.geo.keys().next().value); lsS('aegis.asGeo', Object.fromEntries(AS.geo)); return r;
+  asKeep(key, r); return r;
 }
+function asKeep(key, r){ AS.geo.set(key, r); if (AS.geo.size>400) AS.geo.delete(AS.geo.keys().next().value); lsS('aegis.asGeo2', Object.fromEntries(AS.geo)); }
+// the named mall, school or street itself, from OpenStreetMap: only if it is near that city and really carries that name
+async function asSpot(v, pl, ll, left){ const key='@'+v+'|'+pl.city+'|'+pl.state, c=AS.geo.get(key); if (c!==undefined) return c; if (left.n<=0) return null; left.n--;
+  try { const j=await getJx(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&countrycodes=us&q=${encodeURIComponent(`${v}, ${pl.city}, ${pl.state}`)}`, 15, { 'Accept-Language':'en' }), own=v.split(/\s+/).filter(x=>!AS_GEN.test(x));
+    const hit=(Array.isArray(j) ? j : []).find(x=>isFinite(+x.lat) && gcKm(ll.lat, ll.lon, +x.lat, +x.lon)<45 && own.every(w=>String(x.display_name||'').toUpperCase().replace(/[‘’]/g, "'").includes(w.replace(/\.$/, '')))), r=hit ? { lat:+hit.lat, lon:+hit.lon, spot:true } : null; asKeep(key, r); await new Promise(z=>setTimeout(z, 1200)); return r; } catch(e){ return null; } }
 const asMarker = n => Object.assign(newsMarker(n), { col:(n.indep||1)>=2 ? '#ff2b4e' : '#ff8c2e', icon:'⌖', title:'ACTIVE SHOOTER · '+n.title.toUpperCase() });
 async function pollShoot(force){
   if (!state.intel.shoot || AS.busy || (!force && Date.now()-AS.t<5*60e3)) return; AS.busy=true; AS.t=Date.now(); if (!AS.list.length) AS.st='LOADING';
@@ -9495,13 +9571,14 @@ async function pollShoot(force){
     for (const r of raw){ if (r.acc || acc.length && asSameAcc(r, acc)) continue; const same=(a, b)=>!a || !b || (a.city||a.state||a.world)===(b.city||b.state||b.world) || (!!a.state && a.state===b.state);
       const hit=C.find(c=>Math.abs(c.t-r.t)<12*3600e3 && same(c.pl, r.pl) && c.items.some(y=>newsSim(r.tok, y.tok)>=0.3));
       if (hit){ hit.items.push(r); if (!hit.pl || (r.pl && r.pl.city && !hit.pl.city)) hit.pl=r.pl; } else C.push({ t:r.t, title:r.title, src:r.src, url:r.url, pl:r.pl, items:[r] }); }
-    const out=[];
+    const out=[], left={ n:6 };
     for (const c of C.slice(0, 40)){ const per=new Map(); for (const r of c.items) if (!per.has(r.src || r.dom || r.url)) per.set(r.src || r.dom || r.url, r);
       const outs=[...per.values()], grp=[]; for (const r of outs) if (!grp.some(g=>newsSim(r.tok, g)>=0.8)) grp.push(r.tok);
-      const key=c.items[c.items.length-1].id, pl=c.pl; let ll=null, place='LOCATION NOT STATED', loc='', zoom=0.3;
-      if (pl && pl.world){ ll={ lat:pl.lat, lon:pl.lon }; place=pl.world; loc=`FROM “${pl.world}” IN THE HEADLINE (APPROXIMATE)`; }
-      else if (pl){ ll=await asGeo(pl); if (!ll && pl.city){ ll=await asGeo({ state:pl.state }); if (ll) ll.city=false; }
-        place=pl.city && ll && ll.city ? `${pl.city}, ${pl.state}` : pl.state; loc=ll ? (ll.city ? `CITY AND STATE IN THE HEADLINE, LOOKED UP WITH OPEN-METEO GEOCODING` : `ONLY THE STATE IS NAMED: PINNED AT THE STATE, NOT THE SCENE`) : 'PLACE NAMED BUT NOT FOUND'; zoom=ll && ll.city ? 0.03 : 0.25; }
+      const key=c.items[c.items.length-1].id, pl=c.pl; let ll=null, place='LOCATION NOT STATED', loc='NO CITY OR STATE IN THE HEADLINE: OPEN THE STORY TO SEE WHERE', zoom=0.3;
+      if (pl && pl.world){ ll={ lat:pl.lat, lon:pl.lon }; place=pl.world; loc=`ONLY “${pl.world}” IS NAMED IN THE HEADLINE: PINNED AT THE COUNTRY OR AREA, NOT THE SCENE`; }
+      else if (pl){ ll=await asGeo(pl); if (!ll && pl.city) ll=await asGeo({ state:pl.state }); let v='', sp=null; if (ll && ll.city) for (const r of c.items){ v=asVenue(r.title, pl); if (v){ sp=await asSpot(v, pl, ll, left); if (sp) break; } }
+        const cn=ll && ll.city ? ll.n||pl.city : ''; place=cn ? `${sp ? v+', ' : ''}${cn}, ${pl.state}` : pl.city ? `${pl.city}, ${pl.state}` : pl.state; loc=!ll ? 'PLACE NAMED BUT NOT FOUND' : !ll.city && pl.city ? 'THAT TOWN WAS NOT FOUND: PINNED AT THE STATE, NOT THE SCENE' : sp ? `“${v}” IN THE HEADLINE, FOUND ON OPENSTREETMAP: THE BUILDING OR STREET, NOT THE EXACT SPOT` : ll.city ? 'THE CITY IN THE HEADLINE: PINNED AT THE MIDDLE OF THE CITY, NOT THE SCENE' : 'ONLY THE STATE IS NAMED: PINNED AT THE STATE, NOT THE SCENE'; zoom=sp ? 0.004 : ll && ll.city ? 0.03 : 0.25; if (sp) ll=sp; }
+      if (ll && !asDry(ll.lat, ll.lon)) ll=null;   /* never in open water */
       out.push({ id:'as:'+key, key, title:c.title, src:c.src, url:c.url, t:c.t, place, cat:'ACTIVE SHOOTER', indep:grp.length, wire:outs.length-grp.length, srcN:per.size, corroborated:grp.length>=2,
         outlets:outs.map(r=>({ src:r.src, dom:r.dom, url:r.url, title:r.title, t:r.t })), spike:false, lat:ll ? ll.lat : null, lon:ll ? ll.lon : null, loc, zoom, kind:'shoot' }); }
     AS.list=out; const v=out.filter(n=>n.indep>=2).length; AS.st=`${out.length} REPORT${out.length===1 ? '' : 'S'} IN 24 H · ${v} FROM 2+ INDEPENDENT OUTLETS · ${out.filter(n=>n.lat!=null).length} ON THE MAP`;
@@ -9525,7 +9602,7 @@ function asUI(){
   const el=$('asOut'); if (!el) return; $('asStat').textContent=state.intel.shoot ? AS.st : 'OFF';
   const L=AS.list; let h = !state.intel.shoot ? '<div style="color:#4f8a68">TURN ON “ACTIVE SHOOTER” IN SETTINGS › NEWS, CAMERAS &amp; EXTRAS.</div>' : !L.length ? '<div style="color:#7dffb0">NO ACTIVE SHOOTER REPORTS IN THE LAST 24 H.</div>' : '';
   h += L.map((n, i)=>{ const [vl, vc]=nwVer(n); return `<div class="it" data-as="${i}" style="cursor:pointer;border-left:3px solid ${vc};padding-left:6px;margin:4px 0"><b style="color:${vc}">${vl}</b> · <b>${esc(n.place)}</b> · ${agoShort(n.t)}<br><span style="color:#eafff1">${esc(cut(n.title, 140))}</span><br><span style="color:#4f8a68">${n.indep} INDEPENDENT OUTLET${n.indep>1 ? 'S' : ''} (${esc((n.outlets||[]).map(o=>o.src).slice(0,4).join(', '))})${n.lat==null ? ' · NOT ON THE MAP' : ' · CLICK TO FLY THERE'}</span></div>`; }).join('');
-  h += '<div style="color:#4f8a68;margin-top:4px">BREAKING HEADLINES FROM GOOGLE NEWS, CHECKED EVERY 5 MINUTES. EARLY REPORTS ARE OFTEN WRONG: UNCONFIRMED MEANS ONE OUTLET SO FAR. SHOOTINGS REPORTED AS ACCIDENTAL ARE LEFT OUT. LOCATIONS COME FROM THE CITY AND STATE IN THE HEADLINE. FOLLOW OFFICIAL POLICE GUIDANCE, NOT THIS LIST.</div>';
+  h += '<div style="color:#4f8a68;margin-top:4px">BREAKING HEADLINES FROM GOOGLE NEWS, CHECKED EVERY 5 MINUTES. EARLY REPORTS ARE OFTEN WRONG: UNCONFIRMED MEANS ONE OUTLET SO FAR. SHOOTINGS REPORTED AS ACCIDENTAL ARE LEFT OUT. LOCATIONS COME FROM THE HEADLINE: THE NAMED BUILDING OR STREET IF THERE IS ONE, ELSE THE CITY, ELSE THE STATE. FOLLOW OFFICIAL POLICE GUIDANCE, NOT THIS LIST.</div>';
   if (el._h!==h){ el._h=h; el.innerHTML=h; }
 }
 $('asOut') && $('asOut').addEventListener('click', e=>{ if (e.target.closest('a')) return; const d=e.target.closest('[data-as]'); if (!d) return; const n=AS.list[+d.dataset.as]; if (n) openIntel(asMarker(n)); });
@@ -13205,8 +13282,8 @@ function guStopDict(){ if (GUIDO.ptt){ GUIDO.ptt=false; try { GUIDO.dict && GUID
 
 // ---------- voice in: "Hey Betty Boop", heard on this Mac (2-second slices, transcribed locally, overwritten as they go) ----------
 // how a small speech model writes "Betty Boop"; "Betty" alone wakes her only after a greeting (it sounds like ready, better, Freddy)
-const GU_BOOP='(?:betty|bettie|betti|bettye|beddy|petty)[ ,.-]*(?:boop|boops|boop\'s|boob|boobs|boo|boot|bloop|bop|boup|bupe|poop)|betaboop', GU_BB_NAME=/^betty ?boop$/i;
-const GU_BB_STRONG = new RegExp(`\\b(?:(?:hey|hi|ok|okay|hello|yo|good (?:morning|afternoon|evening))[ ,]+)?(?:${GU_BOOP})\\b[,.!?]*|\\b(?:hey|hi|hello)[ ,]+(?:betty|bettie|betti|bettye|beddy)\\b[,.!?]*`, 'i');
+const GU_BET="(?:betty|bettie|betti|bettye|bety|beti|beddy|petty|betsy|bettys|betty's)", GU_BOOP=`${GU_BET}[ ,.-]*(?:boop|boops|boop's|boob|boobs|boo|boos|boot|boots|booth|bloop|bop|boup|bupe|bube|poop|poops|book|boom|boon|boof|blue|bu|bup|doop|hoop|loop|coop|whoop)|(?:eddie|eddy|buddy|benny|bitty|batty|pretty|freddy|teddy|ready|better|bed he)[ ,.-]*(?:boop|boops|bloop|boob|boup|bupe)|bett?[yi]e?[ -]?boo[pbt]?|betaboop|beta boop`, GU_BB_NAME=/^betty ?boop$/i;
+const GU_BB_STRONG = new RegExp(`\\b(?:(?:hey|hi|ok|okay|hello|yo|good (?:morning|afternoon|evening))[ ,]+)?(?:${GU_BOOP})\\b[,.!?]*|\\b(?:hey|hi|hello|ok|okay|yo|good (?:morning|afternoon|evening))[ ,]+(?:betty|bettie|betti|bettye|bety|beddy)\\b[,.!?]*`, 'i'), GU_BB_BARE=/^[\s,.]*(?:betty|bettie|betti|bettye|bety)\b([,.!?]*)\s*/i;   /* "Betty" by itself: after a greeting, or as the first word when a request follows (guWakeMatch) */
 const GU_VER_STRONG = /\b(?:(?:hey|hi|ok|okay|hello|yo|good (?:morning|afternoon|evening))[ ,]+)?(?:veronica|veronika|veronica's|varonica|vironica|veronicah|beronica|voronica|verronica|veronnica|ronica|veronique)\b[,.!?]*/i;
 const GU_NOVA_STRONG = /\b(?:(?:hey|hi|ok|okay|hello|yo|good (?:morning|afternoon|evening))[ ,]+)?(?:nova|novah|novas|nova's|knova|noeva|nover|novo|nava|nowa|no[ -]va|noba|nuva|noova|novia|nolva|novva|nhova|nova\.)\b[,.!?]*/i;   // how a small speech model writes "Betty Boop"
 const GU_NOVA_WEAK = /\b(?:hey|hi|ok|okay|hello|yo)[ ,]+(?:noah|nora|nola|novel|nevada|mova|lova|nolan|neva|nevah|noble|nobel|nobu|nobby|novak|nomad|nova scotia)\b[,.!?]*/i;
@@ -13545,7 +13622,7 @@ const GU_TOOLS = [
   { name:'select_aircraft', description:'Selects (follows and opens the panel of) a live aircraft by callsign, registration, hex code or type.', inputSchema:{ type:'object', properties:{ query:{ type:'string' } }, required:['query'] },
     execute:i=>{ const q=String(i && i.query || '').toUpperCase().replace(/\s+/g, ''); const o=airs.find(a=>a.live && [a.name, a.reg, a.icao, a.type].some(v=>String(v||'').toUpperCase().replace(/\s+/g, '')===q)) || airs.find(a=>a.live && String(a.name||'').toUpperCase().includes(q)); if (!o) return { found:false }; select(o); return { found:true, callsign:String(o.name).trim(), type:o.type, altitude_ft:Math.round(o.altFt||0), squawk:o.squawk||'' }; } },
   { name:'play_scanner_call', description:'Plays the most recent call recorded by the user\'s scanner, optionally the latest matching a talkgroup or word (e.g. "sheriff", "fire"). Returns the talkgroup, how long ago, and the transcript if any.', inputSchema:{ type:'object', properties:{ query:{ type:'string' } } },
-    execute:i=>{ if (typeof SD==='undefined' || !SD.calls.length) return { found:false }; const q=String(i && i.query || '').toUpperCase(); const c=SD.calls.find(c=>!q || c.text.includes(q)) || SD.calls[0]; GUIDO.after=()=>sdPlay(c, true); return { found:true, talkgroup:c.tg, minutes_ago:Math.round((Date.now()-c.t)/60e3), transcript:(c.tx||'')+tcxNote(c.tx) }; } },
+    execute:i=>{ if (typeof SD==='undefined' || !SD.calls.length) return { found:false }; const q=String(i && i.query || '').toUpperCase(); const c=SD.calls.find(c=>!q || c.text.includes(q)) || SD.calls[0]; GUIDO.after=()=>sdPlay(c, true); return { found:true, talkgroup:c.tg, minutes_ago:Math.round((Date.now()-c.t)/60e3), transcript:(c.tx||'')+tcxNote(c.tx, c.t) }; } },
   { name:'get_home_briefing', description:'A spoken-style briefing of the area around home right now: warnings, weather, aircraft, local reports, scanner, drones, the next satellite pass and the nearest airport.', inputSchema:AI_NO, execute:()=>{ const B=guBrief(); delete B.apt; return B; } },
   { name:'listen_for_drones', description:'Starts listening for drones broadcasting Remote ID over the Mac\'s Bluetooth.', inputSchema:AI_NO, execute:()=>{ if (typeof RID==='undefined' || !lxOK()) return { ok:false, note:'NEEDS THE INSTALLED DESKTOP APP' }; GUIDO.after=()=>ridStart(); return { ok:true }; } },
 ];
@@ -14757,11 +14834,11 @@ function guScanSum(t){
   if (typeof SD==='undefined' || !SD.calls.length) return { error:'Your scanner has not recorded any calls yet. Point AEGIS at your SDRTrunk recordings folder in the Local tab.' };
   const [a, b, label]=guScanWin(t), C=SD.calls.filter(c=>c.t>=a && c.t<=b); if (!C.length) return { window:label, calls:0 };
   const tg={}, hr={}, kw={}; let tx=0;
-  for (const c of C){ tg[c.tg]=(tg[c.tg]||0)+1; const hh=new Date(c.t).getHours(); hr[hh]=(hr[hh]||0)+1; if (c.tx){ tx++; const lc=(c.tx+tcxNote(c.tx)).toLowerCase(); for (const [k, re] of GU_SCAN_KW) if (re.test(lc)) kw[k]=(kw[k]||0)+1; } }
+  for (const c of C){ tg[c.tg]=(tg[c.tg]||0)+1; const hh=new Date(c.t).getHours(); hr[hh]=(hr[hh]||0)+1; if (c.tx){ tx++; const lc=(c.tx+tcxNote(c.tx, c.t)).toLowerCase(); for (const [k, re] of GU_SCAN_KW) if (re.test(lc)) kw[k]=(kw[k]||0)+1; } }
   const busy=Object.entries(hr).sort((x, y)=>y[1]-x[1])[0], places=(typeof STX!=='undefined' && STX ? STX.pins : []).filter(p=>p.t>=a && p.t<=b).map(p=>p.a);
   return { window:label, calls:C.length, transcribed:tx, by_talkgroup:Object.entries(tg).sort((x, y)=>y[1]-x[1]).slice(0, 5).map(([k, n])=>({ talkgroup:k, calls:n })),
     busiest_hour:busy ? new Date(2000, 0, 1, +busy[0]).toLocaleTimeString([], { hour:'numeric' })+' ('+busy[1]+' calls)' : null, mentions:kw, places_heard:[...new Set(places)].slice(0, 8),
-    transcripts:C.filter(c=>c.tx).slice(0, 40).map(c=>({ at:guClock(c.t), talkgroup:c.tg, said:cut(c.tx, 160)+tcxNote(c.tx) })), note:SD.calls.length>=300 ? 'Only the newest 300 calls are kept, so long windows may be cut short.' : '' };
+    transcripts:C.filter(c=>c.tx).slice(0, 40).map(c=>({ at:guClock(c.t), talkgroup:c.tg, said:cut(c.tx, 160)+tcxNote(c.tx, c.t) })), note:SD.calls.length>=300 ? 'Only the newest 300 calls are kept, so long windows may be cut short.' : '' };
 }
 function guScanSay(r){ if (r.error) return r.error; if (!r.calls) return `Your scanner was quiet ${r.window}: no calls at all.`+guQuip('calm');
   const top=r.by_talkgroup[0], one={ crashes:'crash', 'fires or smoke':'fire or smoke', alarms:'alarm', 'medical calls':'medical call', pursuits:'pursuit', 'domestic calls':'domestic call', 'suspicious people or vehicles':'suspicious person or vehicle', 'break-ins or thefts':'break-in or theft', 'traffic stops':'traffic stop' }, m=Object.entries(r.mentions).sort((x, y)=>y[1]-x[1]).slice(0, 4).map(([k, n])=>`${n} ${n===1 ? one[k]||k : k}`);
@@ -15582,16 +15659,20 @@ function guLocal7(q){
 
 // Betty Boop is the default guide
 GUIDO.persona = 'nova'; lsS('aegis.guPersona', 'nova');
-GUIDO.name = lsG('aegis.guName', 'Betty Boop'); { const v=lsG('aegis.guVer', ''); if (/^guido$/i.test(GUIDO.name) || /^nova$/i.test(GUIDO.name) && !v || /^Veronica$/i.test(GUIDO.name) && v!=='2'){ GUIDO.name='Betty Boop'; lsS('aegis.guName', 'Betty Boop'); } } lsS('aegis.guVer', '2');   /* she was Veronica: moved over once, so a name chosen later stays */
+GUIDO.name = lsG('aegis.guName', 'Betty Boop'); { const v=lsG('aegis.guVer', ''); if (/^guido$/i.test(GUIDO.name) || /^nova$/i.test(GUIDO.name) && !v || /^Veronica$/i.test(GUIDO.name) && v!=='3'){ GUIDO.name='Betty Boop'; lsS('aegis.guName', 'Betty Boop'); } } lsS('aegis.guVer', '3');   /* she was Veronica: moved over once, so a name chosen later stays */
+const GU_OLDN=/^(?:hey |hi |ok |okay )?(?:nova|novah|knova|\w*r[oa]n+i[ck]+a?h?(?:'s)?|veronique|monica|harmonica)$/i;
+function guOldNames(){ if (/^veronica$|^nova$/i.test(guN())) return; const L=(GWAKE.mine||[]).filter(w=>!GU_OLDN.test(String(w).trim())); if (L.length!==(GWAKE.mine||[]).length){ GWAKE.mine=L; lsS('aegis.wakeMine', JSON.stringify(L)); } }   /* the spellings of her last name that she was taught no longer wake her */
 /* ==================== BETTY BOOP, part 8: persona and name, saved places that really save, traffic in the view, the selected object, the open card, and better search ==================== */
 // ---------- persona and name ----------
 function guN(){ return String(GUIDO.name || 'Betty Boop').trim() || 'Betty Boop'; }
+guOldNames();
 const guEsc = s=>String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 function guLev(a, b){ a=a.toLowerCase(); b=b.toLowerCase(); const d=[...Array(b.length+1).keys()]; for (let i=1; i<=a.length; i++){ let p=d[0]; d[0]=i; for (let j=1; j<=b.length; j++){ const t=d[j]; d[j]=Math.min(d[j]+1, d[j-1]+1, p+(a[i-1]===b[j-1] ? 0 : 1)); p=t; } } return d[b.length]; }
 function guWakeMatch(t){   // returns { index, len } of the name (with any greeting) in a transcript, or null
   const n=guN();
   for (const w of GWAKE.mine || []){ const mm=new RegExp(`\\b(?:(?:hey|hi|ok|okay|hello|yo)[ ,]+)?${guEsc(w)}\\b[,.!?]*`, 'i').exec(t); if (mm) return { index:mm.index, len:mm[0].length }; }   // spellings you taught
-  if (GU_BB_NAME.test(n)){ const m=GU_BB_STRONG.exec(t) || GU_VER_STRONG.exec(t); if (m) return { index:m.index, len:m[0].length }; }   /* (her last name still wakes her, out of habit) */
+  if (GU_BB_NAME.test(n)){ const m=GU_BB_STRONG.exec(t); if (m) return { index:m.index, len:m[0].length };
+    const b=GU_BB_BARE.exec(t), rest=b ? t.slice(b[0].length) : ''; if (b && (b[1] || !rest || GU_FORME.test(rest) && !/^(?:is|was|were|are|has|had|have|does|did|and|or|so|but|who|then|also|says?|called|can't|never|makes?)\b/i.test(rest))) return { index:0, len:b[0].length }; }
   if (/^veronica$/i.test(n)){ const m=GU_VER_STRONG.exec(t); if (m) return { index:m.index, len:m[0].length }; }
   if (/^nova$/i.test(n)){ const m=GU_NOVA_STRONG.exec(t) || GU_NOVA_WEAK.exec(t) || GU_NOVA_BARE.exec(t); if (m) return { index:m.index, len:m[0].length };
     const g=/\b(?:hey|hi|ok|okay|hello|yo)[ ,]+([a-z']{3,7})\b[,.!?]*/i.exec(t); if (g && /^[nm]/i.test(g[1]) && !/^(?:now|no|not|nope|nah|new|next|nice|more|may|maybe|man|mom|my|me|mine|none|noon|nobody|name|need|neat|near|nor|move|mover|mona|nana)$/i.test(g[1]) && guLev(g[1].replace(/'s$/i, ''), 'nova')<=2) return { index:g.index, len:g[0].length }; }   // "hey" and then something close to her name
@@ -15832,8 +15913,15 @@ function guFemme(X){ const { S, head, bot, body, shell, metal, eL, eR, mouth, an
   // Her hips sway and turn on their own. Her skin does not slide at the waist when they do: from just above her waist down to
   // just below it, each point of her skin follows her hips a little more (worked out on the graphics card), so it bends there.
   const hipSkin={ value:new THREE.Matrix4() }, jigU={ value:new THREE.Vector2() }, legU=[{ value:new THREE.Matrix4() }, { value:new THREE.Matrix4() }];   /* jigU: how far her rear is bouncing just now (up and down, in and out); each point moves by that times how much of her rear is there */
-  torso.material.onBeforeCompile=sh=>{ sh.uniforms.uHip=hipSkin; sh.fragmentShader=sh.fragmentShader.replace('#include <dithering_fragment>', '#include <dithering_fragment>\n if (!gl_FrontFacing) gl_FragColor.rgb*=vec3(0.42, 0.34, 0.3);');   /* the inside, glimpsed only from right underneath as she turns over, is in shadow */ sh.uniforms.uJig=jigU; sh.uniforms.uLegA=legU[0]; sh.uniforms.uLegB=legU[1];
-    sh.vertexShader=LG_DEF+'uniform mat4 uHip;\nuniform vec2 uJig;\nattribute float jig;\n'+sh.vertexShader.replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>'+LG_N+'\n float hipW=1.0-smoothstep(-0.9, -0.7, position.y);\n objectNormal=normalize(mix(objectNormal, mat3(uHip)*objectNormal, hipW));')
+  // the tattoo on her lower back, just above her suit: "Betty (heart) Boop" in script. It is ink in her skin, not a thing laid on it, so it bends and moves with her
+  const tatT=(()=>{ const c=document.createElement('canvas'); c.width=1024; c.height=384; const x=c.getContext('2d'), F='"Snell Roundhand", "Apple Chancery", "Brush Script MT", "Segoe Script", "Lucida Handwriting", cursive'; x.fillStyle=x.strokeStyle='#141a2c'; x.textBaseline='alphabetic'; x.lineJoin=x.lineCap='round'; const W=390; let z=190; const fit=()=>{ x.font=`italic bold ${z}px ${F}`; return Math.max(x.measureText('Betty').width, x.measureText('Boop').width); }; while (z>60 && fit()>W) z-=6;
+    x.textAlign='right'; x.fillText('Betty', 432, 218); x.textAlign='left'; x.fillText('Boop', 592, 218);
+    x.beginPath(); x.moveTo(512, 236); x.bezierCurveTo(424, 168, 446, 104, 486, 108); x.bezierCurveTo(503, 110, 512, 124, 512, 134); x.bezierCurveTo(512, 124, 521, 110, 538, 108); x.bezierCurveTo(578, 104, 600, 168, 512, 236); x.closePath(); x.fillStyle='#b3101c'; x.fill(); x.lineWidth=7; x.stroke();
+    x.lineWidth=8; for (const m of [-1, 1]){ x.beginPath(); x.moveTo(512+m*12, 286); x.bezierCurveTo(512+m*120, 344, 512+m*240, 262, 512+m*360, 292); x.bezierCurveTo(512+m*420, 308, 512+m*410, 350, 512+m*372, 336); x.stroke(); }
+    const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=4; t.generateMipmaps=true; t.minFilter=THREE.LinearMipmapLinearFilter; return t; })();
+  torso.material.userData.tat=tatT;
+  torso.material.onBeforeCompile=sh=>{ sh.uniforms.uTat={ value:tatT }; sh.uniforms.uHip=hipSkin; sh.fragmentShader='uniform sampler2D uTat;\nvarying vec3 vTat;\n'+sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n vec2 tatUv=vec2(0.5-vTat.x/0.35, 0.5+(vTat.y+0.984)/0.131); vec4 tat=texture2D(uTat, tatUv); if (vTat.z<0.0 && tatUv.x>0.0 && tatUv.x<1.0 && tatUv.y>0.0 && tatUv.y<1.0) diffuseColor.rgb=mix(diffuseColor.rgb, tat.rgb, tat.a*0.95);'); sh.fragmentShader=sh.fragmentShader.replace('#include <dithering_fragment>', '#include <dithering_fragment>\n if (!gl_FrontFacing) gl_FragColor.rgb*=vec3(0.42, 0.34, 0.3);');   /* the inside, glimpsed only from right underneath as she turns over, is in shadow */ sh.uniforms.uJig=jigU; sh.uniforms.uLegA=legU[0]; sh.uniforms.uLegB=legU[1];
+    sh.vertexShader=LG_DEF+'uniform mat4 uHip;\nuniform vec2 uJig;\nattribute float jig;\nvarying vec3 vTat;\n'+sh.vertexShader.replace('#include <beginnormal_vertex>', 'vTat=position;\n#include <beginnormal_vertex>'+LG_N+'\n float hipW=1.0-smoothstep(-0.9, -0.7, position.y);\n objectNormal=normalize(mix(objectNormal, mat3(uHip)*objectNormal, hipW));')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\n transformed.y+=uJig.x*jig; transformed.z-=uJig.y*jig;'+LG_P+'\n transformed=mix(transformed, (uHip*vec4(transformed, 1.0)).xyz, hipW);'); };
   // Her hips, her rear and the tops of her thighs are one surface, so nothing is attached and no line shows where one shape meets
   // another.
@@ -16068,7 +16156,7 @@ function guFemme(X){ const { S, head, bot, body, shell, metal, eL, eR, mouth, an
       return d>0.62 ? -1.325+0.175*sm((d-0.62)/0.95)+0.03*sm((d-0.85)/0.35)*(1-0.6*sm((d-1.25)/0.32)) : -1.325-0.055*(1-sm(d/0.62)); };   /* (and it stays one shallow curve right across the middle: a small tab of cloth used to hang below it there) */   /* behind: one even curve from under each side of her rear up to her hip, the same on both sides (it used to dip into a tab at each outer hip). The middle is covered all the way, but only the middle: the cloth no longer runs down the inside of each thigh */
     const hemUp=(d, x)=>Math.PI-d<=Math.PI/2 || d>0.62 ? hem(d, x) : -1.395+0.07*Math.exp(-Math.pow((d-0.62)/0.3, 2))+0.022*(1-sm((d-0.3)/0.3))-0.06*(1-sm(Math.abs(x)/0.08));   /* with her legs drawn up (a flip) the cloth reaches all the way through underneath, so the suit stays whole */
     shortsM.onBeforeCompile=sh=>{ sh.uniforms.uJig=jigU; sh.uniforms.uLegA=legU[0]; sh.uniforms.uLegB=legU[1]; sh.vertexShader=LG_DEF+'attribute float hemv;\nattribute float hemu;\nattribute float jig;\nuniform vec2 uJig;\nvarying float vHem;\nvarying vec3 vMid;\n'+sh.vertexShader.replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>'+LG_N).replace('#include <begin_vertex>', '#include <begin_vertex>\n vHem=mix(hemv, hemu, smoothstep(0.86, 0.62, min(uLegA[1][1], uLegB[1][1]))); vMid=position; transformed.y+=uJig.x*jig; transformed.z-=uJig.y*jig;'+LG_P);
-      sh.fragmentShader='varying float vHem;\nvarying vec3 vMid;\n'+sh.fragmentShader.replace('#include <clipping_planes_fragment>', 'if (vHem<0.0) discard;\n#include <clipping_planes_fragment>').replace('#include <dithering_fragment>', '#include <dithering_fragment>\n if (vMid.z<0.0) gl_FragColor.rgb*=mix(vec3(1.0), mix(vec3(0.38), clamp(gl_FragColor.rgb/max(0.05, max(gl_FragColor.r, max(gl_FragColor.g, gl_FragColor.b))), 0.0, 1.0)*vec3(0.66), 0.75), smoothstep(-1.085, -1.24, vMid.y)*exp(-pow(vMid.x/0.0052, 2.0)));'); };   /* one thin shaded line down the middle behind, on the cloth only, starting just under its top edge */
+      sh.fragmentShader='varying float vHem;\nvarying vec3 vMid;\n'+sh.fragmentShader.replace('#include <clipping_planes_fragment>', 'if (vHem<0.0) discard;\n#include <clipping_planes_fragment>').replace('#include <dithering_fragment>', '#include <dithering_fragment>\n if (vMid.z<0.0) gl_FragColor.rgb*=mix(vec3(1.0), mix(vec3(0.38), clamp(gl_FragColor.rgb/max(0.05, max(gl_FragColor.r, max(gl_FragColor.g, gl_FragColor.b))), 0.0, 1.0)*vec3(0.66), 0.75), smoothstep(-1.085, -1.24, vMid.y)*exp(-pow(vMid.x/0.0056, 2.0)));\n if (vMid.z<0.0) gl_FragColor.rgb+=vec3(0.075, 0.075, 0.082)*(1.0-smoothstep(0.12, 0.34, max(gl_FragColor.r, max(gl_FragColor.g, gl_FragColor.b))))*smoothstep(-1.08, -1.18, vMid.y)*(1.0-smoothstep(-1.33, -1.42, vMid.y))*(1.0-exp(-pow(vMid.x/0.009, 2.0)))*exp(-pow(vMid.x/0.055, 2.0));'); };   /* one thin shaded line down the middle behind, on the cloth only, starting just under its top edge; on dark cloth a faint sheen each side of it, or the line could not be seen there */
     const bot2=new THREE.Mesh(turned(PH, (y, d, ph, R)=>lowerBody(y, d, ph, R)+0.004, { yMax:-1.075, yMin:-1.425, segs:160, rings:96, attrs:[['hemv', (y, d, x)=>y-hem(d, x)], ['hemu', (y, d, x)=>y-hemUp(d, x)], ['jig', ()=>LB.f]] }), shortsM); mid1(bot2.geometry); bot2.userData.suit=true; fig.add(bot2);   /* they start low, well under her navel */
   }
   // Her legs and feet (they took the place of the hover jet): see guLegGeo. The jet's parts stay with the robot; here they are put away.
@@ -18547,7 +18635,7 @@ function scSearch(i){ if (typeof SD==='undefined' || !SD.calls.length) return { 
   const [a, b, label]=guScanWin(String(i && i.window || '').toLowerCase().replace(/\bpast\b/g, 'last').replace(/\blast (hour|minute)\b/, 'last 1 $1')), who=i && i.who ? scWho(i.who) : null, word=String(i && i.word || '').trim().toUpperCase(); if (i && i.who && !who) return { error:`I don't see a talkgroup called ${i.who} on your scanner.` };
   const C=SD.calls.filter(c=>c.t>=a && c.t<=b && (!who || who.tg.test(String(c.tg||'').toUpperCase())) && (!word || String(c.text||'').includes(word))), tg={}; for (const c of C) tg[c.tg]=(tg[c.tg]||0)+1;
   return { window:label, who:who ? who.name : null, word:word ? word.toLowerCase() : null, calls:C.length, transcribed:C.filter(c=>c.tx).length, transcription_on:typeof STX!=='undefined' && !!STX.on, by_talkgroup:Object.entries(tg).sort((x, y)=>y[1]-x[1]).slice(0, 5).map(([k, n])=>({ talkgroup:k, calls:n })),
-    lines:C.filter(c=>c.tx).slice(0, 8).map(c=>({ at:guClock(c.t), t:c.t, talkgroup:c.tg, said:cut(c.tx, 180)+tcxNote(c.tx) })), pins:(typeof STX!=='undefined' && STX ? STX.pins : []).filter(p=>p.t>=a && p.t<=b && (!who || who.tg.test(String(p.tg||'').toUpperCase())) && (!word || String(p.tx||'').toUpperCase().includes(word))).slice(0, 12) }; }
+    lines:C.filter(c=>c.tx).slice(0, 8).map(c=>({ at:guClock(c.t), t:c.t, talkgroup:c.tg, said:cut(c.tx, 180)+tcxNote(c.tx, c.t) })), pins:(typeof STX!=='undefined' && STX ? STX.pins : []).filter(p=>p.t>=a && p.t<=b && (!who || who.tg.test(String(p.tg||'').toUpperCase())) && (!word || String(p.tx||'').toUpperCase().includes(word))).slice(0, 12) }; }
 function scSearchSay(r){ if (r.error) return r.error; const subj=r.who ? guSent(r.who) : 'Your scanner', about=r.word ? ` mentioning "${r.word}"` : '';
   if (!r.calls) return `${subj} had no calls${about} ${r.window}.${r.word && !r.transcription_on ? ' Transcription is off, so I can only match talkgroup names: turn it on in the Local tab to search what was said.' : ''}`;
   const L=r.lines; return `${subj} had ${r.calls} call${r.calls>1 ? 's' : ''}${about} ${r.window}${r.by_talkgroup.length>1 ? ', mostly on '+guName(r.by_talkgroup[0].talkgroup) : r.who ? '' : ' on '+guName(r.by_talkgroup[0].talkgroup)}. `
@@ -19046,8 +19134,8 @@ function earRead(j){ const W={ motorway:6, trunk:6, primary:5, secondary:4, tert
   const top=(m, k)=>[...m].sort((a, b)=>b[1]-a[1] || a[0].localeCompare(b[0])).slice(0, k).map(x=>x[0]); return { roads:top(r, 1400), towns:top(t, 60) }; }
 function earAgencies(){ const S=new Set(); for (const c of (SD.calls||[]).slice(0, 80)){ const n=sdWho(c).name; if (n && !/^(TALKGROUP|UNKNOWN)/i.test(n) && n.length<40) S.add(n); if (S.size>=10) break; } return [...S]; }
 const earFit = (L, max)=>{ let s=''; for (const x of L){ if (s.length+x.length+2>max) break; s+=(s ? ', ' : '')+x; } return s; };
-function earPrompt(c){ if (EAR.off) return ''; const d=EAR.d || { roads:[], towns:[] }, me=c && c.tg ? sdWho(c).name : '', parts=[me && !/^(TALKGROUP|UNKNOWN)/i.test(me) ? me.slice(0, 40)+'.' : '', 'Engine 1, Medic 2, 10-4, 10-23, 10-50, en route, on scene, copy, county.']; const ag=earFit(earAgencies(), 120), my=earFit(EAR.mine, 140), tw=earFit(d.towns, 130), rd=earFit(d.roads, 300);
-  if (tw) parts.push(tw+'.'); if (ag) parts.push(ag+'.'); if (rd) parts.push(rd+'.'); if (my) parts.push(my+'.'); return tw || rd || ag || my ? parts.filter(Boolean).join(' ') : ''; }   /* the model reads about 800 characters at most, and the end of it best */
+function earPrompt(c){ if (EAR.off) return ''; const d=EAR.d || { roads:[], towns:[] }, me=c && c.tg ? sdWho(c).name : '', parts=[me && !/^(TALKGROUP|UNKNOWN)/i.test(me) ? me.slice(0, 40)+'.' : '', ]; const ag=earFit(earAgencies(), 120), my=earFit(EAR.mine, 140), tw=earFit(d.towns, 130), rd=earFit(d.roads, 240);
+  if (tw) parts.push(tw+'.'); if (ag) parts.push(ag+'.'); if (rd) parts.push(rd+'.'); if (my) parts.push(my+'.'); parts.push('Engine 1, Medic 2, en route, on scene, copy, county, 10-8, 10-50, 10-23, 10-28, 10-4.'); return parts.filter(Boolean).join(' '); }   /* the model keeps only the END of a long hint (about 220 word-pieces): the codes used to come first and were cut off by the streets, so it wrote them any old way */
 function earCmds(){ if (EAR.off) return ''; const d=EAR.d || { towns:[] }, L=[...GMAC.list.slice(0, 12).map(m=>m.say), ...Object.keys(GMEM.places||{}).slice(0, 12), ...EAR.mine, ...d.towns.slice(0, 14)]; return `${guN()}, take me home. Show me all cameras in my view. Zoom in. ${earFit(TRN_WORDS, 240)}. ${earFit(L, 320)}.`; }
 // on silence or noise the model sometimes just reads the hint back: that is not something anyone said
 function earEcho(text, prompt){ const t=earN(text), p=earN(prompt); return !!p && t.split(' ').length>=4 && p.includes(t); }
@@ -19502,7 +19590,13 @@ const tcxNum=w=>{ w=String(w).toLowerCase(); if (/^\d+$/.test(w)) return +w; con
 const tcxSpeak=k=>k.replace(/^10-(\d+)/, (m, n)=>'ten '+tcxWord(+n)).replace(/^SIGNAL (\d+)/, (m, n)=>'signal '+tcxWord(+n)).replace(/ PI$/, ' P I').replace(/ PD$/, ' P D').replace(/ F$/, ' F');
 // what follows a number when it is an amount or a time and not a code ("10-15 minutes"), and what comes before one ("engine 10 4", "at ten fifteen")
 const TCX_UNIT=/^[\s-]*(?:minutes?|mins?|hours?|hrs?|seconds?|secs?|days?|weeks?|months?|years?|yrs?|people|persons|patients|miles?|feet|foot|ft|yards?|inch(?:es)?|pounds?|lbs?|percent|%|dollars|degrees|mph|knots|a\.?m\b|p\.?m\b|o'?clock|hundred|thousand|times|cars|vehicles|gallons?)\b/i, TCX_PRE=/(?:\b(?:engine|truck|medic|ladder|unit|rescue|squad|battalion|district|station|car|room|apartment|apt|suite|lot|exit|mile|marker|highway|hwy|route|interstate|nc|us|i|channel|tac|number|zone|sector|box|tower|brush|tanker|adam|david)|#)[\s-]*$/i, TCX_AT=/\b(?:at|by|around|until|till|about|since|from|before|after|it's|its|it is|time is)\s+$/i;
-function tcxFind(tx){ const s=String(tx||'').replace(/[\u2010-\u2015]/g, '-'), out=[], add=(code, sfx)=>{ const key=code+(sfx ? ' '+sfx : ''); if (out.length<8 && !out.some(x=>x.key===key)) out.push({ key, code, sfx:sfx||'', mean:tcxMean(code, sfx) }); }; let m;
+// ways the speech reader writes a code besides 10-23: "1023", "104", "10.23", "10:23", "tin four", "ten for". Read as a code only if it is on the list and nothing round it says address, time, amount or vital sign
+const TCX_STREET=new RegExp(`^\\s*(?:(?:[NSEW]\\.?|north|south|east|west|old|new|block)\\s+)?(?:[\\w'.]+\\s+){0,3}?(?:${STX_SUF}|HILLS?|RIDGE|BLOCK|BYPASS|EXTENSION)\\b`, 'i'), TCX_VIT=/\b(?:pulse|heart|rate|bp|pressure|sugar|glucose|temp(?:erature)?|weigh\w*|aged?|sat|sats|oxygen|respirations?|fever|\$|address(?: is)?|number|plate|tag|case|incident|room|at|by|until|around|about|time|to|from)\b[^.,;!?]{0,12}$/i;
+function tcxLoose(s, t){ const known=n=>!!tcxMean('10-'+n, ''), clock=n=>{ if (n>59) return false; const d=new Date(t||NaN); return !(t && isFinite(+d)) || d.getHours()%12===10 && Math.abs(d.getMinutes()-n)<=6; };
+  return s.replace(/\b(10-\d{1,2})-(?=10-\d)/g, '$1, ').replace(/\b(?:tin|tenn)[\s-]+(?=(?:\d{1,2}|zero|one|two|three|four|five|six|seven|eight|nine|twenty|thirty|forty|fifty|sixty|seventy)\b)/gi, (m, i, z)=>/\d/.test(z[i+m.length]) ? '10-' : 'ten ').replace(/(^|[.,?!;]\s*|\b(?:copy|okay|ok|that's|clear|yes sir|yes ma'am)\s+)(?:10|ten)[\s-]+(?:for|fore|foe|fo|ford)(?=\s*(?:$|[.,?!;]))/gi, (m, a)=>a+'10-4')
+    .replace(/(^|[^\w.:\/$#-])10([.:]?)(0?[1-9]|[1-9]\d)(?![\w%]|[-.:\/]\d|,\d{3})/g, (m, a, sep, d, i)=>{ const n=+d, pre=s.slice(Math.max(0, i-26), i+a.length), post=s.slice(i+m.length); if (sep===':' && (d.length<2 || clock(n)) || !sep && d.length<2 && n<1 || !known(n)) return m;
+      if (TCX_UNIT.test(post) || TCX_PRE.test(pre) || TCX_VIT.test(pre) || TCX_STREET.test(post) || /^\s*(?:over|by|and a half|this (?:morning|evening)|tonight|today|tomorrow|last night)\b/i.test(post) || /^\s+(?!(?:I|I'm|We|We're|Copy|Okay|OK|PI|PD|F|Franklin and|And|At|On|In|With|Go|Thank|Yes|No)\b)[A-Z][a-z]/.test(post) || !sep && clock(n) && t && /^\s*(?:hours)?[.!]?\s*$/.test(post) && !/\b(?:i'm|we're|me|be|show|copy|that's)\s*$/i.test(pre)) return m; return a+'10-'+n; }); }
+function tcxFind(tx, t){ const s=tcxLoose(String(tx||'').replace(/[\u2010-\u2015]/g, '-').replace(/[\u2019]/g, "'"), t), out=[], add=(code, sfx)=>{ const key=code+(sfx ? ' '+sfx : ''); if (out.length<8 && !out.some(x=>x.key===key)) out.push({ key, code, sfx:sfx||'', mean:tcxMean(code, sfx) }); }; let m;
   const re=new RegExp(`(^|[^\\w.:/$-])(?:(10)([\\s-]*)0?([1-9]\\d?)|(ten)([\\s-]+)(${TCX_W}))(?![\\w%]|[-.:/]\\d|,\\d{3})`, 'gi');
   while ((m=re.exec(s))){ const st=m.index+m[1].length, end=m.index+m[0].length, pre=s.slice(Math.max(0, st-22), st), post=s.slice(end), n=tcxNum(m[4]||m[7]), dash=/-/.test(m[3]||m[6]||''); re.lastIndex=end; if (TCX_UNIT.test(post)) continue; let sfx='';
     if (n===50){ const f=/^[\s,.-]*(?:with\s+|and\s+|a\s+)*(?:(p\.?\s?-?i\b\.?|(?:personal\s+)?injur(?:y|ies))|(p\.?\s?-?d\b\.?|property(?:\s+damage)?)|(fatal(?:ity|ities)?|F\b(?!\w)))/i.exec(post); if (f) sfx=f[1] ? 'PI' : f[2] ? 'PD' : /^f$/.test(f[3]) ? '' : 'F'; }
@@ -19512,9 +19606,12 @@ function tcxFind(tx){ const s=String(tx||'').replace(/[\u2010-\u2015]/g, '-'), o
   const rs=new RegExp(`(^|\\W)(?<!traffic |turn |phone |cell |radio |smoke |stop )signal[\\s-]+(\\d{1,2}|${TCX_W})(?![\\w]|[-.:]\\d)`, 'gi'); while ((m=rs.exec(s))){ rs.lastIndex=m.index+m[0].length; if (!TCX_UNIT.test(s.slice(rs.lastIndex))) add('SIGNAL '+tcxNum(m[2])); }
   return out; }
 function tcxMean(code, sfx){ const own=k=>Object.prototype.hasOwnProperty.call(TCX.mine, k) ? String(TCX.mine[k]) : '', b=sfx && own(code+' '+sfx) || own(code) || TCX_D[code] || (/^10-8[0-8]$/.test(code) ? 'a traffic violation or stranded driver' : ''); return b && sfx && !own(code+' '+sfx) ? `${b}, ${TCX_SFX[sfx]}` : b; }
-function tcxOf(c){ if (!c || !c.tx) return []; if (!c.tcx || c.tcx.v!==TCX.ver || c.tcx.s!==c.tx) c.tcx={ v:TCX.ver, s:c.tx, L:tcxFind(c.tx) }; return c.tcx.L; }
+function tcxOf(c){ if (!c || !c.tx) return []; if (!c.tcx || c.tcx.v!==TCX.ver || c.tcx.s!==c.tx) c.tcx={ v:TCX.ver, s:c.tx, L:tcxFind(c.tx, c.t) }; return c.tcx.L; }
+// above the calls: which codes were heard, or that none were, so an empty screen is never a guess
+function tcxSum(){ const T=SD.calls.filter(c=>c.tx); if (!T.length) return ''; const N=new Map(); let k=0; for (const c of T){ const L=tcxOf(c); if (L.length) k++; for (const x of L) N.set(x.key, (N.get(x.key)||0)+1); }
+  return `<div style="color:#ffd84a;margin:4px 0">📟 ${k ? `10-CODES HEARD IN ${k} OF ${T.length} TRANSCRIPT${T.length>1 ? 'S' : ''}: ${[...N].sort((a, b)=>b[1]-a[1]).slice(0, 8).map(([c, n])=>`<b>${esc(c)}</b>${n>1 ? ' ×'+n : ''}`).join(' · ')} <a href="#" data-tcxonly="1" style="color:#9dffc4">${TCX.only ? 'SHOW ALL CALLS' : 'SHOW ONLY THESE CALLS'}</a>` : `NO 10-CODES IN THE ${T.length} TRANSCRIPT${T.length>1 ? 'S' : ''} SO FAR. MANY AGENCIES NOW USE PLAIN WORDS`}</div>`; }
 const tcxHTML=c=>{ const L=tcxOf(c); return L.length ? '<br><span style="color:#ffd84a">📟 '+L.map(x=>x.mean ? `<b>${esc(x.key)}</b> = ${esc(x.mean.toUpperCase())}` : `<span style="opacity:.6"><b>${esc(x.key)}</b> = NOT ON YOUR LIST</span>`).join(' · ')+'</span>' : ''; };
-const tcxNote=tx=>{ const L=tcxFind(tx).filter(x=>x.mean); return L.length ? ` [${L.map(x=>`${x.key} = ${x.mean}`).join('; ')}]` : ''; }, tcxSay=L=>L.filter(x=>x.mean && x.code!=='10-4').slice(0, 4).map(x=>` ${guCap(tcxSpeak(x.key))} means ${x.mean}.`).join('');
+const tcxNote=(tx, t)=>{ const L=tcxFind(tx, t).filter(x=>x.mean); return L.length ? ` [${L.map(x=>`${x.key} = ${x.mean}`).join('; ')}]` : ''; }, tcxSay=L=>L.filter(x=>x.mean && x.code!=='10-4').slice(0, 4).map(x=>` ${guCap(tcxSpeak(x.key))} means ${x.mean}.`).join('');
 // a call as it comes in, live: the codes go into its text (so the alert word 10-50 also catches "ten fifty"), and the serious ones pop up
 function tcxHeard(c, live){ const L=tcxOf(c); if (!L.length) return; for (const x of L) if (!c.text.includes(x.key)) c.text+=' '+x.key; if (!live || TCX.pop==='off') return; const now=Date.now(), P=L.filter(x=>x.mean && (TCX.pop==='all' || TCX_HOT.test(x.key)) && now-(TCX.seen.get(c.tg+x.key)||0)>3*60e3); if (!P.length) return; for (const x of P) TCX.seen.set(c.tg+x.key, now); if (TCX.seen.size>200) TCX.seen.delete(TCX.seen.keys().next().value);
   intelToast('#ffd84a', '📟', P.map(x=>`${x.key}: ${x.mean.toUpperCase()}`).join(' · ').slice(0, 110), `${esc(cut(c.tg, 40))} · ${luTime(c.t)} · “${esc(cut(c.tx, 130))}”`, null, null, ()=>sdPlay(c, true)); }
@@ -19581,6 +19678,12 @@ $('guBack') && ($('guBack').onclick=()=>{ if (GUIDO.gone) return guGone(false); 
    group to the top of CHANGELOG the next time something ships. */
 const CHANGELOG = [
   { date:'2026-12-23 (NIGHT)', items:[
+    'ACTIVE SHOOTER LOCATIONS: a click goes to the mall, school or street named in the headline, else the middle of the city, else the state, and the card says which. A pin can no longer land in the ocean, and a report that names no place leaves the map where it is.',
+    '10-CODES ON THE CALLS: codes the speech reader runs together or writes oddly ("1023", "104", "10.23", "ten for") are now recognised, and it is reminded to write them properly. A yellow line above the calls says which codes were heard, or that none were, and can show only those calls.',
+    'Betty Boop has a tattoo on her lower back, just above her suit: "Betty ♥ Boop" in script.',
+    'Betty Boop: the slight crease down the back of her swim suit now shows on the black and dark suits too.',
+    'HER NAME: only "Betty Boop" and "Betty" wake her now ("Veronica" no longer does). Starting a sentence with "Betty, …" is enough. She also knows more of the ways this Mac mishears it.',
+    'Radar pictures download in their own lane, so her answers never wait behind them.',
     'ELEVEN NEW SWIMSUITS in her closet, same cut and fit: coral, hot pink, cherry red, Carolina blue, gold shimmer, zebra, red gingham, lemon print, ocean waves, tie-dye and retro dot. "Put on the zebra bikini", "surprise me", or SET in her settings. They join the daily rotation.',
     'Accidental shootings no longer show up as active-shooter reports or as attacks. A headline that mentions a gunman, a suspect, a lockdown or an active shooter always stays.',
     'Weather radar rebuilt as one picture: zoomed in, the sharp radar now covers the whole screen instead of a block in the middle, and the edge where it meets the worldwide radar is blended.',
@@ -19591,7 +19694,7 @@ const CHANGELOG = [
     'SCANNER 10-CODES: every code heard in a transcript is explained in yellow under the call ("10-50 PI = VEHICLE CRASH, WITH INJURIES"), and the serious ones pop up as the call comes in. Ask "what does ten fifty mean", "show me the ten codes" or "what codes did you hear". Agencies differ: say "ten thirty eight means traffic stop" or change it in Local › My Scanner.',
     'TEMPERATURE: "what\'s the temperature outside my home", "how cold is it", "is it hot out", "what\'s the high tomorrow" or "temperature in Asheville" get a straight answer, with what the nearest weather station measured and when.',
     'Her knees: the band under each knee is gone. One smooth line from her thigh over the knee to her calf, and her heel runs straight down from her ankle instead of sticking out like a ball.',
-    'Her name is now BETTY BOOP. Say "Hey Betty Boop" or "Hey Betty" ("Veronica" still works out of habit). A different name? Type it in NAME in her settings, or say "call yourself …".',
+    'Her name is now BETTY BOOP. Say "Hey Betty Boop" or "Hey Betty". A different name? Type it in NAME in her settings, or say "call yourself …".',
     'VERONICA\'S POSES: no more lifting her arms for no reason. When nothing is going on she takes a pose with her hands low (a hand on either hip, both hands on her hips, hands behind her back), and now and then gives you a thumbs up, a kiss or a hug. Her hands stay lower while she talks too.',
     'NEW ON CUE: "give me a thumbs up", "give me a hug", "burp", "fart", "pull my finger". The sounds are made up on the spot, a little different each time.',
     'HER WALK: "walk for me", "go for a walk" or "strut": hips that lead and drop with each step, a knee that gives as she lands and bends well as it swings through, heels that lift late, opposite arm forward. She takes a stroll by herself now and then too.',
