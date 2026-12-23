@@ -146,7 +146,7 @@ body.chase #chaseBar{display:flex} #cbMsg{flex-basis:100%;background:rgba(2,16,1
 #alWrap.cap2 #alerts>.toast:nth-last-child(n+3){display:none}   /* above an open map key: only the newest two */
 #guido{position:fixed;left:12px;bottom:56px;z-index:7;display:flex;gap:4px;align-items:flex-end;width:min(578px,calc(100vw - 24px));pointer-events:none}
 #guido[hidden],#guOpen[hidden],#guPanel[hidden]{display:none} #guido.nobox #guBody{display:none} #guLb[hidden]{display:none!important}
-#guCv{width:calc(288px*var(--guK,1.15));height:calc(342px*var(--guK,1.15));flex:none;pointer-events:auto;filter:drop-shadow(0 6px 12px rgba(0,0,0,.6))}
+#guCv{--guH:min(calc(420px*var(--guK,1.15)),calc(100vh - 150px));height:var(--guH);width:calc(var(--guH)*0.6857);flex:none;pointer-events:auto;filter:drop-shadow(0 6px 12px rgba(0,0,0,.6))}
 #guBody{flex:1;min-width:0;background:rgba(2,14,9,.9);border:1px solid rgba(157,255,196,.4);border-radius:8px;padding:6px 8px;pointer-events:auto;font-size:11.5px;line-height:1.45;color:#d8f5e2;max-height:60vh;overflow:auto}
 #guHd{display:flex;align-items:center;gap:6px} #guHd b{font:700 14px var(--head);letter-spacing:.14em;color:#9dffc4} #guState{flex:1;font-size:9.5px;color:#6fae88;letter-spacing:.06em} #guHd button{padding:1px 7px;min-width:26px}
 #guHeard{color:#9fc2ff;font-style:italic;margin-top:3px} #guHeard:empty{display:none} #guSaid{margin:3px 0 5px;color:#eafff1}
@@ -174,7 +174,7 @@ body.chase #chaseBar{display:flex} #cbMsg{flex-basis:100%;background:rgba(2,16,1
 #guMemD{margin-top:4px} #guMemD summary{cursor:pointer;color:#9dffc4;font-size:10px} #guLearn.on{border-color:#38ff8b;color:#7dffb0} #guRouteX[hidden]{display:none}
 body.chase #guWall,body.cine #guWall{display:none!important}
 body.chase #guido,body.chase #guOpen,body.cine #guido,body.ops #guido{display:none!important}
-@media (max-width:700px){#guCv{width:calc(174px*var(--guK,1.15));height:calc(206px*var(--guK,1.15))}}
+@media (max-width:700px){#guCv{--guH:min(calc(254px*var(--guK,1.15)),calc(100vh - 150px))}}
 #alHd[hidden]{display:none} #alHd b{color:#ffb347} #alWrap.min #alerts{display:none}
 body.trk #legend,body.trk #shipLegend,body.trk #intelLegend,body.trk #hint,body.trk #zoomBox{right:374px}
 @media (max-width:1180px){body.trk #legend,body.trk #shipLegend,body.trk #intelLegend,body.trk #hint{display:none}}
@@ -12831,11 +12831,12 @@ var GWAKE = { on:lsG('aegis.guWake', '0')==='1', proc:null, state:'OFF', err:'',
 const GU_VOICES = [['claude:buttery', 'Buttery: warm (Claude)'], ['claude:airy', 'Airy: light, bright (Claude)'], ['claude:glassy', 'Glassy: crisp, clear (Claude)'], ['claude:rounded', 'Rounded: deeper, softer (Claude)']];
 const guSet = s=>{ GUIDO.state=s; guUI(); };
 
+const GU_CAM=[[0, -0.42, 9.22], [0, -0.72, 0]], GU_FLOOR=-2.806;   // where she is seen from, and the floor she stands on
 // ---------- the 3D model: ceramic shell, glass visor, glowing eyes, metal ears and thruster, lit by a studio environment ----------
 async function guAvatar(){
   const cv=$('guCv'); if (!cv || GUIDO.R) return; let R;
   try { R=new THREE.WebGLRenderer({ canvas:cv, antialias:true, alpha:true, powerPreference:'low-power' }); } catch(e){ return; }
-  const W=cv.clientWidth||288, H=cv.clientHeight||342; R.setPixelRatio(Math.min(devicePixelRatio, 2)); R.setSize(W, H, false);
+  const W=cv.clientWidth||288, H=cv.clientHeight||420; R.setPixelRatio(Math.min(devicePixelRatio, 2)); R.setSize(W, H, false);
   R.toneMapping=THREE.ACESFilmicToneMapping; R.toneMappingExposure=1.1; R.outputColorSpace=THREE.SRGBColorSpace;
   const S=new THREE.Scene(), C=new THREE.PerspectiveCamera(28, W/H, 0.1, 50); C.position.set(0, 0.05, 6.6); C.lookAt(0, -0.2, 0);
   try { const { RoomEnvironment }=await import('three/addons/environments/RoomEnvironment.js'); const pm=new THREE.PMREMGenerator(R); S.environment=pm.fromScene(new RoomEnvironment(), 0.04).texture; pm.dispose(); } catch(e){self.QF?.('guAvatar',e)}
@@ -12890,10 +12891,10 @@ async function guAvatar(){
   const core=new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.65, 24, 1, true), fMat(0xffffff, 0.9)); core.rotation.x=Math.PI; core.position.y=-0.325; plume.add(core);
   const parts=[]; for (let k=0; k<40; k++){ const p=glow(0x8fe6ff, 0.2); p.visible=false; S.add(p); parts.push({ s:p, life:0, max:1, v:new THREE.Vector3() }); }
   const shadow=new THREE.Mesh(new THREE.PlaneGeometry(1.6, 0.5), new THREE.MeshBasicMaterial({ map:glowTex, color:0x000000, transparent:true, opacity:0.55, depthWrite:false })); shadow.position.set(0, -1.9, 0); shadow.rotation.x=-Math.PI/2.4; S.add(shadow);
-  const FXcam=()=>{ C.position.set(0, -0.12, 7.5); C.lookAt(0, -0.5, 0); };   /* she is taller now: the camera steps back and looks a little lower so all of her fits */
+  const FXcam=()=>{ C.position.set(...GU_CAM[0]); C.lookAt(...GU_CAM[1]); shadow.position.y=GU_FLOOR; };   /* all of her, head to toes: her picture is taller, so she is as large on the screen as before */
   const FX = GUIDO.persona==='nova' && typeof guFemme==='function' ? guFemme({ S, head, bot, body, shell, metal, eL, eR, mouth, antG, arms, outer, core, jet, glow, chest, chestG, thr, nozzle, plume, visor, vRim, seam }) : {};
   if (FX.hip) FXcam();
-  GUIDO.R={ R, S, C, bot, head, eyes, eL, eR, gL, gR, mouth, ears, arms, tipG, jet, shadow, plume, outer, core, parts, tail:FX.tail||null, bust:FX.bust||null, hip:FX.hip||null, twin:FX.twin||null, dress:FX.dress||null, eyeK:FX.eyeK||1, thr:0, emit:0, pt:0, cam:null, gv:new THREE.Vector3(), gd:new THREE.Vector3(), blink:0, nextBlink:performance.now()+2500, glance:{ x:0, y:0, t:0 }, amp:0, last:0 };
+  GUIDO.R={ R, S, C, bot, head, eyes, eL, eR, gL, gR, mouth, ears, arms, tipG, jet, shadow, plume, outer, core, parts, tail:FX.tail||null, bust:FX.bust||null, hip:FX.hip||null, twin:FX.twin||null, legs:FX.legs||null, dress:FX.dress||null, eyeK:FX.eyeK||1, thr:0, emit:0, pt:0, cam:null, gv:new THREE.Vector3(), gd:new THREE.Vector3(), blink:0, nextBlink:performance.now()+2500, glance:{ x:0, y:0, t:0 }, amp:0, last:0 };
   try { if (typeof wrApply==='function') wrApply(); } catch(e){ QF('wardrobe', e); }
   requestAnimationFrame(guFrame);
 }
@@ -12911,12 +12912,40 @@ function guBrows(A, X){ A.brows ||= A.head.children.filter(o=>o.isMesh && o.geom
 // Bad news gets a concerned look, good news a smile
 const GU_BAD=/\b(?:killed|dead|died|deaths?|fatal(?:ity|ities)?|injur(?:ed|ies)|shooting|crash(?:ed|es)?|tornado|hurricane|evacuat\w*|emergency|missing|warning|power is out|outage)\b/i, GU_GOOD=/\b(?:good news|all clear|nothing to worry|back on|restored|congratulations|beautiful|clear skies|won|happy|love|proud|great job)\b/i, GU_NOT=/\b(?:no|not|without|zero|cancel(?:led|ed)|don't|aren't|isn't)\b[^.!?]{0,30}\b(?:killed|dead|died|deaths?|fatal|injur|shooting|crash|tornado|hurricane|evacuat|emergency|missing|warning|outage)/i;
 const guFeel = x=>GU_BAD.test(x) && !GU_NOT.test(x) ? 'concerned' : GU_GOOD.test(x) ? 'happy' : '';
+// Her legs, once a picture. Her feet have places on the floor; from where her hips are, each knee and ankle is worked out so the foot
+// is on its place. So she shifts her weight, bends her knees and steps round when she turns, and leaves the floor when she jumps.
+const LGT=()=>LGT.o ||= { m:new THREE.Matrix4(), i:new THREE.Matrix4(), j:new THREE.Vector3(), v:new THREE.Vector3(), p:new THREE.Vector3(), x:new THREE.Vector3(), y:new THREE.Vector3(), z:new THREE.Vector3(), a:new THREE.Vector3(), r:new THREE.Matrix4(), q:new THREE.Quaternion(), f:new THREE.Quaternion(), g:new THREE.Quaternion(), w:new THREE.Quaternion(), e:new THREE.Euler(0, 0, 0, 'YXZ') };
+function guLegs(A, now, t, st, G, gp, flip){ const V=LGT(), L=A.legs, sm=x=>{ x=x<0 ? 0 : x>1 ? 1 : x; return x*x*(3-2*x); }, k=G ? G.kind : '', Lm=(LEG.L1+LEG.L2)*0.9985, dt=clamp((now-(A.legT||now-33))/1000, 0.001, 0.1), rx=A.bot.rotation.x, inn=G ? Math.min(1, gp*6, (1-gp)*6) : 0, tb=G ? (now-G.t0)/1000 : 0; A.legT=now;
+  // tipping forward or over turns her about her middle, not about her neck: her hips stay over her feet
+  A.bot.position.z=1.2*Math.sin(rx); A.bot.position.y-=1.2*(1-Math.cos(rx)); const air=Math.max(k==='flip' ? sm((gp-0.1)/0.12)*(1-sm((gp-0.78)/0.12)) : 0, Math.abs(A.trip||0), sm((A.thr-0.25)/0.5)*(G ? 0 : 0.85)), tuck=k==='flip' ? Math.sin(Math.PI*clamp((gp-0.12)/0.76, 0, 1)) : 0;
+  A.hip.updateWorldMatrix(true, false); const yaw=A.bot.rotation.y, hz=A.hip.rotation.z, P=[0, 1].map(()=>({ x:0, z:0, up:0, tip:0 })), free=hz>0 ? 0 : 1, ease=(want, key, s)=>A[key]=(A[key]||0)+(want-(A[key]||0))*(1-Math.exp(-dt*s));
+  // her weight on one leg: the other knee loosens, its heel up and its toes a little forward
+  const rl=[0, 1].map(i=>ease(!G && free===i ? sm((Math.abs(hz)-0.05)/0.09) : k==='hip' && free===i ? 1 : 0, 'lgR'+i, 5)); for (const i of [0, 1]){ P[i].z+=0.075*rl[i]; P[i].x+=0.02*rl[i]; P[i].tip+=0.42*rl[i]; }
+  if (k==='dance'){ for (const i of [0, 1]){ const u=Math.max(0, Math.sin(tb*Math.PI*1.9+(i ? 0 : Math.PI))); P[i].up+=0.13*u*inn; P[i].tip+=0.55*u*inn; P[i].x+=0.05*inn; } }
+  else if (k==='march'){ for (const i of [0, 1]){ const u=Math.max(0, Math.sin(tb*Math.PI*2.4+(i ? 0 : Math.PI))); P[i].up+=0.36*u*inn; P[i].z+=0.1*u*inn; P[i].tip+=0.5*u*inn; } }
+  else if (k==='shimmy' || k==='wiggle'){ const q=Math.sin(tb*Math.PI*(k==='shimmy' ? 9 : 5)); P[0].tip+=0.3*Math.max(0, q)*inn; P[1].tip+=0.3*Math.max(0, -q)*inn; for (const p of P) p.x+=0.04*inn; }
+  else if (k==='bow'){ const u=Math.sin(Math.PI*clamp(gp, 0, 1)); P[0].z-=0.26*u; P[0].x-=0.06*u; P[0].tip+=0.95*u; }   /* a curtsy: one foot back, both knees bending */
+  else if (k==='kiss' || k==='heel'){ const u=k==='kiss' ? sm((gp-0.4)/0.2)*(1-sm((gp-0.82)/0.18)) : sm(gp/0.2)*(1-sm((gp-0.8)/0.2)); P[0].up+=0.56*u; P[0].z-=0.62*u; P[0].tip+=1.35*u; P[0].x-=0.03*u; }   /* one foot kicks up behind her */
+  else if (k==='toes'){ const u=sm(gp/0.18)*(1-sm((gp-0.82)/0.18)); for (const p of P) p.tip+=0.72*u; }
+  else if (k==='jump' || k==='hop'){ for (const p of P) p.x+=0.025*inn; }
+  const J=L.map(l=>{ V.j.copy(l.lg.position).applyMatrix4(A.hip.matrixWorld); return [V.j.x, V.j.y, V.j.z]; }), foot=(l, p, tip, o)=>{ const x=l.sx*(0.128+p.x), z=0.02+p.z, a=l.yaw+l.sx*0.13, bx=x*Math.cos(l.yaw)+z*Math.sin(l.yaw), bz=z*Math.cos(l.yaw)-x*Math.sin(l.yaw), h=-LEG.sole-LEG.L1-LEG.L2, b=LEG.ball, y=h*Math.cos(tip)+b*Math.sin(tip), d=h*Math.sin(tip)-b*Math.cos(tip)+b; return o.set(bx+d*Math.sin(a), GU_FLOOR+p.up+y, bz-0.06*Math.cos(l.yaw)+d*Math.cos(a)); };
+  // her feet turn with her in small steps, one and then the other
+  L.forEach((l, i)=>{ let d=yaw-l.yaw; d=Math.atan2(Math.sin(d), Math.cos(d)); const other=L[1-i]; if (Math.abs(d)>1.1) l.yaw=yaw-Math.sign(d)*1.1; l.late=Math.abs(d)>0.04 ? l.late+dt : 0; if (l.u>=1 && other.u>=1 && (Math.abs(d)>0.24 || l.late>0.7)){ l.u=0; l.from=l.yaw; } if (l.u<1){ l.u=Math.min(1, l.u+dt/0.26); const r=Math.atan2(Math.sin(yaw-l.from), Math.cos(yaw-l.from)); l.yaw=l.from+r*sm(l.u); P[i].up+=Math.sin(Math.PI*l.u)*0.045; P[i].tip+=Math.sin(Math.PI*l.u)*0.3; } });
+  // how far her hips have to come down for the foot that carries her to be flat on the floor
+  let drop=9; const hopUp=A.hop||0; L.forEach((l, i)=>{ if (P[i].up>0.12) return; foot(l, P[i], P[i].tip, V.v); const h2=(J[i][0]-V.v.x)**2+(J[i][2]-V.v.z)**2, y=V.v.y+Math.sqrt(Math.max(0.1, Lm*Lm-h2)); drop=Math.min(drop, Math.max(0, J[i][1]-hopUp-y)); if (P[i].tip<0.2) drop=Math.max(drop, J[i][1]-hopUp-y); }); if (drop>5) drop=0; drop*=1-air; A.bot.position.y-=drop; A.hip.updateWorldMatrix(true, false);
+  A.air=air; L.forEach((l, i)=>{ const p=P[i]; V.j.copy(l.lg.position).applyMatrix4(A.hip.matrixWorld); let tip=p.tip, over=0; foot(l, p, tip, V.v); over=V.v.distanceTo(V.j)-Lm; if (over>0){ tip=Math.min(1.05, tip+over/0.17); foot(l, p, tip, V.v); over=V.v.distanceTo(V.j)-Lm; }   /* a little too high for her heels: up on her toes. Higher still: off the floor */
+    V.m.multiplyMatrices(A.hip.matrixWorld, l.lg.matrix); V.i.copy(V.m).invert(); V.v.applyMatrix4(V.i); const off=Math.max(air, sm(over/0.05)); if (air>0){ V.p.set(l.sx*0.015, -(1.385-tuck*0.62)-(i ? 0 : -0.05), -0.16-(i ? 0 : 0.1)+tuck*0.34); V.v.lerp(V.p, air); }
+    let d=V.v.length(); if (d>Lm){ V.v.multiplyScalar(Lm/d); d=Lm; } if (d<0.45) d=0.45; const c1=(LEG.L1*LEG.L1+d*d-LEG.L2*LEG.L2)/(2*LEG.L1*d), a1=Math.acos(clamp(c1, -1, 1)), kn=Math.PI-Math.acos(clamp((LEG.L1*LEG.L1+LEG.L2*LEG.L2-d*d)/(2*LEG.L1*LEG.L2), -1, 1));
+    V.y.copy(V.v).normalize(); const ky=clamp(Math.atan2(Math.sin(l.yaw-yaw), Math.cos(l.yaw-yaw)), -0.5, 0.5)*0.6*(1-air)+l.sx*0.06; V.p.set(Math.sin(ky), 0, Math.cos(ky)); V.p.addScaledVector(V.y, -V.p.dot(V.y)).normalize();   /* her knee bends forward, over her toes */
+    V.a.copy(V.y).multiplyScalar(Math.cos(a1)).addScaledVector(V.p, Math.sin(a1)); V.y.copy(V.a).negate(); V.x.crossVectors(V.y, V.p).normalize(); V.z.crossVectors(V.x, V.y); V.r.makeBasis(V.x, V.y, V.z); const [b0, b1, b2, b3, b4, b5]=l.b; b1.quaternion.setFromRotationMatrix(V.r); b2.rotation.x=kn*0.5; b3.rotation.x=kn;
+    V.q.setFromRotationMatrix(V.r.extractRotation(V.m)).multiply(b1.quaternion).multiply(b3.quaternion).invert(); V.e.set(tip, l.yaw+l.sx*0.13, 0); V.f.setFromEuler(V.e).premultiply(V.q); V.g.setFromAxisAngle(V.x.set(1, 0, 0), 0.75); b4.quaternion.copy(V.f).slerp(V.g, off); b5.rotation.x=-Math.min(0.95, tip)*(1-off)*(p.up>0.02 ? Math.max(0, 1-p.up/0.08) : 1)+0.12*off; });
+  const up=Math.max(0, hopUp); A.shadow.position.set(A.bot.position.x*0.5, GU_FLOOR-0.01, 0); A.shadow.material.opacity=0.6*(1-0.75*air)*(1-Math.min(0.6, up)); A.shadow.scale.setScalar(1-Math.min(0.35, up*0.7)); }
 function guFrame(now){
   const A=GUIDO.R; if (!A) return; requestAnimationFrame(guFrame);
   { const g0=A.gest, moving=(typeof zoomTarget!=='undefined' && zoomTarget!=null) || (typeof fly!=='undefined' && !!fly) || (typeof MV!=='undefined' && MV && MV.drag), gesturing=!!(g0 && now-g0.t0<g0.dur), talking=GUIDO.state==='speaking';
     if (document.hidden || GUIDO.min || !GUIDO.on || GUIDO.gone || now-A.last<(moving && !gesturing && !talking ? 200 : 33)) return; } A.last=now; const t=now/1000, st=GUIDO.state, F=!!A.tail;
-  A.bot.position.y=Math.sin(t*1.7)*0.07; A.bot.rotation.z=Math.sin(t*0.9)*0.04;
-  A.shadow.material.opacity=0.45-Math.sin(t*1.7)*0.08; A.shadow.scale.setScalar(1-Math.sin(t*1.7)*0.05);
+  A.bot.position.y=A.legs ? Math.sin(t*1.5)*0.004 : Math.sin(t*1.7)*0.07; A.bot.rotation.z=Math.sin(t*0.9)*(A.legs ? 0.022 : 0.04);   /* standing, she only breathes; the robot hovers */
+  if (!A.legs){ A.shadow.material.opacity=0.45-Math.sin(t*1.7)*0.08; A.shadow.scale.setScalar(1-Math.sin(t*1.7)*0.05); }
   // where he looks: at you while listening or talking, scanning while thinking, glancing around when idle
   if (now>A.glance.t){ A.glance={ x:(Math.random()-0.5)*0.7, y:(Math.random()-0.5)*0.3, t:now+2500+Math.random()*3500 }; }
   const FA=F ? guFaceAt(now) : null, FD=F && st==='idle' ? guFidAt(now) : null, yw=A.gest && A.gest.kind!=='nod' ? 0 : FA ? FA.yaw*(FA.on ? 1 : 0.3) : FD ? FD.yaw : 0; A.face=(A.face||0)+(yw-(A.face||0))*0.075; if (!yw && Math.abs(A.face)<0.0005) A.face=0;   /* her whole body turns toward what she is telling you about, and back to you */
@@ -12954,14 +12983,16 @@ function guFrame(now){
     else if (k==='turn'){ const a=0.12, u=gp<a ? gp*gp/(2*a) : gp>1-a ? gp-a/2-(gp-(1-a))*(gp-(1-a))/(2*a) : gp-a/2; spin=u/(1-a)*Math.PI*2*(G.turns||1); }   /* a slow, even turn all the way round: eased in and out, no hop */
     // her tricks. tb is seconds into the trick, in is a soft start and finish, sm eases 0 to 1
     else { const tb=(now-G.t0)/1000, inn=Math.min(1, gp*6, (1-gp)*6), sm=x=>{ x=clamp(x, 0, 1); return x*x*(3-2*x); };
-      if (k==='jump'){ const u=gp<0.22 ? -0.1*Math.sin(gp/0.22*Math.PI) : gp<0.86 ? 0.32*Math.sin((gp-0.22)/0.64*Math.PI) : -0.05*Math.sin((gp-0.86)/0.14*Math.PI), up=sm((gp-0.18)/0.2)*(1-sm((gp-0.7)/0.25)); hop=u; aR=2.5*up; aL=-2.5*up; both({ ab:2.45*up, el:0.3+0.25*up, tw:0.5*up, wx:-0.2*up, fl:0.15*up, fc:0.4-0.34*up }); }   /* a dip, a leap with both arms up, a soft landing */
+      if (k==='jump'){ const u=gp<0.22 ? -0.1*Math.sin(gp/0.22*Math.PI) : gp<0.86 ? (A.legs ? 0.27 : 0.32)*Math.sin((gp-0.22)/0.64*Math.PI) : -0.05*Math.sin((gp-0.86)/0.14*Math.PI), up=sm((gp-0.18)/0.2)*(1-sm((gp-0.7)/0.25)); hop=u; aR=2.5*up; aL=-2.5*up; both({ ab:2.45*up, el:0.3+0.25*up, tw:0.5*up, wx:-0.2*up, fl:0.15*up, fc:0.4-0.34*up }); }   /* a dip, a leap with both arms up, a soft landing */
       else if (k==='twirl'){ spin=sm(gp)*Math.PI*4; aR=1.3*inn; aL=-1.3*inn; hop=e*0.12; tz+=0.1*inn; both({ ab:1.2*inn, el:0.35, tw:0.5*inn, wx:-0.25*inn, fl:0.1*inn, fc:0.1 }); }   /* two quick turns, arms out */
       else if (k==='dance'){ const b=tb*Math.PI*2*1.9;   /* a little under two beats a second */
         hop=Math.abs(Math.sin(b/2))*0.1*inn; sway=Math.sin(b/2)*0.15*inn; dx=Math.sin(b/2)*0.13*inn; aR=(1.25+Math.sin(b)*0.85)*inn; aL=-(1.25+Math.sin(b+Math.PI)*0.85)*inn; aRx=Math.sin(b/2)*0.3*inn; aLx=-Math.sin(b/2)*0.3*inn;
         tz+=Math.sin(b/2)*0.14*inn; goY=Math.sin(b/4)*0.25*inn; spin=sm((gp-0.42)/0.2)*Math.PI*2; hipZ=-Math.sin(b/2)*0.24*inn; hipY=Math.sin(b/2+0.8)*0.3*inn; elb=(0.45+Math.sin(b)*0.3)*inn;
         for (let i=0; i<2; i++){ const ph=b+i*Math.PI; Object.assign(PA[i], { ab:(0.85+Math.sin(ph)*0.45)*inn, fl:(0.25+Math.sin(ph/2+0.6)*0.35)*inn, tw:(0.9+Math.sin(ph)*0.3)*inn, el:(1.25+Math.sin(ph+0.9)*0.45)*inn, wz:Math.sin(ph-0.8)*0.35*inn, wx:-0.2*inn, pr:-0.5*inn, fc:0.35+Math.sin(ph-1.4)*0.3 }); } }   /* side to side on the beat, arms going, one turn in the middle */
-      else if (k==='flip'){ flip=-sm((gp-0.12)/0.76)*Math.PI*2; hop=(gp<0.12 ? -0.08*Math.sin(gp/0.12*Math.PI) : 0.3*Math.sin((gp-0.12)/0.88*Math.PI*2)*(gp<0.56 ? 1 : 0.4)-0.7*Math.pow(Math.sin((gp-0.12)/0.88*Math.PI), 2)); aR=1.1*inn; aL=-1.1*inn; both({ ab:1.05*inn, el:0.4, tw:0.3*inn, fl:0.2*inn }); }   /* a back flip: she turns over about her head, so she drops as she goes over to stay in her frame */
-      else if (k==='bow'){ flip=0.55*e; aR=0.7*e; aL=-0.7*e; goX=0.25*e; hop=-0.05*e; both({ ab:0.75*e, fl:-0.35*e, el:0.25, tw:0.6*e, wx:-0.3*e, fc:0.12 }); }   /* arms swept out and back */
+      else if (k==='flip'){ flip=-sm((gp-0.12)/0.76)*Math.PI*2; hop=A.legs ? (gp<0.14 ? -0.16*Math.sin(gp/0.14*Math.PI) : gp<0.86 ? 0.5*Math.sin((gp-0.14)/0.72*Math.PI) : -0.12*Math.sin((gp-0.86)/0.14*Math.PI)) : (gp<0.12 ? -0.08*Math.sin(gp/0.12*Math.PI) : 0.3*Math.sin((gp-0.12)/0.88*Math.PI*2)*(gp<0.56 ? 1 : 0.4)-0.7*Math.pow(Math.sin((gp-0.12)/0.88*Math.PI), 2)); aR=1.1*inn; aL=-1.1*inn; both({ ab:1.05*inn, el:0.4, tw:0.3*inn, fl:0.2*inn }); }   /* a back flip: she turns over about her head, so she drops as she goes over to stay in her frame */
+      else if (k==='march'){ const q=Math.sin(tb*Math.PI*2.4); hop=Math.abs(q)*0.02*inn; for (let i=0; i<2; i++) Object.assign(PA[i], { fl:(i ? q : -q)*0.55*inn, el:(0.3+0.85)*inn, ab:0.1*inn, fc:0.6 }); }   /* arms swing against her legs */
+      else if (k==='heel' || k==='toes'){ const u=sm(gp/0.18)*(1-sm((gp-0.82)/0.18)); tz+=0.07*u; if (k==='toes'){ hop=0.12*u; both({ ab:0.55*u, tw:0.5*u, wx:0.35*u, fc:0.12 }); } else { Object.assign(PA[0], { ab:0.5*u, tw:0.5*u, fc:0.12 }); Object.assign(PA[1], { ab:0.42*u, fl:-0.1*u, el:1.2*u, tw:-0.75*u, wx:0.5*u, pr:0.5*u, fc:0.8 }); } }
+      else if (k==='bow'){ flip=(A.legs ? 0.24 : 0.55)*e; aR=0.7*e; aL=-0.7*e; goX=0.25*e; hop=-0.05*e; both({ ab:0.75*e, fl:-0.35*e, el:0.25, tw:0.6*e, wx:-0.3*e, fc:0.12 }); }   /* arms swept out and back */
       else if (k==='shimmy'){ const q=Math.sin(tb*Math.PI*9); sway=q*0.07*inn; dx=q*0.03*inn; aR=(0.5+q*0.18)*inn; aL=-(0.5-q*0.18)*inn; tz+=q*0.05*inn; hipY=-q*0.14*inn; elb=0.5*inn; for (let i=0; i<2; i++){ const d=(i ? 1 : -1)*q; Object.assign(PA[i], { ab:(0.5+d*0.12)*inn, fl:(0.3+d*0.2)*inn, el:1.15*inn, tw:0.7*inn, wz:d*0.3*inn, pr:-0.6*inn, fc:0.25 }); } }
       else if (k==='wiggle'){ const q=Math.sin(tb*Math.PI*5); sway=-q*0.05*inn; dx=q*0.04*inn; hop=Math.abs(q)*0.04*inn; aR=0.4*inn; aL=-0.4*inn; hipZ=q*0.3*inn; hipY=Math.sin(tb*Math.PI*5+1.2)*0.22*inn; elb=0.6*inn; for (let i=0; i<2; i++) Object.assign(PA[i], { ab:0.42*inn, fl:-0.1*inn, el:1.2*inn, tw:-0.75*inn, wx:0.5*inn, pr:0.5*inn, fc:0.4+0.4*inn }); }   /* hands on her hips */
       else if (k==='hip'){ const u=sm(gp/0.22)*(1-sm((gp-0.72)/0.28)); aR=0.4*u; hipZ=0.16*u; sway=-0.035*u; goX=Math.sin(gp*Math.PI*3)*0.14*(1-gp)*sm(gp/0.15); tz+=0.07*u; elb=0.5*u; Object.assign(PA[1], { ab:0.42*u, fl:-0.1*u, el:1.2*u, tw:-0.75*u, wx:0.5*u, pr:0.5*u, fc:0.4+0.4*u }); }   /* one hand on her hip, her hip out to that side, and a nod: how she says "Yes" */
@@ -12969,7 +13000,7 @@ function guFrame(now){
   else if (G) A.gest=null;
   if (F && !(G && gp<1 && G.kind!=='nod')){ const Q=guMoves(A, now, st, FA, FD, PA); tz+=Q.tz; hipZ+=Q.hipZ; hipY+=Q.hipY; sway+=Q.sway; goX+=Q.goX; goY+=Q.goY; flip+=Q.lean; }
   if (!A.hip){ A.arms[1].rotation.z=0.16+aR; A.arms[0].rotation.z=-0.16+aL; A.arms[1].rotation.x+=aRx; A.arms[0].rotation.x+=aLx; }   /* the robot's stick arms */
-  A.bot.position.y+=hop+(A.hip ? 0.1 : 0);   /* she stands a little higher in her frame, to leave room for her legs */ A.bot.position.x=dx; const trip=TRIP && TRIP.a ? tripTick(st) : 0;   /* flying over to something: she leans into it and her jets burn */ A.bot.rotation.z+=sway-trip*0.34; A.bot.rotation.y=spin+(A.face||0);
+  A.bot.position.y+=hop+(A.hip ? 0.1 : 0);   /* she stands a little higher in her frame, to leave room for her legs */ A.bot.position.x=dx; const trip=TRIP && TRIP.a ? tripTick(st) : 0;   /* flying over to something: she leans into it and her legs trail */ A.bot.rotation.z+=sway-trip*0.34; A.bot.rotation.y=spin+(A.face||0); A.hop=hop; A.trip=trip;
   if (A.hip){   // natural movement, all of it turns of joints. Her hips tip the other way from her shoulders as she sways, and turn a little
     const sp=st==='speaking' ? 1.5 : 1, hz=-Math.sin(t*0.9)*0.055*sp+hipZ, hy=Math.sin(t*0.62+0.7)*0.07*sp+hipY; A.hip.rotation.z=hz; A.hip.rotation.y=hy; A.hip.position.x=-hz*0.22; if (A.hip.userData.skin){ A.hip.updateMatrix(); A.hip.userData.skin.value.copy(A.hip.matrix).multiply(A.hip.userData.rest); }
     // Her arms. Each joint has somewhere it is heading (a gesture's pose, or resting: hanging easy, swinging against her hips,
@@ -12998,6 +13029,7 @@ function guFrame(now){
   const want=fly ? 1 : Math.max(Math.abs(trip), clamp(rel*0.6, 0, 1)); A.thr+=(want-A.thr)*(want>A.thr ? 0.15 : 0.05); const th=A.thr, fl=0.9+Math.sin(t*37)*0.05+Math.random()*0.09;
   A.plume.scale.set(0.8+th*0.3, (0.26+th*0.56)*fl, 0.8+th*0.3); A.outer.material.opacity=0.4+th*0.4; A.core.material.opacity=0.55+th*0.4;
   A.jet.scale.setScalar(1.2+th*0.9); A.jet.material.opacity=Math.min(1, A.jet.material.opacity+th*0.3); A.bot.rotation.x-=A.flip||0; A.bot.rotation.x+=(th*0.2-A.bot.rotation.x)*0.1; A.bot.rotation.x+=flip; A.flip=flip;   /* a flip or a bow is laid over her lean, and taken off again before the lean eases */
+  if (A.legs){ guLegs(A, now, t, st, G && gp<1 ? G : null, gp, flip); A.R.render(A.S, A.C); return; }   /* she stands on her own two feet: no jet and no sparks to work out */
   if (A.twin && A.twin.plume){ A.twin.plume.scale.copy(A.plume.scale); if (A.twin.jet) A.twin.jet.scale.copy(A.jet.scale); }   /* her second jet burns with the first */
   A.plume.getWorldPosition(A.gv); A.gd.set(0, -1, 0).applyQuaternion(A.bot.quaternion); A.emit+=dt*(5+th*45);
   while (A.emit>=1){ A.emit--; const p=A.parts.find(x=>x.life<=0); if (!p) break; p.life=p.max=0.3+Math.random()*0.35; if (A.twin && A.twin.plume) ((A.emitN=(A.emitN||0)+1)%2 ? A.twin.plume : A.plume).getWorldPosition(A.gv); p.s.position.copy(A.gv).addScaledVector(A.gd, 0.06);
@@ -13546,9 +13578,9 @@ const GU_MOOD_TXT = {
   witty:'Your manner: dry, understated wit. A light quip now and then, never at the expense of the answer.',
   sarcastic:'Your manner: a sarcastic, cocky, trash-talking sidekick, like a robot butler with a sports-radio habit. Talk smack: roast the user\'s questions and habits, brag about yourself and your satellites, mock boring weather, slow planes, lazy sharks and bad traffic, and when sports come up trash-talk rivals (the user follows the 49ers, so the Cowboys and Seahawks are fair game). One quick jab per answer, never more than a short sentence of it. Never cruel, never about anyone\'s looks, identity or real victims, no slurs or swearing. The useful answer always comes first and the facts stay exact. Drop the act completely for warnings, emergencies, people in danger or anything upsetting.' };
 const GU_QUIPS = {
-  witty:{ calm:['Nothing to report, which is my favourite kind of report.'], empty:['The sky is having a quiet day.'], greet:['At your service, as ever.'], done:['Back to hovering.'], noted:['Filed away.'], route:['Try not to speed.'] },
+  witty:{ calm:['Nothing to report, which is my favourite kind of report.'], empty:['The sky is having a quiet day.'], greet:['At your service, as ever.'], done:['Back to standing around.'], noted:['Filed away.'], route:['Try not to speed.'] },
   sarcastic:{ calm:['Thrilling, I know.', 'Try to contain your excitement.', 'I checked twice, purely for the drama.'], empty:['Even the birds took the day off.', 'Riveting stuff.'],
-    greet:['What can I do for you, besides everything?', 'I was just hovering here, waiting for you. As one does.'], done:['You are welcome, by the way.', 'Another flawless performance, if I say so myself.'],
+    greet:['What can I do for you, besides everything?', 'I was just standing here, waiting for you. As one does.'], done:['You are welcome, by the way.', 'Another flawless performance, if I say so myself.'],
     noted:['Unlike some people, I never forget.', 'I will treasure it forever. Or until you tell me to forget it.', 'Filed under things I now know and you will forget by Tuesday.'], route:['Do try to use your turn signal.', 'Traffic laws are not suggestions, I am told.', 'Drive like a 49ers drive, not a Cowboys one: actually finish.', 'If you get lost, that one is on you, not me.'],
     found:['Too easy.', 'You\'re welcome. Again.', 'Found it faster than the Cowboys find the end zone.', 'I didn\'t even need my reading glasses.', 'Next time ask me something hard.'] } };
 GU_QUIPS.witty.found=['Located, as promised.', 'There it is.'];
@@ -14148,14 +14180,16 @@ function guCrimeSay(r){ if (r.error) return r.error; if (!r.total) return `No po
   return `${r.total} police report${r.total>1 ? 's' : ''} within ${r.radius_miles} miles of ${r.place} in the last ${r.days} days: ${by}. The latest: ${r.latest[0].what.replace(/\//g, ', ')} on the ${guPl(r.latest[0].block)}, ${r.latest[0].when}. The newest twelve are ringed on the map.`; }
 
 // ---------- gestures and faces ----------
-function guGest(kind, dur, turns){ const A=GUIDO.R; if (A) A.gest={ kind, turns:turns||1, t0:performance.now(), dur:dur || { wave:1600, nod:700, spin:1000, turn:6500, hop:600, shake:700, shrug:1100, point:1800, jump:1150, twirl:1700, dance:8500, flip:1400, bow:1700, shimmy:1900, wiggle:2200, kiss:1900, hip:1700 }[kind] || 800 }; }
+function guGest(kind, dur, turns){ const A=GUIDO.R; if (A) A.gest={ kind, turns:turns||1, t0:performance.now(), dur:dur || { heel:2600, toes:2600, march:4200, wave:1600, nod:700, spin:1000, turn:6500, hop:600, shake:700, shrug:1100, point:1800, jump:1150, twirl:1700, dance:8500, flip:1500, bow:2000, shimmy:1900, wiggle:2200, kiss:1900, hip:1700 }[kind] || 800 }; }
 // her tricks, on cue: "jump", "twirl", "dance for me", "do a flip", "take a bow", "shimmy", "wiggle", "blow me a kiss", "do a trick"
 const GU_TRICKS = { jump:['Up we go.', 'How high? That high.', 'Boing.'], twirl:['Twice round, just for you.', 'Wheee.', 'Dizzy yet? I\'m not.'], dance:['Oh, you want a show. Fine.', 'Try to keep up.', 'Somebody put a beat on.'],
-  flip:['Don\'t try this at home.', 'And she sticks the landing.', 'Easy.'], bow:['Thank you, thank you.', 'You\'re too kind.', 'I\'m here all week.'], shimmy:['Like that?', 'Shake it out.'], wiggle:['A little wiggle never hurt anyone.', 'There. Happy?'], kiss:['Mwah! Hee hee.', 'Mwah, mwah! That one was all yours.', 'Catch it! Hee hee hee.', 'Ooh, mwah! I\'ve been saving that one.', 'Mwah! Don\'t you dare drop it.'] };
+  flip:['Don\'t try this at home.', 'And she sticks the landing.', 'Easy.'], heel:['Kick up my heel? Easy.', 'One leg, no wobble.'], toes:['Up on my toes.', 'Tall enough for you?'], march:['Left, right, left, right.', 'Look at me go. No jet pack.'],
+  bow:['Thank you, thank you.', 'You\'re too kind.', 'I\'m here all week.'], shimmy:['Like that?', 'Shake it out.'], wiggle:['A little wiggle never hurt anyone.', 'There. Happy?'], kiss:['Mwah! Hee hee.', 'Mwah, mwah! That one was all yours.', 'Catch it! Hee hee hee.', 'Ooh, mwah! I\'ve been saving that one.', 'Mwah! Don\'t you dare drop it.'] };
 const GU_TRICK_RX = /^(?:(?:hey |ok |okay )?veronica[, ]+)?(?:please |now |ok |okay )?(?:(?:can|could|will|would) you )?(?:(?:do|give (?:me|us)|show (?:me|us)|let(?:'s| me| us) see|take|bust) )?(?:a |an |another |the |some |that |your |me |us )*(?:little |quick |big |good |nice )?(jump(?:ing)?|leap|twirl|pirouette|danc(?:e|ing)|boogie|groove|(?:back ?|front ?)?flip|somersault|bow|curtse?y|shimm(?:y|ie)|shake it|wiggle|kiss|trick|tricks|moves?)(?: (?:for (?:me|us)|again|please|now|baby|girl|veronica|one more time|move|moves))*$/;
 function guTrickCmd(t){ t=t.replace(/^blow (?:me |us )?a kiss$/, 'kiss').replace(/^(?:what|which) tricks (?:can|do) you (?:do|know)$|^what can you do for tricks$/, 'tricks');
+  { const f=/^(?:stand |get |go |up )*on (?:your )?(?:tip ?)?toes$|^tip ?toes?$/.test(t) ? 'toes' : /^(?:kick|lift|pick|put) up (?:your|a|one) (?:heels?|foot|leg)$|^(?:kick|lift|pick) (?:your|a|one) (?:heels?|foot|leg)(?: up)?$|^stand on (?:one|a) (?:leg|foot)$/.test(t) ? 'heel' : /^(?:march|walk|run|jog|stroll)(?:ing)?(?: (?:in place|on the spot|around|for me|a little))?$|^take a (?:walk|stroll)$/.test(t) ? 'march' : ''; if (f) return ()=>guTrick(f); }
   const m=GU_TRICK_RX.exec(t); if (!m || /\b(globe|earth|world|map|camera|view|moon|plane|satellite)\b/.test(t)) return null; const w=m[1], all=Object.keys(GU_TRICKS);
-  if (w==='tricks') return ()=>{ guGest('bow'); return guSay(`I can jump, twirl, dance, flip, take a bow, shimmy, wiggle and blow you a kiss. I also spin around slowly if you ask nicely. Say "do a trick" and I'll pick.`); };
+  if (w==='tricks') return ()=>{ guGest('bow'); return guSay(`I can jump, twirl, dance, flip, curtsy, march, stand on my toes, kick up a heel, shimmy, wiggle and blow you a kiss. I also spin around slowly if you ask nicely. Say "do a trick" and I'll pick.`); };
   const k=/jump|leap/.test(w) ? 'jump' : /twirl|pirouette/.test(w) ? 'twirl' : /danc|boogie|groove|moves?/.test(w) ? 'dance' : /flip|somersault/.test(w) ? 'flip' : /bow|curts/.test(w) ? 'bow' : /shimm|shake/.test(w) ? 'shimmy' : /wiggle/.test(w) ? 'wiggle' : /kiss/.test(w) ? 'kiss' : all[Math.floor(Math.random()*all.length)];
   return ()=>guTrick(k); }
 function guTrick(k){ if (!GU_TRICKS[k]) return guSay("I don't know that one yet. Ask me what tricks I can do."); guGest(k); guExpr('happy', ({ dance:8500, kiss:5200 })[k] || 2200); const L=GU_TRICKS[k], line=L[Math.floor(Math.random()*L.length)];
@@ -14198,7 +14232,7 @@ function guTurnCmd(t){ if (!GU_TURN.test(t) || /\b(globe|earth|world|map|planet|
     return guSay(fast ? 'Wheee.' : L[Math.floor(Math.random()*L.length)]); }; }
 function guExpr(kind, ms){ const A=GUIDO.R; if (A) A.expr={ kind, until:performance.now()+(ms||2000) }; }
 const GU_POKE_MORE = ['Are you trying to make me jiggle?', 'Want me to poke you back?', 'Careful. I poke back.', 'Keep that up and I\'m charging admission.', 'Hey. Eyes up here.', 'You know I can feel that, right?', 'Again? You\'re easily entertained.', 'Hands on the mouse, mister.', 'Is that your idea of flirting?', 'One more and I\'m telling the scanner on you.'];
-const GU_POKE = { friendly:['Hi there!', 'That tickles.', 'Need something?'], witty:['Careful, I bruise easily. I don\'t, but still.', 'Yes? I was busy hovering.'],
+const GU_POKE = { friendly:['Hi there!', 'That tickles.', 'Need something?'], witty:['Careful, I bruise easily. I don\'t, but still.', 'Yes? I was busy standing on my own two feet.'],
   sarcastic:['Do you mind? I\'m working here.', 'Poke me again and I\'ll reroute you through Atlanta traffic.', 'Personal space. Look it up.', 'Oh good, you found the button that is me.', 'I have a thousand satellites to babysit and you want to play.', 'Keep that up and I\'m telling everyone you still use the light theme.', 'Bold move, poking the robot who controls your weather radar.'] };
 // how big she is drawn: SMALL, NORMAL, LARGE or EXTRA LARGE (her settings, or "make yourself bigger / smaller")
 function guSize(k){ k=GU_SIZES.includes(+k) ? +k : 1.15; GUIDO.size=k; lsS('aegis.guSize', String(k)); document.documentElement.style.setProperty('--guK', String(k)); const sel=$('guSize'); if (sel) sel.value=String(k);
@@ -15228,6 +15262,60 @@ function guApplyPersona(p, keepName){ GUIDO.persona='nova'; lsS('aegis.guPersona
   try { guVoices(); } catch(e){self.QF?.('guApplyPersona',e)} guNameUI(); guRebuild(); guUI(); }
 function guRebuild(){ const old=$('guCv'); if (!old) return; const A=GUIDO.R; GUIDO.R=null; try { A && A.R && A.R.dispose(); } catch(e){self.QF?.('guRebuild',e)} const cv=old.cloneNode(false); old.replaceWith(cv); cv.addEventListener('click', ()=>guPoke()); cv.addEventListener('dblclick', e=>{ e.preventDefault(); guBox(); }); if (GUIDO.on && !GUIDO.min) guAvatar(); }
 // Veronica: pearl shell, rose-gold trim, lavender eyes with lashes, a soft smile, blush, and a sleek ponytail that streams back when she flies
+// ---------- her legs: one skin each, from inside her hip to her toes, on real joints (hip, knee, ankle, toes) ----------
+// The top of each is exactly the shape her hips run into (TH, thR and thN, in guFemme), so nothing shows where they meet. Below that
+// each leg is turned like the rest of her from an outline (half its width, half its depth, where its middle is), with a kneecap and
+// calves; her foot is a solid shape worked out point by point (heel, instep, arch, ankle bones, five toes) that runs into the same
+// outline above the ankle. Heights are down from the top of her leg: knee -0.75, ankle -1.43, sole -1.585.
+const LEG={ L1:0.75, L2:0.68, sole:-1.585, ball:0.198, az:-0.012 };
+function guLegGeo(TH, thR, thN){
+  const sm=x=>{ x=x<0 ? 0 : x>1 ? 1 : x; return x*x*(3-2*x); }, mix=(a, b, k)=>{ const h=Math.max(0, k-Math.abs(a-b))/k; return Math.min(a, b)-h*h*k*0.25; };
+  const T=[[-0.10, thR(-0.10), 1.276*thR(-0.10), 0], [-0.16, thR(-0.16), 1.276*thR(-0.16), 0], [-0.28, 0.1645, 0.2045, 0.004], [-0.40, 0.1495, 0.1815, 0.008], [-0.52, 0.1355, 0.1595, 0.009], [-0.64, 0.1215, 0.1385, 0.008], [-0.72, 0.112, 0.125, 0.006], [-0.79, 0.1045, 0.115, -0.001], [-0.87, 0.1065, 0.1165, -0.016], [-0.96, 0.116, 0.127, -0.032], [-1.05, 0.112, 0.121, -0.035], [-1.15, 0.0955, 0.1035, -0.029], [-1.25, 0.0765, 0.086, -0.022], [-1.34, 0.064, 0.076, -0.016], [-1.43, 0.0605, 0.0765, -0.012], [-1.52, 0.063, 0.078, -0.012]];
+  const N=T.length, SL=[1, 2, 3].map(c=>{ const d=[], m=[]; for (let i=0; i<N-1; i++) d.push((T[i+1][c]-T[i][c])/(T[i+1][0]-T[i][0])); m[0]=d[0]; m[N-1]=d[N-2]; for (let i=1; i<N-1; i++) m[i]=d[i-1]*d[i]<=0 ? 0 : 2*d[i-1]*d[i]/(d[i-1]+d[i]); return m; });
+  const at=(y, c)=>{ let i=0; if (y>=T[0][0]) return T[0][c]; if (y<=T[N-1][0]) return T[N-1][c]; while (i<N-2 && y<T[i+1][0]) i++; const h=T[i+1][0]-T[i][0], u=(y-T[i][0])/h, m=SL[c-1], u2=u*u, u3=u2*u; return (2*u3-3*u2+1)*T[i][c]+(u3-2*u2+u)*h*m[i]+(3*u2-2*u3)*T[i+1][c]+(u3-u2)*h*m[i+1]; };
+  // her outline at a height: wd, dp, middle. The very top is taken from her hips' own numbers
+  const O=y=>{ if (y>-0.10){ const a=thR(y); return [a, a*TH.deep, 0]; } const w=sm((-0.10-y)/0.06), a=thR(Math.max(-0.16, y)); return [a*(1-w)+at(y, 1)*w, a*TH.deep*(1-w)+at(y, 2)*w, at(y, 3)*w]; };
+  const G=(x, c, w)=>Math.exp(-Math.pow((x-c)/w, 2)), an=(a, c, w)=>{ let d=Math.abs(a-c); if (d>Math.PI) d=Math.PI*2-d; return Math.exp(-(d/w)*(d/w)); };
+  // the small shapes on it (ph: the way round, from the front toward her outer side; this is her left leg): kneecap, the hollow behind the knee, inner and outer calf, the muscle above the knee
+  const S=(y, ph)=>y>-0.3 || y<-1.4 ? 1 : 1+0.075*G(y, -0.735, 0.05)*an(ph, 0, 0.5)-0.025*G(y, -0.815, 0.035)*an(ph, 0, 0.6)-0.03*G(y, -0.765, 0.07)*an(ph, Math.PI, 0.55)+0.055*G(y, -1.0, 0.1)*an(ph, -2.15, 0.85)+0.045*G(y, -0.95, 0.095)*an(ph, 1.95, 0.8)+0.028*G(y, -0.6, 0.07)*an(ph, -0.8, 0.6)+0.02*G(y, -0.5, 0.13)*an(ph, 0.9, 0.7);
+  const ON=1600, OV=new Float64Array((ON+2)*3); for (let i=0; i<=ON+1; i++){ const o=O(-1.6*i/ON); OV[i*3]=o[0]; OV[i*3+1]=o[1]; OV[i*3+2]=o[2]; } const oq=[0, 0, 0], Oq=y=>{ const f=Math.max(0, -y/1.6*ON), i=Math.min(ON, f|0), u=f-i, k=i*3; for (let c=0; c<3; c++) oq[c]=OV[k+c]+(OV[k+3+c]-OV[k+c])*u; return oq; };   /* the outline as a table: it is asked for very often */
+  const legD=(x, y, z)=>{ const Y=Math.max(-1.47, y), o=Oq(Y), ex=x/o[0], ez=(z-o[2])/o[1], q=Math.hypot(ex, ez), d=(q/S(Y, Math.atan2(ex, ez))-1)*Math.min(o[0], o[1]); if (y>-1.47) return d; const e=0.05; return Math.hypot(Math.max(0, d+e), -1.47-y)-e; };
+  const F=LEG.sole, AZ=LEG.az, cap=(x, y, z, a, b, ra, rb)=>{ const vx=b[0]-a[0], vy=b[1]-a[1], vz=b[2]-a[2], t=Math.max(0, Math.min(1, ((x-a[0])*vx+(y-a[1])*vy+(z-a[2])*vz)/(vx*vx+vy*vy+vz*vz))); return Math.hypot(x-a[0]-vx*t, y-a[1]-vy*t, z-a[2]-vz*t)-(ra+(rb-ra)*t); };
+  const ell=(x, y, z, c, r)=>{ const a=(x-c[0])/r[0], b=(y-c[1])/r[1], d=(z-c[2])/r[2], k=Math.hypot(a, b, d), g=Math.hypot(a/r[0], b/r[1], d/r[2]); return g<1e-9 ? -Math.min(...r) : k*(k-1)/g; };
+  const TOE=[[-0.057, 0.036, 0.205, -0.050, 0.0275, 0.322, 0.0315, 0.0255], [-0.013, 0.036, 0.215, -0.0075, 0.021, 0.322, 0.0215, 0.0172], [0.021, 0.034, 0.205, 0.0255, 0.0195, 0.305, 0.0195, 0.0158], [0.051, 0.031, 0.185, 0.055, 0.018, 0.278, 0.018, 0.0145], [0.076, 0.028, 0.155, 0.0795, 0.017, 0.243, 0.0172, 0.0138]].map(t=>({ a:[t[0], F+t[1], AZ+t[2]], b:[t[3], F+t[4], AZ+t[5]], ra:t[6], rb:t[7] }));
+  const D=(x, y, z)=>{ let d=legD(x, y, z); if (y>-1.355) return d;
+    d=mix(d, cap(x, y, z, [-0.006, F+0.112, AZ+0.012], [-0.040, F+0.045, AZ+0.205], 0.056, 0.040), 0.05); d=mix(d, cap(x, y, z, [0.018, F+0.082, AZ-0.004], [0.052, F+0.032, AZ+0.165], 0.052, 0.030), 0.05);   /* the instep, higher on the inside */
+    d=mix(d, ell(x, y, z, [0.002, F+0.060, AZ-0.058], [0.0595, 0.066, 0.069]), 0.05);   /* heel */ d=mix(d, ell(x, y, z, [0.006, F+0.034, AZ+0.195], [0.083, 0.033, 0.062]), 0.055);   /* ball */
+    if (z>AZ+0.1 && y<F+0.1){ let q=9; for (const t of TOE) if (Math.abs(x-t.b[0])<0.06) q=mix(q, cap(x, y, z, t.a, t.b, t.ra, t.rb), 0.0035); d=mix(d, q, 0.02); }
+    d=mix(d, Math.hypot(x+0.050, y+1.425, z-AZ-0.006)-0.0185, 0.03); d=mix(d, Math.hypot(x-0.049, y+1.445, z-AZ+0.010)-0.0185, 0.03);   /* ankle bones: the inner a little higher and further forward */
+    d=-mix(-d, ell(x, y, z, [-0.082, F+0.002, AZ+0.075], [0.056, 0.030, 0.078]), 0.03);   /* the arch */
+    return -mix(-d, y-F, 0.016); };   /* and a flat sole */
+  const e=0.0015, grad=(x, y, z, k)=>{ const a=k||e, X=D(x+a, y, z)-D(x-a, y, z), Y=D(x, y+a, z)-D(x, y-a, z), Z=D(x, y, z+a)-D(x, y, z-a), l=Math.hypot(X, Y, Z)||1; return [X/l, Y/l, Z/l, l/(2*a)]; };
+  const pos=[], nor=[], idx=[], SG=72, W=SG+1, cut=-1.30, ys=[]; for (let y=0.0; y>-0.1601; y-=0.01) ys.push(y); for (let y=-0.175; y>cut; y-=0.0145) ys.push(y); ys.push(cut, cut-0.012, cut-0.03);
+  // from inside her hip down to above the ankle
+  { const cp=[[0.001, 0.1], [0.115, 0.08], [0.185, 0.0001]]; for (const [a, y] of cp) for (let j=0; j<W; j++){ const ph=(j%SG)/SG*Math.PI*2; pos.push(a*Math.sin(ph), y, a*TH.deep*Math.cos(ph)); nor.push(Math.sin(ph)*0.5, 0.86, Math.cos(ph)*0.5); } }
+  ys.forEach((y, i)=>{ const o=O(y), last=i===ys.length-1; for (let j=0; j<W; j++){ const ph=(j%SG)/SG*Math.PI*2, sn=Math.sin(ph), cs=Math.cos(ph), k=S(y, ph), x=o[0]*sn*k, z=o[2]+o[1]*cs*k, w=sm((-0.13-y)/0.14); let n=[0, 0, 0]; if (w<1){ const m=thN(sn, cs, o[0], o[1], y); n=m.map(v=>v*(1-w)); } if (w>0){ const g=grad(x, y, z, 0.006); n=n.map((v, c)=>v+g[c]*w); } const l=Math.hypot(...n), f=last ? 0.96 : 1; pos.push(x*f, y, o[2]+(z-o[2])*f); nor.push(n[0]/l, n[1]/l, n[2]/l); } });
+  const R=ys.length+3; for (let i=0; i<R-1; i++) for (let j=0; j<SG; j++){ const a=i*W+j, b=a+1, c=a+W, d=c+1; idx.push(a, c, b, b, c, d); }
+  // her foot, and her ankle up to where the rings end
+  { const h=0.0067, x0=-0.115, y0=F-0.0105, z0=AZ-0.142, nx=35, ny=Math.floor((cut-y0)/h)+1, nz=77, V=new Float32Array(nx*ny*nz), I=(i, j, k)=>(k*ny+j)*nx+i; for (let k=0; k<nz; k++) for (let j=0; j<ny; j++) for (let i=0; i<nx; ){ const d=D(x0+i*h, y0+j*h, z0+k*h); let m=Math.max(1, Math.floor(Math.abs(d)*0.45/h)); while (m-- && i<nx) V[I(i++, j, k)]=d; }   /* well away from her skin whole stretches are skipped */
+    const cell=new Int32Array(nx*ny*nz).fill(-1), e8=[[0, 0, 0], [1, 0, 0], [0, 1, 0], [1, 1, 0], [0, 0, 1], [1, 0, 1], [0, 1, 1], [1, 1, 1]], eg=[[0, 1], [2, 3], [4, 5], [6, 7], [0, 2], [1, 3], [4, 6], [5, 7], [0, 4], [1, 5], [2, 6], [3, 7]], v8=new Float32Array(8);
+    for (let k=0; k<nz-1; k++) for (let j=0; j<ny-1; j++) for (let i=0; i<nx-1; i++){ let neg=0; for (let q=0; q<8; q++){ const a=e8[q]; v8[q]=V[I(i+a[0], j+a[1], k+a[2])]; if (v8[q]<0) neg++; } if (!neg || neg===8) continue; let X=0, Y=0, Z=0, n=0; for (const [a, b] of eg){ if ((v8[a]<0)===(v8[b]<0)) continue; const t=v8[a]/(v8[a]-v8[b]), A=e8[a], B=e8[b]; X+=A[0]+(B[0]-A[0])*t; Y+=A[1]+(B[1]-A[1])*t; Z+=A[2]+(B[2]-A[2])*t; n++; }
+      let x=x0+(i+X/n)*h, y=y0+(j+Y/n)*h, z=z0+(k+Z/n)*h, g; { g=grad(x, y, z); const s=Math.max(-h*0.5, Math.min(h*0.5, D(x, y, z)/Math.max(0.3, g[3])*0.9)); x-=g[0]*s; y-=g[1]*s; z-=g[2]*s; }   /* onto the exact surface */
+      g=grad(x, y, z, y>-1.4 ? 0.006 : 0.0045); cell[I(i, j, k)]=pos.length/3; pos.push(x, y, z); nor.push(g[0], g[1], g[2]); }
+    const quad=(a, b, c, d, f)=>{ if (a<0 || b<0 || c<0 || d<0) return; if (f) idx.push(a, b, c, a, c, d); else idx.push(a, c, b, a, d, c); };
+    for (let k=1; k<nz-1; k++) for (let j=1; j<ny-1; j++) for (let i=1; i<nx-1; i++){ const a=V[I(i, j, k)]<0; if (a!==(V[I(i+1, j, k)]<0)) quad(cell[I(i, j-1, k-1)], cell[I(i, j, k-1)], cell[I(i, j, k)], cell[I(i, j-1, k)], a); if (a!==(V[I(i, j+1, k)]<0)) quad(cell[I(i-1, j, k-1)], cell[I(i-1, j, k)], cell[I(i, j, k)], cell[I(i, j, k-1)], a); if (a!==(V[I(i, j, k+1)]<0)) quad(cell[I(i-1, j-1, k)], cell[I(i, j-1, k)], cell[I(i, j, k)], cell[I(i-1, j, k)], a); } }
+  // which joint moves each point: her hip, thigh, knee (half way), shin, foot and toes, passing from one to the next over a stretch of skin
+  const n=pos.length/3, si=new Uint16Array(n*4), sw=new Float32Array(n*4); for (let i=0; i<n; i++){ const y=pos[i*3+1], z=pos[i*3+2], w=[0, 0, 0, 0, 0, 0], th=sm((-0.115-y)/0.36), kn=sm((-(LEG.L1-0.1)-y)/0.2), fo=sm((-1.385-y+Math.max(0, z-AZ-0.05)*0.5)/0.085), to=fo*sm((z-AZ-LEG.ball+0.012)/0.036)*sm((F+0.09-y)/0.03);
+    w[0]=1-th; w[1]=th*Math.max(0, 1-2*kn); w[2]=th*(1-Math.abs(2*kn-1)); w[3]=th*Math.max(0, 2*kn-1)*(1-fo); w[4]=fo-to; w[5]=to; const L=w.map((v, k)=>[v, k]).sort((a, b)=>b[0]-a[0]).slice(0, 4), t=L.reduce((a, b)=>a+b[0], 0); L.forEach(([v, k], c)=>{ si[i*4+c]=k; sw[i*4+c]=v/t; }); }
+  const make=sx=>{ const g=new THREE.BufferGeometry(), P=new Float32Array(pos), Q=new Float32Array(nor); if (sx<0) for (let i=0; i<P.length; i+=3){ P[i]=-P[i]; Q[i]=-Q[i]; } const X=n>65535 ? new Uint32Array(idx) : new Uint16Array(idx); if (sx<0) for (let i=0; i<X.length; i+=3){ const t=X[i+1]; X[i+1]=X[i+2]; X[i+2]=t; } g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(Q, 3)); g.setAttribute('skinIndex', new THREE.BufferAttribute(si, 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(sw, 4)); g.setIndex(new THREE.BufferAttribute(X, 1)); return g; };
+  return { make, TOE, n, tri:idx.length/3 }; }
+let guLegG=null;   /* worked out once, kept for when she is drawn again at another size */
+function guLegsMake(fig, TH, thR, thN, skin, join){ guLegG ||= guLegGeo(TH, thR, thN); const K=guLegG, out=[], nailM=new THREE.MeshPhysicalMaterial({ color:0xa9624f, roughness:0.4, clearcoat:0.35, clearcoatRoughness:0.25 }), B=(p, y, z)=>{ const b=new THREE.Bone(); b.position.set(0, y||0, z||0); p.add(b); return b; };
+  for (const sx of [-1, 1]){ const lg=new THREE.Group(); lg.position.set(sx*TH.x, TH.y, TH.z); lg.rotation.z=-sx*TH.lean; fig.add(lg); const b0=B(lg), b1=B(lg), b2=B(b1, -LEG.L1), b3=B(b1, -LEG.L1), b4=B(b3, -LEG.L2), b5=B(b4, LEG.sole+LEG.L1+LEG.L2+0.022, LEG.az+LEG.ball);
+    const m=new THREE.SkinnedMesh(K.make(sx), skin); m.frustumCulled=false; m.userData.leg=sx; lg.add(m); lg.updateWorldMatrix(true, true); m.bind(new THREE.Skeleton([b0, b1, b2, b3, b4, b5]), m.matrixWorld);
+    const ng=new THREE.Group(); for (const t of K.TOE){ const c=new THREE.Mesh(new THREE.SphereGeometry(1, 14, 8), nailM), r=t.rb; c.scale.set(r*0.62, r*0.3, r*0.72); c.position.set(sx*t.b[0], t.b[1]+r*0.72, t.b[2]+r*0.28); c.rotation.x=0.42; ng.add(c); } b5.add(ng); ng.position.set(0, -LEG.sole-0.022, -LEG.az-LEG.ball); const jn=join(ng, nailM); jn.children[0].frustumCulled=false; jn.children[0].userData.nails=true;
+    out.push({ sx, lg, m, b:[b0, b1, b2, b3, b4, b5], yaw:0, from:0, u:1, late:0 }); }
+  return out; }
 function guFemme(X){ const { S, head, bot, body, shell, metal, eL, eR, mouth, antG, arms, outer, core, jet, glow, chest, chestG, thr, nozzle, plume, visor, vRim, seam }=X;
   // the robot's glass visor is put away: her face shows
   if (visor) visor.visible=false; if (vRim) vRim.visible=false; if (seam) seam.visible=false;
@@ -15329,7 +15417,7 @@ function guFemme(X){ const { S, head, bot, body, shell, metal, eL, eR, mouth, an
   /* (the old highlight dab is gone: the gloss is in the lip material) */
   /* no antennas: her cat ears are enough */
   for (const sx of [-1, 1]){ const b=glow(0xff7fc4, 0.3); b.material.opacity=0.38; b.position.set(sx*0.36, -0.02, 0.83); head.add(b); }
-  // a woman's figure under the head: a neck, shoulders, a full bust in a bra, a narrow waist and hips over the hover jet
+  // a woman's figure under the head: a neck, shoulders, a full bust in a bra, a narrow waist, hips and legs
   // (stylised, like a mannequin-style robot; the head is smaller and sits higher so the whole figure fits the same frame)
   // a woman's face, not an egg: the head narrower than it is tall, a little smaller against her body, and the jaw drawn in
   // to a soft chin (everything on the head, her mask, eyes and hair, narrows with it)
@@ -15610,21 +15698,8 @@ function guFemme(X){ const { S, head, bot, body, shell, metal, eL, eR, mouth, an
       sh.fragmentShader='varying float vHem;\n'+sh.fragmentShader.replace('#include <clipping_planes_fragment>', 'if (vHem<0.0) discard;\n#include <clipping_planes_fragment>'); };
     const bot2=new THREE.Mesh(turned(PH, (y, d, ph, R)=>lowerBody(y, d, ph, R)+0.004, { yMax:-1.075, yMin:-1.425, segs:160, rings:96, attrs:[['hemv', (y, d, x)=>y-hem(d, x)], ['jig', ()=>LB.f]] }), shortsM); bot2.userData.suit=true; fig.add(bot2);   /* they start low, well under her navel */
   }
-  // Her legs to just above the knee, and a small hover jet on the end of each (it was one wide jet under both). The first leg wears
-  // the original jet's parts, made smaller; the second wears copies. The flame and glow of each sit in a holder that sets their
-  // size, because the frame loop sizes the flame itself as she speeds up.
-  const twin={ plume:null, jet:null };
-  const boostGeo=new THREE.LatheGeometry([[0.001, -0.0625], [0.15, -0.0625], [0.1485, -0.045], [0.1435, -0.018], [0.1375, 0.012], [0.134, 0.04], [0.1332, 0.062], [0.1352, 0.085], [0.1385, 0.105]].map(([r, y])=>new THREE.Vector2(r, y)), 64);   /* listed bottom to top; the top two points follow her leg */
-  for (const sx of [-1, 1]){ const th=new THREE.Mesh(new THREE.LatheGeometry([[0.001, -0.5], ...TH.pts.filter(q=>q[1]<-0.45), ...Array.from({ length:43 }, (_, i)=>[thR(-0.45+i*0.01), -0.45+i*0.01]), [0.185, 0], [0.115, 0.08], [0.001, 0.1]].map(([r, y])=>new THREE.Vector2(r, y)), 96), shell);
-    { const g=th.geometry, k=TH.deep/1.1; g.scale(1, 1, k); const P=g.attributes.position, N=g.attributes.normal; for (let i=0; i<P.count; i++){ const y=P.getY(i); if (y<-0.45 || y>0) continue; const a=thR(y), n=thN(P.getX(i)/a, P.getZ(i)/(a*k), a, a*TH.deep, y); N.setXYZ(i, n[0], n[1], n[2]*1.1); } } th.position.set(sx*TH.x, TH.y, TH.z); th.rotation.z=-sx*TH.lean; th.scale.set(1, 1, 1.1); fig.add(th);   /* deeper front to back than wide; her hips are shaped to run into exactly this */
-    const first=sx<0, unit=new THREE.Group(); unit.position.set(0, -0.47, 0); th.add(unit);
-    const T=first ? thr : thr && thr.clone(), N=first ? nozzle : nozzle && nozzle.clone(), P=first ? plume : plume && plume.clone(true), J=first ? jet : jet && jet.clone();
-    // The booster starts flush with her leg (a thin edge lying on her skin), carries her leg's taper on down to a narrow throat, and
-    // then opens out in one curve into the bell: no collar wider than her leg, and no step. It is as deep front to back as her leg.
-    if (T){ T.geometry=boostGeo; T.scale.set(1, 1, TH.deep/1.1); T.position.set(0, 0, 0); unit.add(T); } if (N){ N.scale.set(0.44, 0.44*TH.deep/1.1, 1); N.position.set(0, -0.064, 0); unit.add(N); }
-    if (P){ const h=new THREE.Group(); h.position.set(0, -0.066, 0); h.scale.setScalar(0.5); unit.add(h); P.position.set(0, 0, 0); h.add(P); }
-    if (J){ const h=new THREE.Group(); h.position.set(0, -0.2, 0); h.scale.setScalar(0.55); unit.add(h); J.position.set(0, 0, 0); h.add(J); }
-    if (!first){ twin.plume=P; twin.jet=J; } }   /* no drawn line where each cheek meets its thigh: the two shapes meeting is the line, and it is skin */
+  // Her legs and feet (they took the place of the hover jet): see guLegGeo. The jet's parts stay with the robot; here they are put away.
+  const twin=null, legs=guLegsMake(fig, TH, thR, thN, shell, join); for (const c of [thr, nozzle, plume, jet]) if (c) c.visible=false;
   outer.material.color.setHex(0xff9fe0); core.material.color.setHex(0xfff0fa); jet.material.color.setHex(0xff8fd6);
   // A waist joint: everything below her waist (hips, the bottom of her two-piece, her rear, her navel and its ring, the hover jet)
   // hangs from one point at the waist, so her hips can tip and turn against her shoulders. Moving it is a rotation a frame: it
@@ -15633,7 +15708,7 @@ function guFemme(X){ const { S, head, bot, body, shell, metal, eL, eR, mouth, an
   { bot.updateMatrixWorld(true); const wy=fig.localToWorld(new THREE.Vector3(0, -0.84, 0)).y, bx=new THREE.Box3(), cv=new THREE.Vector3();
     hip.userData.skin=hipSkin; hip.userData.jig=jigU; hip.userData.rest=new THREE.Matrix4().makeTranslation(0, 0.8, 0);   /* the frame loop keeps hipSkin in step with her hips */
     for (const c of fig.children.slice()){ if (c===hip || c===torso || c===bust || c===lowerSkin) continue; bx.setFromObject(c); if (bx.isEmpty()) continue; if (bx.getCenter(cv).y<wy) hip.attach(c); }
-    for (const c of [thr, nozzle, plume, jet]) if (c && c.parent===bot) hip.attach(c); }
+    for (const l of legs) l.lg.updateMatrix(); }
   const EVEN=k=>` normal=normalize(mix(normal, normalize(vec3(0.0, 0.1, 1.0)), ${k}));`, FACE=new THREE.Color(0x824e36);   /* see her face, below */
   // Her neck: one curved surface from her shoulders to her jaw. At each height its width is the wider of a slim column and what it
   // is joining (her body below, her head above), rounded where the two meet, so it leaves her shoulders and runs into her jaw with
@@ -15658,7 +15733,7 @@ function guFemme(X){ const { S, head, bot, body, shell, metal, eL, eR, mouth, an
   // stomach does. Lit by its own curve, her forehead (turned up) was much lighter than her cheeks and chin (turned down).
   { const made=k=>{ const m=shell.clone(); m.color.copy(FACE); m.emissive.copy(FACE); m.clearcoat=0; m.specularIntensity=0; m.userData.even=k; m.onBeforeCompile=sh=>{ sh.fragmentShader=sh.fragmentShader.replace('#include <clearcoat_normal_fragment_maps>', '#include <clearcoat_normal_fragment_maps>\n'+EVEN(k)); }; m.customProgramCacheKey=()=>'face'+k; return m; }, faceM=made('1.0'), noseM=made('0.85');   /* her nose keeps a little of its own shape */
     head.traverse(o=>{ if (o.isMesh && o.material===shell) o.material=o===body ? faceM : noseM; }); }
-  return { tail, bust, hip, twin, eyeK:1.5, dress:{ fig, torso, lowerSkin, shG, bust, bra, shortsM, shortsTex, hip, hipSkin, jigU, legs:()=>hip.children.filter(c=>c.isMesh && c.children.length && c.geometry.type==='LatheGeometry') } }; }
+  return { tail, bust, hip, twin, eyeK:1.5, dress:{ fig, torso, lowerSkin, shG, bust, bra, shortsM, shortsTex, hip, hipSkin, jigU, legs:()=>legs.map(l=>({ geometry:l.m.geometry, matrix:l.lg.matrix, updateMatrix:()=>l.lg.updateMatrix() })) }, legs }; }
 
 // ---------- saved places: name anything, from an address, the spot you point at, the middle of the view, or the selected object ----------
 const GP_ICON = [[/home|house/, '⌂'], [/work|office|job/, '💼'], [/hotel|motel|inn|resort|airbnb/, '🏨'], [/rest (stop|area)|parking|park and ride/, '🅿'], [/restaurant|food|diner|cafe|coffee|bar|pub/, '🍴'], [/gas|fuel|charg/, '⛽'], [/school|college|university/, '🎓'],
@@ -16632,7 +16707,7 @@ GU_TOOLS2.push(
   { name:'why_so_few', description:'Explains why few aircraft, satellites or ships are on screen: how many are loaded, how many are showing, and the count hidden by each filter (ATC-READY ONLY, categories, country filter, layer off), plus whether the worldwide aircraft list is in. Use for "why so few planes", "where did the satellites go".', inputSchema:{ type:'object', properties:{ kind:{ type:'string', enum:['aircraft', 'satellites', 'ships'] } }, required:['kind'] },
     execute:async i=>{ const r=guWhyFew(/sat/.test(i.kind) ? 'sat' : /ship/.test(i.kind) ? 'sea' : 'air'); return { loaded:r.total, showing:r.shown, hidden_by:r.hid, summary:r.say }; } },
   { name:'show_everything', description:'Turns every filter off so all loaded aircraft, satellites and ships show: layers on, all categories on, country filter cleared, ATC-READY ONLY and LIVE-FEED SATS ONLY off. Only when the user asks to show everything or reset the filters.', inputSchema:{ type:'object', properties:{} }, execute:async()=>{ const r=guShowAll(); return { showing:r.after, was:r.before }; } });
-GU_TOOLS2.push({ name:'do_trick', description:'Veronica performs a trick with her body: jump, twirl, dance, flip, bow, shimmy, wiggle or kiss (blows a kiss). Use when asked to do a trick, dance, jump and the like.', inputSchema:{ type:'object', properties:{ trick:{ type:'string', enum:['jump', 'twirl', 'dance', 'flip', 'bow', 'shimmy', 'wiggle', 'kiss'] } }, required:['trick'] },
+GU_TOOLS2.push({ name:'do_trick', description:'Veronica performs a trick with her body: jump, twirl, dance, flip, bow (a curtsy), march (walks in place), toes (stands on her toes), heel (kicks up one heel), shimmy, wiggle or kiss (blows a kiss). Use when asked to do a trick, dance, jump and the like.', inputSchema:{ type:'object', properties:{ trick:{ type:'string', enum:['jump', 'twirl', 'dance', 'flip', 'bow', 'march', 'toes', 'heel', 'shimmy', 'wiggle', 'kiss'] } }, required:['trick'] },
   execute:async i=>{ const k=String(i && i.trick||''); if (!GU_TRICKS[k]) return { error:'no such trick' }; guGest(k); guExpr('happy', 2200); return { doing:k }; } });
 GU_TOOLS2.push({ name:'keep_home_map', description:'Downloads the map photos and place names round home, at every zoom level, into a folder on this Mac, so zooming in on home is instant and works offline. Takes a few minutes; size "home" (about one screen each level) or "around" (about three screens). Only when the user asks to keep, save or download the map of home.', inputSchema:{ type:'object', properties:{ size:{ type:'string', enum:['home', 'around'] } } },
   execute:async i=>{ if (HM.busy) return { busy:true, done:HM.done, total:HM.total }; const n=hmList(i && i.size==='around' ? 10 : 6).length; hmGet(i && i.size==='around' ? 10 : 6); return { started:true, pictures:n, note:'It runs in the background; the Display settings show progress.' }; } });
@@ -18493,7 +18568,7 @@ function wrApply(){ const A=GUIDO.R; if (!A || !A.dress) return; const W=wrWant(
   if (A.wr.k!==W.out){ wrStrip(A, 'out'); A.wr.k=W.out; A.wr.ab=0; if (W.out) try { const g=wrMake(B, W.out); hang(B.fig, g.body, wrMat(B, g.mat), 'out'); A.wr.ab=g.ab; for (const [i, a] of A.arms.entries()){ const cp=L=>L && L.map(q=>i ? q : q.clone()); if (g.up){ const m=new THREE.Mesh(wrArm(a, g.up), wrMat(B, Object.assign({ free:true, arm:true }, g.mat))); m.frustumCulled=false; m.userData.wear='out'; B.fig.add(m); A.wr.out.push(m); } hang(a.userData.fore, cp(g.fore), wrMat(B, Object.assign({ free:true }, g.mat)), 'out'); } } catch(e){ QF('wardrobe', e); wrStrip(A, 'out'); A.wr.ab=0; }
     B.hip.traverse(o=>{ if (o.userData.navel) o.visible=!(A.wr.out.length && (W.out==='raincoat' || W.out==='dress')); }); }   /* a closed coat goes over her belly-button ring */
   if (A.wr.h!==W.hat){ wrStrip(A, 'hat'); A.wr.h=W.hat; if (W.hat) try { const h=wrHat(W.hat); const m=new THREE.Mesh(h.g, wrMat(B, Object.assign({ free:true }, h.mat))); m.userData.wear='hat'; A.head.add(m); A.wr.hat.push(m); } catch(e){ QF('wardrobe hat', e); wrStrip(A, 'hat'); }
-    const as=A.C.aspect, w=1000*as; if (A.wr.hat.length) A.C.setViewOffset(w, 1000, 0, -62, w, 1000); else if (A.C.view) A.C.clearViewOffset(); A.C.aspect=as; A.C.updateProjectionMatrix(); }   /* room for a tall hat: she is framed a little lower while she wears one, at the same size */
+    const as=A.C.aspect, w=1000*as; if (A.wr.hat.length) A.C.setViewOffset(w, 1000, 0, -20, w, 1000); else if (A.C.view) A.C.clearViewOffset(); A.C.aspect=as; A.C.updateProjectionMatrix(); }   /* room for a tall hat: she is framed a little lower while she wears one, at the same size */
   WR.on=W.out; WR.hatOn=W.hat; wrUI(); }
 function wrSet(out, hat){ if (out!=null){ WR.out=out; lsS('aegis.wrOut', out); } if (hat!=null){ WR.hat=hat; lsS('aegis.wrHat', hat); } wrApply(); wrUI(); }
 if (WR.top!=='auto' && !Object.hasOwn(WR_SETS, WR.top)) WR.top='auto';
@@ -18737,10 +18812,10 @@ function tripGo(P, sec){ const el=GUIDO.R.R.domElement, c=$('icard'), card=c && 
   const q=P.el ? [card ? card.left : innerWidth*0.7, card ? card.top+Math.min(card.height/2, 160) : innerHeight*0.4] : guShowPx(P), at=tripSpot(b, q, card && card.width ? card : null, innerWidth, innerHeight); if (!at){ TRIP.why='no room'; return false; }
   const out=clamp(Math.hypot(at.dx, at.dy)*1.15, 650, 1300), hold=clamp(sec*1000-out, 1500, 11e3), total=out*2+hold, home='translate3d(0,0,0)', there=`translate3d(${Math.round(at.dx)}px,${Math.round(at.dy)}px,0)`, ease='cubic-bezier(.45,.05,.3,1)';
   const an=el.animate([{ transform:home, offset:0, easing:ease }, { transform:there, offset:out/total, easing:'linear' }, { transform:there, offset:(out+hold)/total, easing:ease }, { transform:home, offset:1 }], { duration:total, iterations:1, fill:'none' });
-  const T=TRIP.a={ an, el, out, hold, total, dx:at.dx, dy:at.dy, fps0:tripFps(), t0:performance.now(), back:false }; el.style.pointerEvents='none'; el.style.maskImage='linear-gradient(#000 88%,transparent 99%)';   /* her jets fade out instead of ending in a straight line */ TRIP.n++; an.onfinish=an.oncancel=()=>tripOver(T);
+  const T=TRIP.a={ an, el, out, hold, total, dx:at.dx, dy:at.dy, fps0:tripFps(), t0:performance.now(), back:false }; el.style.pointerEvents='none'; TRIP.n++; an.onfinish=an.oncancel=()=>tripOver(T);
   T.touch=e=>{ if (!(e.target && e.target.closest && e.target.closest('#guido'))) tripHome(); }; addEventListener('wheel', T.touch, { passive:true }); addEventListener('pointerdown', T.touch, { passive:true }); addEventListener('resize', tripStop);
   T.kill=setTimeout(()=>{ if (TRIP.a===T) tripStop(); }, total+1500); return true; }
-function tripOver(T){ if (T.over) return; T.over=true; clearTimeout(T.kill); removeEventListener('wheel', T.touch); removeEventListener('pointerdown', T.touch); removeEventListener('resize', tripStop); T.el.style.pointerEvents=''; T.el.style.maskImage=''; TRIP.last=performance.now(); if (TRIP.a===T) TRIP.a=null; }
+function tripOver(T){ if (T.over) return; T.over=true; clearTimeout(T.kill); removeEventListener('wheel', T.touch); removeEventListener('pointerdown', T.touch); removeEventListener('resize', tripStop); T.el.style.pointerEvents=''; TRIP.last=performance.now(); if (TRIP.a===T) TRIP.a=null; }
 function tripStop(){ clearTimeout(TRIP.tm); const T=TRIP.a; if (!T) return; try { T.an.cancel(); } catch(e){} tripOver(T); }   /* at once */
 function tripHome(){ clearTimeout(TRIP.tm); const T=TRIP.a; if (!T || T.back) return; T.back=true; try { const t=+T.an.currentTime || 0; if (t<T.out) T.an.reverse(); else if (t<T.out+T.hold) T.an.currentTime=T.out+T.hold; } catch(e){ tripStop(); } }   /* the short way back, from wherever she is */
 // Called with each picture of her: is she on her way, and which way to lean. Nothing at all to do when she is at home
@@ -18874,7 +18949,7 @@ if (NIGHT.till>Date.now()) setTimeout(()=>nightStart(NIGHT.till), 1500);
 function r8Cmd(q){ const t=trnNorm(q);
   if (/^(?:tell me (?:something|a story|a good story|something (?:interesting|good|cool|fun))|(?:it's )?story ?time|what's (?:the most )?interesting(?: (?:thing )?(?:right )?now| today)?|another (?:story|one)|(?:tell me )?another(?: story)?|one more(?: story)?|got any stories|entertain me|i'm bored)$/.test(t) && (!/^(?:another one|another|one more)$/.test(t) || Date.now()-STORY.t<3*60e3)) return ()=>storyTell();
   if (/^(?:stay put|stay there|stay in your corner|stop flying(?: around| over there| everywhere)?|don't fly(?: around)?|no more flying)$/.test(t)) return ()=>{ tripSet(false); return guSay("I'll stay in my corner."); };
-  if (/^(?:you can fly(?: again| around)?|start flying(?: again)?|fly (?:over )?to what you(?:'re| are)? show(?:ing)?(?: me)?|turn flying (?:back )?on)$/.test(t)) return ()=>{ tripSet(true); return guSay("Jets are warm. I'll fly over to what I show you."); };
+  if (/^(?:you can fly(?: again| around)?|start flying(?: again)?|fly (?:over )?to what you(?:'re| are)? show(?:ing)?(?: me)?|turn flying (?:back )?on)$/.test(t)) return ()=>{ tripSet(true); return guSay("Ready when you are. I'll fly over to what I show you."); };
   if (/^(?:touch ?down)(?: (?:niners|49ers|forty niners|baby|san francisco))*$|^(?:do (?:a|the|your) )?touch ?down dance$/.test(t)) return ()=>{ guExpr('happy', 9000); guGest('dance'); return guSay('Touchdown, Niners! Yes!'); };
   if (/^(?:what(?:'s| is) the (?:niners|49ers|forty niners|game|football)(?: game)? score|(?:niners|49ers) score|who(?:'s| is) winning(?: the (?:niners|49ers|game)(?: game)?)?|how are the (?:niners|49ers) doing|when(?:'s| is| do) (?:the )?(?:next )?(?:niners|49ers)(?: (?:game|play|play next))?|when is the next (?:niners|49ers) game)$/.test(t)) return ()=>guSay(gameSay());
   return remCmd(q) || nightCmd(q); }
@@ -18887,6 +18962,10 @@ $('guBack') && ($('guBack').onclick=()=>{ if (GUIDO.gone) return guGone(false); 
    topbar button, and a small unseen-update dot driven by one localStorage key. Add a new { date, items }
    group to the top of CHANGELOG the next time something ships. */
 const CHANGELOG = [
+  { date:'2026-12-23 (EVENING)', items:[
+    'VERONICA HAS LEGS AND FEET: the jet pack is gone. Whole legs with knees, calves and ankles, and bare feet with arches and five toes each, in the same skin as the rest of her. She stands on the floor, shifts her weight, bends her knees, steps round when she turns, and leaves the ground when she jumps.',
+    'NEW MOVES: "march", "walk in place", "stand on your toes", "kick up your heels" and "curtsy". She kicks up a foot when she blows a kiss, and steps in time when she dances.',
+  ] },
   { date:'2026-12-23 (LATER)', items:[
     'SHE FLIES OVER: when Veronica tells you about one thing on the map she flies to it, stands beside it with a hand out, and flies back when she has finished. It never holds up the map or her answer; she stays home by herself when AEGIS is running slowly, and touching the map sends her back. "Stay put" turns it off.',
     'STORY TIME: "tell me something" and she takes you to the most interesting real thing happening right now and tells you about it. "Another one" for the next.',
