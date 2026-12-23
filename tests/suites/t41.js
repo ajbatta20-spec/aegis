@@ -22,5 +22,5 @@ __G.follow = async () => { const out={}; GWAKE.proc={}; GWAKE.cap=null; GUIDO.bu
   // a statement does not open the mic
   await guSay('Done: weather radar is on.'); await new Promise(r=>setTimeout(r, 500)); out.afterStatement=GUIDO.state;
   // quiet after a question ends it without "I did not catch that"
-  await guSay('Which one?'); await new Promise(r=>setTimeout(r, 500)); heard=[]; GUIDO.said=''; for (let i=0; i<8; i++) await gwSeg('q'+i); out.quietState=GUIDO.state; out.quietSaid=GUIDO.said;
+  await guSay('Which one?'); await new Promise(r=>setTimeout(r, 500)); heard=[]; GUIDO.said=''; for (let i=0; i<10; i++) await gwSeg('q'+i); out.quietState=GUIDO.state; out.quietSaid=GUIDO.said;
   gwTx=tx; guAsk=ask; GWAKE.proc=null; GWAKE.cap=null; return out; };
