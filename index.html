@@ -16918,11 +16918,11 @@ function nvRead(q){ let t=String(q||'').toLowerCase().replace(/[?!.]+$/, '').rep
 const NV_POPS = [['guLbX', /pictures?|photos?|images?|viewer|close-?up|enlarged|full ?screen|window/], ['clX', /what'?s new|changelog|updates?/], ['abX', /area brief|brief|dossier/], ['icX', /info card|card|details?/], ['poaPopX', /people of aegis/], ['toolsX', /tools?/], ['skyX', /sky/], ['skyVX', /sky view/],
   ['threatX', /threats?/], ['guPicX', /pictures?|photos?|image/], ['guWallX', /wall|cameras? wall|webcam wall/], ['eyeX', /eye|street view/], ['gsX', /search|results?/], ['ppX', /popup|pop up/], ['rtIsoX', /drive time|isochrone/], ['clipX', /clip/]];
 const nvVis = el=>!!el && el.offsetParent!==null && !el.closest('[hidden]');
-function nvClose(what){ const w=layerNorm(what||''), done=[];
-  const pops=NV_POPS.filter(([, re])=>re.test(w)); if (pops.length){ const v=pops.find(([id])=>nvVis($(id))); if (v){ $(v[0]).click(); done.push(w || 'that'); return done; } if (!/^(?:the )?windows?$/.test(w)) return done; }   // the first one of those that is open; "the window" falls through to everything open
+function nvClose(what, ask){ const w=layerNorm(what||''), done=[];   /* ask: only whether the words name something she can close; nothing is closed */
+  const pops=NV_POPS.filter(([, re])=>re.test(w)); if (pops.length){ if (ask) return done; const v=pops.find(([id])=>nvVis($(id))); if (v){ $(v[0]).click(); done.push(w || 'that'); return done; } if (!/^(?:the )?windows?$/.test(w)) return done; }   // the first one of those that is open; "the window" falls through to everything open
   const any=!w || /^(?:it|that|this|everything|all|all of (?:it|them)|the window|window|windows|popups?|pop ups?)$/.test(w);
   const panelish=any || /\b(settings?|menus?|panels?|side ?bar|control|controls|left|tabs?|options|preferences|admin)\b/.test(w) || Object.keys(GU_TAB_WORDS).some(k=>new RegExp('\\b'+k+'\\b').test(w));
-  if (!panelish) return null;
+  if (!panelish) return null; if (ask) return done;
   if (document.querySelector('#menu .mn.open')){ menuCloseAll(); done.push('the menu'); }
   const L=$('left'); if (L && !L.classList.contains('lpClosed')){ const x=$('lpX'); if (x) x.click(); else L.classList.add('lpClosed'); if (L.classList.contains('lpClosed')) done.push(L.dataset.tab==='admin' ? 'settings' : 'the side panel'); }
   if (any) for (const [id] of NV_POPS){ const x=$(id); if (nvVis(x)){ x.click(); done.push('a card'); } }
@@ -17031,7 +17031,7 @@ function guLocal17(q){
   { const p2=guLocal17b(q, t); if (p2) return p2; }
   // closing: "close the settings menu", "hide the panel", "get rid of that card", "close everything"
   if ((m=/^(?:close|shut(?!\s+(?:off|down))|dismiss|exit|collapse|put away|hide|get rid of)(?:\s+(?:the|this|that|my|all|all the|out of))*\s*(.*)$/.exec(t)) && (m[1]==='' || !nvFind(m[1]) || /\b(settings?|menus?|panels?|tabs?|cards?|windows?|popups?|side ?bar|what'?s new|brief)\b/.test(m[1]))){
-    const done=nvClose(m[1]); if (done) return ()=>guSay(done.length ? `Closed ${[...new Set(done)].join(' and ')}.` : /^(?:|it|that|this|everything|all)$/.test(m[1]) ? 'Nothing is open right now.' : `The ${m[1].replace(/^(?:the|my)\s+/, '')} isn't open right now.`); }
+    if (nvClose(m[1], true)) return ()=>{ const done=nvClose(m[1])||[]; return guSay(done.length ? `Closed ${[...new Set(done)].join(' and ')}.` : /^(?:|it|that|this|everything|all)$/.test(m[1]) ? 'Nothing is open right now.' : `The ${m[1].replace(/^(?:the|my)\s+/, '')} isn't open right now.`); }; }
   // how high she lands when you go somewhere: "land 20 miles up", "set the zoom to 50 miles", "zoom out more by default"
   if ((m=/\b(?:land|fly|zoom|go|height|altitude)\b.*?\b(10|20|30|50|ten|twenty|thirty|fifty)\s*(?:miles?|mi)\b/.exec(t)) && /\b(land|set|default|always|from now on|make|use|zoom)\b/.test(t)){ const n={ ten:10, twenty:20, thirty:30, fifty:50 }[m[1]] || +m[1];
     return ()=>{ flySetMi(n); guSay(`Done: going to a place now lands ${n} miles up. Change it any time in the Globe tab.`); }; }
@@ -18501,7 +18501,7 @@ var RTN={ mode:({ ask:'ask', show:'show', off:'off' })[lsG('aegis.rtn', 'ask')] 
 const RTN_NOT=/\b(?:that|this|it|here|there|again|one|yes|no|okay|stop|cancel|training|train|kiss|dance|jump|twirl|spin|wave|voice|bigger|smaller|wear|take off|put on|remember|forget|undo|zoom|scroll|louder|quieter|thank|thanks|hello|hi|trigger|alert me|tell me when|routine)\b/;
 const rtnDay = t=>{ const d=new Date(t); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); }, rtnMin = t=>{ const d=new Date(t); return d.getHours()*60+d.getMinutes(); };
 const rtnKey = q=>gmTopic(q) || trnNorm(q).replace(/\b(?:the|a|an|my|me|is|are|what|whats|what's|show|tell|give|please|can|could|you|of|to|in|on|for|right|now|today|tonight)\b/g, ' ').replace(/\s+/g, ' ').trim();
-function rtnNote(q){ if (!GMEM.learn || RTN.mode==='off' || GUIDO.inMacro || GFIX.busy || TRNS.on) return; const n=trnNorm(q), w=n.split(' ').length; if (w<2 || w>12 || RTN_NOT.test(n) || !gmacKnows(q)) return; const k=rtnKey(n); if (!k) return; const now=Date.now(); RTN.log=RTN.log.filter(x=>x && now-x.t<35*864e5); if (RTN.log.some(x=>x.k===k && now-x.t<20*60e3)) return; RTN.log.push({ k, q:n, t:now }); if (RTN.log.length>500) RTN.log.shift(); lsS('aegis.rtnLog', RTN.log); }
+function rtnNote(q){ if (!GMEM.learn || RTN.mode==='off' || GUIDO.inMacro || GFIX.busy || TRNS.on) return; const n=trnNorm(q), w=n.split(' ').length; if (w<2 || w>12 || RTN_NOT.test(n)) return;   /* only noted down: a request must never be tried out here */ const k=rtnKey(n); if (!k) return; const now=Date.now(); RTN.log=RTN.log.filter(x=>x && now-x.t<35*864e5); if (RTN.log.some(x=>x.k===k && now-x.t<20*60e3)) return; RTN.log.push({ k, q:n, t:now }); if (RTN.log.length>500) RTN.log.shift(); lsS('aegis.rtnLog', RTN.log); }
 // habits: the same kind of request within 45 minutes of the same time of day, on three or more of the last 21 days
 function rtnHabits(now){ now=now||Date.now(); const G=new Map(), out=[], today=rtnDay(now); for (const x of RTN.log) if (now-x.t<21*864e5 && rtnDay(x.t)!==today) G.set(x.k, [...(G.get(x.k)||[]), x]);
   for (const [k, L] of G){ let best=null; for (const c of L){ const m=rtnMin(c.t), N=L.filter(x=>{ const d=Math.abs(rtnMin(x.t)-m); return Math.min(d, 1440-d)<=45; }), days=new Set(N.map(x=>rtnDay(x.t))).size; if (!best || days>best.days) best={ k, days, N, m }; }
