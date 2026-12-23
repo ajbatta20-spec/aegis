@@ -15700,7 +15700,7 @@ function guFemme(X){ const { S, head, bot, body, shell, metal, eL, eR, mouth, an
   // (stylised, like a mannequin-style robot; the head is smaller and sits higher so the whole figure fits the same frame)
   // a woman's face, not an egg: the head narrower than it is tall, a little smaller against her body, and the jaw drawn in
   // to a soft chin (everything on the head, her mask, eyes and hair, narrows with it)
-  head.scale.set(0.56*0.8, 0.56, 0.56*0.92); head.position.y=0.32;   /* lower: the chin now ends where the egg's long lower half used to carry on */
+  const HDK=0.56*0.88; head.scale.set(HDK*0.8, HDK, HDK*0.92); head.position.y=0.2697;   /* 12% smaller than it was, about her chin: she is nearer a grown woman's proportions, and her neck still meets it at the same place */   /* lower: the chin now ends where the egg's long lower half used to carry on */
   { const P=body.geometry.attributes.position; for (let i=0; i<P.count; i++){ const y=P.getY(i); if (y<-0.12){ const t=Math.min(1, (-y-0.12)/0.83), k=t*t*(3-2*t); P.setX(i, P.getX(i)*(1-0.3*k)); P.setZ(i, P.getZ(i)*(1-0.14*k)); }
       if (y<-0.42) P.setY(i, -0.42+(y+0.42)*0.62); }   /* below the mouth the head is much shorter: a chin, not a second neck (it still ends at the same place) */
     P.needsUpdate=true; body.geometry.computeVertexNormals(); }
@@ -19347,6 +19347,7 @@ const CHANGELOG = [
     'HER WALK: "walk for me", "go for a walk" or "strut": hips that lead and drop with each step, a knee that gives as she lands and bends well as it swings through, heels that lift late, opposite arm forward. She takes a stroll by herself now and then too.',
     'ADVICE YOU CAN LEAN ON: for "should I", "which one" and "what first" she names what matters, scores the options, and AEGIS calculates the result and stress-tests it. The table shows on screen, with each figure marked CHECKED, FROM YOU or HER ESTIMATE. Then a separate second look hunts for faults before she speaks.',
     'Veronica: her suit is cut higher over each thigh in front and out toward each hip behind, so more of her legs shows. The waistband and the middle are as they were.',
+    'Veronica: her head is 12% smaller, so it suits her body better.',
     'Veronica: hips 8% fuller all round, with the same shape, the same suit and the same smooth line into her waist and legs.',
     '➜ NO DEAD ENDS: when Veronica can\'t answer, or advice touches health, law or money, she names the best source, with an official link under the answer. Or ask "who should I ask about my taxes?"',
     '🔴 RED ARM: one of Veronica\'s arms turns red when she disagrees with you, raises a red flag or puts her foot down on a recommendation, and it stays red until your next question. A label under the answer says which. "Show me your red arm" to see it, "turn off the red arm" to stop it.',
