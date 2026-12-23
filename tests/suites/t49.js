@@ -1,5 +1,5 @@
 window.__G = {};
-__G.setup = () => { GUIDO.nextFid=1e15; aiS=async()=>null; aiT=async()=>null; GUIDO.mood='friendly'; GUIDO.voice='sys:Test'; guTone('normal'); HOOK.on=false; GUIDO.fol='off'; setHome(35.78, -78.64, 'Raleigh, North Carolina'); TRV.on=null; GUIDO.on=true; GUIDO.min=false; GUIDO.gone=false; guUI();
+__G.setup = () => { HSI.brief={ am:new Date().toDateString(), pm:new Date().toDateString() }; GUIDO.nextFid=1e15; aiS=async()=>null; aiT=async()=>null; GUIDO.mood='friendly'; GUIDO.voice='sys:Test'; guTone('normal'); HOOK.on=false; GUIDO.fol='off'; setHome(35.78, -78.64, 'Raleigh, North Carolina'); TRV.on=null; GUIDO.on=true; GUIDO.min=false; GUIDO.gone=false; guUI();
   self.SpeechSynthesisUtterance=function(x){ this.text=x; }; __G.sp=[]; __G.dur=15; speechSynthesis.speak=u=>{ __G.sp.push({ x:u.text, vol:u.volume, rate:u.rate }); __G.end=()=>u.onend && u.onend(); setTimeout(()=>u.onend && u.onend(), __G.dur); }; speechSynthesis.cancel=()=>{}; return 'ok'; };
 const T9w=ms=>new Promise(r=>setTimeout(r, ms));
 __G.said = () => __G.sp.map(x=>x.x);
