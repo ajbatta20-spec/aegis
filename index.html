@@ -1035,7 +1035,7 @@ body:has(#left:not(.lpClosed):not(.lpMin)) #guChips{display:none!important}
   <div id="tFeed" hidden></div><div id="tAtc" hidden></div><div id="tPhoto" hidden><a id="tPhotoA" target="_blank" rel="noopener noreferrer"><img id="tPhotoI" alt="" referrerpolicy="no-referrer"></a><div id="tPhotoC"></div></div><div id="tInfo" hidden></div>
   <div class="tele-grid" id="tGrid"></div>
   
-  <div class="tele-actions"><button id="tLock" class="on">◎ LOCK TRACK</button><button id="tPing" title="Copy this track's position">⧉ COPY POSITION</button><button id="tWatch">☆ WATCH</button><button id="tPass" title="Imaging, radar and military satellites passing over this track's position in the next 24 h">◔ PASSES</button></div>
+  <div class="tele-actions"><button id="tMax" title="Go straight down to it, as close as the camera goes, and stay with it. Again to go back out [Z]">⊕ MAX ZOOM</button><button id="tLock" class="on">◎ LOCK TRACK</button><button id="tPing" title="Copy this track's position">⧉ COPY POSITION</button><button id="tWatch">☆ WATCH</button><button id="tPass" title="Imaging, radar and military satellites passing over this track's position in the next 24 h">◔ PASSES</button></div>
 </aside>
 
 <div id="guFull" hidden><div id="guFvT"><b>VERONICA</b><span>DRAG TO TURN HER · SCROLL TO ZOOM · ESC TO CLOSE</span><button id="guFvX" aria-label="Close the half-screen view" title="Close (Esc)">✕</button></div>
@@ -1102,7 +1102,7 @@ body:has(#left:not(.lpClosed):not(.lpMin)) #guChips{display:none!important}
 <div id="alWrap"><div id="alHd" hidden title="Click to fold the pop-up alerts away or bring them back"></div><div id="alerts"></div></div>
 <div id="keyBox" title="What the shapes and colours on the map mean. Click the header to fold it away"><div id="measW"><button id="measB" type="button" title="Measure on the map: press this, then click two or more points on the globe. You get the distance along the ground and the compass bearing; more clicks add legs. Press DONE (or Esc) to finish">📏 MEASURE DISTANCE</button><button id="measClr" type="button" hidden title="Take the measuring line off the map">✕ CLEAR</button><div id="measOut"></div></div><div id="keyHd"><span>▣ MAP KEY</span><small id="keyTg">▾ HIDE</small></div><div id="legend"><span class="kL">SHAPE = WHAT IT IS</span><span title="Road cameras are pale blue until counted. For 30 minutes after a count or a camera search they are coloured by how many vehicles were seen">📷 ROAD CAMERA: PALE BLUE = NOT COUNTED · <b style="color:#7dffb0">GREEN</b> UNDER 5 VEHICLES · <b style="color:#ffd84a">YELLOW</b> 5 TO 11 · <b style="color:#ff7a45">ORANGE-RED</b> 12 OR MORE</span><span>● SATELLITE</span><span>◆ AIRCRAFT</span><span>■ VESSEL</span><span class="kL">COLOUR = WHO IT IS (AIRCRAFT &amp; SATELLITES)</span><span><i style="background:var(--t0)"></i>COMMERCIAL</span><span><i style="background:var(--t1)"></i>CIVIL GOV · NAV · CREWED</span><span><i style="background:var(--t2)"></i>MILITARY</span><span><i style="background:var(--t3)"></i>RECON SAT · AIR EMERGENCY</span><span><b style="color:#ff2b4e">▲!</b> FLASHING = SQUAWKING 7500 / 7600 / 7700</span><span><b style="color:#fbb315">◆</b> DASHED AMBER RING = UNUSUAL FLIGHT (HOLDING, GO-AROUND, TURN-BACK, DIVERSION, RAPID DESCENT)</span><span class="kL">LINES</span><span><b style="color:#ffd84a">━ ☀</b> / <b style="color:#dfe8ff">━ ☾</b> = WHERE THE ISS OR TIANGONG WILL BE SEEN CROSSING THE SUN / MOON. STAND ON THE LINE AT THE TIME SHOWN (SPACE TAB › TRANSITS)</span><span><b style="color:#38ff8b">◢</b> SWEEPING GREEN WEDGE = RADAR SWEEP EFFECT ONLY (SETTINGS › SWEEP [R])</span><span><b style="color:#ffd84a">◎</b> NUMBERED GOLD RINGS = WHAT VERONICA FOUND</span></div>
 <div id="legNow"></div><div id="shipLegend"></div></div>
-<div id="zoomBox"><button id="goHome" title="Fly to my home [H]" style="font-size:20px">⌂</button><button id="goUSA" title="Fly to the USA [U]" style="font-size:13px">USA</button><button id="goUA" class="zReg" title="Fly to Ukraine: the front lines and the conflict headlines pinned there">UKRAINE</button><button id="goIR" class="zReg" title="Fly to Iran and the Strait of Hormuz: the conflict headlines pinned there">IRAN / HORMUZ</button><button id="zIn" title="Zoom in (+)">+</button><button id="zOut" title="Zoom out (−)">−</button><button id="z3d" title="Tilt to a 3D horizon view when close [T]" style="font-size:15px">3D</button><span id="zAlt"></span></div>
+<div id="zoomBox"><button id="goHome" title="Fly to my home [H]" style="font-size:20px">⌂</button><button id="goUSA" title="Fly to the USA [U]" style="font-size:13px">USA</button><button id="goUA" class="zReg" title="Fly to Ukraine: the front lines and the conflict headlines pinned there">UKRAINE</button><button id="goIR" class="zReg" title="Fly to Iran and the Strait of Hormuz: the conflict headlines pinned there">IRAN / HORMUZ</button><button id="zMax" style="font-size:13px" title="Maximum zoom on what you have selected, or on the middle of the view. Again to go back out [Z]">MAX</button><button id="zIn" title="Zoom in (+)">+</button><button id="zOut" title="Zoom out (−)">−</button><button id="z3d" title="Tilt to a 3D horizon view when close [T]" style="font-size:15px">3D</button><span id="zAlt"></span></div>
 <div id="imgCredit">IMAGERY: ESRI, MAXAR, EARTHSTAR GEOGRAPHICS · LABELS: ESRI</div>
 <div id="intelLegend"></div>
 <div id="pp" class="panel hidden"><div class="ich"><span id="ppT"></span><span><button id="ppEl" title="Minimum elevation above the horizon">MIN EL 30°</button> <button id="ppX">✕</button></span></div><canvas id="ppC" width="1080" height="150"></canvas><div id="ppS"></div><div id="ppL"></div><div id="ppN"></div></div>
@@ -1111,7 +1111,7 @@ body:has(#left:not(.lpClosed):not(.lpMin)) #guChips{display:none!important}
 <div id="skyV" class="panel" hidden><div class="eyeH"><b>✦ DOORSTEP SKY</b><span id="skyLoc"></span><button id="skyVX" title="Close the sky view (Esc)">✕ CLOSE</button></div><canvas id="skyCv" width="560" height="560"></canvas><div id="skyTm" class="catN"></div><input type="range" id="skyR" min="0" max="720" step="5" value="0" title="Hours from now"><div class="luh"><button id="skyNow">NOW</button><button id="skyX2" title="Close the sky view (Esc)">✕ CLOSE</button><button id="skyPlay">▶ PLAY TONIGHT</button><span class="warp" id="skyTg2"><button data-sh="lines" class="on">LINES</button><button data-sh="dso" class="on">DEEP SKY</button><button data-sh="names" class="on">STAR NAMES</button></span></div><div class="catN">LOOKING STRAIGHT UP: NORTH AT THE TOP, EAST ON THE LEFT. THE EDGE IS THE HORIZON. FAINT GREY STARS ARE BELOW WHAT YOUR SKY SHOWS.</div></div>
 <div id="tourCap" hidden><b id="tourT"></b><span id="tourS"></span><small id="tourN"></small><span id="tourCtl"><button id="tourPrev" title="Previous stop">◀ PREV</button><button id="tourPause" title="Stay on this stop [P]">❚❚ PAUSE HERE</button><button id="tourNext" title="Next stop">NEXT ▶</button></span></div><div id="opsCap" hidden><span id="opsK"></span><span id="opsT"></span><span id="opsS"></span><span id="opsN"></span></div><button id="opsExit" hidden title="Exit Ops Center [Esc]">✕ EXIT OPS CENTER</button><div id="wxLbl" hidden></div><div id="elevLbl" hidden></div><div id="ltLbl" hidden></div><div id="nxBox" hidden title="Click for the Sun and space weather"><img id="nxSun" alt="" style="display:none"><div id="nxTxt"></div></div>
 <div id="replay"><button id="tourBtn" title="The camera visits what is happening right now, with captions">▶ TOUR</button><button id="orbBtn" title="Slowly circle the camera around what you have selected, or the middle of the view. Great for screen recordings. [Esc] or a click stops it">◎ ORBIT</button><button id="opsBtn" title="Ops Center: the camera auto-cycles through world hotspots, chokepoints and key judgments, full screen, with captions and spoken narration">⛶ OPS CENTER</button><button id="rpBtn" title="Play back positions recorded in this browser tab since it was opened. Session only -- nothing is kept once you close or reload the tab">⟲ TIME WARP</button><div id="rpCtl" hidden><input type="range" id="rpSlider" min="0" max="0" value="0"><span id="rpLbl"></span><button id="rpLive">● BACK TO LIVE</button></div></div>
-<div id="hint">DRAG ROTATE · WHEEL / [+][−] ZOOM · CLICK TRACK · [/] SEARCH · [C] CRT · [R] SWEEP · [T] 3D TILT · [H] HOME · [U] USA · [SPACE] PAUSE · [ESC] RELEASE</div>
+<div id="hint">DRAG ROTATE · WHEEL / [+][−] ZOOM · CLICK TRACK · [/] SEARCH · [C] CRT · [R] SWEEP · [T] 3D TILT · [Z] MAX ZOOM · [H] HOME · [U] USA · [SPACE] PAUSE · [ESC] RELEASE</div>
 <div id="crt"><div class="roll"></div></div>
 
 <script type="module">
@@ -3000,7 +3000,7 @@ var MV = { t:0, low:false, drag:false };
 controls.addEventListener('start', ()=>{ if (!wheeling) MV.drag=true; }); controls.addEventListener('end', ()=>{ MV.drag=false; });
 function prTick(now){ if (MV.drag || zoomTarget!=null || fly) MV.t=now; const moving = !!state.softMove && now-MV.t<450 && prBase()>1.01;
   if (moving!==MV.low){ MV.low=moving; setPR(moving ? Math.max(1, prBase()/2) : prBase()); } }
-controls.addEventListener('start', ()=>{ if (wheeling){ if (FOL && FOL.chase) FOL.zoom=clamp(FOL.zoom*1.15, 0.35, 4); return; } state.follow=false; $('tLock').classList.remove('on'); fly=null; });
+controls.addEventListener('start', ()=>{ if (wheeling){ if (FOL && FOL.chase) FOL.zoom=clamp(FOL.zoom*1.15, 0.35, 4); return; } state.follow=false; $('tLock').classList.remove('on'); fly=null; MZ=null; });
 addEventListener('keydown', e=>{
   if (e.target.tagName==='INPUT') return;
   if (e.key==='c'||e.key==='C') setDisplay('crt', !state.crt);
@@ -3181,6 +3181,28 @@ function zoomBy(f){
   state.followDist = -1;                         // keep the track lock, but at the new height
 }
 renderer.domElement.addEventListener('wheel', e=>{ e.preventDefault(); zoomBy(Math.exp(clamp(e.deltaY,-300,300)*0.0016)); }, { passive:false });
+// MAX ZOOM: straight to what is selected, as close as the camera goes, in about a second, and it stays with it. Again: back out to where you were.
+let MZ=null, mzBack=null;
+function mzFor(t){ return t && t.kind==='sat' ? t.dr+0.03 : 1+Math.max(minAlt()*1.02, t && t.kind && !t.ground && t.kms>0.03 ? Math.min(t.kms, 0.4)*6/6371 : 0); }   /* a satellite is looked at from just above it; a fast plane from as low as the ground pictures can keep up with (about 6 seconds of its flight: 4,500 ft for an airliner), anything slow or parked from the lowest there is */
+function mzAt(t){ return !!t && !!mzBack && mzBack.t===t && !MZ && camera.position.length()<=1+(mzFor(t)-1)*1.3; }
+function mzTarget(){ if (state.selected) return state.selected; const it=typeof card!=='undefined' && card && card.m && card.m.item; if (it && isFinite(it.lat) && it.lat!=null && isFinite(it.lon)) return it; return null; }
+function maxZoom(t, stay){ if (typeof FOL!=='undefined' && FOL && FOL.chase) stopChase(); if (typeof ORB!=='undefined' && ORB && ORB.on) stopOrbit();
+  t=t||mzTarget(); const d=camera.position.length(); if (t && t.world && !isFinite(t.world.x) || !isFinite(d)) return { ok:false }; if (!t && nearMoonBand(d)){ zoomBy(0.3); return { ok:true }; }
+  if (!t && mzBack && !mzBack.t.kind && mzAt(mzBack.t)) t=mzBack.t;
+  if (!t){ const g=groundAt(W/2, H/2); if (!g) return { ok:false }; t={ lat:g[0], lon:g[1] }; }
+  const out=!stay && mzAt(t), to=out ? mzBack.d : mzFor(t); if (!out && !mzAt(t)) mzBack={ t, d:clamp(d, to+0.004, 3.2) };
+  fly=null; zoomTarget=null; controls.autoRotate=false; controls.enableDamping=false; controls.update(); controls.enableDamping=true;   /* the globe's leftover spin is dropped, or it carried the camera off the target */ if (t===state.selected){ state.follow=true; $('tLock').classList.add('on'); }
+  const go=mzDir(t, new THREE.Vector3()), from=camera.position.clone().normalize(), far=from.angleTo(go);
+  MZ={ t, u:0, T:clamp(0.75+far*0.5, 0.75, 1.6), from, a0:Math.max(1e-6, d-1), a1:Math.max(1e-6, to-1), far, out }; tileT=0; mzUI(); return { ok:true, out, dist:to }; }
+function mzDir(t, v){ if (t.world) return v.copy(t.world).normalize(); latLonToVec(t.lat, t.lon, 1, v); return rotY(v, state.gmst, v) || v; }
+const _mzV=new THREE.Vector3(), _mzQ=new THREE.Quaternion(), _mzI=new THREE.Quaternion();
+function mzStep(dt){ const m=MZ; if (!m) return false; if (fly || zoomTarget!=null || (m.t.kind && state.selected!==m.t)){ MZ=null; mzUI(); return false; }
+  const ez=x=>{ x=clamp(x, 0, 1); return x*x*(3-2*x); }; m.u=Math.min(1, m.u+dt/m.T); mzDir(m.t, _mzV); _mzQ.setFromUnitVectors(m.from, _mzV); _mzI.identity().slerp(_mzQ, ez(m.u/0.72));   /* it is over the target before it is low, so it comes straight down on it */
+  const a=Math.exp(Math.log(m.a0)+(Math.log(m.a1)-Math.log(m.a0))*ez(m.u))+Math.sin(Math.PI*m.u)*Math.max(0, m.far-0.02)*0.3;
+  camera.position.copy(m.from).applyQuaternion(_mzI).normalize().multiplyScalar(1+a); if (m.u>=1){ MZ=null; state.followDist=-1; mzUI(); } updateZoom(dt); controls.update(); applyTilt(); return true; }
+function mzUI(){ const t=mzTarget(), at=(MZ && !MZ.out) || mzAt(t||(mzBack && mzBack.t)); $('tMax').textContent=at ? '⊖ ZOOM BACK' : '⊕ MAX ZOOM'; $('tMax').classList.toggle('on', !!at); $('zMax').textContent=at ? 'BACK' : 'MAX'; $('zMax').classList.toggle('on', !!at); }
+$('tMax').onclick=()=>maxZoom(state.selected); $('zMax').onclick=()=>maxZoom();
+addEventListener('keydown', e=>{ if (/^(?:INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.metaKey || e.ctrlKey || e.altKey || e.repeat) return; if (e.key==='z' || e.key==='Z') maxZoom(); });
 $('zIn').onclick = ()=>zoomBy(0.5); $('zOut').onclick = ()=>zoomBy(2);
 addEventListener('keydown', e=>{ if (e.target.tagName==='INPUT') return;
   if (e.key==='+'||e.key==='=') zoomBy(0.6); else if (e.key==='-'||e.key==='_') zoomBy(1/0.6); });
@@ -3320,8 +3342,8 @@ function updateTiles(){
   // SHARPER MAP (a Display switch, off unless chosen): one level finer, four pictures where there was one. On a Retina screen
   // the normal level is stretched to about twice its size; this is close to one picture dot per screen dot. The source stops at
   // level 19, so the very closest views cannot go finer.
-  const altT = Math.max(1e-6, (zoomTarget ?? camera.position.length())-1), z0 = clamp(Math.round(Math.log2(30/altT)), 4, 19), z = state.tileHi && z0>=6 ? Math.min(19, z0+1) : z0, fine = z-z0, n = 2**z;
-  const cv = viewGround(), dest = fly && !fly.moon && isFinite(fly.lat) && isFinite(fly.lon), lat = clamp(dest ? fly.lat : vecLat(cv), -84, 84), lon = wrapLon(dest ? fly.lon : vecLon(cv) - state.gmst/DEG);
+  const altT = Math.max(1e-6, MZ ? MZ.a1 : (zoomTarget ?? camera.position.length())-1), z0 = clamp(Math.round(Math.log2(30/altT)), 4, 19), z = state.tileHi && z0>=6 ? Math.min(19, z0+1) : z0, fine = z-z0, n = 2**z;
+  const cv = viewGround(), dest = fly && !fly.moon && isFinite(fly.lat) && isFinite(fly.lon), lat = clamp(MZ ? MZ.t.lat : dest ? fly.lat : vecLat(cv), -84, 84), lon = wrapLon(MZ ? MZ.t.lon : dest ? fly.lon : vecLon(cv) - state.gmst/DEG);
   const cx = Math.floor((lon+180)/360*n), cy = Math.floor((1 - Math.log(Math.tan(Math.PI/4 + lat*DEG/2))/Math.PI)/2*n);
   const Rr = Math.min((tiltK>0 ? 8 : 6)*(1+fine), Math.ceil(3.4*(1+fine)/Math.max(Math.cos(lat*DEG), .3)) + (tiltK>0 ? 2 : 0));
   // a window is wider than it is tall: looking straight down from low enough that the ground is flat on screen, the rows above
@@ -3375,11 +3397,11 @@ function animate(){
     if (Math.abs(dg) < 0.5 && !(FOL && FOL.chase) && camera.position.length()-1 < 0.3) camera.position.applyAxisAngle(_up, dg); }
   // follow-cam
   const o=state.selected;
-  const chasing = (FOL && FOL.chase && chaseStep(dt)) || (ORB && ORB.on && orbStep(dt));
-  if (!chasing && o && state.follow){
+  const chasing = (FOL && FOL.chase && chaseStep(dt)) || (ORB && ORB.on && orbStep(dt)) || mzStep(dt);
+  if (!chasing && o && state.follow){   /* (a max zoom under way does its own steering) */
     const dist = camera.position.length(), td = state.followDist>0 ? state.followDist : dist;
     _v.copy(o.world).normalize();
-    const cur = camera.position.clone().normalize().lerp(_v, 1-Math.pow(0.02, dt));
+    const cur = camera.position.clone().normalize().lerp(_v, mzAt(o) ? 1 : 1-Math.pow(0.02, dt));   /* at maximum zoom: exactly over it */
     if (cur.lengthSq() < 0.01) cur.add(_up.clone().multiplyScalar(0.2));
     cur.normalize();
     camera.position.copy(cur.multiplyScalar(dist + (td-dist)*(1-Math.pow(0.1,dt))));
@@ -3404,7 +3426,7 @@ function animate(){
     if (t>1){ earthGroup.remove(m); m.material.dispose(); pingRings.splice(i,1); continue; }
     m.scale.setScalar(0.005+t*0.09); m.material.opacity=(1-t)*.9; }
   // alerts
-  if (now-countT>1000){ countT=now; updateCounts(); }
+  if (now-countT>1000){ countT=now; updateCounts(); mzUI(); }
   if (now-orbitT>15000){ orbitT=now; buildOrbits(); }
   if (state.selected && now-selOrbT>3000){ selOrbT=now; buildSelOrbit(); if (state.selected.kind==='air') showATC(state.selected); }   // the nearest airport changes as the plane flies
   $('utc').textContent = new Date(state.simMs).toISOString().replace('T',' ').slice(0,19)+'Z';
@@ -13307,6 +13329,7 @@ function guWeekly(){ try { const W=wkData(); if (!W) return guSay('Set your home
 // "That" is, in order: the thing that is selected (click it first), else the spot the mouse pointer is resting on, else the middle of the view.
 function guHeightSay(alt){ const km=alt*6371, ft=km*3280.84; return ft<12000 ? sayAlt(Math.round(ft/50)*50)+' up' : sayDist(km)+' up'; }
 function guZoomDo(dir, amt, at){ const cur=zoomTarget ?? camera.position.length(); if (nearMoonBand(cur)){ zoomBy(dir==='in' ? 0.5 : 2); return { ok:true, at_moon:true }; }
+  if (dir==='in' && amt==='max' && !at && state.selected){ const o=state.selected, was=mzAt(o), z=maxZoom(o, true), up=z.dist-(o.kind==='sat' ? o.dr : 1); return { ok:true, height:guHeightSay(up)+(o.kind==='sat' ? ', right above it' : ''), height_km:+(up*6371).toFixed(2), already_closest:was, closest:true, following:true }; }
   const alt=Math.max(cur-1, minAlt()), lo=minAlt(), stuck=dir==='in' && alt<=lo*1.08;
   const want=dir==='in' ? (amt==='max' ? lo : clamp(alt*(amt==='lot' ? 0.2 : amt==='little' ? 0.7 : 0.4), lo, 60)) : (amt==='max' ? 2.4 : clamp(alt*(amt==='lot' ? 5 : amt==='little' ? 1.45 : 2.5), lo, 60));
   if (at && at.lat!=null) flyTo(at.lat, at.lon, want, true); else { zoomTarget=1+want; state.followDist=-1; }
@@ -13316,6 +13339,7 @@ function guZoomSay(r, dir, what){ if (r.at_moon) return guSay(dir==='in' ? 'Clos
   return guSay(dir==='in' ? `${what ? 'Zooming in on '+what : 'Closer'}: ${r.height}.${r.closest ? ' That\'s as close as I go.' : ''}` : `Backing out to ${r.height}.`); }
 function guZoomCmd(t){ let s=t.replace(/^(?:(?:hey |ok |okay )?veronica )?(?:please |now |ok |okay )?(?:(?:can|could|will|would) you )?(?:please )?/, '').replace(/ (?:please|for me|now|will you|would you)$/g, '');
   if (/\b(default|land|lands|landing|by default)\b/.test(s)) return null;
+  { const m=/^(?:go (?:to )?|do |give me |set |hit |use )?(?:a |the )?(?:max(?:imum)?|full) zoom(?: in)?(?: (?:on|to) (.+))?$|^zoom(?: in)?(?: to)?(?: the)? max(?:imum)?(?: (?:on|to) (.+))?$/.exec(s); if (m) s='zoom all the way in'+(m[1]||m[2] ? ' on '+(m[1]||m[2]) : ''); }
   const out=!/\b(?:home|house)\b/.test(s) && /^(?:zoom|pull|back) (?:(?:way|right|all the way|a little|a bit|a lot|further|farther) )*(?:out|up|away|off|back)\b|^(?:farther|further)(?: out| away| back)?(?: (?:a little|a bit|a lot|please))?$/.test(s);
   const inn=!out && (/^(?:zoom|enhance|magnify)\b/.test(s) || /^(?:(?:get|go|move|come|push|take (?:me|us)|bring (?:me|us)) )?(?:(?:in|a little|a bit|a lot|much|way|even|right) )*(?:closer|nearer|tighter|in close|in tight)\b/.test(s));
   if (!inn && !out) return null; if (/\b(moon|sun|mars|planet|picture|photo|image|camera feed|webcam)\b/.test(s) && !/\bon (?:the )?moon\b/.test(s)) return null;
@@ -13328,7 +13352,7 @@ function guZoomCmd(t){ let s=t.replace(/^(?:(?:hey |ok |okay )?veronica )?(?:ple
     if (!pl || pl.error) return guSay(`I couldn't find "${what}" to zoom in on. Click it on the map (or rest the pointer on it) and say "zoom in on that".`);
     const span=pl.bbox && pl.bbox.length===4 ? Math.max(Math.abs(pl.bbox[1]-pl.bbox[0]), Math.abs(pl.bbox[3]-pl.bbox[2])) : 0, alt=isFinite(span) && span>0 ? clamp(span/40, minAlt()*2, 0.3) : 0.0003;
     flyTo(pl.lat, pl.lon, amt==='max' ? minAlt() : alt, true); guSay(`Zooming in on ${guName(pl.name)}: ${guHeightSay(amt==='max' ? minAlt() : alt)}.`); };
-  return ()=>{ let at=null, name='';
+  return ()=>{ let at=null, name=amt==='max' && dir==='in' && !what && state.selected ? String(state.selected.name||'').trim() : '';
     if (what==='*'){ if (state.selected){ name=String(state.selected.name||'that').trim(); }
       else { const g=mouse.x>=0 ? groundAt(mouse.x, mouse.y) : null; if (g){ at={ lat:g[0], lon:g[1] }; name='that spot'; } } }
     const r=guZoomDo(dir, amt, at); if (what==='*' && !name && !r.already_closest) return guSay(`Closer: ${r.height}. To zoom in on one thing, click it first (or rest the pointer on it) and say "zoom in on that".`);
@@ -15791,9 +15815,9 @@ function guFemme(X){ const { S, head, bot, body, shell, metal, eL, eR, mouth, an
   const lowerRaw=(y, d, ph, R)=>{ LB.th=0; LB.f=0; const b=lumbar(y, d)+abs(y, d)+flat(y, d)+belly(y, d, R)+mid(y, d, R), y0=-1.19, d0=0.42; if (y>-0.84) return b;
     let f=0; if (y>=y0-0.24){ const full=(u, v)=>{ const rho=Math.hypot(u, v); if (rho<1e-4) return 1; const a=Math.max(0, -u/rho), c=Math.max(0, -v/rho), crisp=Math.min(1, a*a+c*c*(1-sm((u+0.15)/0.6)));   /* the fold underneath is only under her rear: round toward her hip it fades out softly, so no edge runs round her side */
         return crisp*(rho<1 ? Math.pow(1-Math.pow(rho, 2.2), 0.55) : 0)+(1-crisp)*Math.exp(-Math.pow(rho*1.6, 2)); };
-      const v=(y-y0)/(y>y0 ? 0.36 : 0.235); let u=(d-d0)/(d<d0 ? d0 : 0.85); if (u<0) u=-Math.pow(-u, 4.5);   /* each side stays full almost to the middle, so the two press together in a thin line */
+      const v=(y-y0)/(y>y0 ? 0.36 : 0.235); let u=(d-d0)/(d<d0 ? d0 : 0.85); if (u<0) u=-Math.pow(-u, 9);   /* each side stays full almost to the middle, so the two press together in a thin line */
       f=full(u, v);
-      if (u<0){ const top=full(0, v), open=0.08+0.27*sm((-1.04-y)/0.16)+0.65*sm((-1.31-y)/0.07); f=top-open*(top-f); }   /* the line is faint at the top, deeper lower down, and the two sides part only at the very bottom */
+      if (u<0){ const top=full(0, v), open=0.16*sm((-1.1-y)/0.14)+0.84*sm((-1.33-y)/0.07); f=top-open*(top-f); }   /* the line starts under the top edge of her suit (nothing of it on her back), deepens lower down, and the two sides part only at the very bottom */
       f*=sm((-0.84-y)/0.1); f*=1-sm((u+0.05)/0.5)*(1-sm((y+1.41)/0.22)); LB.f=f; }   /* toward her hip the swell also thins steadily going down, to nothing before the leg takes over: no shelf at her side */
     if (y>-1.16) return b+0.2*f;
     // Below her hips her skin is her thighs: everything except her rear is held just inside the thigh shape (gradually, from the
@@ -15839,10 +15863,15 @@ function guFemme(X){ const { S, head, bot, body, shell, metal, eL, eR, mouth, an
   { // going down each thigh the shading eases into the leg's own, so the two are lit alike where the leg takes over: no line there
     const P=lowerSkin.geometry.attributes.position, N=lowerSkin.geometry.attributes.normal; for (let i=0; i<P.count; i++){ const y=P.getY(i); if (y>-1.24) continue; const x=P.getX(i), z=P.getZ(i), ly=y-TH.y, a=thR(ly), b=a*TH.deep, sx=x<0 ? -1 : 1, cx=sx*(TH.x+TH.lean*Math.min(0, ly)), ex=(x-cx)/a, ez=(z-TH.z)/b, q=Math.hypot(ex, ez); if (q<0.5) continue;
       const w=sm((-1.24-y)/0.15)*(1-sm((q-1.015)/(0.06+0.3*sm((0.02-z)/0.08)))); if (w<=0) continue; const n=thN(ex, ez, a, b, ly), t=-sx*TH.lean, ct=Math.cos(t), st=Math.sin(t), nx=N.getX(i)*(1-w)+(n[0]*ct-n[1]*st)*w, ny=N.getY(i)*(1-w)+(n[0]*st+n[1]*ct)*w, nz=N.getZ(i)*(1-w)+n[2]*w; const m=Math.hypot(nx, ny, nz)||1; N.setXYZ(i, nx/m, ny/m, nz/m); } }
+  // The line down the middle behind is one thin line (drawn on the cloth of her suit, below): the shading of the two sides runs
+  // straight across it, or its narrow hollow came out as three stripes. Right under the suit, where her thighs touch, it is in shadow.
+  const mid1=g=>{ const P=g.attributes.position, N=g.attributes.normal, W=161, H=P.count/W|0, a=new THREE.Vector3(), b=new THREE.Vector3(), n=new THREE.Vector3(); for (let r=0; r<H; r++){ const y=P.getY(r*W); if (y>-1.02) continue; const k=1-sm((-1.345-y)/0.03), q=6; a.fromBufferAttribute(N, r*W+80-q); b.fromBufferAttribute(N, r*W+80+q);
+    for (let j=-q+1; j<q; j++){ const i=r*W+80+j, u=(j+q)/(2*q), t=0.75*sm((-1.36-y)/0.03)*(1-sm((Math.abs(P.getX(i))-0.003)/0.014)); n.fromBufferAttribute(N, i); n.lerp(new THREE.Vector3().lerpVectors(a, b, u).normalize(), k); n.lerp(new THREE.Vector3(0, -1, -0.3), t).normalize(); N.setXYZ(i, n.x, n.y, n.z); } } };
+  mid1(lowerSkin.geometry);
   { // Behind, the fold where her hip meets each thigh crosses the mesh at a slant and its shadow came out as saw teeth: there the
     // shading is averaged with what is around it, so the shadow has one soft edge.
     const P=lowerSkin.geometry.attributes.position, N=lowerSkin.geometry.attributes.normal, W=161, H=P.count/W|0, A=N.array, w=new Float32Array(P.count);
-    for (let i=0; i<P.count; i++) w[i]=sm((-1.1-P.getY(i))/0.08)*sm((0.02-P.getZ(i))/0.08)*(1-0.85*sm((-1.36-P.getY(i))/0.05));
+    for (let i=0; i<P.count; i++) w[i]=sm((-1.1-P.getY(i))/0.08)*sm((0.02-P.getZ(i))/0.08)*(1-0.85*sm((-1.36-P.getY(i))/0.05))*sm((Math.abs(P.getX(i))-0.03)/0.07);   /* (not at the middle: averaged there, the thin line between the two sides spread into a wide double band) */
     if (W*H===P.count) for (let k=0; k<24; k++){ const o=A.slice(); for (let r=1; r<H-1; r++) for (let c=0; c<W; c++){ const i=r*W+c; if (!w[i]) continue; const l=r*W+(c ? c-1 : W-2), q=r*W+(c<W-1 ? c+1 : 1), v=[0, 0, 0];
       for (let j=0; j<3; j++) v[j]=o[i*3+j]*(1-w[i]*0.66)+(o[l*3+j]+o[q*3+j]+o[(i-W)*3+j]+o[(i+W)*3+j])*0.165*w[i]; const m=Math.hypot(v[0], v[1], v[2])||1; A[i*3]=v[0]/m; A[i*3+1]=v[1]/m; A[i*3+2]=v[2]/m; } } }
     /* both sides drawn, so what is behind her front never shows through it */
@@ -15995,10 +16024,11 @@ function guFemme(X){ const { S, head, bot, body, shell, metal, eL, eR, mouth, an
   // curving up a little over each side of her rear so the round of it shows below. The middle of her rear and underneath is
   // covered all the way.
   { const hem=(d, x)=>{ const f=Math.PI-d; if (f<=Math.PI/2) return -1.44+0.243*(1-Math.exp(-Math.abs(x)/0.13))+0.06*sm((Math.abs(x)-0.08)/0.14)+0.03*sm((Math.abs(x)-0.075)/0.1)*(1-0.6*sm((Math.abs(x)-0.24)/0.12));   /* in front: a triangle. The edge runs up and out from the middle to her hip at each side, steeply at first; the point goes down between her legs. Cut higher over each thigh (more of her thigh shows); the middle is as it was */
-      return d>0.62 ? -1.325+0.175*sm((d-0.62)/0.95)+0.03*sm((d-0.85)/0.35)*(1-0.6*sm((d-1.25)/0.32)) : -1.395+0.07*Math.exp(-Math.pow((d-0.62)/0.3, 2))+0.022*(1-sm((d-0.3)/0.3))-0.06*(1-sm(Math.abs(x)/0.08)); };   /* behind: one even curve from under each side of her rear up to her hip, the same on both sides (it used to dip into a tab at each outer hip). The middle is covered all the way, but only the middle: the cloth no longer runs down the inside of each thigh */
-    shortsM.onBeforeCompile=sh=>{ sh.uniforms.uJig=jigU; sh.uniforms.uLegA=legU[0]; sh.uniforms.uLegB=legU[1]; sh.vertexShader=LG_DEF+'attribute float hemv;\nattribute float jig;\nuniform vec2 uJig;\nvarying float vHem;\n'+sh.vertexShader.replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>'+LG_N).replace('#include <begin_vertex>', '#include <begin_vertex>\n vHem=hemv; transformed.y+=uJig.x*jig; transformed.z-=uJig.y*jig;'+LG_P);
-      sh.fragmentShader='varying float vHem;\n'+sh.fragmentShader.replace('#include <clipping_planes_fragment>', 'if (vHem<0.0) discard;\n#include <clipping_planes_fragment>'); };
-    const bot2=new THREE.Mesh(turned(PH, (y, d, ph, R)=>lowerBody(y, d, ph, R)+0.004, { yMax:-1.075, yMin:-1.425, segs:160, rings:96, attrs:[['hemv', (y, d, x)=>y-hem(d, x)], ['jig', ()=>LB.f]] }), shortsM); bot2.userData.suit=true; fig.add(bot2);   /* they start low, well under her navel */
+      return d>0.62 ? -1.325+0.175*sm((d-0.62)/0.95)+0.03*sm((d-0.85)/0.35)*(1-0.6*sm((d-1.25)/0.32)) : -1.325-0.055*(1-sm(d/0.62)); };   /* (and it stays one shallow curve right across the middle: a small tab of cloth used to hang below it there) */   /* behind: one even curve from under each side of her rear up to her hip, the same on both sides (it used to dip into a tab at each outer hip). The middle is covered all the way, but only the middle: the cloth no longer runs down the inside of each thigh */
+    const hemUp=(d, x)=>Math.PI-d<=Math.PI/2 || d>0.62 ? hem(d, x) : -1.395+0.07*Math.exp(-Math.pow((d-0.62)/0.3, 2))+0.022*(1-sm((d-0.3)/0.3))-0.06*(1-sm(Math.abs(x)/0.08));   /* with her legs drawn up (a flip) the cloth reaches all the way through underneath, so the suit stays whole */
+    shortsM.onBeforeCompile=sh=>{ sh.uniforms.uJig=jigU; sh.uniforms.uLegA=legU[0]; sh.uniforms.uLegB=legU[1]; sh.vertexShader=LG_DEF+'attribute float hemv;\nattribute float hemu;\nattribute float jig;\nuniform vec2 uJig;\nvarying float vHem;\nvarying vec3 vMid;\n'+sh.vertexShader.replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>'+LG_N).replace('#include <begin_vertex>', '#include <begin_vertex>\n vHem=mix(hemv, hemu, smoothstep(0.86, 0.62, min(uLegA[1][1], uLegB[1][1]))); vMid=position; transformed.y+=uJig.x*jig; transformed.z-=uJig.y*jig;'+LG_P);
+      sh.fragmentShader='varying float vHem;\nvarying vec3 vMid;\n'+sh.fragmentShader.replace('#include <clipping_planes_fragment>', 'if (vHem<0.0) discard;\n#include <clipping_planes_fragment>').replace('#include <dithering_fragment>', '#include <dithering_fragment>\n if (vMid.z<0.0) gl_FragColor.rgb*=1.0-0.62*smoothstep(-1.085, -1.2, vMid.y)*exp(-pow(vMid.x/0.0075, 2.0));'); };   /* one thin shaded line down the middle behind, on the cloth only, starting just under its top edge */
+    const bot2=new THREE.Mesh(turned(PH, (y, d, ph, R)=>lowerBody(y, d, ph, R)+0.004, { yMax:-1.075, yMin:-1.425, segs:160, rings:96, attrs:[['hemv', (y, d, x)=>y-hem(d, x)], ['hemu', (y, d, x)=>y-hemUp(d, x)], ['jig', ()=>LB.f]] }), shortsM); mid1(bot2.geometry); bot2.userData.suit=true; fig.add(bot2);   /* they start low, well under her navel */
   }
   // Her legs and feet (they took the place of the hover jet): see guLegGeo. The jet's parts stay with the robot; here they are put away.
   const twin=null, legs=guLegsMake(fig, TH, thR, thN, shell, join); for (const c of [thr, nozzle, plume, jet]) if (c) c.visible=false;
@@ -19435,6 +19465,8 @@ const CHANGELOG = [
     'Fixed: ending travel mode while a position was still on its way could put the trip position in place of your real home.',
     'MODEL CONSENSUS: 143 forecasts from the European, German, American and Canadian weather centers in one card, each center counted by how right it has been near home. Ask "what are the odds of rain tomorrow?", "do the models agree?" or "which weather model is best?", or press COMPARE ALL THE WEATHER MODELS on the weather card.',
     'Veronica: her hips are one long gentle line from her waist to her thighs, her resting leg bends more softly, the front of her hips is flat, and the two lines above her belly button are blended away.',
+    'MAX ZOOM: select a plane, ship or satellite and press ⊕ MAX ZOOM on its card (or MAX beside the zoom buttons, or Z, or say "max zoom"): about a second to as close as the camera goes, and it stays with it. Again to go back out.',
+    'Veronica, from behind: the small piece of cloth under the middle of her suit is gone, the line down the middle is one thin line, and it stops at the top of her suit (nothing of it on her back).',
     'Veronica: her legs bend right at the hip crease, higher up, and her hip, suit and thigh fold as one (no dent partway down a lifted thigh). In a flip her heels tuck behind her.',
     'Veronica: a new walk. Longer steps, her knee stays low instead of marching, she lands on her heel, rolls onto her toes, and her hands stay at her sides.',
     'Veronica: black is now what she wears under every outfit (jersey, jacket, coats, dress), in the one cut all her sets share. Pick a color by name and she keeps that instead.',
