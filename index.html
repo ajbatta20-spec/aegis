@@ -12356,11 +12356,12 @@ function trvStop(){
   if (typeof adUI==='function') adUI(); trvUI(); geoMsg(r ? `⌂ TRIP ENDED: HOME IS ${esc(String(r.name||'HOME').toUpperCase())} AGAIN.` : 'TRIP ENDED. NO HOME WAS SET BEFORE THE TRIP.', '#7dffb0');
 }
 async function trvFollow(){   // quietly re-read where you are while travelling
-  if (!TRV.on || !TRV.on.follow || TRV.busy || GEO.busy) return; TRV.busy=true; TRV.err='';
+  if (!TRV.on || !TRV.on.follow || TRV.busy || GEO.busy) return; const trip=TRV.on.since; TRV.busy=true; TRV.err='';
   let c=null; try { const p=await geoBrowser(); c={ lat:p.latitude, lon:p.longitude }; } catch(e){ TRV.err=geoWhy(e); }
   if (!c && DESK && desk.os==='win32'){ const w=await geoWindows(); if (w.lat!=null){ c=w; TRV.err=''; } else TRV.err=w.err; }
   if (!c && DESK && desk.os==='darwin'){ const w=await geoMac(); if (w.lat!=null){ c=w; TRV.err=''; } else if (w.err) TRV.err=w.err; }
-  TRV.busy=false; TRV.on.last=Date.now(); lsS('aegis.travel', TRV.on);
+  TRV.busy=false; if (!TRV.on || TRV.on.since!==trip) return;   /* the trip ended while the position was on its way: the real home is back, so leave it alone */
+  TRV.on.last=Date.now(); lsS('aegis.travel', TRV.on);
   if (c){ const tzc=geoTz(c.lat, c.lon); if (tzc){ TRV.err=`A POSITION CAME BACK AT ${fmtLat(c.lat)} ${fmtLon(c.lon)}, WHICH DOES NOT FIT YOUR COMPUTER'S TIME ZONE (PROBABLY THE VPN). KEPT THE LAST GOOD POSITION.`; }
     else if (!LU.home || gcKm(LU.home.lat, LU.home.lon, c.lat, c.lon)>2){ setHome(c.lat, c.lon, 'TRIP · MY LOCATION'); geoName(c.lat, c.lon); if (typeof adUI==='function') adUI(); } }
   trvUI();
@@ -18872,7 +18873,8 @@ function wrHeartAt(g, x, y, a){ g.save(); g.translate(x, y); g.rotate(a); wrHear
 // AUTO: 49ers on Sundays, the holidays' own, and otherwise a different one each day
 const WR_DAILY=['black', 'polka', 'navy', 'emerald', 'leopard', 'white', 'royal', 'burgundy', 'sailor', 'tropical', 'camo'];
 function wrSetDay(d){ d=d||new Date(); const m=d.getMonth()+1, q=d.getDate(); if (d.getDay()===0 || GAME && gameToday(d)) return 'niners'; if (m===12 && q>=23 && q<=25) return 'reindeer'; if (m===2 && q>=12 && q<=14) return 'hearts'; if (m===3 && q===17) return 'lucky'; if (m===7 && q>=2 && q<=4) return 'stars'; const n=Math.floor(Date.UTC(d.getFullYear(), m-1, q)/864e5), L=m===12 || m===1 ? [...WR_DAILY, 'snow'] : WR_DAILY; return L[(n*5)%L.length]; }
-const wrTopNow = ()=>WR.top==='auto' ? wrSetDay() : WR.top, wrSunday = ()=>wrTopNow()==='niners';
+const wrTopNow = ()=>WR.top==='auto' ? (wrWant().out ? 'black' : wrSetDay()) : WR.top,   /* black goes under every outfit, unless a colour was picked by name */
+  wrSunday = ()=>wrTopNow()==='niners';
 function wrTex(k, part){ const X=WR_SETS[k], c=document.createElement('canvas'); c.width=c.height=256; const g=c.getContext('2d'); g.fillStyle='#'+X[part].toString(16).padStart(6, '0'); g.fillRect(0, 0, 256, 256); const f=part==='bot' && X.drawBot || X.draw; if (f) f(g); const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; t.wrapS=t.wrapT=THREE.RepeatWrapping; t.anisotropy=4; if (part==='bot') t.repeat.set(6, 2); else t.repeat.set(5, 2.5); return t; }
 function wrTopSet(A){ const B=A.dress, key=wrTopNow(), X=WR_SETS[key]; if (!B.bra || !X || A.wr.top===key) return; const M=B.bra, Q=B.shortsM; B.bra0 ||= { s:M.sheenColor.getHex(), r:M.roughness, c:M.clearcoat }; const rims=B.bust.children.filter(o=>o.isMesh && o.geometry.type==='TorusGeometry');
   // off: the last set's cloth, and the 49ers lettering
@@ -19347,6 +19349,8 @@ const CHANGELOG = [
     'HER WALK: "walk for me", "go for a walk" or "strut": hips that lead and drop with each step, a knee that gives as she lands and bends well as it swings through, heels that lift late, opposite arm forward. She takes a stroll by herself now and then too.',
     'ADVICE YOU CAN LEAN ON: for "should I", "which one" and "what first" she names what matters, scores the options, and AEGIS calculates the result and stress-tests it. The table shows on screen, with each figure marked CHECKED, FROM YOU or HER ESTIMATE. Then a separate second look hunts for faults before she speaks.',
     'Veronica: her suit is cut higher over each thigh in front and out toward each hip behind, so more of her legs shows. The waistband and the middle are as they were.',
+    'Fixed: ending travel mode while a position was still on its way could put the trip position in place of your real home.',
+    'Veronica: black is now what she wears under every outfit (jersey, jacket, coats, dress), in the one cut all her sets share. Pick a color by name and she keeps that instead.',
     'Veronica: her head is 12% smaller, so it suits her body better.',
     'Veronica: hips 8% fuller all round, with the same shape, the same suit and the same smooth line into her waist and legs.',
     '➜ NO DEAD ENDS: when Veronica can\'t answer, or advice touches health, law or money, she names the best source, with an official link under the answer. Or ask "who should I ask about my taxes?"',
