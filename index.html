@@ -122,6 +122,7 @@ body.chase #chaseBar{display:flex} #cbMsg{flex-basis:100%;background:rgba(2,16,1
 .cell.wide{grid-column:span 2}
 .sig[hidden]{display:none} .sig{display:flex;align-items:center;gap:8px;margin:6px 12px;font-size:10px;letter-spacing:.15em;color:#6fae88}
 .sigbar{flex:1;height:6px;border:1px solid var(--line)} .sigbar i{display:block;height:100%;background:linear-gradient(90deg,var(--g2),var(--g));width:50%}
+.tele-max{display:flex;padding:8px 12px 0} .tele-max button{flex:1;padding:7px 4px;font-size:13px} #tMax.on{background:rgba(56,255,139,.18);border-color:var(--g);color:#fff}
 .tele-actions{display:flex;gap:6px;padding:6px 12px 12px} .tele-actions button{flex:1}
 #tLock.on{background:rgba(56,255,139,.18);border-color:var(--g);color:#fff}
 
@@ -1026,6 +1027,7 @@ body:has(#left:not(.lpClosed):not(.lpMin)) #guChips{display:none!important}
     <div><div class="tele-kind" id="tKind"></div><div class="tele-name" id="tName"></div><div class="tele-sub" id="tSub"></div></div>
     <div class="tele-right"><button id="tClose" title="Release [Esc]">✕</button><span class="badge" id="tThreat"></span></div>
   </div>
+  <div class="tele-max"><button id="tMax" title="Go straight down to it, as close as the camera goes, and stay with it. Again to go back out [Z]">⊕ MAX ZOOM</button></div>
   <div id="tEm" hidden></div>
   <div id="tUf" hidden></div>
   <div id="tScn" hidden></div>
@@ -1035,7 +1037,7 @@ body:has(#left:not(.lpClosed):not(.lpMin)) #guChips{display:none!important}
   <div id="tFeed" hidden></div><div id="tAtc" hidden></div><div id="tPhoto" hidden><a id="tPhotoA" target="_blank" rel="noopener noreferrer"><img id="tPhotoI" alt="" referrerpolicy="no-referrer"></a><div id="tPhotoC"></div></div><div id="tInfo" hidden></div>
   <div class="tele-grid" id="tGrid"></div>
   
-  <div class="tele-actions"><button id="tMax" title="Go straight down to it, as close as the camera goes, and stay with it. Again to go back out [Z]">⊕ MAX ZOOM</button><button id="tLock" class="on">◎ LOCK TRACK</button><button id="tPing" title="Copy this track's position">⧉ COPY POSITION</button><button id="tWatch">☆ WATCH</button><button id="tPass" title="Imaging, radar and military satellites passing over this track's position in the next 24 h">◔ PASSES</button></div>
+  <div class="tele-actions"><button id="tLock" class="on">◎ LOCK TRACK</button><button id="tPing" title="Copy this track's position">⧉ COPY POSITION</button><button id="tWatch">☆ WATCH</button><button id="tPass" title="Imaging, radar and military satellites passing over this track's position in the next 24 h">◔ PASSES</button></div>
 </aside>
 
 <div id="guFull" hidden><div id="guFvT"><b>VERONICA</b><span>DRAG TO TURN HER · SCROLL TO ZOOM · ESC TO CLOSE</span><button id="guFvX" aria-label="Close the half-screen view" title="Close (Esc)">✕</button></div>
