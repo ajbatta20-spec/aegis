@@ -14211,6 +14211,8 @@ GUIDO.chatty = lsG('aegis.guChatty', '1')==='1'; GUIDO.lastChat=0; const GU_T0=D
 const GU_IMPORTANT = /SQUAWK|EMERGENCY|DISTRESS|TORNADO|ROTATION|HAIL|POLICE ACTIVITY|CIRCLING|DRONE|EARTHQUAKE|SHOOT|ROAD CLOSED|STORM CELL|HIJACK|MAYDAY/i;
 function guHeadsUp(title, lat, lon, scope){
   const t=String(title||''); if (!GU_IMPORTANT.test(t)) return; const wx=/TORNADO|HAIL|ROTATION|STORM CELL/i.test(t); if (wx && alertFar(lat, lon, scope, WX_NEAR_KM) || Date.now()-(GTRG && GTRG.told || 0)<1000) return;   /* weather far from home, or a trigger is already reading this one out */ guGest('shake'); guExpr('alarm', 2500);
+  // a tornado warning placed near home does not wait its turn behind an ordinary heads-up, day or night; the same one is said once in half an hour
+  if (LU.home && /TORNADO (?:WARNING|EMERGENCY)/i.test(t) && (toastKm!=null || lat!=null && lon!=null || scope==='home')){ const D=GUIDO.dgr=GUIDO.dgr||new Map(); if (GUIDO.on && GUIDO.chatty && Date.now()-GU_T0>=60e3 && Date.now()-(D.get(t)||0)>30*60e3){ D.set(t, Date.now()); GUIDO.lastChat=Date.now(); audTell('Heads up: '+guSent(t.replace(/[·|]+/g, ',').slice(0, 140))+'.', { ttl:120e3, urgent:true }); } return; }
   if (!GUIDO.on || !GUIDO.chatty || GUIDO.state!=='idle' || GUIDO.tour || Date.now()-GU_T0<60e3 || Date.now()-GUIDO.lastChat<4*60e3) return;
   GUIDO.lastChat=Date.now(); audTell('Heads up: '+guSent(t.replace(/[·|]+/g, ',').slice(0, 140))+'.', { ttl:120e3, urgent:!!LU.home && /TORNADO (?:WARNING|EMERGENCY)/i.test(t) });
 }

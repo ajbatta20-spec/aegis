@@ -25,6 +25,7 @@ const { chromium } = require('playwright');
   ok('…a refused key stops the asking for hours; the key never shows in an error; the monthly limit; "touchdown!" dances without any key', /NOT ACCEPTED/.test(r.err) && r.backoff===0 && r.leak===false && r.noScore===null && r.cap[0]===0 && /USED UP/.test(r.cap[1]) && /Touchdown/.test(r.td[0]) && r.td[1]==='dance', r);
   r=await E(()=>__G.night()); ok('GOOD NIGHT: the day in a few words, what is coming, a dim screen that lets clicks through, until 7 or the time you say', /^Good night/.test(r.say) && /call your mom/.test(r.say) && r.on && r.till===7 && r.dim>0.6 && r.through==='none' && r.saved && r.until==='6:30' && r.click.join()==='false,false' && r.auto===false, r);
   ok('…ordinary announcements are quiet; a tornado warning and a rotating storm still speak, at full volume; an answer to you is soft; "good morning" ends it', r.muted===0 && r.danger.length===2 && r.danger.every(x=>x[1]===1) && r.soft<0.6 && r.answered===1 && /^Good morning/.test(r.morning) && r.off[0]===false && r.off[1]===false && r.off[2]===false && r.off[3]==='0' && r.tone==='normal', r);
+  ok('…a tornado warning at home does not wait behind an ordinary heads-up, is said once, and one far away or with no place stays quiet', r.held===1 && r.urg===true && r.again===1 && r.farOff===1, r);
   ok('none of the new phrases takes over an ordinary request', (r=await E(()=>__G.words())).length===0, r);
   ok('no uncaught errors', errs.length===0, errs);
   console.log(`RESULT ${pass} PASS, ${fail} FAIL`); await b.close(); })();
