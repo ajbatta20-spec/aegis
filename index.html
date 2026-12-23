@@ -1183,7 +1183,7 @@ const DESK_BRK = new Map();
 // "too many requests" (429) pauses the site at once (1 min, doubling to 10); a site that refuses AEGIS (403) four times in a row
 // is left alone for up to 6 hours; anything else after 4 failures in a row, 1 min doubling to 30
 function brkFail(host, status){ const b=DESK_BRK.get(host) || { fails:0, until:0, r429:0 }; b.fails++; const now=Date.now();
-  if (status===429 && DESK_PACE[host]){ const g=DESK_GATE.get(host); if (g) g.next=Math.max(g.next, now+15000); b.r429=(b.r429||0)+1; if (b.r429>=3) b.until=now+60e3; }   /* a paced site: wait 15 s, and pause it only if it keeps saying so */
+  if (status===429 && DESK_PACE[host]){ const g=DESK_GATE.get(host); if (g){ g.next=Math.max(g.next, now+15000); g.slow=Math.min(4, (g.slow||1)*1.5); g.good=0; } b.r429=(b.r429||0)+1; if (b.r429>=3) b.until=now+60e3; }   /* a paced site: wait 15 s, and pause it only if it keeps saying so */
   else if (status===429){ b.r429=(b.r429||0)+1; b.until=now+Math.min(10*60e3, 60e3*2**(b.r429-1)); }
   else if (b.fails>=4) b.until=now+Math.min(status===403 ? 6*3600e3 : 30*60e3, 60e3*2**(b.fails-4));
   DESK_BRK.set(host, b); }
@@ -1199,12 +1199,13 @@ const DESK_ALT = new Map();
 // Sites that publish a pace: the two aircraft networks allow about one request a second, and AEGIS was sending three or four at
 // the same instant (near you, near home, military, emergencies), getting "too many requests" and then pausing the whole site.
 // Requests to these go out one at a time with a gap; when six are already waiting, a new one is not sent (the caller keeps what
-// it has); after a "too many requests" the site is left alone for 15 seconds
+// it has); after a "too many requests" the site is left alone for 15 seconds (aircraft look-ups go to the second feed at once instead
+// of queueing behind that), and the gap grows by half, up to four times, easing back after 30 good answers in a row
 const DESK_PACE = { 'api.adsb.lol':1100, 'opendata.adsb.fi':1100, 'api.adsbdb.com':220 }, DESK_GATE = new Map();
 async function deskPace(host){ const gap=DESK_PACE[host]; if (!gap) return true; let g=DESK_GATE.get(host); if (!g) DESK_GATE.set(host, g={ next:0, n:0, sent:0, skipped:0, tail:Promise.resolve() });
-  if (g.n>=6){ g.skipped++; return false; } g.n++; const prev=g.tail; let free; g.tail=new Promise(r=>free=r); await prev;
+  if (g.n>=6 || g.next-Date.now()>5000){ g.skipped++; return false; } g.n++; const prev=g.tail; let free; g.tail=new Promise(r=>free=r); await prev;
   for (let w; (w=g.next-Date.now())>0; ) await new Promise(r=>setTimeout(r, w));   /* counted from when the one before really went, so a late timer cannot bunch two together */
-  g.next=Date.now()+gap; g.n--; g.sent++; free(); return true; }
+  g.next=Math.max(g.next, Date.now()+gap*(g.slow||1)); g.n--; g.sent++; free(); return true; }
 async function deskText(url, timeout=30, headers={}){
   const host=String(url).split('/')[2]||'?', brk=DESK_BRK.get(host);
   if (brk && brk.until>Date.now()){ try { const x=(self.DQNET ||= {})[host]; if (x) x.skip=(x.skip||0)+1; } catch(_){} return { ok:false, status:0, body:'', err:'PAUSED: THIS SITE KEPT FAILING' }; }
@@ -1222,7 +1223,7 @@ async function deskText(url, timeout=30, headers={}){
   if (fix){ const a2=Object.assign({}, alt, { [fix]:true }), x=await once(a2); if (x.r.code===0){ ({ r, m, status }=x); DESK_ALT.set(host, a2); } }
   const good=r.code===0 && status>=200 && status<300, why=good ? '' : deskWhy(r.code, status, r.err);
   dqNet(url, performance.now()-t0, good, why);
-  if (good) DESK_BRK.delete(host);
+  if (good){ DESK_BRK.delete(host); const g=DESK_GATE.get(host); if (g && g.slow>1 && (g.good=(g.good||0)+1)>=30){ g.good=0; g.slow=Math.max(1, g.slow/1.25); } }
   else if (r.code!==0 || status===403 || status===429 || status>=500) brkFail(host, status);
   return { ok:good, status, body: m>=0 ? r.out.slice(0,m) : r.out, err: r.err };
 }
@@ -19048,6 +19049,7 @@ const CHANGELOG = [
     'WEATHER YOU CAN READ: ask "weather update" and Veronica gives now, the main thing to plan for, day by day and what it means for roads and power, with the same words in big print on screen. Rain totals, light snow and marginal storm risks now count: before, two inches of rain on the way could read "nothing significant".',
     'HALF-SCREEN VIEW: the ⤢ button on her box, or "show yourself full size". Drag to turn her, scroll to zoom; front, side, back and slow turn. Esc closes it.',
     'VOICE CHECKS: every few hours, while you are around, she asks for three quick phrases to learn from. Say "quiz me" any time; switch the invites off in her settings.',
+    'AIRCRAFT FEED: when adsb.lol says "too many requests", AEGIS now spaces its requests further apart by itself, and look-ups go straight to adsb.fi instead of waiting in line.',
     'She is ALWAYS THOROUGH by default now (her settings, ANSWERS). A plain "sure" or "yes" to something she offered now does that thing. A teaser no longer wipes an answer off her box or follows a serious question. Stock phrases the scanner transcriber invents from static ("welcome to you") are dropped.',
     'VERONICA HAS LEGS AND FEET: the jet pack is gone. Whole legs with knees, calves and ankles, and bare feet with arches and five toes each, in the same skin as the rest of her. She stands on the floor, shifts her weight, bends her knees, steps round when she turns, and leaves the ground when she jumps.',
     'NEW MOVES: "march", "walk in place", "stand on your toes", "kick up your heels" and "curtsy". She kicks up a foot when she blows a kiss, and steps in time when she dances.',
