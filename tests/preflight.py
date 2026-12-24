@@ -10,6 +10,7 @@
    7  Claude tools with the same name; tool hints (guTools) naming a tool that doesn't exist
    8  Nova quick-answer parts that her router never asks
    9  anything that could open a camera on this computer (she hears through the microphone only)
+  10  anything that would give her access the user has not agreed to (email, calendar, tasks, files)
 """
 import re, sys, json, os, subprocess, tempfile, shutil
 idx = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), '..', 'index.html')
@@ -84,5 +85,7 @@ report('8 Nova quick-answer parts her router never asks', [p for p in parts if f
 cam = [m.group(0)[:80] for m in re.finditer(r"getUserMedia|getDisplayMedia|enumerateDevices|facingMode|new ImageCapture|<input[^>]*\bcapture\b|imagesnap|screencapture|fswebcam|v4l2|dshow|gdigrab|AVCaptureDevice", S)]
 cam += [m.group(0) for m in re.finditer(r"'avfoundation',[^\]]{0,60}", JS) if not re.match(r"'avfoundation', '-i', ':\d+', '-ac', '1',", m.group(0))]
 report("9 code that could open this computer's camera", cam)
+# 10. what the page may use on the user's account is a fixed list the user agreed to: no email, calendar, tasks, files or shared storage. Adding one needs the user's yes first
+report("10 access the user has not agreed to", [x for x in re.findall(r"claude\.use\(\s*['\"`]?([\w-]*)", S) if x not in ('desktop', 'dictation', 'downloads', 'sample', 'tts')])
 print('PREFLIGHT', 'FAILED: '+', '.join(bad) if bad else 'PASSED')
 sys.exit(1 if bad else 0)

@@ -203,5 +203,9 @@
  "56": {
   "test": "t56.js",
   "page": "words.html"
+ },
+ "57": {
+  "test": "t57.js",
+  "page": "stop.html"
  }
 }
