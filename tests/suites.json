@@ -199,5 +199,9 @@
  "55": {
   "test": "t55.js",
   "page": "shoot.html"
+ },
+ "56": {
+  "test": "t56.js",
+  "page": "words.html"
  }
 }

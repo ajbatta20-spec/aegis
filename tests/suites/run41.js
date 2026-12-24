@@ -47,7 +47,8 @@ const { chromium } = require('playwright');
   // asking Claude
   await E(()=>__G.claude('{"n": 0}')); const nMatch=await E(()=>__G.idx('duke energy outages'));
   await E(n=>__G.claude(`{"n": ${n}, "on": false}`), nMatch); await A('turn on duke energy outages');
-  a=await A('turn off the zappers'); s=await S(); ok('with Claude: an unknown name is matched by Claude, done, and learned', s.duke===false && /duke energy outages is off/.test(a) && s.learned.zappers==='btn:dukeOn' && /"turn off the zappers"/.test(await E(()=>__G.prompt())), [a, s.learned]);
+  const guess=await A('turn off the zappers'); s=await S(); ok('with Claude: its guess at an unknown name is asked about; nothing is switched or learned without a yes', s.duke===true && /^Did you mean duke energy outages\?/.test(guess) && !s.learned.zappers, [guess, s.learned]);
+  a=await A('yes'); s=await S(); ok('… a yes does it, and it is learned', s.duke===false && /duke energy outages is off/.test(a) && s.learned.zappers==='btn:dukeOn' && /"turn off the zappers"/.test(await E(()=>__G.prompt())), [a, s.learned]);
   ok('…only the request and the control names go to Claude', !/lat|lon|home|35\.\d/.test(await E(()=>__G.prompt()).then(x=>x.replace(/duke energy outages|weather radar|[a-z ]+/g, ''))));
   await E(()=>__G.claude('{"n": 0}')); a=await A('turn on the flux capacitor'); ok('Claude finds nothing: the honest answer, noted as missed', /couldn't find a switch called "flux capacitor"/.test(a) && (await S()).miss.includes('flux capacitor'), a);
   await E(()=>__G.noClaude());
