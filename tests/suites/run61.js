@@ -1,0 +1,21 @@
+// Suite 61: "all quiet" must be earned.
+const { chromium } = require('playwright');
+(async()=>{ const b=await chromium.launch(); const ctx=await b.newContext({ viewport:{ width:1400, height:900 } }); const p=await ctx.newPage(); const errs=[];
+  await p.addInitScript(()=>{ window.__forceLive=true; try { localStorage.clear(); } catch(e){} });
+  await ctx.route(u=>!/^http:\/\/127\.0\.0\.1/.test(u.href), r=>r.abort());
+  await ctx.route(/unpkg\.com\/three@0\.160\.0\//, r=>{ const u=r.request().url().replace(/^.*three@0\.160\.0\//,''); r.fulfill({ path:process.env.T_THREE+'/'+u, contentType:'application/javascript' }); });
+  p.on('pageerror', e=>errs.push(String(e.stack||e.message).slice(0, 330)));
+  await p.goto('http://127.0.0.1:8765/quiet.html'); await p.waitForFunction(()=>window.__G && window.__aegisStarted, null, { timeout:90000 }); await p.waitForTimeout(1500);
+  const E=(f, a)=>p.evaluate(f, a), J=JSON.stringify; let pass=0, fail=0; const ok=(n, c, i)=>{ c ? pass++ : fail++; console.log(c ? 'PASS' : 'FAIL', n, i!==undefined ? J(i).slice(0, 1600) : ''); };
+  for (let i=0; i<80 && !(await E(()=>__G.ready())); i++) await p.waitForTimeout(300);
+  let r=await E(()=>__G.home());
+  ok('NOTHING LOADED IS NOT "ALL QUIET": hello, the briefing, "anything unusual?", the spoken brief and the indicator board all say they could not check', /couldn't check for warnings at home/.test(r.deadHi) && !/All quiet|no warnings/i.test(r.deadHi+r.deadB.none) && /^I can't call it quiet/.test(r.deadU) && /could not reach the weather service/.test(r.deadHsi) && !/none/.test(r.deadHsi) && /NOT ENOUGH OF THE FEEDS/.test(r.deadSum) && /has not loaded/.test(r.deadJ) && !/No outage-producing|Nothing in the feeds/.test(r.deadJ), r);
+  ok('… when they did answer she says it is quiet; an official warning for home comes first; one that has run out does not', /no official warnings for home right now/.test(r.okHi) && /National Weather Service has a flash flood warning out for home/.test(r.warnHi) && /National Weather Service has a flash flood warning/.test(r.warnU) && !/flash flood/.test(r.pastHi), [r.okHi, r.warnHi, r.warnU, r.pastHi]);
+  ok('… her own guesses are not called a warning; moving house forgets the old home\'s warnings', /not an official warning/.test(r.guess) && !/a warning for home/.test(r.guess) && r.moved===0, [r.guess, r.moved]);
+  r=await E(()=>__G.feeds());
+  ok('A DEAD FEED IS SAID: planes, power, airport delays, the night and the scanner', /not getting live aircraft/.test(r.over) && /not getting live aircraft/.test(r.air) && !/quiet night/.test(r.night) && /may not mean it was quiet/.test(r.scan) && !/no outage/i.test(r.duke) && !/no airport delays|"airports":\[\]/i.test(r.faa), r);
+  ok('… the closest wreck is the closest one', /NEAR-RD/i.test(r.road) && !/FAR-0/i.test(r.road.split('.')[1]||''), r.road);
+  r=await E(()=>__G.old());
+  ok('OLD OR FAR IS NOT "NEAR HOME": a five-day-old hotspot, a headline about someone from town, a 10-code read by a machine, a report across the country', r.fire===0 && r.fireNew===1 && (!r.head.length || r.head.every(x=>!/NEAR HOME/.test(x[1]))) && r.ten==='' && /2,\d\d\d miles from home/.test(r.far), r);
+  ok('no errors', errs.length===0, errs.slice(0, 3)); console.log('RESULT', pass, 'PASS,', fail, 'FAIL'); await b.close(); process.exit(fail ? 1 : 0);
+})().catch(e=>{ console.log('CRASH', e); process.exit(1); });

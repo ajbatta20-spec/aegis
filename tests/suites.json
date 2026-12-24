@@ -211,5 +211,21 @@
  "58": {
   "test": "t58.js",
   "page": "touch.html"
+ },
+ "59": {
+  "test": "t59.js",
+  "page": "anyplace.html"
+ },
+ "60": {
+  "test": "t60.js",
+  "page": "truth.html"
+ },
+ "61": {
+  "test": "t61.js",
+  "page": "quiet.html"
+ },
+ "62": {
+  "test": "t60.js",
+  "page": "truth.html"
  }
 }

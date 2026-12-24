@@ -10,4 +10,4 @@ __G.run = async () => { const T={}, calls=[]; let rejectFlags=true;
   await feed([['d0', 'the video was great'], ['d1', '']]);
   await feed([['e0', 'Nova'], ['e1', ''], ['e2', ''], ['e3', '']]);
   guAsk=oa; return { asked, fast:GWAKE.fast, said:GUIDO.said, firstCalls:calls.slice(0, 3) }; };
-__G.speed = () => [GUIDO.speed, document.getElementById('guSpeed').value, localStorage.getItem('aegis.guSpeed')];
+__G.speed = () => [GUIDO.speed, !!document.getElementById('guSpeed')];

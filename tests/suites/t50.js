@@ -1,5 +1,5 @@
 window.__G = {};
-__G.setup = () => { __G.sp0=[GUIDO.speed, $('guSpeed').value, $('guSpeed').options[0].value]; GUIDO.nextFid=1e15; aiS=async()=>null; aiT=async()=>null; GUIDO.mood='friendly'; GUIDO.voice='sys:Test'; guTone('normal'); HOOK.on=false; GUIDO.fol='off'; setHome(35.78, -78.64, 'Raleigh, North Carolina'); TRV.on=null; TRIP.on=false; GUIDO.on=true; GUIDO.min=false; GUIDO.gone=false; guUI();
+__G.setup = () => { __G.sp0=[GUIDO.speed, $('guSpeed') ? 'choice' : 'deep']; GUIDO.nextFid=1e15; aiS=async()=>null; aiT=async()=>null; GUIDO.mood='friendly'; GUIDO.voice='sys:Test'; guTone('normal'); HOOK.on=false; GUIDO.fol='off'; setHome(35.78, -78.64, 'Raleigh, North Carolina'); TRV.on=null; TRIP.on=false; GUIDO.on=true; GUIDO.min=false; GUIDO.gone=false; guUI();
   self.SpeechSynthesisUtterance=function(x){ this.text=x; }; __G.sp=[]; __G.dur=15; speechSynthesis.speak=u=>{ __G.sp.push(u.text); setTimeout(()=>u.onend && u.onend(), __G.dur); }; speechSynthesis.cancel=()=>{}; return 'ok'; };
 const T10w=ms=>new Promise(r=>setTimeout(r, ms));
 const T10ask=async q=>{ __G.sp.length=0; await guAsk(q); for (let k=0; k<80 && GUIDO.state!=='idle'; k++) await T10w(20); return __G.sp.join(' '); };
