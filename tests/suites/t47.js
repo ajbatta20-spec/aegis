@@ -393,7 +393,7 @@ __G.round11 = async () => { const out={}, gh=goHome, gt=guTrick, gs=guSay, gg=gu
     out.kept=JSON.parse(localStorage.getItem('aegis.guMacros')||'[]').length===1; out.finds=!!gmacFind('Bedtime, please') && !gmacFind('bed');
     log.length=0; await gmacRun(gmacFind('bedtime')); out.ran=log.join(',');
     f=gmacTeach('when I say lights out I mean street map'); out.switchLeft=f===null; f=gmacTeach('crib means go home'); out.means=typeof f==='function'; f && f(); out.crib=!!gmacFind('crib');
-    f=gmacTeach('when I say jump, do: jump'); f && f(); log.length=0; await gmacRun(gmacFind('jump')); out.selfSafe=log.join(',')==='trick:jump';
+    f=gmacTeach('when I say jump, do: jump'); f && f(); log.length=0; await gmacRun(gmacFind('jump')); out.selfLog=log.join(','); out.selfSafe=log.filter(x=>!x.startsWith('gest:')).join(',')==='trick:jump';   /* a gesture of her own in the middle of it is not a second jump */
     said.length=0; f=gmacTeach('what have I taught you'); f && f(); out.listSay=/bedtime/.test(said.join(' ')) && /crib/.test(said.join(' '));
     f=gmacTeach('forget bedtime'); f && f(); out.forgot=!gmacFind('bedtime') && !!gmacFind('crib'); out.forgetOther=gmacTeach('forget what planes means')===null;
     const tools=[...GU_TOOLS, ...GU_TOOLS2], r1=await tools.find(x=>x.name==='teach_command').execute({ say:'Morning', steps:['go home', 'say good morning'] }), r2=await tools.find(x=>x.name==='taught_commands').execute({}); out.tool=!!(r1 && r1.ok && r2 && r2.commands.some(c=>c.say==='morning'));
