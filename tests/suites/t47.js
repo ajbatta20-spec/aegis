@@ -112,7 +112,7 @@ __G.wxWeak = () => { const weak=[[164,171,180],[204,208,175],[150,145,83],[112,1
 // "fly me to the Moon": Veronica takes you there; Moon questions (rise, phase) are not mistaken for it; Claude's go-to tool knows the Moon too
 __G.moonGo = async () => { const out={}; for (const q of ['fly me to the moon', 'take me to the moon', 'Veronica, can you zip me to the moon please', 'when is the moon rise tonight']){
     fly=null; GUIDO.said=''; const nv=nvRoute(q.toLowerCase()), r=nv || guLocal(q); if (r) await r(); out[q]={ moon:!!(fly && fly.moon), said:GUIDO.said, by:nv ? 'part' : r ? 'local' : '' }; }
-  fly=null; const g=await aiGoto({ query:'the moon' }); out.tool={ moon:!!(fly && fly.moon), flew:g.flew_to }; fly=null; goHome(); return out; };
+  fly=null; const g=await aiGoto({ query:'the moon' }); out.tool={ moon:!!(fly && fly.moon) || WRL.on==='moon', flew:g.flew_to }; wrlClose(); fly=null; goHome(); return out; };
 // Hubble pictures: the sky, not NASA's conferences and press briefings ("a team of astronomers" in a description is fine)
 __G.skyPick = () => { const I=(title, desc='', kw='', t=0)=>({ title, desc, kw, t, img:'https://x/'+title });
   const L=[I('Hubble Science Briefing at NASA Headquarters', 'Panelists speak at a press conference.', 'Hubble', 9), I('Hubble Spies a Spiral Galaxy', 'A team of astronomers used Hubble to look at NGC 1234.', 'galaxy', 5),

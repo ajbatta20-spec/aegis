@@ -231,5 +231,9 @@
  "63": {
   "test": "t63.js",
   "page": "accu.html"
+ },
+ "64": {
+  "test": "t64.js",
+  "page": "worlds.html"
  }
 }
