@@ -18,6 +18,7 @@ __G.key=(c, on)=>{ dispatchEvent(new KeyboardEvent(on ? 'keydown' : 'keyup', { c
 __G.pads=L=>{ navigator.getGamepads=()=>{ if (L==='no') throw new DOMException('no', 'SecurityError'); return L||[]; }; };
 __G.pad=(id, map, axes, btn=[])=>{ const p={ id, mapping:map, connected:true, axes:axes.slice(), buttons:Array.from({ length:17 }, (_, i)=>({ pressed:btn.includes(i), value:btn.includes(i) ? 1 : 0 })) }; __G.P=p; __G.pads([null, p]); };
 __G.ax=(i, v)=>{ __G.P.axes[i]=v; }; __G.bt=(i, v)=>{ __G.P.buttons[i]={ pressed:!!v, value:v ? 1 : 0 }; }; __G.map=()=>dsPadMap(__G.P); __G.panel=()=>(dsCalUI(), $('dsP')) ? $('dsP').innerText.replace(/\s+/g, ' ') : ''; __G.keyOf=()=>dsPadKey(__G.P);
+__G.bird=()=>{ let draws=0, tris=0; DSIM.bird.traverse(o=>{ if (o.isMesh){ draws++; const g=o.geometry; tris+=(g.index ? g.index.count : g.attributes.position.count)/3; } }); return { draws, tris:Math.round(tris), props:DSIM.props.length }; };
 __G.cmd=q=>!!dsCmd(q); __G.rcmd=q=>!!romCmd(q); __G.wcmd=q=>!!wrlCmd(q);
 __G.heard=async q=>{ const gc=guClaude, gd=guDo, L=[]; guClaude=async()=>{ L.push('CLAUDE'); }; let s; try { s=await says(async()=>{ GUIDO.conv=0; GUIDO.busy=false; await guAsk0(q); }); } finally { guClaude=gc; } return L.join('')+s; };   /* the whole way in, as if she had heard it */
 __G.say=async q=>{ const f=r8Cmd(q); return f ? says(f) : null; };
