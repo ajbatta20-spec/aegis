@@ -259,5 +259,6 @@
  "70": {
   "test": "t70.js",
   "page": "google3d.html"
- }
+ },
+  "71": {"test": "t71.js", "page": "uniden.html"}
 }

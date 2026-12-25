@@ -62,6 +62,7 @@ button:hover{background:var(--gd);border-color:var(--g)}
 .cm i{font-style:normal;text-align:center;padding:3px 0;border:1px solid var(--cc);color:var(--cc);opacity:.32;cursor:pointer;font-size:10px}
 .cm i.on{opacity:1;background:rgba(255,255,255,.05);box-shadow:0 0 8px -3px var(--cc) inset}
 .catN{font-size:20px;color:#4f8a68;line-height:1.35;margin-top:3px}
+.uniB{border:1px solid #2c6b4c;border-radius:8px;padding:8px 12px;margin:4px 0;background:rgba(6,30,20,.6)} .uniB.rx{border-color:#ffd84a;background:rgba(60,46,6,.45)} .uniT{color:#6fae88;letter-spacing:.08em} .uniB.rx .uniT{color:#ffe14a} .uniN{font-size:1.45em;font-weight:700;overflow-wrap:anywhere} .uniS{height:6px;border-radius:3px;background:#12352a;margin-top:6px;overflow:hidden} .uniS i{display:block;height:100%;background:#7dffb0}
 body.chase #left,body.chase #tele,body.chase #scope,body.chase #legend,body.chase #shipLegend,body.chase #intelLegend,body.chase #hint,body.chase #zoomBox,body.chase #replay,body.chase #reticle,body.chase #icard,body.chase #pp{display:none!important}
 body.chase.chase #alWrap{left:50%;right:auto!important;top:96px;bottom:auto!important;transform:translateX(-50%);opacity:.85} body.chase.chase #alerts{max-height:30vh;overflow:hidden}
 @media (max-width:900px),(max-height:620px){body.chase.chase #alerts>.toast:not(.keep){display:none}}
@@ -874,7 +875,7 @@ body:has(#left:not(.lpClosed):not(.lpMin)) #guChips{display:none!important}
   <div class="sec" data-tab="local"><div class="sec-t">POLICE REPORTS NEAR HOME <span id="crStat"></span></div>
     <div class="warp" id="crPer"></div><div class="warp" id="crRad" style="margin-top:3px"></div>
     <div id="crOut" class="drO" style="margin-top:4px;max-height:300px;overflow:auto"></div></div>
-  <div class="sec" data-tab="local"><div class="sec-t">MY SCANNER (SDRTRUNK) <span id="sdStat"></span></div>
+  <div class="sec" data-tab="local"><div class="sec-t">MY SCANNER (SDRTRUNK + UNIDEN) <span id="sdStat"></span></div>
     <div class="warp"><button id="sdOn" title="Watch the SDRTrunk recordings folder for new calls">● LISTEN</button><button id="sdSnd" title="Off: AEGIS plays no call by itself, so you hear each one only once, live from SDRTrunk. The list, alerts and transcripts keep working, and clicking a call still plays it">🔊 CALL SOUND</button><button id="sdAuto" title="Play every new call in order (alert-word calls always play). Needs CALL SOUND on">AUTO-PLAY</button><button id="sdAll" title="Show every new call in the alerts on the right, with who is talking (sheriff, police, fire, EMS). Off: only calls that match your alert words">NOTIFY EVERY CALL</button><button id="sdPri" title="SCANNER: AEGIS's announcements (aircraft, watches, storms) wait until a call is over. SCANNER ONLY: they are shown but not spoken. EVERYONE: nobody waits. Answers to you, and a rotating storm heading for home, are always spoken at once">🗣 TALKS FIRST</button></div>
     <div class="warp"><button id="sdSnd2" title="AEGIS plays the calls. Turn it off if you listen in SDRTrunk, or you hear each call twice">🔊 CALL SOUND</button><button id="sdPri2" title="Who talks first: the scanner, only the scanner, or everyone. Click to change">🗣 TALKS FIRST</button><button id="sdStop" title="Stop the call playing now and skip the ones waiting">✕ SKIP THIS CALL</button></div>
     <div class="luh" style="margin-top:3px"><input id="sdWatch" type="text" autocomplete="off" spellcheck="false" style="flex:1;min-width:0"><button id="sdWatchB">SET</button></div>
@@ -892,6 +893,16 @@ body:has(#left:not(.lpClosed):not(.lpMin)) #guChips{display:none!important}
       <li>PRESS 📝 TRANSCRIBE CALLS. EACH NEW CALL GETS ITS TEXT A FEW SECONDS AFTER IT ENDS; ALERT WORDS NOW MATCH WHAT IS SAID, AND STREET ADDRESSES OR CROSS STREETS HEARD ARE PINNED ON THE MAP NEAR HOME.</li>
       <li>EVERYTHING RUNS ON YOUR MAC. ONLY THE ADDRESSES HEARD ARE LOOKED UP ON OPENSTREETMAP, TO PLACE THE PIN. RADIO TRANSCRIPTS ARE ROUGH: NAMES AND NUMBERS ARE OFTEN MISHEARD.</li></ol></details></div>
     <div id="sdHelp" class="drO" style="margin-top:4px"><details><summary>SETUP: NOOELEC DONGLE + SDRTRUNK (ABOUT 30 MIN, ONCE)</summary><ol><li><b>DRIVER.</b> PLUG IN THE DONGLE. RUN <a href="https://zadig.akeo.ie/" target="_blank" rel="noopener noreferrer">ZADIG ↗</a>, OPTIONS › LIST ALL DEVICES, PICK <b>BULK-IN, INTERFACE (INTERFACE 0)</b>, CHOOSE <b>WINUSB</b>, PRESS REPLACE DRIVER. (DON'T PICK YOUR KEYBOARD OR MOUSE.)</li><li><b>SDRTRUNK.</b> DOWNLOAD THE WINDOWS X86_64 ZIP FROM <a href="https://github.com/DSheirer/sdrtrunk/releases" target="_blank" rel="noopener noreferrer">SDRTRUNK RELEASES ↗</a> (JAVA IS INCLUDED), UNZIP, RUN <b>BIN › SDR-TRUNK.BAT</b>. THE DONGLE SHOWS UNDER TUNERS.</li><li><b>YOUR SYSTEM.</b> ON <a href="https://www.radioreference.com/db/browse/stid/37" target="_blank" rel="noopener noreferrer">RADIOREFERENCE ↗</a> OPEN YOUR COUNTY, FIND THE TRUNKED SYSTEM YOUR AGENCIES USE (OFTEN VIPER) AND THE NEAREST SITE'S CONTROL-CHANNEL FREQUENCIES. IN SDRTRUNK: PLAYLIST EDITOR › CHANNELS › NEW › P25 PHASE 1 (OR 2), ENTER THEM, ENABLE, SAVE.</li><li><b>NAMES AND RECORDING.</b> PLAYLIST EDITOR › ALIASES: ADD THE TALKGROUPS YOU CARE ABOUT WITH THEIR NAMES (SHERIFF DISPATCH, FIRE OPS…) AND TICK <b>RECORD</b>. SDRTRUNK THEN SAVES EACH CALL AS AN MP3 IN <b>SDRTRUNK › RECORDINGS</b> IN YOUR USER FOLDER, TAGGED WITH THE NAME.</li><li><b>HERE.</b> PRESS <b>LISTEN</b>. NEW CALLS APPEAR AND PLAY WITHIN A FEW SECONDS. ADD ALERT WORDS (E.G. <i>SHERIFF, PURSUIT, 4501</i>) TO GET A POP-UP AND HEAR MATCHING CALLS FIRST, EVEN WITH AUTO-PLAY OFF.</li></ol><div style="margin-top:3px">TIPS: COLLAPSE THE WHIP TO ABOUT 9 CM (3.5 IN) FOR 800 MHZ AND PUT IT NEAR A WINDOW. IF CALLS ARE CHOPPY OR MISSING, THE SYSTEM'S CHANNELS MAY SPAN MORE THAN ONE DONGLE CAN HEAR (~2.4 MHZ); A SECOND DONGLE FIXES THAT. TALKGROUPS MARKED <b>E</b> ON RADIOREFERENCE ARE ENCRYPTED AND STAY SILENT. AEGIS ONLY READS THE RECORDINGS FOLDER: NOTHING IS SENT ANYWHERE.</div></details></div></div>
+  <div class="sec" data-tab="local" id="uniSec"><div class="sec-t">MY UNIDEN SCANNER (BCD996P2) <span id="uniStat"></span></div>
+    <div class="warp"><button id="uniOn" title="Read the scanner over its USB cable. AEGIS only listens: it cannot change anything on the scanner">● UNIDEN</button><button id="uniRec" title="Save, play back and transcribe calls through a cable from the scanner's REC jack. Off: names and times only">🎙 SOUND CABLE</button></div>
+    <select id="uniMic" style="display:none;width:100%;margin-top:4px" title="The sound input the scanner's cable is plugged into"></select>
+    <div id="uniOut" class="drO" style="margin-top:4px"></div>
+    <div class="drO" style="margin-top:4px"><details><summary>UNIDEN SETUP ON A MAC</summary><ol>
+      <li>SWITCH THE SCANNER ON AND LET IT SCAN. IT NEEDS YOUR CHANNELS PROGRAMMED ALREADY: AEGIS ONLY LISTENS.</li>
+      <li>PLUG ITS USB CABLE INTO THE SOCKET ON THE <b>FRONT</b> OF THE SCANNER AND INTO THE MAC. IF THE MAC ASKS, ALLOW THE ACCESSORY. IT SHOULD NEED NO DRIVER.</li>
+      <li>PRESS <b>UNIDEN</b> ABOVE. WITHIN ABOUT 10 SECONDS IT SAYS LIVE. EACH CALL THEN JOINS THE LIST UNDER MY SCANNER, WITH ITS NAME, TALKGROUP AND FREQUENCY. ALERT WORDS MATCH THE CHANNEL NAMES.</li>
+      <li><b>SOUND (OPTIONAL).</b> THE USB CABLE CARRIES NO SOUND. RUN A 3.5 MM CABLE FROM THE <b>REC</b> JACK ON THE BACK TO A USB SOUND ADAPTER WITH A LINE OR MICROPHONE INPUT, AND IN THE SCANNER'S MENU TURN ON "SET RECORD" FOR ALL CHANNELS. THEN PRESS SOUND CABLE AND PICK THAT ADAPTER. KEEP THE MAC'S OWN MICROPHONE AS ITS INPUT IN SYSTEM SETTINGS › SOUND, SO BETTY BOOP HEARS YOU AND NOT THE SCANNER.</li>
+      <li>CALLS SAVED THIS WAY STAY ON YOUR MAC (THE NEWEST 200). FOR TEXT, TURN ON 📝 TRANSCRIBE CALLS ABOVE. AEGIS DOES NOT PLAY THEM BY ITSELF, BECAUSE THE SCANNER HAS ITS OWN SPEAKER: CLICK ONE TO HEAR IT AGAIN.</li></ol></details></div></div>
   <div class="sec" data-tab="local"><div class="sec-t">SCANNER AUDIO</div><div id="scLinks" class="drO"></div></div>
   <div class="sec" data-tab="intel"><div class="sec-t">OTHER OPEN-SOURCE TRACKERS</div><div class="drO">
     <a href="https://livewar3d.com" target="_blank" rel="noopener noreferrer">LIVEWAR3D ↗</a> 3D GLOBE: MILITARY AIRCRAFT, WARSHIPS, ACLED CONFLICT ZONES<br>
@@ -8383,7 +8394,7 @@ async function sdNew(m){
   if (!m.old && typeof STX!=='undefined' && STX) setTimeout(()=>{ try { stxQueue(c); } catch(e){self.QF?.('sdNew',e)} }, 0);
   if (typeof STX!=='undefined' && STX && STX.cache[c.p]!=null) try { stxApply(c, STX.cache[c.p], true); } catch(e){self.QF?.('sdNew',e)}
   if (m.old){ c.played=true; c.hit=false; SD.calls.push(c); SD.calls.sort((a,b)=>b.t-a.t); if (SD.calls.length>300) SD.calls.length=300; sdUI(); return; }   // earlier calls: listed, never played or alerted
-  SD.calls.unshift(c); if (SD.calls.length>300) SD.calls.length=300; for (const o of SD.calls.slice(60)) o.bytes=null;   // keep recent audio in memory, re-read older calls
+  if (UNI) uniDrop(c); SD.calls.unshift(c); if (SD.calls.length>300) SD.calls.length=300; for (const o of SD.calls.slice(60)) o.bytes=null;   // keep recent audio in memory, re-read older calls
   if (c.past){ c.played=true; sdUI(); return; }   // from before AEGIS was opened (or LISTEN was pressed): you have heard it, or it is old news
   sdToast(c); AUD.last=Date.now();
   if (SD.snd && (SD.auto || c.hit)){ if (c.hit) SD.q.unshift(c); else SD.q.push(c); while (SD.q.length>30){ const i=SD.q.findIndex(x=>!x.hit); SD.q.splice(i<0 ? SD.q.length-1 : i, 1); } if (!SD.cur) sdNextQ(); }   /* too many waiting: the oldest goes, not the newest */
@@ -8398,8 +8409,8 @@ function sdSound(on){ SD.snd=!!on; localStorage.setItem('aegis.sdSnd', SD.snd?'1
 // playing pauses for it and then goes on), and so is a rotating storm heading for home. This acts only while the scanner is watching.
 var AUD = { mode:({ first:'first', only:'only', all:'all' })[localStorage.getItem('aegis.sdPri')] || 'first', q:[], last:0, talk:0, tell:null, held:null, tm:0 };
 const AUD_MODES = { first:'SCANNER', only:'SCANNER ONLY', all:'EVERYONE' };
-function audOn(){ return !!AUD && AUD.mode!=='all' && SD.on && SD.state==='WATCHING'; }
-function audCall(){ return !!SD.cur || (SD.snd && SD.q.length>0) || Date.now()-AUD.last<(SD.snd ? 1500 : 6000); }   /* 6 s with CALL SOUND off: SDRTrunk plays the calls itself, AEGIS sees each one only when it has ended, and the reply usually follows within seconds */
+function audOn(){ return !!AUD && AUD.mode!=='all' && (SD.on && SD.state==='WATCHING' || !!UNI && UNI.state==='LIVE'); }
+function audCall(){ return !!SD.cur || !!UNI && uniTalk() || (SD.snd && SD.q.length>0) || Date.now()-AUD.last<(SD.snd ? 1500 : 6000); }   /* 6 s with CALL SOUND off: SDRTrunk plays the calls itself, AEGIS sees each one only when it has ended, and the reply usually follows within seconds */
 function audBusy(){ return !!AUD.tell || AUD.talk>0 || /speaking|listening|thinking/.test(GUIDO.state); }
 function audTell(text, how){ if (GUIDO.gone || nightMute(text, how)) return Promise.resolve(false); if (!(how && how.urgent) && Date.now()-(GUIDO.stopT||0)<2e4) return Promise.resolve(false);   /* you have just told her to stop: this one is only on the screen */ const x={ text, how:how||{}, t:Date.now(), n:0 };
   if (!audOn() || x.how.urgent) return audSpeak(x);
@@ -8417,6 +8428,7 @@ function audResume(){ AUD.talk=Math.max(0, AUD.talk-1); if (AUD.talk) return; co
 function audSet(m){ if (!AUD_MODES[m]) return; AUD.mode=m; localStorage.setItem('aegis.sdPri', m); if (m==='only') AUD.q=[]; sdUI(); }
 function sdNextQ(){ if (audOn() && AUD.talk) return;   /* she is answering you: the next call waits */ let c=SD.q.shift(); while (c && Date.now()-c.t>(c.hit ? 10 : 3)*60e3) c=SD.q.shift();   /* fallen behind: a call that waited over 3 minutes stays in the list, unplayed (10 minutes for your alert words) */ if (c) sdPlay(c, false); else sdUI(); }
 async function sdPlay(c, now){
+  if (c.uni && !c.wav){ c.err='NO SOUND SAVED (UNIDEN SOUND CABLE)'; sdUI(); return; }
   if (now){ sdStopAudio(false); SD.q=SD.q.filter(x=>x!==c); } else if (SD.cur) return;
   let b=c.bytes; if (!b){ try { const r=await DESKAPI.fs.readFile(c.p); b=r instanceof Uint8Array ? r : new Uint8Array(r); } catch(e){ c.err='FILE GONE'; sdNextQ(); return; } }
   if (!now && (!SD.snd || SD.cur)) return;   /* sound switched off, or another call clicked, while this one was being read */
@@ -8428,7 +8440,7 @@ async function sdPlay(c, now){
 function sdHalt(){ clearTimeout(SD.timer); SD.gen++; const p=SD.proc; SD.proc=null; if (p) try { p.kill(); } catch(e){self.QF?.('sdHalt',e)} }
 // Mac and Linux: no PowerShell there, so the page itself looks in the recordings folder every 2 s
 function sdPoll(){
-  const gen=SD.gen, fs=DESKAPI.fs, back=(SD.calls.length ? 2 : 30)*60e3, since=Date.now()-back, known=new Set(), first={ v:true }, old=[];
+  const gen=SD.gen, fs=DESKAPI.fs, back=(SD.calls.some(c=>!c.uni) ? 2 : 30)*60e3, since=Date.now()-back, known=new Set(), first={ v:true }, old=[];
   let dir=String(SD.dir||'').trim(); SD.state='STARTING'; sdUI();
   const walk=async(d, depth, out)=>{ let ents=[]; try { ents=await fs.readdir(d); } catch(e){ return; }
     for (const e of ents){ const p=d.replace(/\/$/,'')+'/'+e.name;
@@ -8443,7 +8455,7 @@ function sdPoll(){
         const files=[]; await walk(dir, 0, files); const now=Date.now(), fresh=[];
         for (const [p, n] of files){ if (known.has(p) || SD.calls.some(c=>c.p===p)) continue;
           let st; try { st=await fs.stat(p); } catch(e){ continue; }
-          if (st.mtimeMs<=since){ known.add(p); if (first.v && !SD.calls.length) old.push({ p, n, s:st.size, t:Math.round(st.mtimeMs), old:true }); continue; }
+          if (st.mtimeMs<=since){ known.add(p); if (first.v && !SD.calls.some(c=>!c.uni)) old.push({ p, n, s:st.size, t:Math.round(st.mtimeMs), old:true }); continue; }
           if (now-st.mtimeMs<1500) continue;                           // SDRTrunk is still writing it
           known.add(p); fresh.push({ p, n, s:st.size, t:Math.round(st.mtimeMs) }); }
         if (old.length){ old.sort((a,b)=>b.t-a.t); for (const m of old.slice(0, 15)){ if (gen!==SD.gen) return; await sdNew(m); } old.length=0; }
@@ -8483,7 +8495,7 @@ function sdUI(){
   h+=tcxSum();
   if (SD.cur) h+=`<div style="color:#9dffc4">▶ NOW PLAYING: <b>${esc(SD.cur.tg)}</b>${SD.q.length ? ' · '+SD.q.length+' QUEUED' : ''}</div>`;
   const only=TCX.only && SD.calls.filter(c=>tcxOf(c).length), show=only && only.length ? only : SD.calls;
-  h += SD.calls.length ? show.slice(0,60).map(c=>`<div class="it" data-sd="${c.id}" style="color:${c.hit?'#7ab8ff':c.played?'#8fa79a':'inherit'}">${SD.cur===c?'🔊':'▶'} ${luTime(c.t)} · <b>${esc(cut(c.tg, 40))}</b>${c.from ? ' · '+esc(cut(c.from, 24)) : ''}${c.sys ? ' · <span style="color:#6fae88">'+esc(cut(c.sys, 30))+'</span>' : ''}${c.err ? ' · <span style="color:#ffb347">'+c.err+'</span>' : ''}${c.info ? '<br><span style="color:#6fae88">'+esc(cut(c.info, 90))+'</span>' : ''}${c.tx ? '<br><span style="color:#9fd9ff">“'+esc(cut(c.tx, 240))+'”</span>'+tcxHTML(c) : c.txErr ? '<br><span style="color:#ffb347">'+esc(c.txErr)+'</span>' : ''}${c.pin ? ' <span style="color:#4f8cff">📍 '+esc(c.pin.a)+' ON THE MAP</span>' : ''}</div>`).join('')
+  h += SD.calls.length ? show.slice(0,60).map(c=>`<div class="it" data-sd="${c.id}" style="color:${c.hit?'#7ab8ff':c.played?'#8fa79a':'inherit'}">${SD.cur===c?'🔊':c.uni && !c.wav ? '•' : '▶'} ${luTime(c.t)} · <b>${esc(cut(c.tg, 40))}</b>${c.from ? ' · '+esc(cut(c.from, 24)) : ''}${c.sys ? ' · <span style="color:#6fae88">'+esc(cut(c.sys, 30))+'</span>' : ''}${c.err ? ' · <span style="color:#ffb347">'+c.err+'</span>' : ''}${c.info ? '<br><span style="color:#6fae88">'+esc(cut(c.info, 90))+'</span>' : ''}${c.tx ? '<br><span style="color:#9fd9ff">“'+esc(cut(c.tx, 240))+'”</span>'+tcxHTML(c) : c.txErr ? '<br><span style="color:#ffb347">'+esc(c.txErr)+'</span>' : ''}${c.pin ? ' <span style="color:#4f8cff">📍 '+esc(c.pin.a)+' ON THE MAP</span>' : ''}</div>`).join('')
     : (SD.on ? '<div style="color:#4f8a68">NO CALLS YET. NEW RECORDINGS APPEAR HERE WITHIN ABOUT 3 SECONDS.</div>' : '<div style="color:#4f8a68">PRESS LISTEN ONCE SDRTRUNK IS RECORDING CALLS (SETUP BELOW).</div>');
   if (h!==SD.html){ SD.html=h; el.innerHTML=h; }
   if (!el._tcx){ el._tcx=1; el.addEventListener('click', e=>{ if (!e.target.closest('[data-tcxonly]')) return; e.preventDefault(); e.stopPropagation(); TCX.only=!TCX.only; sdUI(); }, true); }
@@ -8496,7 +8508,7 @@ $('sdAll') && ($('sdAll').onclick = ()=>{ SD.all=!SD.all; localStorage.setItem('
 $('sdStop').onclick = ()=>sdStopAudio(true); $('sdSnd2').onclick = ()=>sdSound(!SD.snd);
 $('sdPri').onclick = $('sdPri2').onclick = ()=>audSet({ first:'only', only:'all', all:'first' }[AUD.mode]);
 function sdSetDir(){ const v=$('sdDir').value.trim(); if (!v) return; if (/[\r\n"`$;|&<>]/.test(v)){ $('sdStat').textContent='THAT FOLDER NAME HAS CHARACTERS AEGIS CAN\'T USE'; return; }
-  SD.dir=v; $('sdDir').value=''; localStorage.setItem('aegis.sdDir', v); SD.calls=[]; SD.q=[]; SD.html=''; if (SD.on) sdStart(); else sdUI(); }
+  SD.dir=v; $('sdDir').value=''; localStorage.setItem('aegis.sdDir', v); SD.calls=SD.calls.filter(c=>c.uni); SD.q=[]; SD.html=''; if (SD.on) sdStart(); else sdUI(); }
 function sdSetWatch(){ SD.watch=$('sdWatch').value.trim().slice(0,300); $('sdWatch').value=''; localStorage.setItem('aegis.sdWatch', SD.watch); const w=sdWords(); for (const c of SD.calls) c.hit=!!w.length && w.some(x=>c.text.includes(x)); SD.html=''; sdUI(); }
 $('sdDirB').onclick=sdSetDir; $('sdDir').addEventListener('keydown', e=>{ if (e.key==='Enter') sdSetDir(); });
 $('sdWatchB').onclick=sdSetWatch; $('sdWatch').addEventListener('keydown', e=>{ if (e.key==='Enter') sdSetWatch(); });
@@ -13030,7 +13042,7 @@ function stxApply(c, text, cached){ if (STX_GHOST.test(String(text||'').trim()))
   if (!c.tx) return; c.text=(c.text+' '+c.tx.toUpperCase()).trim(); try { tcxHeard(c, !cached && !c.past && Date.now()-c.t<10*60e3); } catch(e){ QF('10-codes', e); }
   const w=sdWords(), was=c.hit; c.hit = !!w.length && w.some(x=>c.text.includes(x));
   if (c.hit && !was && !cached && !c.past){ const m=w.find(x=>c.tx.toUpperCase().includes(x));
-    intelToast('#4f8cff', '📻', `SCANNER: “${cut(m||'', 30)}” · ${cut(c.tg, 40)}`, `${luTime(c.t)} · “${cut(c.tx, 150)}”`, null, null, ()=>sdPlay(c, true)); if (SD.snd){ if (!SD.q.includes(c) && !c.played) SD.q.unshift(c); if (!SD.cur) sdNextQ(); } }
+    intelToast('#4f8cff', '📻', `SCANNER: “${cut(m||'', 30)}” · ${cut(c.tg, 40)}`, `${luTime(c.t)} · “${cut(c.tx, 150)}”`, null, null, ()=>sdPlay(c, true)); if (SD.snd && !c.uni){ if (!SD.q.includes(c) && !c.played) SD.q.unshift(c); if (!SD.cur) sdNextQ(); } }
   if (!cached) for (const a of stxAddrs(c.tx)){ const f=earStreet(a); STX.geoQ.push({ a:f, was:f===a ? '' : a, c }); } stxGeo();
 }
 const STX_SUF = 'STREET|ROAD|DRIVE|LANE|AVENUE|WAY|COURT|CIRCLE|BOULEVARD|HIGHWAY|PARKWAY|PLACE|TRAIL|TERRACE|LOOP|PIKE|ST|RD|DR|LN|AVE|CT|CIR|BLVD|HWY|PKWY|PL|TRL';
@@ -13587,8 +13599,8 @@ async function gwStart(){
   if (!lxOK() || GWAKE.proc) return; if (desk.os && desk.os!=='darwin'){ GWAKE.state='MAC ONLY FOR NOW'; return guUI(); }
   GWAKE.ff=await lxFind(STX_F); GWAKE.w=await lxFind(STX_W); await gwEar();
   if (!GWAKE.ff || !GWAKE.w || !GWAKE.model){ GWAKE.state='NEEDS SETUP'; GWAKE.err=!GWAKE.ff || !GWAKE.w ? 'INSTALL WHISPER AND FFMPEG FIRST: brew install whisper-cpp ffmpeg' : 'DOWNLOAD A SPEECH MODEL FIRST (SEE SETUP)'; return guUI(); }
-  const dir=await lxPath('~/.aegis-work/wake'); try { await DESKAPI.fs.mkdir(dir, { recursive:true, mode:0o700 }); } catch(e){self.QF?.('gwStart',e)}
-  let p; try { p=DESKAPI.childProcess.spawn(GWAKE.ff, ['-hide_banner', '-loglevel', 'error', '-f', 'avfoundation', '-i', ':0', '-ac', '1', '-ar', '16000', '-f', 'segment', '-segment_time', '1', '-segment_wrap', '24', '-reset_timestamps', '1', '-segment_list', 'pipe:1', '-segment_list_type', 'flat', dir+'/s%02d.wav']); }
+  const mac=UNI && UNI.mic ? await uniEar() : '', dir=await lxPath('~/.aegis-work/wake'); if (GWAKE.proc) return; try { await DESKAPI.fs.mkdir(dir, { recursive:true, mode:0o700 }); } catch(e){self.QF?.('gwStart',e)}
+  let p; try { p=DESKAPI.childProcess.spawn(GWAKE.ff, ['-hide_banner', '-loglevel', 'error', '-f', 'avfoundation', '-i', ':'+(mac||0), '-ac', '1', '-ar', '16000', '-f', 'segment', '-segment_time', '1', '-segment_wrap', '24', '-reset_timestamps', '1', '-segment_list', 'pipe:1', '-segment_list_type', 'flat', dir+'/s%02d.wav']); }
   catch(e){ GWAKE.state='ERROR'; GWAKE.err='COULD NOT START FFMPEG'; return guUI(); }
   GWAKE.proc=p; GWAKE.state=`LISTENING FOR "${guN().toUpperCase()}"`; gwServer(); GWAKE.err=''; GWAKE.prev=null; let buf='', err='';
   p.stdout.on('data', c=>{ buf+=c; let i; while ((i=buf.indexOf('\n'))>=0){ const l=buf.slice(0, i).trim(); buf=buf.slice(i+1); if (l) gwSeg(l.startsWith('/') ? l : dir+'/'+l.split('/').pop()); } });
@@ -15956,7 +15968,7 @@ function guBox(on){ GUIDO.box = on==null ? !GUIDO.box : !!on; lsS('aegis.guBox',
 const GU_SHEET=`Wake her up|=“Hey Betty Boop” or “Hey Betty”|=Hold G and talk, or type|=Too long an answer? Say “stop”, press G, or ■ STOP|=Press Q twice: hide her or bring her back|Repeat that|Good morning/Good night|Make yourself bigger|Show yourself full size|=Click her three times: this cheat sheet
 My home|What’s the temperature outside my home?|Give me the briefing|What did I miss?|Is the power out at my house?|When will the power be back?|Is the internet down?|Crime near home|Anything unusual near me today?|What was that noise?|Dossier on my home|Take me home|How’s Jordan Lake?|What’s the lake level?|Water temperature at Jordan Lake|Boating conditions at Jordan Lake|Boating conditions at Lake Jocassee|Can we take the boat out on Saturday?
 Weather|Weather update|What’s the high tomorrow?|What are the odds of rain tomorrow?|Will it snow?|What’s the wind doing?|Any storms coming?|Is there a tornado warning for my home?|Update the map|Is the map up to date?|Take me to the strongest storm|Any hurricanes?|Power outage risk|Do the models agree?|Which weather model is best?|Temperature in Asheville|~Forecast for Boone, North Carolina|~Will it rain in Denver on Friday?|~Weather in Paris this weekend
-Police scanner|Go to the latest police call|Show the latest calls on the map|What did police say in the last hour?|~Did anyone mention Main Street?|~Listen for Main Street on the scanner|What words are you listening for?|Where are the scanner calls clustering?|Play the last sheriff call|Mute the scanner/Unmute the scanner
+Police scanner|Go to the latest police call|Show the latest calls on the map|What did police say in the last hour?|~Did anyone mention Main Street?|~Listen for Main Street on the scanner|What words are you listening for?|Where are the scanner calls clustering?|Play the last sheriff call|What’s on the scanner?|What’s the Uniden hearing?|Turn off the Uniden|Mute the scanner/Unmute the scanner
 10-codes|What does ten fifty mean?|What codes did you hear?|Show me the ten codes|~Ten thirty eight means traffic stop|~Forget ten thirty eight
 Planes|What’s flying overhead?|What’s coming over next?|The closest plane to my house|Who is circling?|What flew over last night?|Any helicopters this week?|Who are the regulars?|What’s leaving RDU?|Any flight delays at RDU?|Highest plane in view|Follow that helicopter|~Only report emergency aircraft within 200 miles of my house
 Reminders|~Set a timer for 20 minutes|How much time is left?|~Remind me at 4 to call the bank|~Remind me every Saturday, the first time I log in, to take my shot|What are my reminders?|Snooze|=When it rings: “done” or “snooze”|Send my reminders to my phone|Test my phone reminders
@@ -16196,7 +16208,7 @@ const GU_SCAN_KW = [['crashes', /\b(crash|wreck|collision|mva|accident|10-50|rol
   ['medical calls', /\b(medical|ems|unresponsive|cardiac|breathing|overdose|seizure|fall victim|chest pain|stroke)\b/], ['shots or weapons', /\b(shots?|gunfire|gun|weapon|firearm|shooting)\b/],
   ['pursuits', /\b(pursuit|chase|fled|fleeing|took off)\b/], ['domestic calls', /\bdomestic\b/], ['suspicious people or vehicles', /\bsuspicious\b/], ['break-ins or thefts', /\b(break[- ]?in|burglar\w*|larceny|theft|stolen)\b/], ['traffic stops', /\b(traffic stop|10-38)\b/]];
 function guScanSum(t){
-  if (typeof SD==='undefined' || !SD.calls.length) return { error:'Your scanner has not recorded any calls yet. Point AEGIS at your SDRTrunk recordings folder in the Local tab.' };
+  if (typeof SD==='undefined' || !SD.calls.length) return { error:'Your scanner has not recorded any calls yet. Point AEGIS at your SDRTrunk recordings folder, or connect your Uniden, in the Local tab.' };
   const [a, b, label]=guScanWin(t), C=SD.calls.filter(c=>c.t>=a && c.t<=b); if (!C.length) return { window:label, calls:0 };
   const tg={}, hr={}, kw={}; let tx=0;
   for (const c of C){ tg[c.tg]=(tg[c.tg]||0)+1; const hh=new Date(c.t).getHours(); hr[hh]=(hr[hh]||0)+1; if (c.tx){ tx++; const lc=(c.tx+tcxNote(c.tx, c.t)).toLowerCase(); for (const [k, re] of GU_SCAN_KW) if (re.test(lc)) kw[k]=(kw[k]||0)+1; } }
@@ -17094,10 +17106,10 @@ function guLegGeo(TH, thR, thN){
   const F=LEG.sole, AZ=LEG.az, cap=(x, y, z, a, b, ra, rb)=>{ const vx=b[0]-a[0], vy=b[1]-a[1], vz=b[2]-a[2], t=Math.max(0, Math.min(1, ((x-a[0])*vx+(y-a[1])*vy+(z-a[2])*vz)/(vx*vx+vy*vy+vz*vz))); return Math.hypot(x-a[0]-vx*t, y-a[1]-vy*t, z-a[2]-vz*t)-(ra+(rb-ra)*t); };
   const ell=(x, y, z, c, r)=>{ const a=(x-c[0])/r[0], b=(y-c[1])/r[1], d=(z-c[2])/r[2], k=Math.hypot(a, b, d), g=Math.hypot(a/r[0], b/r[1], d/r[2]); return g<1e-9 ? -Math.min(...r) : k*(k-1)/g; };
   // her toes: [root, middle joint, tip] and how thick at each: the big one longest, the others stepping back in a line, each narrower in the middle, with a rounded pad and a little room to the next
-  const TOE=[[-0.0540, 0.0315, -0.0565, 0.0300, 0.272, -0.0575, 0.0250, 0.325, 0.0250, 0.0232, 0.0262], [-0.0135, 0.0315, -0.0132, 0.0315, 0.276, -0.0128, 0.0162, 0.3225, 0.0152, 0.0135, 0.0154], [0.0185, 0.0300, 0.0195, 0.0300, 0.262, 0.0203, 0.0155, 0.3050, 0.0145, 0.0128, 0.0145], [0.0470, 0.0280, 0.0495, 0.0280, 0.241, 0.0514, 0.0148, 0.2805, 0.0140, 0.0122, 0.0138], [0.0735, 0.0250, 0.0780, 0.0250, 0.214, 0.0808, 0.0142, 0.2480, 0.0135, 0.0120, 0.0134]].map(q=>({ a:[q[0], F+q[1], AZ+0.195-Math.max(0, q[0])*0.45], k:[q[2], F+q[3], AZ+q[4]], b:[q[5], F+q[6], AZ+q[7]], ra:q[8], rk:q[9], rb:q[10] }));
-  const D=(x, y, z)=>{ let d=legD(x, y, z); if (y>-1.29) return d; d=mix(d, cap(x, y, z, [0, F+0.235, AZ-0.028], [0.001, F+0.062, AZ-0.046], 0.021, 0.0455), 0.036);   /* down the back of her ankle into the heel, one line */
+  const TOE=[[-0.0540, 0.0315, -0.0565, 0.0300, 0.2620, -0.0575, 0.0250, 0.3000, 0.0250, 0.0232, 0.0262], [-0.0135, 0.0315, -0.0132, 0.0315, 0.2640, -0.0128, 0.0162, 0.2955, 0.0152, 0.0135, 0.0154], [0.0185, 0.0300, 0.0195, 0.0300, 0.2530, 0.0203, 0.0155, 0.2820, 0.0145, 0.0128, 0.0145], [0.0470, 0.0280, 0.0495, 0.0280, 0.2360, 0.0514, 0.0148, 0.2630, 0.0140, 0.0122, 0.0138], [0.0735, 0.0250, 0.0780, 0.0250, 0.2110, 0.0808, 0.0142, 0.2355, 0.0135, 0.0120, 0.0134]].map(q=>({ a:[q[0], F+q[1], AZ+0.195-Math.max(0, q[0])*0.45], k:[q[2], F+q[3], AZ+q[4]], b:[q[5], F+q[6], AZ+q[7]], ra:q[8], rk:q[9], rb:q[10] }));
+  const D=(x, y, z)=>{ let d=legD(x, y, z); if (y>-1.29) return d; d=mix(d, cap(x, y, z, [0, F+0.235, AZ-0.026], [0.001, F+0.060, AZ-0.037], 0.021, 0.0405), 0.036);   /* down the back of her ankle into the heel, one line */
     d=mix(d, cap(x, y, z, [-0.004, F+0.114, AZ+0.014], [-0.034, F+0.040, AZ+0.205], 0.0425, 0.032), 0.045); d=mix(d, cap(x, y, z, [0.014, F+0.084, AZ-0.002], [0.044, F+0.028, AZ+0.165], 0.0385, 0.025), 0.045);   /* the instep, higher on the inside */
-    d=mix(d, ell(x, y, z, [0.001, F+0.052, AZ-0.043], [0.0470, 0.057, 0.0565]), 0.05);   /* heel */ d=mix(d, ell(x, y, z, [0.004, F+0.031, AZ+0.190], [0.0765, 0.030, 0.056]), 0.05);   /* ball */
+    d=mix(d, ell(x, y, z, [0.001, F+0.047, AZ-0.034], [0.0420, 0.052, 0.0500]), 0.045);   /* heel: slim, only a little behind her ankle */ d=mix(d, ell(x, y, z, [0.004, F+0.031, AZ+0.190], [0.0765, 0.030, 0.056]), 0.05);   /* ball */
     if (z>AZ+0.1 && y<F+0.1){ let q=9; for (const t of TOE) if (Math.abs(x-t.b[0])<0.05) q=mix(q, mix(cap(x, y, z, t.a, t.k, t.ra, t.rk), cap(x, y, z, t.k, t.b, t.rk, t.rb), 0.006), 0.002); d=mix(d, q, 0.018); }
     d=mix(d, Math.hypot(x+0.0425, y+1.418, z-AZ-0.006)-0.0125, 0.032); d=mix(d, Math.hypot(x-0.0425, y+1.438, z-AZ+0.010)-0.0125, 0.032);   /* ankle bones, only just there: the inner a little higher and further forward */
     d=-mix(-d, ell(x, y, z, [-0.074, F+0.002, AZ+0.075], [0.052, 0.030, 0.078]), 0.03);   /* the arch */
@@ -17502,13 +17514,16 @@ function guFemme(X){ const { S, head, bot, body, shell, metal, eL, eR, mouth, an
     st.position.copy(a).add(z).multiplyScalar(0.5); st.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); st.visible=BK===1; fig.add(st); }   /* (at the smaller sizes its ends would come out through her skin) */
   if (BK===1){ const cr=new THREE.MeshStandardMaterial({ color:0x5a3424, roughness:0.8, transparent:true, opacity:0.9 }), a=new THREE.Vector3(0, -0.33, 0.408), z=new THREE.Vector3(0, -0.225, 0.348), d=z.clone().sub(a), ln=new THREE.Mesh(new THREE.CapsuleGeometry(0.012, d.length(), 4, 8), cr);
     ln.position.copy(a).add(z).multiplyScalar(0.5); ln.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); bust.add(ln); }   /* definition at the cleavage: a soft crease where the two meet */
-  const band=new THREE.Mesh(new THREE.TorusGeometry(0.238+0.07*(1-BK), 0.02, 10, 72), bra); band.rotation.x=Math.PI/2; band.position.y=-0.615+0.16*(1-BK); band.scale.set(1, 0.72, 1); fig.add(band);
+  const band=new THREE.Mesh(new THREE.TorusGeometry(0.238+0.07*(1-BK), 0.02, 10, 72), bra); band.rotation.x=Math.PI/2; band.position.y=-0.615+0.16*(1-BK); band.scale.set(1, 0.72, 1); band.visible=BK>0.9; fig.add(band);   /* (at the smaller sizes the string is made below, on the surface of her back) */
   // The side of her top: from each cup back under her arm and round to the back, down to the band
   { let f1=1.2, y1=-0.5, m1=0; const E=[]; for (let a=1.1; a>=aE-1e-6; a-=0.02){ const q=cupE(a); f1=Math.atan2(q[0], q[2]/0.78); y1=q[1]; E.push([f1, y1]); if (E.length>6){ const e=E[E.length-7]; m1=(y1-e[1])/Math.max(0.01, f1-e[0]); } }   /* where the cup's edge runs onto her side, and how steeply */
-    const yb=band.position.y-0.004-0.018*Math.min(1, (1-BK)/0.1), fa=f1+0.62, ya=Math.min(y1, Math.max(-0.455, yb+0.07)), bk=Math.max(yb+0.045, ya-0.1), mm=Math.max(Math.min(0, m1), -2.6*Math.max(0, y1-ya)/(fa-f1)), edge=f=>{ if (f<f1) return y1+m1*(f-f1); const u=(f-f1)/(fa-f1), v=u*u; return y1*(1-3*v+2*v*u)+(fa-f1)*mm*(u-2*v+v*u)+ya*(3*v-2*v*u); }, top=f=>f<f1 ? y1-(y1-yb)*sm((f1-0.12-f)/0.5)*sm((BK-0.84)/0.1) : f<fa ? edge(f) : ya+(bk-ya)*sm((f-fa)/(Math.PI-0.25-fa)), at=(ph, y, off)=>{ const c=Math.cos(ph)*0.78, s=Math.sin(ph), R=jR(y, ph), g=a=>jAt(a*s, y, a*c, BR, null)-off; let a=R-0.02, b=a, v=g(a); for (let i=0; i<40 && v<0; i++){ a=b; b+=Math.max(0.004, -v*0.7); v=g(b); } const r=jRoot(g, a, b); return [r*s, y, r*c]; };
-    const NC=160, NR=12, pos=[], nor=[], st=[], uv=[], ix=[]; for (let j=0; j<=NC; j++){ const ph=(j%NC)/NC*Math.PI*2, f=Math.abs(Math.atan2(Math.sin(ph), Math.cos(ph))), yt=top(f), off=0.003+0.003*sm((0.84-BK)/0.1)+(0.006-0.003*sm((0.84-BK)/0.1))*sm((f-f1+0.2)/0.2); for (let i=0; i<=NR; i++){ const q=at(ph, yb+(yt-yb)*i/NR, off), v=jNor(q[0], q[1], q[2], BR, null), a=v[0], b=v[1]*0.95, c=v[2]*0.78, l=Math.hypot(a, b, c)||1; pos.push(q[0], q[1]/0.95, q[2]/0.78); nor.push(a/l, b/l, c/l); st.push(Math.max(jStay(q[0], q[1], q[2]), 1-sm(i/4))); uv.push(j/NC*3, i/NR*0.4); if (j<NC && i<NR){ const e=j*(NR+1)+i, n=e+NR+1; ix.push(e, n, e+1, e+1, n, n+1); } } }
+    const yb=band.position.y-0.004-0.018*Math.min(1, (1-BK)/0.1), fa=Math.max(f1+0.2, Math.min(f1+0.62, 1.7)), ya=Math.min(y1, Math.max(-0.455, yb+0.07)), bk=yb+0.016, mm=Math.max(Math.min(0, m1), -2.6*Math.max(0, y1-ya)/(fa-f1)), edge=f=>{ if (f<f1) return y1+m1*(f-f1); const u=(f-f1)/(fa-f1), v=u*u; return y1*(1-3*v+2*v*u)+(fa-f1)*mm*(u-2*v+v*u)+ya*(3*v-2*v*u); }, fb=fa+0.42, top=f=>f<f1 ? y1-(y1-yb)*sm((f1-0.12-f)/0.5)*sm((BK-0.84)/0.1) : f<fa ? edge(f) : ya+(bk-ya)*sm((f-fa)/(fb-fa)),   /* under her arm the cloth narrows to a string, and only the string goes round her back */ at=(ph, y, off)=>{ const c=Math.cos(ph)*0.78, s=Math.sin(ph), R=jR(y, ph), g=a=>jAt(a*s, y, a*c, BR, null)-off; let a=R-0.02, b=a, v=g(a); for (let i=0; i<40 && v<0; i++){ a=b; b+=Math.max(0.004, -v*0.7); v=g(b); } const r=jRoot(g, a, b); return [r*s, y, r*c]; };
+    const NC=160, NR=12, pos=[], nor=[], st=[], uv=[], ix=[]; for (let j=0; j<=NC; j++){ const ph=(j%NC)/NC*Math.PI*2, f=Math.abs(Math.atan2(Math.sin(ph), Math.cos(ph))), yt=top(f), SZ=sm((0.84-BK)/0.1), off=(0.003+0.003*SZ+(0.006-0.003*SZ)*sm((f-f1+0.2)/0.2))*(1-0.7*sm((f-fb+0.25)/0.25)); for (let i=0; i<=NR; i++){ const yy=yb+(yt-yb)*i/NR; let q=at(ph, yy, off); if (SZ){ const db=Math.min(jBall(q[0], q[1], q[2], BR, 1), jBall(q[0], q[1], q[2], BR, -1))-jK(yy)/4; if (db<0.03) q=at(ph, yy, off-0.005*SZ*(1-sm(db/0.03))); }   /* right under a cup it lies closer to her, so it never shows through the cup */ const  v=jNor(q[0], q[1], q[2], BR, null), a=v[0], b=v[1]*0.95, c=v[2]*0.78, l=Math.hypot(a, b, c)||1; pos.push(q[0], q[1]/0.95, q[2]/0.78); nor.push(a/l, b/l, c/l); st.push(Math.max(jStay(q[0], q[1], q[2]), 1-sm(i/4))); uv.push(j/NC*3, i/NR*0.4); if (j<NC && i<NR){ const e=j*(NR+1)+i, n=e+NR+1; ix.push(e, n, e+1, e+1, n, n+1); } } }
     const g=new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('stay', new THREE.Float32BufferAttribute(st, 1)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(ix); const wing=new THREE.Mesh(g, bra); wing.scale.set(...BS); wing.userData.suit=wing.userData.wing=true; bust.add(wing);
-    const L=[]; for (let i=0; i<=80; i++){ const ph=f1-0.03+(Math.PI*2-2*(f1-0.03))*i/80, f=Math.abs(Math.atan2(Math.sin(ph), Math.cos(ph))); L.push(new THREE.Vector3(...at(ph, f<f1 ? edge(f) : top(f), 0.009))); } const trim=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(L), 220, 0.009, 8), rimM); trim.userData.trim=true; rimIn(trim); }
+    const L=[]; for (let i=0; i<=80; i++){ const ph=f1-0.03+(Math.PI*2-2*(f1-0.03))*i/80, f=Math.abs(Math.atan2(Math.sin(ph), Math.cos(ph))); L.push(new THREE.Vector3(...at(ph, f<f1 ? edge(f) : top(f), 0.009))); } const tg=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(L), 220, 0.009, 8), tp=tg.attributes.position; for (let i=0; i<=220; i++){ const c=tg.parameters.path.getPointAt(i/220), f=Math.abs(Math.atan2(c.x, c.z/0.78)), k=1-sm((f-fa-0.1)/(fb-fa-0.15)); for (let j=0; j<=8; j++){ const n=i*9+j; tp.setXYZ(n, c.x+(tp.getX(n)-c.x)*k, c.y+(tp.getY(n)-c.y)*k, c.z+(tp.getZ(n)-c.z)*k); } }   /* the trim runs out where the cloth becomes the string */ const trim=new THREE.Mesh(tg, rimM); trim.userData.trim=true; rimIn(trim);
+    if (!band.visible){ const M=160, K=12, p=[], v2=[], q2=[], c=band.position.y, at0=new THREE.Vector3(), up=new THREE.Vector3(0, 1, 0);   /* the string at the smaller sizes: the same thickness as before, lying on her back; in front it goes in under the cloth */
+      for (let j=0; j<=M; j++){ const ph=(j%M)/M*Math.PI*2, f=Math.abs(Math.atan2(Math.sin(ph), Math.cos(ph))), k=sm((f-fa+0.05)/(fb-fa)), o=at(ph, c, 0.002-0.016*(1-k)), n=jNor(o[0], o[1], o[2], BR, null); at0.set(n[0], 0, n[2]).normalize(); for (let i=0; i<=K; i++){ const a=i/K*Math.PI*2, w=0.014*Math.cos(a)*k, h=0.02*Math.sin(a)*k; p.push(o[0]+at0.x*w, o[1]+h, o[2]+at0.z*w); v2.push(j/M*3, i/K*0.22); if (j<M && i<K){ const e=j*(K+1)+i, m=e+K+1; q2.push(e, e+1, m, e+1, m+1, m); } } }
+      const s=new THREE.BufferGeometry(); s.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); s.setAttribute('uv', new THREE.Float32BufferAttribute(v2, 2)); s.setIndex(q2); s.computeVertexNormals(); s.setAttribute('stay', new THREE.Float32BufferAttribute(new Float32Array(p.length/3).fill(1), 1)); s.scale(1, 1/BS[1], 1/BS[2]); const str=new THREE.Mesh(s, bra); str.scale.set(...BS); str.userData.suit=str.userData.wing=str.userData.str=true; bust.add(str); } }
   /* a bare midriff, like a two-piece swimsuit: no belt or chest light, a navel, and the skirt shorter and lower on the hips */
   { const nv=new THREE.Mesh(new THREE.SphereGeometry(1, 16, 10).scale(0.014, 0.022, 0.006), new THREE.MeshStandardMaterial({ color:0x7a4a30, roughness:0.9 })); nv.position.set(0, -0.93, 0.1405); fig.add(nv);
     // a belly-button ring: a small gold ball at the top of her navel, a ring hanging from it and a pink stone at the bottom
@@ -17574,7 +17589,7 @@ function guFemme(X){ const { S, head, bot, body, shell, metal, eL, eR, mouth, an
   const UPP=[[-0.32, 0.0808], [-0.29, 0.0812], [-0.235, 0.0843], [-0.165, 0.0925], [-0.115, 0.0993], [-0.05, 0.1045]], upR=y=>{ let i=0; while (i<UPP.length-2 && y>UPP[i+1][0]) i++; const a=UPP[i], b=UPP[i+1], t=Math.max(0, Math.min(1, (y-a[0])/(b[0]-a[0]))); return (a[1]+(b[1]-a[1])*t)*1.1; }, foR=yy=>{ let s=0; for (let q=-4; q<=4; q++){ const y=Math.max(-0.28, yy+q*0.009); let i=0; while (i<FOP.length-2 && y>FOP[i+1][1]) i++; const a=FOP[i], b=FOP[i+1], t=(y-a[1])/(b[1]-a[1]); s+=(a[0]+(b[0]-a[0])*t)*(5-Math.abs(q)); } return s/25*1.1; };   /* (the outline drawn as one curve: corners in it showed as faint rings) */
   // Her arms are about six inches longer than they first were, all in proportion: AK stretches the upper arm and the forearm alike,
   // and AH makes the hand that much bigger. How thick the arm is, and her shoulders, stay as they were.
-  const AK=1.28, AH=1.08, UL=0.352*AK;
+  const AK=1.28, AH=0.9936, UL=0.352*AK;
   // Her elbow bends over a hand's breadth, not at a point: ELA each side of the joint (less when it is folded tight, so it keeps its corner). foA: how thick her
   // forearm is a given way below the elbow, exactly as the piece it runs into is (that one is drawn out to the longer arm, AK)
   const ELA=0.125, foA=(()=>{ const n=60, L=[], top=(0.285-0.0722)/1.28; for (let i=0; i<=n; i++){ const Y=top-0.075*i/n, u=(Y-0.02)/(top-0.02), e=u*u*(3-2*u), h=1.28*(AH+(1-AH)*e); L.push([0.285*AK-Y*h-0.285*(AK-1)*e, foR(-0.285+1.28*Y)/1.28*h]); } return l=>{ if (l<=L[0][0]) return foR(-l); let i=1; while (i<n && L[i][0]<l) i++; const a=L[i-1], b=L[i]; return a[1]+(b[1]-a[1])*(l-a[0])/(b[0]-a[0]); }; })();
@@ -17668,7 +17683,8 @@ function guFemme(X){ const { S, head, bot, body, shell, metal, eL, eR, mouth, an
   // cut high on the leg: the hem runs from a point low in the middle in front up to her hip at each side, then down behind,
   // curving up a little over each side of her rear so the round of it shows below. The middle of her rear and underneath is
   // covered all the way.
-  { const hem=(d, x)=>{ const h=hem0(d, x), k=1-sm((Math.abs(d-Math.PI/2)-0.25)/(d>Math.PI/2 ? 0.55 : 0.37)); return h+(Math.max(h, -1.093)-h)*k; };   /* over each hip the cloth narrows to a string; the front and the back keep the cut below */
+  { const SN=BOD_K.rear[BOD.rear]<1 ? 0.6+0.4*clamp((0.62-BOD_K.rear[BOD.rear])/0.32, 0, 1) : 0, snug=(d, h)=>SN && d<Math.PI/2 ? Math.min(-1.093, h+SN*(0.012+0.05*sm((d-0.12)/0.5)+0.03*sm((d-0.55)/0.4))) : h;   /* for the smaller sizes the same cut a size down: a smaller rear in the full-size cloth looked like a suit too big for her. The middle stays covered */
+    const hem=(d, x)=>{ const h=snug(d, hem0(d, x)), k=1-sm((Math.abs(d-Math.PI/2)-0.25)/(d>Math.PI/2 ? 0.55 : 0.37)); return h+(Math.max(h, -1.093)-h)*k; };   /* over each hip the cloth narrows to a string; the front and the back keep the cut below */
     const hem0=(d, x)=>{ const f=Math.PI-d; if (f<=Math.PI/2) return -1.44+0.243*(1-Math.exp(-Math.abs(x)/0.13))+0.06*sm((Math.abs(x)-0.08)/0.14)+0.03*sm((Math.abs(x)-0.075)/0.1)*(1-0.6*sm((Math.abs(x)-0.24)/0.12));   /* in front: a triangle. The edge runs up and out from the middle to her hip at each side, steeply at first; the point goes down between her legs. Cut higher over each thigh (more of her thigh shows); the middle is as it was */
       return d>0.62 ? -1.325+0.175*sm((d-0.62)/0.95)+0.03*sm((d-0.85)/0.35)*(1-0.6*sm((d-1.25)/0.32)) : -1.325-0.055*(1-sm(d/0.62)); };   /* (and it stays one shallow curve right across the middle: a small tab of cloth used to hang below it there) */   /* behind: one even curve from under each side of her rear up to her hip, the same on both sides (it used to dip into a tab at each outer hip). The middle is covered all the way, but only the middle: the cloth no longer runs down the inside of each thigh */
     const hemUp=(d, x)=>Math.PI-d<=Math.PI/2 || d>0.62 ? hem(d, x) : -1.395+0.07*Math.exp(-Math.pow((d-0.62)/0.3, 2))+0.022*(1-sm((d-0.3)/0.3))-0.06*(1-sm(Math.abs(x)/0.08));   /* with her legs drawn up (a flip) the cloth reaches all the way through underneath, so the suit stays whole */
@@ -17699,7 +17715,11 @@ function guFemme(X){ const { S, head, bot, body, shell, metal, eL, eR, mouth, an
   const HF_Z=0.085, hpA=y=>0.46*sm((-0.92-y)/0.2)*(1-sm((-1.42-y)/0.42));
   const HPK=0.08, hpS=y=>1+HPK*sm((-0.88-y)/0.24)*(1-sm((-1.42-y)/0.5)), hpFit=(g, M)=>{ const P=g.attributes.position, N=g.attributes.normal, v=new THREE.Vector3(), n=new THREE.Vector3(), I=M && M.clone().invert(); for (let i=0; i<P.count; i++){ v.fromBufferAttribute(P, i); n.fromBufferAttribute(N, i); if (M){ v.applyMatrix4(M); n.transformDirection(M); } const k0=hpS(v.y), bk=sm((0.06-v.z)/0.12), k=1+(k0-1)*(bk-0.7*(1-bk)), h=hpX(v.y), A=hpA(v.y), w=Math.max(0, v.z-HF_Z); if (k0===1 && h===1 && !A && hpS(v.y-0.002)===1) continue;
       const ds=(hpS(v.y+0.001)-hpS(v.y-0.001))/0.002*(bk-0.7*(1-bk)), dx=(hpX(v.y+0.001)-hpX(v.y-0.001))/0.002, q=w*w/(w+0.04), fz=k-A*(w*w+0.08*w)/((w+0.04)*(w+0.04)), fy=v.z*ds-(hpA(v.y+0.001)-hpA(v.y-0.001))/0.002*q; n.set(n.x/h, n.y-v.x*n.x*dx/h-n.z*fy/fz, n.z/fz).normalize(); v.x*=h; v.z=v.z*k-A*q; if (M){ v.applyMatrix4(I); n.transformDirection(I); } P.setXYZ(i, v.x, v.y, v.z); N.setXYZ(i, n.x, n.y, n.z); } P.needsUpdate=N.needsUpdate=true; };
-  hpFit(torso.geometry); hpFit(lowerSkin.geometry); fig.traverse(o=>{ if (o.isMesh && o.material===shortsM) hpFit(o.geometry); }); for (const l of legs){ l.lg.updateMatrix(); hpFit(l.m.geometry, l.lg.matrix); } for (const c of fig.children) if (c.isMesh ? c.position.y===-0.93 : c.userData.navel) c.position.z*=1-0.7*(hpS(c.position.y-0.02)-1);
+  // At the smaller sizes the skin right under her top shows, and with it a band of light and shade where her ribs turn in to her
+  // waist. There each line down her body is evened out, position and shading, fading in below the cloth and out at her waist.
+  const ribs=g=>{ const P=g.attributes.position, N=g.attributes.normal, W=97, H=P.count/W|0, y0=band.position.y-0.012, A=[P.array.slice(), N.array.slice()], SG=0.05, v=[0, 0, 0]; for (let r=0; r<H; r++){ const y=P.getY(r*W), w=sm((y0-y)/0.05)*sm((y+0.795)/0.09); if (w<=0) continue; const Q=[]; let s=0; for (let q=0; q<H; q++){ const d=(A[0][q*W*3+1]-y)/SG; if (Math.abs(d)<3 && A[0][q*W*3+1]>-0.875){ const k=Math.exp(-d*d/2); Q.push([q, k, d]); s+=k; } } let m1=0, m2=0; for (const [, k, d] of Q){ m1+=k*d; m2+=k*d*d; } const D=s*m2-m1*m1;
+      for (let j=0; j<W; j++) for (const [o, B] of [[A[0], P], [A[1], N]]){ const n=(r*W+j)*3; v.fill(0); for (const [q, k, d] of Q){ const e=(m2-m1*d)*k/D, u=(q*W+j)*3; v[0]+=o[u]*e; v[1]+=o[u+1]*e; v[2]+=o[u+2]*e; } if (B===P){ B.array[n]=o[n]+(v[0]-o[n])*w*0.6; B.array[n+2]=o[n+2]+(v[2]-o[n+2])*w*0.6; } else { for (let c=0; c<3; c++) v[c]=o[n+c]+(v[c]-o[n+c])*w; const l=Math.hypot(...v)||1; B.setXYZ(r*W+j, v[0]/l, v[1]/l, v[2]/l); } } } };
+  hpFit(torso.geometry); if (BK<0.9) ribs(torso.geometry); hpFit(lowerSkin.geometry); fig.traverse(o=>{ if (o.isMesh && o.material===shortsM) hpFit(o.geometry); }); for (const l of legs){ l.lg.updateMatrix(); hpFit(l.m.geometry, l.lg.matrix); } for (const c of fig.children) if (c.isMesh ? c.position.y===-0.93 : c.userData.navel) c.position.z*=1-0.7*(hpS(c.position.y-0.02)-1);
   const hip=new THREE.Group(); hip.position.set(0, -0.8, 0); fig.add(hip);
   { bot.updateMatrixWorld(true); const wy=fig.localToWorld(new THREE.Vector3(0, -0.84, 0)).y, bx=new THREE.Box3(), cv=new THREE.Vector3();
     hip.userData.skin=hipSkin; hip.userData.jig=jigU; hip.userData.rest=new THREE.Matrix4().makeTranslation(0, 0.8, 0);   /* the frame loop keeps hipSkin in step with her hips */
@@ -19661,7 +19681,7 @@ function nvRouteList(){ const F={ guLocal24:typeof guLocal24==='function' && guL
     ['guLocal19', 'NOAA satellites, forecast maps and surface reports', /\b(goes(?:[- ]?(?:east|west|1[89]))?|weatherview|gfs|metars?|surface (?:obs|observations|reports?)|okeanos|nautilus|falkor|deep[- ]sea (?:live|feeds?|video)|landsat|sentinel|copernicus|terrascope|vantor|data load)\b/],
     ['guLocal21', 'what changed here and the replay', /\b(what(?:'s| has| is)? changed|changed here|different (?:here|from)|replay|play back|rewind|how are you running|health (?:and|&) speed|what can you do|night lights|how many buoys|buoys (?:are you )?(?:tracking|reading)|verify|source check|sources? (?:working|ok)|feeds? (?:working|ok))\b/],
     ['guLocal24', 'what flew over the house', /\b(flew|flown|regulars?|over (?:my|the) house|fly-?overs?)\b/],
-    ['guLocal23', 'outages at home and the scanner', /\b(power|electricity|internet|wi-?fi|outages?|scanner)\b/],
+    ['guLocal23', 'outages at home and the scanner', /\b(power|electricity|internet|wi-?fi|outages?|scanner|uniden|996 ?p ?2)\b/],
     ['guLocal22', 'animals near the shore and what the marks on the map are', /\b(shore|coast(?:line)?|beach|markers?|arrows?|dots?|icons?|symbols?|areas?|shaded|highlighted|what are (?:the|these|those))\b/],
     ['guLocal17'], ['guLocal16'], ['guLocal15'], ['guLocal14'], ['guLocal13'], ['guLocal12'], ['guLocal11'], ['guLocal10'], ['guLocal9'], ['guLocal8'], ['guLocal7'], ['guLocal6'], ['guLocal5'], ['guLocal4'], ['guLocal2'], ['guLocal3']]
     .map(([n, label, dom])=>({ n, label:label || '', dom:dom || null, f:F[n] })).filter(x=>typeof x.f==='function'); }
@@ -20167,7 +20187,7 @@ function scWordDel(w){ w=String(w||'').trim().toUpperCase(); if (typeof SD==='un
 const SC_WHO = [['fire', /\b(?:fire|firefighters?|fire department|engines?)\b/, /FIRE|\bFD\b|ENGINE|LADDER|RESCUE/], ['police', /\b(?:police|cops|officers|law enforcement|pd)\b/, /POLICE|\bPD\b|SHERIFF|\bSO\b|LAW|PATROL|TROOP|\bSHP\b|DEPUT/], ['the sheriff', /\b(?:sheriffs?|deput(?:y|ies))\b/, /SHERIFF|\bSO\b|DEPUT/],
   ['EMS', /\b(?:ems|medics?|paramedics?|ambulances?)\b/, /\bEMS\b|MEDIC|AMBUL|RESCUE/], ['the highway patrol', /\b(?:highway patrol|troopers?|state police)\b/, /PATROL|TROOP|\bSHP\b|STATE POLICE/], ['dispatch', /\bdispatch(?:ers?)?\b/, /DISPATCH/]];
 function scWho(t){ t=String(t||'').toLowerCase(); for (const [name, re, tg] of SC_WHO) if (re.test(t)) return { name, tg }; if (typeof SD!=='undefined'){ const w=t.replace(/\b(?:the|my|on|scanner)\b/g, ' ').replace(/\s+/g, ' ').trim().toUpperCase(); if (w.length>=3 && SD.calls.some(c=>String(c.tg||'').toUpperCase().includes(w))) return { name:guName(w), tg:new RegExp(w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')) }; } return null; }
-function scSearch(i){ if (typeof SD==='undefined' || !SD.calls.length) return { error:'Your scanner has not recorded any calls yet. Point AEGIS at your SDRTrunk recordings folder in the Local tab.' };
+function scSearch(i){ if (typeof SD==='undefined' || !SD.calls.length) return { error:'Your scanner has not recorded any calls yet. Point AEGIS at your SDRTrunk recordings folder, or connect your Uniden, in the Local tab.' };
   const [a, b, label]=guScanWin(String(i && i.window || '').toLowerCase().replace(/\bpast\b/g, 'last').replace(/\blast (hour|minute)\b/, 'last 1 $1')), who=i && i.who ? scWho(i.who) : null, word=String(i && i.word || '').trim().toUpperCase(); if (i && i.who && !who) return { error:`I don't see a talkgroup called ${i.who} on your scanner.` };
   const C=SD.calls.filter(c=>c.t>=a && c.t<=b && (!who || who.tg.test(String(c.tg||'').toUpperCase())) && (!word || String(c.text||'').includes(word))), tg={}; for (const c of C) tg[c.tg]=(tg[c.tg]||0)+1;
   return { window:label, who:who ? who.name : null, word:word ? word.toLowerCase() : null, calls:C.length, transcribed:C.filter(c=>c.tx).length, transcription_on:typeof STX!=='undefined' && !!STX.on, by_talkgroup:Object.entries(tg).sort((x, y)=>y[1]-x[1]).slice(0, 5).map(([k, n])=>({ talkgroup:k, calls:n })),
@@ -20187,7 +20207,154 @@ GU_TOOLS2.push({ name:'scanner_search', description:'Searches the calls the user
 GU_TOOLS2.push({ name:'scanner_hotspots', description:'Where the user\'s scanner calls are clustering: the calls placed on the map in a window (default the last 24 hours), grouped into squares of about a mile, busiest first, and ringed on the map.', inputSchema:{ type:'object', properties:{ window:{ type:'string' } } }, execute:i=>{ const r=scHot(i||{}); if (r.placed) guHilite(r.spots.map(s=>({ lat:s.lat, lon:s.lon, label:`📻 ${s.calls} · ${cut(s.around, 26)}`, sub:s.mostly })), 'scanner'); return r; } });
 GU_TOOLS2.push({ name:'scanner_alert_words', description:'The words or street names the scanner listens for (an alert is raised and the call played when one is heard or is in the talkgroup name). add / remove: one word or phrase. Returns the list.', inputSchema:{ type:'object', properties:{ add:{ type:'string' }, remove:{ type:'string' } } }, execute:i=>{ const added=i && i.add ? scWordAdd(i.add) : null, removed=i && i.remove ? scWordDel(i.remove) : null; return { added, removed, words:typeof SD!=='undefined' ? sdWords() : [], transcription_on:typeof STX!=='undefined' && !!STX.on }; } });
 // what she answers herself, before anything else is tried: outages at home, triggers, and the scanner tools
-function guLocal23(q){ const raw=String(q||'').trim(), t=raw.toLowerCase().replace(/[?!.]+$/, '').replace(/[^a-z0-9' :-]+/g, ' ').replace(/\s+/g, ' ').trim(); let m;
+/* ==================== my Uniden scanner (BCD996P2) over USB: LISTEN-ONLY ====================
+   A small shell program holds the scanner's serial port and asks it four questions, over and over: MDL (model), VER (firmware),
+   GLG (what is being received) and PWR (signal level and frequency). It has no way to be told anything else, so nothing here can
+   change a setting, a channel or the volume. Each question waits for its answer, as Uniden's guide asks. From the answers AEGIS
+   builds a call log, which joins the SDRTrunk calls (alert words, search, trends, summaries). The USB cable carries no sound: with
+   a cable from the scanner's REC jack to a sound input, and its own switch on, each call is also saved, played back and transcribed. */
+const UNI_SH = [
+  "L=",
+  "ask(){ L=; printf '%s\\r' \"$1\" >&3 || return 1; IFS= read -r -t 2 L <&3; }",   /* (the port turns each answer's closing CR into a line end; asking read for a CR itself makes bash change the port's settings, and every answer then took two seconds) */
+  "P=; any=",
+  "[ $# -gt 0 ] || set -- /dev/cu.usbmodem* /dev/cu.usbserial* /dev/cu.SLAB* /dev/cu.wchusb* /dev/cu.PL2303* /dev/ttyACM* /dev/ttyUSB*",
+  "for p in \"$@\"; do",
+  "  [ -c \"$p\" ] || continue; any=1",
+  "  { exec 3<>\"$p\"; } 2>/dev/null || { printf '!BUSY %s\\n' \"$p\"; continue; }",
+  "  case \"$p\" in *usbmodem*|*ACM*) B=115200;; *) B='115200 57600 38400 19200 9600 4800';; esac",
+  "  for b in $B; do stty \"$b\" cs8 -parenb -cstopb raw -echo clocal icrnl <&3 2>/dev/null || stty raw -echo icrnl <&3 2>/dev/null",
+  "    for k in 1 2; do ask MDL; case \"$L\" in *MDL,*) P=$p; printf '!PORT %s\\n%s\\n' \"$p\" \"$L\"; break 3;; esac; done",
+  "  done",
+  "  exec 3>&-",
+  "done",
+  "[ -n \"$P\" ] || { [ -n \"$any\" ] && printf '!QUIET\\n' || printf '!NONE\\n'; exit 7; }",
+  "ask VER; printf '%s\\n' \"$L\" || exit",
+  "n=0; bad=0",
+  "while :; do ask GLG",
+  "  if [ -n \"$L\" ]; then bad=0; printf '%s\\n' \"$L\" || exit; else bad=$((bad+1)); if [ $bad -ge 5 ] || [ ! -c \"$P\" ]; then printf '!GONE\\n'; exit 8; fi; fi",
+  "  if [ $((n%4)) -eq 0 ]; then ask PWR; [ -z \"$L\" ] || printf '%s\\n' \"$L\" || exit; fi",
+  "  n=$((n+1)); sleep 0.2",
+  "done"].join('\n');
+var UNI = { on:lsG('aegis.uniOn', '0')==='1', rec:lsG('aegis.uniRec', '0')==='1', mic:lsG('aegis.uniMic', ''), ports:[], proc:null, tm:0, fails:0, state:'OFF', err:'', model:'', ver:'', port:'', now:null, t:0, rssi:null, f:0, cur:null, id:0, twins:0,
+  rp:null, rst:'', rerr:'', segs:[], mics:null, quiet:0, saved:0 };
+const UNI_DIR='~/.aegis-work/uniden', UNI_KEEP=200;
+const uniTalk = ()=>!!UNI && UNI.state==='LIVE' && !!UNI.cur && Date.now()-UNI.cur.t0<60e3 && Date.now()-UNI.cur.last<2500;   /* a call is on the scanner now (a channel that stays open for over a minute does not silence her) */
+const uniMHz = s=>{ s=String(s||'').trim(); const v=/^\d{8}$/.test(s) ? +s/1e4 : /^\d{2,4}\.\d{3,5}$/.test(s) ? +s : 0; return v>=25 && v<=1300 ? v : 0; };   /* 08510125 is 851.0125 MHz */
+function uniLine(l){
+  l=String(l||'').replace(/[^\x20-\x7e]/g, '').trim(); if (!l) return; l=l.replace(/^.*(?=MDL,)/, ''); const a=l.split(','), k=a[0]; let m;
+  if ((m=/^!PORT (.+)$/.exec(l))){ UNI.port=m[1]; UNI.state='LIVE'; UNI.err=''; UNI.fails=0; UNI.t=Date.now(); }
+  else if (k==='!NONE'){ UNI.state='NOT FOUND'; UNI.err='NO SCANNER ON USB. IS IT SWITCHED ON, AND IS THE CABLE IN THE FRONT USB SOCKET? SOME CABLES ONLY CHARGE: TRY ANOTHER.'; }
+  else if (k==='!QUIET'){ UNI.state='NO ANSWER'; UNI.err=UNI.err || 'SOMETHING IS PLUGGED IN BUT DOES NOT ANSWER LIKE A UNIDEN. IF THE SCANNER SHOWS A MENU, PRESS SCAN ON IT.'; }
+  else if (/^!BUSY /.test(l)) UNI.err='THE SCANNER\'S USB PORT IS IN USE BY ANOTHER PROGRAM. CLOSE IT AND THIS CONNECTS BY ITSELF.';
+  else if (k==='!GONE'){ UNI.state='LOST'; UNI.err='THE SCANNER STOPPED ANSWERING (SWITCHED OFF OR UNPLUGGED?)'; }
+  else if (k==='MDL') UNI.model=cut(a[1]||'', 24); else if (k==='VER') UNI.ver=cut((a[1]||'').replace(/^version\s*/i, ''), 16);
+  else if (k==='PWR'){ const v=parseInt(a[1], 10); UNI.rssi=v>=0 && v<=1023 ? v : null; UNI.f=uniMHz(a[2]); UNI.t=Date.now(); if (UNI.cur && UNI.f && UNI.now && UNI.now.sql) UNI.cur.f=UNI.f; }
+  else if (k==='GLG' && a.length>=10){ UNI.t=Date.now(); const s=i=>String(a[i]||'').trim(); uniStep({ id:s(1), mod:s(2), sys:s(5), grp:s(6), ch:s(7), sql:s(8)==='1', mut:s(9)==='1' }, Date.now()); }
+}
+// a call is the time one channel keeps the squelch open; a gap of up to 2 seconds on the same channel is still the same call
+function uniStep(o, now){
+  UNI.now=o; const act=o.sql && (o.id || o.ch), c=UNI.cur, key=o.id+'|'+o.ch;
+  if (act){ if (c && c.key===key){ c.last=now; c.n++; c.q=0; if (!o.mut) c.heard=true; } else { if (c) uniClose(c); UNI.cur={ key, t0:now, last:now, n:1, q:0, heard:!o.mut, id:o.id, sys:o.sys, grp:o.grp, ch:o.ch, mod:o.mod, f:uniMHz(o.id) }; if (audOn()) audCut(); } }
+  else if (c && (now-c.last>2000 || ++c.q>9)) uniClose(c);   /* (ten quiet answers in a row are two seconds too: when the page was busy they all arrive at once) */
+}
+function uniClose(u){
+  UNI.cur=null; if (u.n<2) return;   /* one blink of the squelch is not a call */
+  const tg=uniMHz(u.id) ? '' : u.id, name=u.ch || (tg ? 'TALKGROUP '+tg : u.f ? u.f.toFixed(4)+' MHZ' : 'UNKNOWN CHANNEL'), dur=Math.max(1, Math.round((u.last-u.t0)/1000));
+  const c={ id:++SD.n, uni:true, p:'uniden:'+u.t0, n:'', s:0, t:u.last, t0:u.t0, dur, tgid:tg, f:u.f||0, tg:name, from:'', sys:u.sys, grp:u.grp, info:'', text:'', bytes:null, hit:false, played:true, past:false }; uniText(c, u.heard);
+  if (tg && SD.calls.some(x=>!x.uni && sdTwin(x, c))){ UNI.twins++; return; }   /* SDRTrunk has already listed this one, with its sound */
+  const w=sdWords(); c.hit=!!w.length && w.some(x=>c.text.includes(x)); let i=0; while (i<SD.calls.length && SD.calls[i].t>c.t) i++; SD.calls.splice(i, 0, c); if (SD.calls.length>300) SD.calls.length=300;
+  sdToast(c); AUD.last=Date.now(); uniLog(); if (UNI.rec) setTimeout(()=>uniSave(c).catch(e=>{ UNI.rerr='COULD NOT SAVE A CALL'; QF('uniden sound', e); }), 1700); sdUI(); uniUI();
+}
+function uniText(c, heard){ c.info=['UNIDEN', c.grp, c.tgid ? 'TALKGROUP '+c.tgid : '', c.f ? c.f.toFixed(4)+' MHZ' : '', c.dur+' S', heard===false ? 'THE SCANNER KEPT IT MUTED' : ''].filter(Boolean).join(' · '); c.text=[c.tg, c.sys, c.grp, c.tgid].join(' ').toUpperCase(); }
+const sdTwin = (x, u)=>{ const m=/TO_(\d+)/i.exec(x.n||''); return !!m && !!u.tgid && m[1]===u.tgid && Math.abs(x.t-u.t)<9e3; };   /* the same call, heard by both radios */
+function uniDrop(x){ const i=SD.calls.findIndex(u=>u.uni && !u.wav && sdTwin(x, u)); if (i>=0){ SD.calls.splice(i, 1); UNI.twins++; } }
+// the log survives a restart (names and times only, on this computer)
+let uniLogT=0; function uniLog(){ clearTimeout(uniLogT); uniLogT=setTimeout(()=>lsS('aegis.uniLog', JSON.stringify(SD.calls.filter(c=>c.uni).slice(0, 250).map(c=>[c.t0, c.t, c.dur, c.tgid, c.f, c.tg, c.sys, c.grp, c.wav ? c.p : '']))), 1500); }
+function uniOld(){ const L=lsJ('aegis.uniLog', []), W=Date.now()-3*864e5; if (!Array.isArray(L)) return; let k=0;
+  for (const a of L){ if (!Array.isArray(a) || !(a[1]>W) || a[1]>Date.now()) continue; const s=i=>cut(String(a[i]||''), 60), c={ id:-(++k), uni:true, p:s(8) ? String(a[8]) : 'uniden:'+a[0], n:s(8) ? String(a[8]).split('/').pop() : '', wav:!!s(8), s:0, t:+a[1], t0:+a[0], dur:+a[2]||1, tgid:s(3), f:+a[4]||0, tg:s(5), from:'', sys:s(6), grp:s(7), bytes:null, hit:false, played:true, past:true };
+    uniText(c); if (c.wav && typeof STX!=='undefined' && STX.cache[c.p]!=null) try { stxApply(c, STX.cache[c.p], true); } catch(e){ QF('uniden log', e); } SD.calls.push(c); }   /* numbers below zero: the hourly counts have had these already */
+  SD.calls.sort((a, b)=>b.t-a.t); if (SD.calls.length>300) SD.calls.length=300; }
+
+// ---------- the connection ----------
+function uniStart(){
+  clearTimeout(UNI.tm); uniHalt(); if (!UNI.on){ UNI.state='OFF'; UNI.err=''; uniUI(); return; }
+  if (!lxOK()){ UNI.state='NEEDS THE INSTALLED APP'; UNI.err=''; uniUI(); return; }
+  if (desk.os && desk.os==='win32'){ UNI.state='MAC ONLY FOR NOW'; UNI.err=''; uniUI(); return; }
+  if (!['LOST', 'NOT FOUND', 'NO ANSWER'].includes(UNI.state)) UNI.state='LOOKING'; let p, buf='', done=false;
+  const end=()=>{ if (done) return; done=true; if (UNI.proc!==p) return; UNI.proc=null; if (UNI.cur) uniClose(UNI.cur); UNI.now=null; UNI.rssi=null; if (UNI.state==='LIVE' || UNI.state==='LOOKING') UNI.state='LOST'; UNI.fails++; uniUI(); if (UNI.on) UNI.tm=setTimeout(uniStart, Math.min(30e3, 4e3+UNI.fails*2e3)); };
+  try { p=DESKAPI.childProcess.spawn('/bin/bash', ['-c', UNI_SH, 'aegis-uniden', ...UNI.ports]); } catch(e){ UNI.state='ERROR'; UNI.err='COULD NOT START: '+String(e && e.message || e).toUpperCase().slice(0, 120); uniUI(); return; }
+  UNI.proc=p; UNI.t=Date.now();
+  p.stdout.on('data', ch=>{ if (UNI.proc!==p) return; buf+=ch; let i; while ((i=buf.indexOf('\n'))>=0){ const l=buf.slice(0, i); buf=buf.slice(i+1); try { uniLine(l); } catch(e){ QF('uniden', e); } } if (buf.length>4000) buf=''; uniUI(); });
+  p.stderr.on('data', ()=>{}); p.on('error', end); p.on('close', end); p.on('exit', ()=>setTimeout(end, 300)); if (UNI.rec) uniRecStart(); uniUI();
+}
+function uniHalt(){ const p=UNI.proc; UNI.proc=null; if (p) try { p.kill(); } catch(e){ QF('uniden', e); } uniRecStop(); if (UNI.cur) uniClose(UNI.cur); UNI.now=null; UNI.rssi=null; }
+function uniSet(on){ UNI.on=!!on; lsS('aegis.uniOn', on ? '1' : '0'); UNI.fails=0; UNI.err=''; UNI.state='OFF'; uniStart(); sdUI(); }
+
+// ---------- the sound, by cable from the scanner's REC jack (its own switch, off until you turn it on) ----------
+async function uniMics(){ if (!lxOK()) return []; const r=await lxRun('/usr/sbin/system_profiler', ['SPAudioDataType', '-json'], 20e3), L=[]; let j=null; try { j=JSON.parse(r.out); } catch(e){ UNI.rerr='COULD NOT LIST THE SOUND INPUTS'; return UNI.mics=[]; }
+  for (const g of j.SPAudioDataType||[]) for (const d of g._items||[]) if (+d.coreaudio_device_input>0 && d._name && !/^\s*[-+\d]|[:\r\n]/.test(d._name)) L.push({ name:String(d._name).slice(0, 80), def:d.coreaudio_default_audio_input_device==='spaudio_yes' }); return UNI.mics=L; }
+// Betty Boop listens to the first input. A sound adapter for the scanner must never become her ear, so while one is chosen she gets the Mac's own microphone by name
+async function uniEar(){ if (!UNI.mic) return ''; try { const L=(await uniMics()).filter(d=>d.name!==UNI.mic), d=L.find(x=>x.def) || L.find(x=>/macbook|built-?in|imac|studio display/i.test(x.name)) || L[0]; return d ? d.name : ''; } catch(e){ QF('uniden input', e); return ''; } }
+async function uniRecStart(){
+  if (UNI.rp || !UNI.on || !UNI.rec) return; if (!lxOK()) return; if (!UNI.mic){ UNI.rst='PICK THE INPUT THE CABLE GOES TO'; if (!UNI.mics) await uniMics(); return uniUI(); }
+  const ff=await lxFind(STX_F); if (!ff){ UNI.rst='NEEDS FFMPEG'; UNI.rerr='IN TERMINAL: brew install ffmpeg'; return uniUI(); }
+  if (!(await uniMics()).some(d=>d.name===UNI.mic)){ UNI.rst='INPUT NOT FOUND'; UNI.rerr=`"${UNI.mic.toUpperCase()}" IS NOT PLUGGED IN`; return uniUI(); }
+  const dir=await lxPath(UNI_DIR); try { await DESKAPI.fs.mkdir(dir, { recursive:true, mode:0o700 }); } catch(e){ QF('uniden sound', e); } uniTidy(dir); if (UNI.rp || !UNI.on || !UNI.rec) return; let p, buf='', err='';
+  try { p=DESKAPI.childProcess.spawn(ff, ['-hide_banner', '-loglevel', 'error', '-f', 'avfoundation', '-i', ':'+UNI.mic, '-ac', '1', '-ar', '16000', '-f', 'segment', '-segment_time', '1', '-segment_wrap', '240', '-reset_timestamps', '1', '-segment_list', 'pipe:1', '-segment_list_type', 'flat', dir+'/seg%03d.wav']); }
+  catch(e){ UNI.rst='ERROR'; UNI.rerr='COULD NOT START FFMPEG'; return uniUI(); }
+  UNI.rp=p; UNI.segs=[]; UNI.rst='RECORDING CALLS'; UNI.rerr=''; const end=()=>{ if (UNI.rp!==p) return; UNI.rp=null; UNI.rst='STOPPED'; UNI.rerr=(err.trim().split('\n').pop()||'').toUpperCase().slice(0, 160)+(/input\/output|permission|not authori|denied|avfoundation/i.test(err) ? ' · ALLOW THE MICROPHONE FOR CLAUDE: SYSTEM SETTINGS › PRIVACY & SECURITY › MICROPHONE' : ''); uniUI(); setTimeout(uniRecStart, 15e3); };
+  p.stdout.on('data', c=>{ buf+=c; let i; while ((i=buf.indexOf('\n'))>=0){ const l=buf.slice(0, i).trim(); buf=buf.slice(i+1); if (l){ UNI.segs.push({ p:dir+'/'+l.split('/').pop(), t:Date.now() }); if (UNI.segs.length>230) UNI.segs.shift(); } } });
+  p.stderr.on('data', c=>{ err=(err+c).slice(-400); }); p.on('error', end); p.on('close', end); p.on('exit', ()=>setTimeout(end, 300)); uniUI();
+}
+function uniRecStop(){ const p=UNI.rp; UNI.rp=null; UNI.segs=[]; UNI.rst=''; if (p) try { p.kill(); } catch(e){ QF('uniden sound', e); } }
+async function uniTidy(dir){ try { const L=(await DESKAPI.fs.readdir(dir)).map(e=>e.name||e).filter(n=>/^call_\d{13}(_\d+)?\.wav$/.test(n)).sort(); for (const n of L.slice(0, Math.max(0, L.length-UNI_KEEP))) await DESKAPI.fs.rm(dir+'/'+n, { force:true }); } catch(e){ QF('uniden sound', e); } }   /* only its own files, the oldest beyond 200 */
+function uniPcm(b){ const v=new DataView(b.buffer, b.byteOffset, b.byteLength); let o=12; while (o+8<=b.length){ const id=String.fromCharCode(b[o], b[o+1], b[o+2], b[o+3]), n=v.getUint32(o+4, true); if (id==='data') return b.subarray(o+8, Math.min(b.length, o+8+(n && n<b.length ? n : b.length))); o+=8+n+(n&1); } return new Uint8Array(0); }
+function uniWav(L){ const n=L.reduce((a, x)=>a+x.length, 0), b=new Uint8Array(44+n), v=new DataView(b.buffer), s=(o, t)=>{ for (let i=0; i<4; i++) b[o+i]=t.charCodeAt(i); }; s(0, 'RIFF'); v.setUint32(4, 36+n, true); s(8, 'WAVE'); s(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 16000, true); v.setUint32(28, 32000, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); s(36, 'data'); v.setUint32(40, n, true); let o=44; for (const x of L){ b.set(x, o); o+=x.length; } return b; }
+async function uniSave(c){
+  if (!UNI.rp) return; const L=UNI.segs.filter(g=>g.t>c.t0-300 && g.t-1000<c.t+900).slice(-180); if (!L.length) return; const P=[]; for (let i=0; i<L.length; i+=16) P.push(...(await Promise.all(L.slice(i, i+16).map(g=>DESKAPI.fs.readFile(g.p)))).map(b=>uniPcm(b instanceof Uint8Array ? b : new Uint8Array(b))));
+  const w=uniWav(P), v=new DataView(w.buffer); let top=0; for (let i=44; i+1<w.length; i+=2) top=Math.max(top, Math.abs(v.getInt16(i, true))); if (top<160){ UNI.quiet++; c.info+=' · NO SOUND ON THE CABLE'; sdUI(); return uniUI(); }   /* silence: say so, keep nothing */
+  UNI.quiet=0; const n=`call_${c.t0}.wav`, f=(await lxPath(UNI_DIR))+'/'+n; await DESKAPI.fs.writeFile(f, w); c.p=f; c.n=n; c.s=w.length; c.wav=true; UNI.saved++; uniLog(); if (UNI.saved%25===0) uniTidy(await lxPath(UNI_DIR)); try { stxQueue(c); } catch(e){ QF('uniden sound', e); } sdUI(); uniUI();
+}
+function uniRecSet(on){ UNI.rec=!!on; lsS('aegis.uniRec', on ? '1' : '0'); UNI.rerr=''; UNI.quiet=0; uniRecStop(); if (on) uniRecStart(); uniUI(); }
+function uniMicSet(n){ UNI.mic=String(n||''); lsS('aegis.uniMic', UNI.mic); UNI.rerr=''; uniRecStop(); if (UNI.rec) uniRecStart(); if (GWAKE.proc){ gwStop(); gwStart(); } uniUI(); }
+
+// ---------- the card ----------
+function uniSum(ms){ const t=Date.now()-(ms||3600e3), L=SD.calls.filter(c=>c.uni && c.t>=t), N=new Map(); for (const c of L) N.set(c.tg, (N.get(c.tg)||0)+1); return { n:L.length, top:[...N].sort((a, b)=>b[1]-a[1])[0]||null, last:SD.calls.find(c=>c.uni)||null }; }
+function uniUI(){
+  const el=$('uniOut'); if (!el || !UNI) return; const B=(id, on, t)=>{ const b=$(id); if (b){ b.classList.toggle('on', on); b.textContent=t; } }; B('uniOn', UNI.on, UNI.on ? '● UNIDEN: ON' : '● UNIDEN: OFF'); B('uniRec', UNI.rec, UNI.rec ? '🎙 SOUND CABLE: ON' : '🎙 SOUND CABLE: OFF');
+  $('uniStat').textContent=!UNI.on ? 'OFF' : UNI.state==='LIVE' ? 'LIVE · '+(UNI.model||'UNIDEN') : UNI.state; const m=$('uniMic'); m.style.display=UNI.rec ? '' : 'none';
+  const mh='<option value="">PICK THE SOUND INPUT…</option>'+(UNI.mics||(UNI.mic ? [{ name:UNI.mic }] : [])).map(d=>`<option value="${esc(d.name)}"${d.name===UNI.mic ? ' selected' : ''}>${esc(d.name.toUpperCase())}${d.def ? ' (THE MAC’S MICROPHONE NOW)' : ''}</option>`).join(''); if (m._h!==mh){ m._h=mh; m.innerHTML=mh; } if (document.activeElement!==m && m.value!==UNI.mic) m.value=UNI.mic;
+  let h=''; const c=UNI.cur, o=UNI.now||{};
+  if (UNI.on && UNI.state==='LIVE'){ const f=c && c.f, w=c ? sdWho({ tg:c.ch||c.id }) : null;
+    h+=`<div class="uniB${c ? ' rx' : ''}"><div class="uniT">${c ? '● RECEIVING' : '○ SCANNING'}</div><div class="uniN"${w ? ` style="color:${w.col}"` : ''}>${c ? esc(c.ch || (uniMHz(c.id) ? uniMHz(c.id).toFixed(4)+' MHZ' : 'TALKGROUP '+c.id)) : 'WAITING FOR A CALL'}</div><div>${c ? [c.sys, c.grp, c.id && !uniMHz(c.id) ? 'TALKGROUP '+c.id : '', f ? f.toFixed(4)+' MHZ' : '', c.mod, o.mut ? 'MUTED BY THE SCANNER' : ''].filter(Boolean).map(esc).join(' · ') : '&nbsp;'}</div>${UNI.rssi!=null ? `<div class="uniS"><i style="width:${Math.round(UNI.rssi/10.23)}%"></i></div>` : ''}</div>`;
+    const s=uniSum(); h+=`<div style="color:#6fae88">LAST HOUR: ${s.n} CALL${s.n===1 ? '' : 'S'}${s.top ? ` · BUSIEST ${esc(s.top[0])} (${s.top[1]})` : ''}. THEY ARE LISTED UNDER MY SCANNER ABOVE.${UNI.ver ? ' FIRMWARE '+esc(UNI.ver)+'.' : ''}</div>`; }
+  else if (UNI.on && UNI.state==='LOOKING') h+='<div style="color:#6fae88">LOOKING FOR THE SCANNER ON USB…</div>';
+  if (UNI.on && UNI.err) h+=`<div style="color:#ffb347">⚠ ${esc(UNI.err)}${UNI.state!=='LIVE' && UNI.state!=='ERROR' ? ' TRYING AGAIN BY ITSELF.' : ''}</div>`;
+  if (!DESK && UNI.on) h+='<div style="color:#ffb347">NEEDS THE INSTALLED DESKTOP APP.</div>';
+  if (UNI.on && UNI.rec) h+=UNI.rerr ? `<div style="color:#ffb347">⚠ SOUND: ${esc(UNI.rst)}${UNI.rerr ? ' · '+esc(UNI.rerr) : ''}</div>` : UNI.quiet>2 ? '<div style="color:#ffb347">⚠ THE CABLE IS SILENT. IS IT IN THE REC JACK ON THE BACK, IS THIS THE RIGHT INPUT, AND IS "SET RECORD" ON FOR ALL CHANNELS IN THE SCANNER?</div>' : `<div style="color:#6fae88">SOUND: ${esc(UNI.rst||'WAITING')}${UNI.saved ? ' · '+UNI.saved+' SAVED' : ''}</div>`;
+  if (el._h!==h){ el._h=h; el.innerHTML=h; }
+}
+$('uniOn').onclick=()=>uniSet(!UNI.on); $('uniRec').onclick=()=>uniRecSet(!UNI.rec); $('uniMic').addEventListener('change', e=>uniMicSet(e.target.value));
+$('uniMic').addEventListener('pointerdown', ()=>{ if (!UNI.mics) uniMics().then(uniUI); });
+setInterval(()=>{ if (!UNI.on) return; const c=UNI.cur; if (c && Date.now()-c.last>4000) uniClose(c); if (UNI.state==='LIVE' && UNI.proc && Date.now()-UNI.t>20e3){ UNI.state='LOST'; UNI.err='THE SCANNER STOPPED ANSWERING'; uniStart(); } uniUI(); }, 1000);
+addEventListener('pagehide', ()=>{ for (const p of [UNI.proc, UNI.rp]) if (p) try { p.kill(); } catch(e){ QF('uniden', e); } });
+try { uniOld(); uniUI(); } catch(e){ QF('uniden log', e); } setTimeout(()=>uniStart(), 7500);
+
+// ---------- asking her ----------
+function uniNow(){ const c=UNI.cur, s=uniSum(), L=s.last; if (!UNI.on) return { on:false, note:'The Uniden is switched off in AEGIS (LOCAL tab, MY UNIDEN SCANNER).' }; if (UNI.state!=='LIVE') return { on:true, connected:false, state:UNI.state, why:UNI.err };
+  return { on:true, connected:true, model:UNI.model, receiving:c ? { channel:c.ch||c.id, system:c.sys, group:c.grp, mhz:c.f||null, for_seconds:Math.round((Date.now()-c.t0)/1000) } : null, last_call:L ? { channel:L.tg, system:L.sys, at:guClock(L.t), seconds:L.dur, said:L.tx ? cut(L.tx, 160) : '' } : null, calls_last_hour:s.n, busiest_last_hour:s.top ? s.top[0] : null, note:'Channel names come from the scanner itself. Without the sound cable there is no transcript, so what was said is not known.' }; }
+function uniSay(){ const r=uniNow(); if (!r.on) return 'Your Uniden is switched off in AEGIS. The switch is in the Local tab, under My Uniden Scanner.'; if (!r.connected) return `I can't reach your Uniden right now. ${guSent(String(r.why||'I am still looking for it').toLowerCase()).replace(/\busb\b/g, 'USB').replace(/\buniden\b/g, 'Uniden').replace(/[.?]*$/, x=>x||'.')}`;
+  const l=r.last_call, hr=r.calls_last_hour ? ` ${r.calls_last_hour} call${r.calls_last_hour===1 ? '' : 's'} in the last hour${r.busiest_last_hour && r.calls_last_hour>1 ? ', busiest on '+guName(r.busiest_last_hour) : ''}.` : '';
+  return r.receiving ? `Right now your Uniden is on ${guName(r.receiving.channel)}${r.receiving.system ? ', '+guName(r.receiving.system) : ''}.${hr}` : `Your Uniden is scanning, nobody is talking this second.${l ? ` The last call was ${guName(l.channel)} ${guAgo(uniSum().last.t)}${l.said ? `: "${l.said}"` : ''}.` : ' No calls yet.'}${hr}`; }
+function uniAsk(t){ const U=/\b(?:uniden|bcd ?996(?: ?p ?2)?|996 ?p ?2)\b/, own=/^(?:what(?:'?s| is) (?:on|coming (?:over|in on)|playing on) (?:the|my) (?:police )?(?:scanner|radio)(?: (?:right )?now)?|who(?:'?s| is) (?:on|talking on) (?:the|my) (?:police )?scanner(?: (?:right )?now)?|what(?:'?s| is) (?:the|my) scanner (?:on|hearing|picking up|doing)(?: (?:right )?now)?)$/;
+  if (!U.test(t)) return own.test(t) && UNI.on && UNI.state==='LIVE' ? ()=>guSay(uniSay()) : null;
+  if (/\b(?:off|disconnect|stop)\b/.test(t) && /^(?:please )?(?:turn|switch|shut|disconnect|stop)\b/.test(t)) return ()=>{ uniSet(false); return guSay('Your Uniden is off in AEGIS. The scanner itself carries on as it was.'); };
+  if (/^(?:please )?(?:turn|switch|connect|start|put)\b/.test(t) && !/\b(?:off|volume|channel|hold|lock)\b/.test(t)) return ()=>guSay(UNI.on ? uniSay() : 'Only you switch that on: Local tab, My Uniden Scanner, press Uniden.');
+  if (/\b(?:hold|lock ?out|volume|louder|quieter|change|tune|skip|program|squelch|channel to)\b/.test(t)) return ()=>guSay("I can only listen to your Uniden, I can't change anything on it. You'll have to do that on the scanner.");
+  return ()=>guSay(uniSay()); }
+GU_TOOLS2.push({ name:'uniden_now', description:'What the user\'s own Uniden BCD996P2 scanner is receiving at this moment over USB (channel, system, group, frequency), its last call, and calls in the last hour; or why it is not connected. Listening only: it cannot change the scanner. For what was said or longer windows use scanner_search or scanner_summary.', inputSchema:{ type:'object', properties:{} }, execute:()=>uniNow() });
+
+function guLocal23(q){ const raw=String(q||'').trim(), t=raw.toLowerCase().replace(/[?!.]+$/, '').replace(/[^a-z0-9' :-]+/g, ' ').replace(/\s+/g, ' ').trim(); let m; if ((m=uniAsk(t))) return m;
   const pw=/\b(?:power|electricity|electric|lights)\b/.test(t), nt=/\b(?:internet|wi-?fi|wifi|broadband|network|connection|online|offline)\b/.test(t), mine=/\b(?:my|our|home|house|here|we|i)\b/.test(t);
   if (pw && nt && /\b(?:out|outage|down|off|working|back|up|on)\b/.test(t)) return ()=>guHomeOutCmd('both');
   if (/\b(?:any|an|are there|is there|check for)\b.*\boutages?\b.*\b(?:home|house|my place|here|my address)\b|^(?:outage|home) (?:status|check)$|\bis (?:anything|everything) (?:out|ok|okay|working) at (?:home|the house|my house)\b/.test(t) && !pw && !nt) return ()=>guHomeOutCmd('both');
@@ -21629,9 +21796,10 @@ $('guBack') && ($('guBack').onclick=()=>{ if (GUIDO.gone) return guGone(false); 
    group to the top of CHANGELOG the next time something ships. */
 const CHANGELOG = [
   { date:'2026-12-25', items:[
+    '📻 YOUR UNIDEN BCD996P2 SCANNER (LOCAL tab, MY UNIDEN SCANNER): plug in its USB cable and press UNIDEN. AEGIS shows what it is receiving as it happens and logs each call by name, talkgroup and frequency, next to the SDRTrunk calls. AEGIS only listens: it cannot change anything on the scanner. With a cable from its REC jack, calls are also saved and turned into text. Off until you switch it on. Ask "what\'s on the scanner?"',
     '🏙️ GOOGLE 3D FOR THE DRONE (optional): real walls, roofs and trees from Google, with your own Google key. The box and the steps are on the DRONE tab. It has its own off switch, counts what it uses and stops inside the free allowance, and if anything goes wrong the flight carries on over the aerial photos.',
     '🌍 PHOTOS EVERYWHERE: close to the ground the satellite photo now shows at night too (it used to be nearly black under a glow of city lights, so half the world looked empty). Over open sea and wild country, where the closest photos do not exist, the map and the drone use the next ones out, never the grey "map data not yet available" cards.',
-    'BETTY BOOP: her swimsuit top runs in one smooth line from the front to under her arm, and there are two smaller sizes, X-SMALL and XX-SMALL, for her chest and her rear.',
+    'BETTY BOOP: her swimsuit top runs in one smooth line from the front to under her arm and is a string round her back again. Two smaller sizes, X-SMALL and XX-SMALL, for her chest and her rear, with bottoms cut to fit them and smooth skin under the top. Smaller hands, slimmer heels, shorter toes.',
     '🚁 DRONE SIMULATOR: fly a pretend drone over the real aerial photos and hills, from home or anywhere. Say "fly a drone from home" or open the DRONE tab. Keyboard, Xbox controller or a USB radio such as the TX16S. It shows height, speed, a pretend battery and the FAA airspace you are in. Esc puts the map back as it was, and nothing of it runs while it is off.',
     '✈️ FLY WITH A REAL PLANE: the drone flies beside a plane from the live map. Select one and press ✈ FLY BESIDE IT, press J, or say "fly with a plane". Where it is and how it moves come from its own signal; its shape is a stand-in. The sticks move you round it, J is the next plane, L breaks off.',
     '🎬 MOVIE CAMERAS AND REPLAY for the drone: C for movie cameras (fly-by, orbit, long lens, crane…), P for the last half minute or your last crash in slow motion. Or say "movie camera", "instant replay".',

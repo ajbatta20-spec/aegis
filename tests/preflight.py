@@ -81,9 +81,9 @@ report('7b tool hints naming no tool', [h for h in hint if h not in tn])
 parts = set(re.findall(r'^function (guLocal\d+)\(', JS, re.M))
 rl = JS[JS.find('function nvRouteList'):JS.find('function nvRoute(')]
 report('8 Nova quick-answer parts her router never asks', [p for p in parts if f"'{p}'" not in rl])
-# 9. no code may open a camera on the user's computer: no browser camera call, no camera program, and the microphone recorder asks for sound only (":0" = no picture source, first microphone)
+# 9. no code may open a camera on the user's computer: no browser camera call, no camera program, and the microphone recorder asks for sound only (a source that starts with ":" has no picture part: ":0" is the first microphone, ":Name" one sound input by name)
 cam = [m.group(0)[:80] for m in re.finditer(r"getUserMedia|getDisplayMedia|enumerateDevices|facingMode|new ImageCapture|<input[^>]*\bcapture\b|imagesnap|screencapture|fswebcam|v4l2|dshow|gdigrab|AVCaptureDevice", S)]
-cam += [m.group(0) for m in re.finditer(r"'avfoundation',[^\]]{0,60}", JS) if not re.match(r"'avfoundation', '-i', ':\d+', '-ac', '1',", m.group(0))]
+cam += [m.group(0) for m in re.finditer(r"'avfoundation',[^\]]{0,60}", JS) if not re.match(r"'avfoundation', '-i', ':(?:\d+'|'\+\(mac\|\|0\)|'\+UNI\.mic), '-ac', '1',", m.group(0))]
 report("9 code that could open this computer's camera", cam)
 # 10. what the page may use on the user's account is a fixed list the user agreed to: no email, calendar, tasks, files or shared storage. Adding one needs the user's yes first
 report("10 access the user has not agreed to", [x for x in re.findall(r"claude\.use\(\s*['\"`]?([\w-]*)", S) if x not in ('desktop', 'dictation', 'downloads', 'sample', 'tts')])

@@ -32,7 +32,7 @@ for n, c in P.items():
     subprocess.run([sys.executable, here+'/build.py', idx, t, site+'/'+c['page']], check=True)
     if c.get('extra') == 'lkboom': subprocess.run([sys.executable, here+'/build.py', idx, t, site+'/lkboom.html', '--boom'], check=True)
 PY
-cp "$HERE"/suites/*.js "$W/"; [ "$PORT" = 8765 ] || sed -i "s/8765/$PORT/g" "$W"/*.js "$SITE"/*.html
+cp "$HERE"/suites/*.js "$HERE"/suites/*.py "$W/"; [ "$PORT" = 8765 ] || sed -i "s/8765/$PORT/g" "$W"/*.js "$SITE"/*.html
 # serve
 (cd "$SITE" && exec python3 -m http.server $PORT --bind 127.0.0.1 >/dev/null 2>&1) & SRV=$!; trap 'kill $SRV 2>/dev/null' EXIT; sleep 1
 LIST=${*:-$(python3 -c "import json;print(' '.join(json.load(open('$HERE/suites.json'))))")}
