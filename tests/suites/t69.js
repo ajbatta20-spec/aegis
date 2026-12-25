@@ -1,0 +1,12 @@
+// Suite 69: photos all over the world. Where no close-up photo exists the next one out is shown (never the map company's grey card), and close to the ground the photo is seen at night too.
+window.__G={};
+__G.ready=()=>!!$('boot') || true; __G.desk=()=>DESK;
+const mean=t=>{ const im=t && t.image; if (!im || !im.width || t===BLANK) return null; const c=document.createElement('canvas'); c.width=c.height=8; const g=c.getContext('2d'); g.drawImage(im, 0, 0, 8, 8); const d=g.getImageData(0, 0, 8, 8).data; let r=0, G=0, b=0; for (let i=0; i<256; i+=4){ r+=d[i]; G+=d[i+1]; b+=d[i+2]; } return [r/64, G/64, b/64]; }, grey=t=>{ const m=mean(t); return !!m && Math.max(...m)-Math.min(...m)<12 && m[0]>120; };
+__G.place=(lat, lon, alt)=>{ fly=null; zoomTarget=null; controls.autoRotate=false; const v=latLonToVec(lat, lon, 1+alt); rotY(v, state.gmst||0, v); camera.position.copy(v); };
+__G.globe=()=>{ const o={ n:0, ready:0, failed:0, grey:0, from:{}, z:0 }; for (const [k, t] of tiles){ o.n++; o.z=Math.max(o.z, t.z); if (t.failed) o.failed++; if (t.ready){ o.ready++; const q=t.from??t.z; o.from[q]=(o.from[q]||0)+1; if (grey(t.mesh.material.uniforms.map.value)) o.grey++; } } o.wait=tileP.size+tileRun; return o; };
+__G.uv=()=>{ let bad=0, n=0; for (const [k, t] of tiles) if (t.ready && t.from<t.z){ const [z, x, y]=k.split('/').map(Number), m=t.mesh.material.uniforms.uMT.value, s=2**(z-t.from), px=(x+0.5)/s%1, py=1-(y+0.5)/s%1; n++; if (Math.abs(m.x+0.5*m.z-px)>1e-6 || Math.abs(m.y+0.5*m.z-py)>1e-6) bad++; } return { n, bad }; };
+__G.hour=ms=>{ state.warp=ms==null ? 1 : 0; if (ms!=null) state.simMs=ms; }; __G.high=(lat, lon)=>{ const v=latLonToVec(lat, lon, 1); rotY(v, state.gmst||0, v); return v.normalize().dot(sunDir); };
+__G.hide=()=>{ for (const k of ['aircraft', 'ships', 'sats']) try { state.layers[k]=false; } catch(e){} };
+__G.kept=(z, x, y)=>{ const u=IMG_URL(z, x, y), k=tileKeyOf(u); hmIdx().add(k); return k; }; __G.stats=()=>tileStats(); __G.near=()=>typeof NEAR==='undefined' ? null : NEAR.value; __G.alt=()=>camera.position.length()-1;
+__G.open=async(la, lo)=>dsOpen({ lat:la, lon:lo, name:'test' }); __G.close=()=>dsClose(); __G.do=(a, v)=>dsDo(a, v);
+__G.drone=()=>{ const o={ on:DSIM.on, ph:DSIM.ph, left:DSIM.left, vis:0, bare:0, grey:0, from:{} }; for (const m of DSIM.mesh.values()) if (m.visible){ o.vis++; const u=m.userData; if (u.from<0){ o.bare++; continue; } o.from[u.from]=(o.from[u.from]||0)+1; if (grey(m.material.uniforms.map.value)) o.grey++; } return o; };

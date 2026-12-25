@@ -1097,8 +1097,8 @@ body:has(#left:not(.lpClosed):not(.lpMin)) #guChips{display:none!important}
       <label class="guL" title="The colour and print of her two-piece. AUTO: a different one each day, 49ers red on Sundays, and the holidays' own. The cut stays the same. You can also say: put on the leopard set, surprise me, or what sets do you have">SET <select id="guTop"></select></label>
       <button type="button" id="guClO" title="Everything she owns, with a picture of each cloth. Or say: open your closet">OPEN HER CLOSET</button>
       <label class="guL" title="How big Betty Boop is drawn. You can also say: make yourself bigger, or smaller">SIZE <select id="guSize"><option value="0.85">SMALL</option><option value="1.15">NORMAL</option><option value="1.45">LARGE</option><option value="1.8">EXTRA LARGE</option></select></label>
-      <label class="guL" title="How full her chest is drawn. FULL is how she has been. You can also say: make your chest medium">CHEST <select id="guBodC"><option value="small">SMALL</option><option value="medium">MEDIUM</option><option value="full">FULL</option></select></label>
-      <label class="guL" title="How full her rear is drawn. MEDIUM is how she has been. You can also say: make your butt smaller">REAR <select id="guBodR"><option value="small">SMALL</option><option value="medium">MEDIUM</option><option value="full">FULL</option></select></label>
+      <label class="guL" title="How full her chest is drawn. FULL is how she has been. You can also say: make your chest medium">CHEST <select id="guBodC"><option value="tiny">XX-SMALL</option><option value="petite">X-SMALL</option><option value="small">SMALL</option><option value="medium">MEDIUM</option><option value="full">FULL</option></select></label>
+      <label class="guL" title="How full her rear is drawn. MEDIUM is how she has been. You can also say: make your butt smaller">REAR <select id="guBodR"><option value="tiny">XX-SMALL</option><option value="petite">X-SMALL</option><option value="small">SMALL</option><option value="medium">MEDIUM</option><option value="full">FULL</option></select></label>
       <div class="guRow"><button type="button" id="guFvS" title="Half the screen for Betty Boop, to look her over. You can also say: show yourself full size">⤢ HALF-SCREEN VIEW</button></div>
       <label class="guL">PERSONALITY <select id="guMood"><option value="friendly">FRIENDLY</option><option value="witty">DRY WIT</option><option value="sarcastic">SARCASTIC</option><option value="flirty">FLIRTY</option></select></label>
       <div class="guRow"><button id="guYes" title="When she has understood something you told her to do, she says Yes, with a nod and a smile, before she does it. Not for questions">SAYS "YES" WHEN SHE UNDERSTANDS: ON</button></div>
@@ -1289,6 +1289,17 @@ const tileP = new Map();   // waiting: address -> { url, res, path, key, keep }
 let tileRank = new Map(), tileRun = 0, tileKT = 0, tileDirOk = null, tileIdx = null, tileIdxT = 0;   /* tileRank: what the view wants now, most wanted first */
 const TS = { asked:0, cancelled:0, got:0, disk:0, failed:0, runs:0, sharp:null, t0:0 };   // counted for HEALTH & SPEED
 const tileKeyOf = u=>{ let h=2166136261; for (let i=0; i<u.length; i++){ h^=u.charCodeAt(i); h=Math.imul(h, 16777619); } return (h>>>0).toString(36)+u.length.toString(36); };
+/* ---- where the photos run out: over open sea and wild country the photo map stops at a coarser level than over towns (level 13 in mid-ocean,
+   17 in the jungle, 19 or more in a city). Past that the server sends a grey card, "Map data not yet available", unless asked to say plainly
+   that there is none. What is not there is remembered, and the next level out is used in its place. ---- */
+const PH_MIN=12, noPic=new Map();   /* "z/x/y" of a photo that does not exist -> when that was learned */
+const PH_RX=/World_Imagery\/MapServer\/tile\/(\d+)\/(\d+)\/(\d+)/, phKey=u=>{ const m=PH_RX.exec(u); return m && +m[1]>=PH_MIN ? m[1]+'/'+m[3]+'/'+m[2] : null; };
+const picNo=u=>{ const k=phKey(u); if (!k) return false; noPic.set(k, Date.now()); if (noPic.size>6000) noPic.delete(noPic.keys().next().value); return true; };
+const picGone=k=>{ const a=noPic.get(k); if (a==null) return false; if (Date.now()-a<36e5) return true; noPic.delete(k); return false; };   /* asked again after an hour: photos do get added */
+const picGoneU=u=>{ const k=phKey(u); return !!k && picGone(k); };
+function greyCard(u, b){ if (!b || b.length!==2521 || !PH_RX.test(u)) return false; let h=2166136261; for (let i=0; i<b.length; i++) h=Math.imul(h^b[i], 16777619); return (h>>>0)===2463699343 && picNo(u); }   /* the card itself, also when it was kept on this Mac earlier */
+function photoAt(z, x, y){ let q=z; for (let k=z; k>=PH_MIN; k--) if (picGone(k+'/'+(x>>(z-k))+'/'+(y>>(z-k)))) q=k-1; return [q, x>>(z-q), y>>(z-q)]; }   /* the closest photo not known to be missing */
+function photoUrl(z, x, y){ const u=IMG_URL(z, x, y); return z<PH_MIN || dsKept(u) ? u : u+'?blankTile=false'; }
 function tileIdxLoad(){ if (tileIdx) return tileIdx; tileIdx=new Set(); try { for (const k of (localStorage.getItem('aegis.tileIdx')||'').split(' ')) if (k) tileIdx.add(k); localStorage.removeItem('aegis.tileN'); } catch(e){} return tileIdx; }
 function tileIdxSave(){ if (tileIdxT) return; tileIdxT=setTimeout(()=>{ tileIdxT=0; try { localStorage.setItem('aegis.tileIdx', [...tileIdx].join(' ')); } catch(e){} }, 4000); }   /* the list is saved every few seconds, not once per picture */
 function tileRead(path){ return DESKAPI.fs.readFile(path); }
@@ -1312,11 +1323,11 @@ function tilePump(){ tilePurge();
     tileRun++; TS.runs++; fetchImgs(batch, true).catch(e=>{ self.QF?.('map pictures', e); for (const b of batch){ imgCache.delete(b.url); b.res(null); } }).finally(()=>{ tileRun--; tilePump(); }); } }
 function tileKick(){ if (!tileKT) tileKT=setTimeout(()=>{ tileKT=0; tilePump(); }, 30); }   /* a moment for the rest of the view's pictures to join the first batch */
 function tileStats(){ return { asked:TS.asked, not_needed_cancelled:TS.cancelled, downloaded:TS.got, download_runs:TS.runs, from_this_mac:TS.disk, failed:TS.failed, waiting:tileP.size, downloading_now:tileRun, kept_on_this_mac:tileIdx ? tileIdx.size : 0, last_view_sharp_s:TS.sharp!=null ? +(TS.sharp/1000).toFixed(1) : null, names_and_roads_s:TS.full!=null ? +(TS.full/1000).toFixed(1) : null, sharper_map:!!state.tileHi, from_home_map:TS.home||0, home_map_kept:hmIdx().size }; }
-function deskImg(url, sched){   // sched: one of the globe's own map pictures, which wait their turn in the list above
+function deskImg(url, sched){ if (noPic.size && picGoneU(url)) return Promise.resolve(null);   // sched: one of the globe's own map pictures, which wait their turn in the list above
   let p = imgCache.get(url); if (p) return p;
   if (sched && desk.tmp) p = (async()=>{ TS.asked++; const dir=await tileDir(), key=tileKeyOf(url), path=dir ? `${desk.tmp}/tiles/${key}.bin` : `${desk.tmp}/i${++imgSeq}.bin`;
-      if (hmIdx().has(key)){ const hb=await hmRead(key); if (hb){ const u=await bytesURL(hb); if (u){ TS.disk++; TS.home=(TS.home||0)+1; return u; } } }   /* from the kept map of home */
-      if (dir && tileIdxLoad().has(key)){ let u=null; try { const bytes=await tileRead(path); if (bytes && bytes.length>64) u=await bytesURL(bytes); } catch(e){}   // already on this Mac
+      if (hmIdx().has(key)){ const hb=await hmRead(key); if (hb && greyCard(url, hb)) return null; if (hb){ const u=await bytesURL(hb); if (u){ TS.disk++; TS.home=(TS.home||0)+1; return u; } } }   /* from the kept map of home */
+      if (dir && tileIdxLoad().has(key)){ let u=null; try { const bytes=await tileRead(path); if (greyCard(url, bytes)) return null; if (bytes && bytes.length>64) u=await bytesURL(bytes); } catch(e){}   // already on this Mac
         if (u){ TS.disk++; return u; } tileIdx.delete(key); tileIdxSave(); }   /* the Mac cleared its cache folder: download it again */
       return new Promise(res=>{ tileP.set(url, { url, res, path, key, keep:dir }); tileKick(); }); })();
   else p = new Promise(res=>{ imgBatch.push({ url, res, path:`${desk.tmp}/i${++imgSeq}.bin` }); if (!imgTimer) imgTimer = setTimeout(flushImgs, 40); });
@@ -1340,11 +1351,12 @@ async function fetchImgs(batch, own){ if (!batch.length) return;
   let at=0; const one=async b=>{
     let u = null, n = 0;
     // a download that already failed left no file: don't read one (the reason below comes from curl's own status line)
-    if (!b.st || (b.st.code>=200 && b.st.code<300)) try { const bytes = await DESKAPI.fs.readFile(b.path); n = bytes ? bytes.length : 0; if (bytes && bytes.length > 64) u = await bytesURL(bytes);
+    if (!b.st || (b.st.code>=200 && b.st.code<300)) try { const bytes = await DESKAPI.fs.readFile(b.path); n = bytes ? bytes.length : 0; if (bytes && bytes.length > 64 && !greyCard(b.url, bytes)) u = await bytesURL(bytes);
       if (!b.keep || !u) DESKAPI.fs.rm(b.path, { force:true }).catch(()=>{}); else { tileIdxLoad().add(b.key); tileIdxSave(); } } catch(e){self.QF?.('flushImgs',e)}
-    if (own===true){ if (u) TS.got++; else TS.failed++; }
+    const none=!u && (b.st && b.st.code===404 ? picNo(b.url) : picGoneU(b.url));   /* not a failure: there is no photo that close */
+    if (own===true){ if (u) TS.got++; else if (!none) TS.failed++; }
     if (!u){ imgCache.delete(b.url); const x=b.st || {}, c=x.code||0;
-      imgWhy.set(b.url, c===0 ? 'NO ANSWER: THE SERVER DID NOT RESPOND IN TIME, OR NO INTERNET' : c===401 || c===403 ? `THE AGENCY'S SERVER REFUSED THE PICTURE (${c})` : c===404 ? 'NO PICTURE AT THAT ADDRESS (404): THE CAMERA MAY BE OFFLINE' : c===429 ? 'THE SERVER IS LIMITING REQUESTS (429): TRY AGAIN IN A MINUTE' : c>=500 ? `THE AGENCY'S SERVER HAD A PROBLEM (${c})`
+      imgWhy.set(b.url, none ? 'NO PHOTO EXISTS THIS CLOSE HERE' : c===0 ? 'NO ANSWER: THE SERVER DID NOT RESPOND IN TIME, OR NO INTERNET' : c===401 || c===403 ? `THE AGENCY'S SERVER REFUSED THE PICTURE (${c})` : c===404 ? 'NO PICTURE AT THAT ADDRESS (404): THE CAMERA MAY BE OFFLINE' : c===429 ? 'THE SERVER IS LIMITING REQUESTS (429): TRY AGAIN IN A MINUTE' : c>=500 ? `THE AGENCY'S SERVER HAD A PROBLEM (${c})`
         : c>=200 && c<300 ? (n<=64 ? 'THE SERVER SENT AN EMPTY PICTURE' : `THE SERVER SENT ${/html/i.test(x.ct||'') ? 'A WEB PAGE' : (x.ct||'SOMETHING').toUpperCase()}, NOT A PICTURE`) : `THE SERVER ANSWERED ${c}`);
       if (imgWhy.size > 400) imgWhy.delete(imgWhy.keys().next().value); } else imgWhy.delete(b.url);
     b.res(u);
@@ -2246,17 +2258,18 @@ sun.scale.set(16,16,1); scene.add(sun);
 
 /* ==================== Earth ==================== */
 const sunDir = new THREE.Vector3(1,0,0);
+const NEAR = { value:0 };   /* 0 the globe with its day and night, 1 close to the ground, where the photo is wanted whatever the hour there */
 const earthUniforms = {
   dayMap:{value:null}, nightMap:{value:null}, waterMap:{value:null}, todayMap:{value:null},
   sunDir:{value:sunDir}, uGrid:{value:1}, uReady:{value:0}, uToday:{value:0}
 };
 const earthMat = new THREE.ShaderMaterial({
-  uniforms: earthUniforms,
+  uniforms: Object.assign(earthUniforms, { uNear:NEAR }),
   vertexShader: `
     varying vec2 vUv; varying vec3 vN; varying vec3 vW;
     void main(){ vUv=uv; vN=normalize(mat3(modelMatrix)*normal); vec4 w=modelMatrix*vec4(position,1.0); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`,
   fragmentShader: `
-    uniform sampler2D dayMap, nightMap, waterMap, todayMap; uniform vec3 sunDir; uniform float uGrid, uReady, uToday;
+    uniform sampler2D dayMap, nightMap, waterMap, todayMap; uniform vec3 sunDir; uniform float uGrid, uReady, uToday, uNear;
     varying vec2 vUv; varying vec3 vN; varying vec3 vW;
     void main(){
       vec3 N=normalize(vN); vec3 V=normalize(cameraPosition-vW);
@@ -2272,7 +2285,7 @@ const earthMat = new THREE.ShaderMaterial({
       dayCol+=vec3(1.0,0.86,0.62)*pow(max(dot(N,H),0.0),55.0)*water*0.55*dayAmt;
       float lights=pow(dot(night,vec3(0.3,0.5,0.2)),1.4);
       vec3 nightCol=day*0.018 + vec3(1.0,0.72,0.38)*lights*2.4*uReady;
-      vec3 col=mix(nightCol,dayCol,dayAmt);
+      vec3 col=mix(nightCol,dayCol,dayAmt); col=mix(col, max(dayCol, day*mix(0.5,0.8,dayAmt)), uNear);
       float term=exp(-pow(d/0.03,2.0));
       col+=vec3(1.0,0.42,0.12)*term*0.042 + vec3(0.2,1.0,0.55)*exp(-pow(d/0.006,2.0))*0.07;   // day/night line kept faint so it does not wash out the imagery under it
       vec2 gc=vec2(vUv.x*360.0, vUv.y*180.0)/15.0;
@@ -3291,13 +3304,13 @@ const tileVS = `attribute vec2 aG; uniform sampler2D elev; uniform float uExag, 
     if (uExag>0.0){ vec3 e=texture2D(elev, (uEO.xy+uv*uEO.z)*(255.0/256.0)+0.5/256.0).rgb*255.0;      // Terrarium: metres = R*256 + G + B/256 - 32768
       float h=e.r*256.0+e.g+e.b/256.0-32768.0; p+=normal*max(h,0.0)/6371000.0*uExag*uTerK; }
     gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.0); }`;
-const tileFS = `uniform sampler2D map, labels, roads, nightMap, elev, dayMap; uniform vec3 sunDir, uEO; uniform float uLabels, uImg, uReady, uDepth, uRelief, uElevOK, uMpp, uRX, uRoads, uStreet;
+const tileFS = `uniform sampler2D map, labels, roads, nightMap, elev, dayMap; uniform vec3 sunDir, uEO; uniform float uLabels, uImg, uReady, uDepth, uRelief, uElevOK, uMpp, uRX, uRoads, uStreet, uNear; uniform vec3 uMT;
   varying vec2 vUv; varying vec2 vG; varying vec3 vN;
   float hRaw(vec2 p){ vec3 e=texture2D(elev,p).rgb*255.0; return e.r*256.0+e.g+e.b/256.0-32768.0; }
   float hAt(vec2 u){ vec2 q=clamp(u,0.0,1.0)*256.0-0.5; vec2 i=floor(q), f=q-i; vec2 b=(i+0.5)/256.0; float o=1.0/256.0;   // decoded by hand, then blended: blending the encoded colours would be wrong
     return mix(mix(hRaw(b),hRaw(b+vec2(o,0.0)),f.x), mix(hRaw(b+vec2(0.0,o)),hRaw(b+vec2(o,o)),f.x), f.y); }
   void main(){
-    vec3 day= uImg>0.5 ? texture2D(map,vUv).rgb : texture2D(dayMap,vG).rgb; float d=dot(normalize(vN),sunDir);
+    vec3 day= uImg>0.5 ? texture2D(map,uMT.xy+vUv*uMT.z).rgb : texture2D(dayMap,vG).rgb; float d=dot(normalize(vN),sunDir);
     if (uElevOK>0.5 && uStreet<0.5){ vec2 eu=uEO.xy+vUv*uEO.z; float h=hAt(eu);
       if (uDepth>0.5 && h<-2.0){ float dn=clamp(log(1.0-h/50.0)/log(181.0),0.0,1.0);
         vec3 dc=dn<0.35 ? mix(vec3(0.55,0.85,0.95),vec3(0.05,0.35,0.7),dn/0.35) : mix(vec3(0.05,0.35,0.7),vec3(0.01,0.05,0.2),(dn-0.35)/0.65);
@@ -3310,6 +3323,7 @@ const tileFS = `uniform sampler2D map, labels, roads, nightMap, elev, dayMap; un
     vec3 night=texture2D(nightMap,vG).rgb; float lights=pow(dot(night,vec3(0.3,0.5,0.2)),1.4);
     vec3 col=mix(day*0.018 + vec3(1.0,0.72,0.38)*lights*2.4, day*(0.06+1.15*max(d,0.0)), dayAmt);
     col+=vec3(1.0,0.42,0.12)*exp(-pow(d/0.03,2.0))*0.042;
+    col=mix(col, day*max(0.06+1.15*max(d,0.0), mix(0.5,0.8,dayAmt)), uNear*uImg);   // close up the photo is shown at night too, a little dimmed: it used to be all but black under a blur of city lights
     if (uStreet>0.5) col=day*mix(0.62,1.0,dayAmt);   // a street map stays readable at night, just dimmed
     vec4 r=texture2D(roads,vUv); col=mix(col, r.rgb*(0.7+0.3*dayAmt), r.a*uRoads);
     vec4 l=texture2D(labels,vUv); col=mix(col, l.rgb*(0.55+0.45*dayAmt), l.a*uLabels);
@@ -3343,13 +3357,13 @@ function addTile(z, x, y, key){
   const ex0 = xw>>dz, ey0 = y>>dz, eo = new THREE.Vector3((xw-(ex0<<dz))/ek, (ek-(y-(ey0<<dz))-1)/ek, 1/ek);
   const mpp = 156543.03*Math.cos(Math.atan(Math.sinh(Math.PI*(1-2*(y+.5)/2**z))))/2**tz;
   const mat = new THREE.ShaderMaterial({ vertexShader:tileVS, fragmentShader:tileFS, transparent:true, depthWrite:ter,   // flat tiles: the finer level is drawn over the coarser one by draw order
-    uniforms:{ map:{value:BLANK}, labels:{value:BLANK}, elev:{value:BLANK}, uExag:{value:0}, uTerK:TER_K, uDepth:{value:state.layers.depth?1:0}, uRelief:{value:state.layers.relief?1:0}, uElevOK:{value:0}, uEO:{value:eo}, uMpp:{value:mpp}, uRX:{value:clamp(mpp/40, 1, 12)}, nightMap:earthUniforms.nightMap, dayMap:{value:earthUniforms.dayMap.value}, sunDir:{value:sunDir}, uLabels:{value:state.layers.labels && !state.layers.streets ? 1 : 0}, uImg:{value:state.layers.imagery || state.layers.streets ? 1 : 0}, roads:{value:BLANK}, uRoads:{value:0}, uStreet:{value:state.layers.streets?1:0}, uReady:{value:0} },
+    uniforms:{ map:{value:BLANK}, labels:{value:BLANK}, elev:{value:BLANK}, uExag:{value:0}, uTerK:TER_K, uDepth:{value:state.layers.depth?1:0}, uRelief:{value:state.layers.relief?1:0}, uElevOK:{value:0}, uEO:{value:eo}, uMpp:{value:mpp}, uRX:{value:clamp(mpp/40, 1, 12)}, nightMap:earthUniforms.nightMap, dayMap:{value:earthUniforms.dayMap.value}, sunDir:{value:sunDir}, uLabels:{value:state.layers.labels && !state.layers.streets ? 1 : 0}, uImg:{value:state.layers.imagery || state.layers.streets ? 1 : 0}, roads:{value:BLANK}, uRoads:{value:0}, uStreet:{value:state.layers.streets?1:0}, uReady:{value:0}, uNear:NEAR, uMT:{value:new THREE.Vector3(0, 0, 1)} },
     polygonOffset:true, polygonOffsetFactor:-1, polygonOffsetUnits:-2-z });
   const mesh = new THREE.Mesh(tileGeom(z,x,y), mat); mesh.renderOrder = 1 + z/100; mesh.visible = false;
   const t = { mesh, z, ter, ready:false, used:performance.now(), wait:new Set() }; tiles.set(key, t); tileGroup.add(mesh);
   const xx = ((x % 2**z) + 2**z) % 2**z;
   const st = !!state.layers.streets, rd = !!state.layers.roads && !st;
-  const uI=(st ? STR_URL : IMG_URL)(z,xx,y), uL=st ? null : LBL_URL(z,xx,y), uE=(ter || (rel && !st)) ? TER_URL(tz,ex0,ey0) : null, uR=rd ? TRN_URL(z,xx,y) : null; t.urls=[uI, uL, uR, uE].filter(Boolean);
+  const ph=st ? null : photoAt(z, xx, y), uI=st ? STR_URL(z, xx, y) : photoUrl(...ph), uL=st ? null : LBL_URL(z,xx,y), uE=(ter || (rel && !st)) ? TER_URL(tz,ex0,ey0) : null, uR=rd ? TRN_URL(z,xx,y) : null; t.urls=[uI, uL, uR, uE].filter(Boolean);
   // The photo is what makes a view sharp, so it is shown the moment it arrives. Names, roads and height data are laid on as they
   // come in (they used to hold the photo back until every one of them had arrived). With 3D terrain on, the height data shapes
   // the ground itself, so there it still arrives with the photo.
@@ -3361,7 +3375,11 @@ function addTile(z, x, y, key){
     if (tx) put[kind](tx); else { (t.miss ||= []).push([u, kind, (n||0)+1]); t.missT = performance.now(); } }); };   /* one that did not arrive is asked for again, twice at most */
   t.again = ()=>{ const M = t.miss||[]; t.miss = null; for (const [u, kind, n] of M) if (n<3) extra(u, kind, n); };
   const withE = !!(ter && uE); t.first = withE ? [uI, uE] : [uI]; for (const u of t.first) t.wait.add(u);
-  Promise.all([loadTex(uI, true), withE ? loadElev(uE, true) : null]).then(([img, el])=>{ for (const u of t.first) t.wait.delete(u);
+  // no photo this close here: the next one out, enlarged (first one level at a time, then two)
+  const photo = async()=>{ let im=await loadTex(uI, true), [q]=ph||[0], u=uI, n=0; const tried=[u];
+    while (!im && ph && live() && q>=PH_MIN && (DESK ? picGoneU(u) : true)){ q=Math.max(PH_MIN-1, q-(n++<2 ? 1 : 2)); u=photoUrl(q, xx>>(z-q), y>>(z-q)); if (!t.first.includes(u)) t.first.push(u); if (!tileRank.has(u)) tileRank.set(u, 0); im=await loadTex(u, true); if (!im) tried.push(u); }
+    if (im && ph){ if (!DESK) for (const v of tried) if (v!==u) picNo(v); const s=2**(z-q); mat.uniforms.uMT.value.set((xx%s)/s, 1-((y%s)+1)/s, 1/s); t.from=q; } return im; };
+  Promise.all([photo(), withE ? loadElev(uE, true) : null]).then(([img, el])=>{ for (const u of t.first) t.wait.delete(u);
     if (!live()){ img&&img.dispose(); el&&el.dispose(); return; }
     if (!img){ t.failed = true; t.failT = performance.now(); el&&el.dispose(); return; }
     mat.uniforms.map.value = img; if (el) put.E(el);
@@ -3453,7 +3471,7 @@ function animate(){
     camera.position.copy(cur.multiplyScalar(dist + (td-dist)*(1-Math.pow(0.1,dt))));
   }
   if (!chasing){ flyStep(dt); updateZoom(dt); controls.update(); applyTilt(); }
-  TER_K.value = terK(camera.position.length()-1);
+  TER_K.value = terK(camera.position.length()-1); NEAR.value = state.layers.imagery ? clamp((0.5-(camera.position.length()-1))/0.35, 0, 1) : 0;
   projectAll();
   // hover
   if (now-hoverT>90){ hoverT=now;
@@ -3974,7 +3992,7 @@ $('tCam').onclick = ()=>{ state.cam=(state.cam+1)%CAMS.length; $('tCam').textCon
 const eoTiles = new Map(); let eoLast=0;
 function eoTile(z, x, y){
   const k=z+'/'+x+'/'+y; let t=eoTiles.get(k);
-  if (!t){ t={ img:new Image(), ok:false, used:0 }; t.img.onload=()=>t.ok=true; deskLoad(IMG_URL(z,x,y), u=>{ t.img.src=u; }, ()=>{}); eoTiles.set(k,t);
+  if (!t){ t={ img:new Image(), ok:false, used:0 }; t.img.onload=()=>t.ok=true; deskLoad(photoUrl(z,((x%2**z)+2**z)%2**z,y), u=>{ t.img.src=u; }, ()=>{}); eoTiles.set(k,t);
     if (eoTiles.size>200){ let ok=null, ou=Infinity; for (const [kk,tt] of eoTiles) if (tt.used<ou){ ou=tt.used; ok=kk; } eoTiles.delete(ok); } }
   t.used=performance.now(); return t;
 }
@@ -15239,13 +15257,13 @@ function dsTile(z, x, y){ const D=DSIM, N=2**z, n=DS_N+3, ez0=clamp(z-3, 8, 14);
 function dsFree(k){ const o=DSIM.mesh.get(k); if (!o) return; DSIM.mesh.delete(k); DSIM.G.remove(o); o.geometry.dispose(); o.material.dispose(); }
 function dsSkin(o){ const { z, x, y }=o.userData, u=o.material.uniforms; for (let k=z; k>=8; k--){ const s=2**(z-k), t=DSIM.tex.get(`${k}/${Math.floor(x/s)}/${Math.floor(y/s)}`); if (!t || !t.t) continue; t.at=DSIM.n; if (o.userData.from===k) return; const f=1/s; u.map.value=t.t; u.uT.value.set((x%s)*f, 1-((y%s)+1)*f, f, f); u.uOwn.value=1; o.userData.from=k; return; } if (o.userData.from!==-1){ u.map.value=BLANK; u.uOwn.value=0; o.userData.from=-1; } }
 function dsPlan(){ const D=DSIM, C=D.C, px=H/(2*Math.tan(Math.max(C.fov, 40)*DEG/2)), far=D.far.value*2, z0=D.far.value>19000 ? 8 : 10, cp=C.position, gh=D.gh||0, up=Math.max(cp.y-gh, 2), L=[], sp=new THREE.Sphere(), lim=[330, 560, 900][D.q]*(1+(D.fm ? 0 : DS_FAST(Math.hypot(D.vx, D.vz))*1.4));   /* flat out, coarser photos: finer ones would only arrive behind you */ D.fr.setFromProjectionMatrix(D.pm.multiplyMatrices(C.projectionMatrix, C.matrixWorldInverse));
-  const go=(z, x, y)=>{ const N=2**z, xx=((x%N)+N)%N; if (y<0 || y>=N) return; const la=dsLat(y+0.5, N), [cx, cz]=dsXY(la, (xx+0.5)/N*360-180), w=360/N*DS_M*Math.cos(la*DEG), r=w*0.72, d=Math.hypot(cx-cp.x, cz-cp.z); if (d-r>far) return; sp.center.set(cx, gh, cz); sp.radius=r+(z<13 ? 700 : 160); if (!D.fr.intersectsSphere(sp)) return; const near=Math.max(Math.hypot(Math.max(0, d-r*0.8), up*0.8), 4); if ((z<19 || z<22 && dsDeep(z, xx, y)) && w*px/near>lim){ for (let j=0; j<2; j++) for (let i=0; i<2; i++) go(z+1, xx*2+i, y*2+j); return; } L.push([z, xx, y, near]); };
+  const go=(z, x, y)=>{ const N=2**z, xx=((x%N)+N)%N; if (y<0 || y>=N) return; const la=dsLat(y+0.5, N), [cx, cz]=dsXY(la, (xx+0.5)/N*360-180), w=360/N*DS_M*Math.cos(la*DEG), r=w*0.72, d=Math.hypot(cx-cp.x, cz-cp.z); if (d-r>far) return; sp.center.set(cx, gh, cz); sp.radius=r+(z<13 ? 700 : 160); if (!D.fr.intersectsSphere(sp)) return; const near=Math.max(Math.hypot(Math.max(0, d-r*0.8), up*0.8), 4); if (!(z>=PH_MIN && noPic.size && picGone(z+'/'+xx+'/'+y)) && (z<19 || z<22 && dsDeep(z, xx, y)) && w*px/near>lim){ for (let j=0; j<2; j++) for (let i=0; i<2; i++) go(z+1, xx*2+i, y*2+j); return; } L.push([z, xx, y, near]); };
   const [mx, my]=dsMerc(D.lat, D.lon, z0).map(Math.floor); for (let j=-1; j<=1; j++) for (let i=-1; i<=1; i++) go(z0, mx+i, my+j); return L.sort((a, b)=>a[3]-b[3]).slice(0, 340); }
 const dsKept=u=>{ try { return DESK && hmIdx().has(tileKeyOf(u)); } catch(e){ return false; } };
-const dsUrl=(z, x, y)=>{ const u=IMG_URL(z, x, y); return z<17 || dsKept(u) ? u : u+'?blankTile=false'; };   // very close pictures do not exist everywhere: say so, instead of sending a grey card that says so
+const dsUrl=photoUrl;
 async function dsPic(u){ const s=DESK ? await deskImg(u, true) : u; if (!s) return null; return new Promise(y=>tileLoader.load(s, t=>{ t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=16; y(t); }, undefined, ()=>y(null))); }
 function dsLand(){ const D=DSIM, L=dsPlan(), keep=new Set(), W1=[], seen=new Set(); D.n++; const cap=D.rush||14; D.rush=0; let made=0; D.fine.value=D.q ? 0 : 1; dsbNear();
-  const ask=(z, x, y)=>{ const k=z+'/'+x+'/'+y; if (seen.has(k)) return; seen.add(k); const r=D.tex.get(k); if (r && (r.t || !r.p && (r.tries>=3 || Date.now()-r.no<5000))) return; W1.push([k, z, x, y]); };
+  const ask=(z, x, y)=>{ if (noPic.size && z>=PH_MIN) [z, x, y]=photoAt(z, x, y); const k=z+'/'+x+'/'+y; if (seen.has(k)) return; seen.add(k); const r=D.tex.get(k); if (r && (r.t || !r.p && (r.tries>=3 || Date.now()-r.no<5000))) return; W1.push([k, z, x, y]); };
   for (const [z, x, y] of L){ const k=z+'/'+x+'/'+y, ez=clamp(z-3, 8, 14), s=2**(z-ez); keep.add(k); dsElev(ez, Math.floor(x/s), Math.floor(y/s)); let o=D.mesh.get(k);
     if (o && z>=DSB_Z && o.userData.bv!==dsbV(z, x, y) && made<cap){ dsFree(k); o=null; }   /* its buildings have come in, or were switched off */
     if (o && o.userData.ez<o.userData.ez0 && made<cap){ const e=D.el.get(ez+'/'+Math.floor(x/s)+'/'+Math.floor(y/s)); if (e && e.h || !o.userData.ez && D.elN!==o.userData.elN){ dsFree(k); o=null; } }   /* better heights have come in: shape this piece again */
@@ -15253,7 +15271,7 @@ function dsLand(){ const D=DSIM, L=dsPlan(), keep=new Set(), W1=[], seen=new Set
   if (D.more) for (const [k, o] of D.mesh) if (!keep.has(k) && o.visible) o.position.y=-1.2-(21-o.userData.z)*0.2;   /* on their way out: a little lower, or old and new flicker through each other */
   if (!D.more) for (const [k, o] of D.mesh) if (!keep.has(k)){ o.visible=false; if (D.n-o.userData.at>30 || D.mesh.size>700) dsFree(k); }
   W1.sort((a, b)=>(a[1]<14 && !D.got ? 0 : 1)-(b[1]<14 && !D.got ? 0 : 1)); const id=D.id; tileRank=new Map(W1.map((w, i)=>[dsUrl(w[1], w[2], w[3]), i])); D.left=W1.length;
-  for (const [k, z, x, y] of W1){ let r=D.tex.get(k); if (r && r.p) continue; r=r||{ tries:0 }; r.p=true; r.at=D.n; D.tex.set(k, r); const u=dsUrl(z, x, y); dsPic(u).then(t=>{ r.p=false; if (D.id!==id || D.tex.get(k)!==r){ t && t.dispose(); return; } if (t){ r.t=t; r.at=D.n; D.got++; D.bad=0; if (z>19) dsNoDeep(z, x, y, true); return; } if (!tileRank.has(u)){ D.tex.delete(k); return; }   /* not wanted any more, so never fetched */ r.tries++; r.no=Date.now(); if (z>19){ r.tries=9; dsNoDeep(z, x, y, false); } if (z<17) D.bad++; D.why=imgWhy.get(u)||D.why; }).catch(e=>{ r.p=false; r.tries++; r.no=Date.now(); QF('drone: photos', e); }); }
+  for (const [k, z, x, y] of W1){ let r=D.tex.get(k); if (r && r.p) continue; r=r||{ tries:0 }; r.p=true; r.at=D.n; D.tex.set(k, r); const u=dsUrl(z, x, y); dsPic(u).then(t=>{ r.p=false; if (D.id!==id || D.tex.get(k)!==r){ t && t.dispose(); return; } if (t){ r.t=t; r.at=D.n; D.got++; D.bad=0; if (z>19) dsNoDeep(z, x, y, true); return; } if (!tileRank.has(u)){ D.tex.delete(k); return; }   /* not wanted any more, so never fetched */ if (z>=PH_MIN && (DESK ? picGoneU(u) : D.got>0 && z>13 && z<=19 && r.tries>=1)){ picNo(u); if (z>19) dsNoDeep(z, x, y, false); D.tex.delete(k); D.none=(D.none||0)+1; return; }   /* there is none this close: the next one out is asked for in its place */ r.tries++; r.no=Date.now(); if (z>19){ r.tries=9; dsNoDeep(z, x, y, false); } if (z<17) D.bad++; D.why=imgWhy.get(u)||D.why; }).catch(e=>{ r.p=false; r.tries++; r.no=Date.now(); QF('drone: photos', e); }); }
   if (DESK){ tilePurge(); if (tileP.size) tileKick(); }
   if (D.tex.size>(D.q ? 360 : 520)) for (const [k, t] of [...D.tex].filter(q=>q[1].t).sort((a, b)=>(a[1].at||0)-(b[1].at||0)).slice(0, D.tex.size-(D.q ? 300 : 450))) if (D.n-(t.at||0)>5){ for (const o of D.mesh.values()) if (o.material.uniforms.map.value===t.t){ o.material.uniforms.map.value=BLANK; o.material.uniforms.uOwn.value=0; o.userData.from=-1; } t.t.dispose(); D.tex.delete(k); }
   if (D.el.size>90) for (const [k, e] of D.el){ if (D.el.size<=70) break; const [z, x, y]=k.split('/').map(Number), [a, b]=dsMerc(D.lat, D.lon, z); if (z>10 && Math.hypot(a-x-0.5, b-y-0.5)>3 && !e.p) D.el.delete(k); } }
@@ -17054,14 +17072,14 @@ function guLegsMake(fig, TH, thR, thN, skin, join){ guLegG ||= guLegGeo(TH, thR,
     if (sx===ANK.side){ const a=new THREE.SkinnedMesh(K.anklet(sx), new THREE.MeshStandardMaterial({ color:0xf2a93c, metalness:0.3, roughness:0.2, emissive:0x3a2408, side:THREE.DoubleSide })); a.frustumCulled=false; a.userData.anklet=true; a.visible=ANK.on; lg.add(a); a.bind(m.skeleton, m.bindMatrix); ANK.m=a; }
     out.push({ sx, lg, m, b:[b0, b1, b2, b3, b4, b5], yaw:0, from:0, u:1, late:0 }); }
   return out; }
-// how full her chest and her rear are: small, medium or full (her settings, or "make your chest medium"). As she was drawn: chest full, rear medium
-const BOD_K={ chest:{ small:0.66, medium:0.83, full:1 }, rear:{ small:0.62, medium:1, full:1.18 } }, BOD0={ chest:'full', rear:'medium' }, BOD={ ...BOD0 };
+// how full her chest and her rear are: double extra small, extra small, small, medium or full (her settings, or "make your chest medium"). As she was drawn: chest full, rear medium
+const BOD_K={ chest:{ tiny:0.46, petite:0.56, small:0.66, medium:0.83, full:1 }, rear:{ tiny:0.3, petite:0.46, small:0.62, medium:1, full:1.18 } }, BOD0={ chest:'full', rear:'medium' }, BOD={ ...BOD0 };
 for (const k in BOD) try { const v=localStorage.getItem('aegis.guBod.'+k); if (BOD_K[k][v]) BOD[k]=v; } catch(e){}
 function bodSet(k, v){ if (!BOD_K[k] || !BOD_K[k][v]) return false; const was=BOD[k]; BOD[k]=v; lsS('aegis.guBod.'+k, v); const e=$(k==='chest' ? 'guBodC' : 'guBodR'); if (e) e.value=v; if (was!==v) try { if (GUIDO.R) guRebuild(); } catch(x){ QF('Betty Boop figure', x); } return true; }
 for (const [k, id] of [['chest', 'guBodC'], ['rear', 'guBodR']]){ const e=$(id); if (e){ e.value=BOD[k]; e.addEventListener('change', ()=>bodSet(k, e.value)); } }
-function bodCmd(t){ const m=/^(?:make|set|change|put|turn) (?:your |her |the )?(chest|bust|breasts?|boobs?|rear|butt|booty|bum|backside|bottom)(?: size)? (?:to |a (?:little|bit) |(?:back )?to )?(small(?:er)?|less|medium|full(?: size)?|big(?:ger)?|large(?:r)?|normal|the way (?:it was|they were))(?: size| again)?$/.exec(t); if (!m) return null;
-  const k=/rear|butt|booty|bum|back|bottom/.test(m[1]) ? 'rear' : 'chest', L=['small', 'medium', 'full'], i=L.indexOf(BOD[k]), w=m[2], up=/^(?:bigger|larger)$/.test(w), dn=/^(?:smaller|less)$/.test(w), v=up ? L[i+1] : dn ? L[i-1] : w==='small' || w==='medium' ? w : /normal|the way/.test(w) ? BOD0[k] : 'full';
-  return ()=>{ if (!v) return guSay(up ? 'That is as full as I come.' : 'That is the smallest I have.'); bodSet(k, v); return guSay(v===BOD0[k] ? 'Back to normal.' : `${wrCap(v)} it is.`); }; }
+function bodCmd(t){ const m=/^(?:make|set|change|put|turn) (?:your |her |the )?(chest|bust|breasts?|boobs?|rear|butt|booty|bum|backside|bottom)(?: size)? (?:to |a (?:little|bit) |(?:back )?to )?(double extra small|xx ?-?small|extra extra small|smallest|extra small|x ?-?small|petite|small(?:er)?|less|medium|full(?: size)?|big(?:ger)?|large(?:r)?|normal|the way (?:it was|they were))(?: size| again)?$/.exec(t); if (!m) return null;
+  const k=/rear|butt|booty|bum|back|bottom/.test(m[1]) ? 'rear' : 'chest', L=['tiny', 'petite', 'small', 'medium', 'full'], i=L.indexOf(BOD[k]), w=/^(?:double|xx|extra extra|smallest)/.test(m[2]) ? 'tiny' : /^(?:extra|x|petite)/.test(m[2]) ? 'petite' : m[2], up=/^(?:bigger|larger)$/.test(w), dn=/^(?:smaller|less)$/.test(w), v=up ? L[i+1] : dn ? L[i-1] : /^(?:tiny|petite|small|medium)$/.test(w) ? w : /normal|the way/.test(w) ? BOD0[k] : 'full';
+  return ()=>{ if (!v) return guSay(up ? 'That is as full as I come.' : 'That is the smallest I have.'); bodSet(k, v); return guSay(v===BOD0[k] ? 'Back to normal.' : `${{ tiny:'Double extra small', petite:'Extra small' }[v]||wrCap(v)} it is.`); }; }
 function guFemme(X){ const { S, head, bot, body, shell, metal, eL, eR, mouth, antG, arms, outer, core, jet, glow, chest, chestG, thr, nozzle, plume, visor, vRim, seam }=X;
   // the robot's glass visor is put away: her face shows
   if (visor) visor.visible=false; if (vRim) vRim.visible=false; if (seam) seam.visible=false;
@@ -17226,13 +17244,13 @@ function guFemme(X){ const { S, head, bot, body, shell, metal, eL, eR, mouth, an
   const jBody=(x, y, z)=>{ const c=z/0.78, h=Math.hypot(x, c)||1e-6, w=Math.hypot(x, z)/h, q=h*w, W=JM+1, u=((Math.atan2(x, c)/(Math.PI*2))%1+1)%1*JM, j=Math.min(JM-1, u|0), b=u-j, i0=Math.max(0, Math.min(116, Math.floor((-0.15-y-0.2)/0.01)*2)), i1=Math.min(JN-2, i0+80); let m=9, a0=0, y0=0, sg=1;   /* the nearest place on her outline in this direction */
     for (let i=i0; i<=i1; i+=2){ const k=i*W+j, a1=(JT[k]*(1-b)+JT[k+1]*b)*w, y1=-0.15-i*0.005; if (i>i0){ const dx=a1-a0, dy=y1-y0, t=clamp(((q-a0)*dx+(y-y0)*dy)/(dx*dx+dy*dy), 0, 1), ex=q-a0-dx*t, ey=y-y0-dy*t, e=ex*ex+ey*ey; if (e<m){ m=e; sg=ex*-dy+ey*dx>=0 ? 1 : -1; } } a0=a1; y0=y1; } return sg*Math.sqrt(m); };   // how far a point is from her body
   const jBall=(x, y, z, A, s)=>{ const a=x-s*BX, b=y-BY, c=z-BZ, k0=Math.hypot(a/A, b/A/BS[1], c/A/BS[2]), k1=Math.hypot(a/A/A, b/(A*A*BS[1]*BS[1]), c/(A*A*BS[2]*BS[2])); return k1<1e-6 ? -A : k0*(k0-1)/k1; };
-  const jK=y=>BK*(0.06+0.16*sm((y+0.52)/0.2)), jAt=(x, y, z, A, up)=>{ const k=jK(y), a=jBall(x, y, z, A, 1), b=jBall(x, y, z, A, -1), e=smin(a, b, 0.05), g=jBody(x, y, z); if (up==null) return smin(g, e, k); if (up<0) return smin(g, e, k)+0.008*sm(g/0.02);
-    if (up>0.005) return smin(g-up+0.07*sm((Math.min(a, b)-0.006-k/4)/0.05), e, k); return smin(g-up, e, k)+0.022*(1-sm(g/0.012))+0.07*sm((-0.42-y)/0.1)*sm(Math.min(a, b)/0.05); };
+  const jK=y=>BK*(0.06+0.16*sm((y+0.52)/0.2)), jT=0.3+0.7*sm((BK-0.5)/0.3), jAt=(x, y, z, A, up)=>{ const k=jK(y), a=jBall(x, y, z, A, 1), b=jBall(x, y, z, A, -1), e=smin(a, b, 0.05), g=jBody(x, y, z); if (up==null) return smin(g, e, k); if (up<0) return smin(g, e, k)+0.008*jT*sm(g/0.02);
+    if (up>0.005) return smin(g-up+0.07*sm((Math.min(a, b)-0.006-k/4)/0.05), e, k); return smin(g-up, e, k)+0.022*jT*(1-sm(g/0.012))+0.07*sm((-0.42-y)/0.1)*sm(Math.min(a, b)/0.05); };
   // (up: null is the surface itself; below 0 her body, which lies just under her chest's skin; 0 or so her chest's skin, which goes in under her body where the join has run out; above that cloth, and how far it stands off)
-  const jNor=(x, y, z, A, up)=>{ const e=0.0015, p=jAt(x+e, y-e, z-e, A, up), q=jAt(x-e, y-e, z+e, A, up), u=jAt(x-e, y+e, z-e, A, up), v=jAt(x+e, y+e, z+e, A, up), a=p-q-u+v, b=u+v-p-q, c=q+v-p-u, m=Math.hypot(a, b, c)||1; return [a/m, b/m, c/m]; };
+  const jNor=(x, y, z, A, up)=>{ const e=0.006, p=jAt(x+e, y-e, z-e, A, up), q=jAt(x-e, y-e, z+e, A, up), u=jAt(x-e, y+e, z-e, A, up), v=jAt(x+e, y+e, z+e, A, up), a=p-q-u+v, b=u+v-p-q, c=q+v-p-u, m=Math.hypot(a, b, c)||1; return [a/m, b/m, c/m]; };
   const jStay=(x, y, z)=>sm((jBall(x, y, z, BR, x<0 ? -1 : 1)-0.012)/0.09);   /* 0 on her chest, 1 on her body: how far each point leaves out her chest's bounce */
   const jRoot=(f, a, b)=>{ let u=f(a), v=f(b), m=b; for (let i=0; i<6 && b-a>1e-5; i++){ m=v-u>1e-9 ? a+(b-a)*(-u)/(v-u) : (a+b)/2; const w=f(m); if (Math.abs(w)<2e-6) break; if (w<0){ a=m; u=w; v*=0.5; } else { b=m; v=w; u*=0.5; } } return m; };
-  const chestJoin=(y, ph, R)=>{ const c=Math.cos(ph)*0.78, s=Math.sin(ph); if (y>-0.155 || y<-0.72 || c<-0.3) return 0; const f=a=>jAt(a*s, y, a*c, BR, -1), k=sm((c+0.3)/0.25); if (f(R+0.0005)>=0) return 0; let a=R, b=R, i=0; for (let v=f(R); i<60; i++){ b+=Math.max(0.004, -v*0.7); v=f(b); if (v>=0) break; a=b; } if (i===60) return 0; return (jRoot(f, a, b)-R)*k*sm((y+0.56)/0.1); };
+  const chestJoin=(y, ph, R)=>{ const c=Math.cos(ph)*0.78, s=Math.sin(ph); if (y>-0.155 || y<-0.72 || c<-0.3) return 0; const f=a=>jAt(a*s, y, a*c, BR, -1), k=sm((c+0.3)/0.25); if (f(R+0.0005)>=0) return 0; let a=R, b=R, i=0; for (let v=f(R); i<60; i++){ b+=Math.max(0.004, -v*0.7); v=f(b); if (v>=0) break; a=b; } if (i===60) return 0; return (jRoot(f, a, b)-R)*k*sm((y+0.56)/0.1)*sm((-0.165-y)/(0.015+0.055*sm((BK-0.7)/0.2))); };   /* (at the very top her chest's own skin covers it: her body stays low there, so no shelf shows by her collar when her chest drops) */
   const torso=new THREE.Mesh(turned(P, (y, d, ph, R)=>{ const e=shFill(y, d, ph, R); return e+chestJoin(y, ph, R+e); }, { rings:130, tuck:y=>0.007*sm((-0.8-y)/0.03), attr:['stay', (y, d, x, z)=>jStay(x, y, z)] }), shell.clone());
   { const p=torso.geometry.attributes.position, n=torso.geometry.attributes.normal; for (let i=0; i<p.count; i++){ const x=p.getX(i), y=p.getY(i), z=p.getZ(i); if (y>-0.155 || y<-0.7 || z<-0.05) continue; const w=sm(jBody(x, y, z)/0.006); if (w<=0) continue; const v=jNor(x, y, z, BR, null), a=n.getX(i)*(1-w)+v[0]*w, b=n.getY(i)*(1-w)+v[1]*w, c=n.getZ(i)*(1-w)+v[2]*w, m=Math.hypot(a, b, c)||1; n.setXYZ(i, a/m, b/m, c/m); } }
   // a round shape on her chest, run out into her body: every point goes along its own line from the middle to the surface (or a little way into her body, out of sight)
@@ -17336,22 +17354,34 @@ function guFemme(X){ const { S, head, bot, body, shell, metal, eL, eR, mouth, an
       for (let j=0; j<3; j++) v[j]=o[i*3+j]*(1-w[i]*0.66)+(o[l*3+j]+o[q*3+j]+o[(i-W)*3+j]+o[(i+W)*3+j])*0.165*w[i]; const m=Math.hypot(v[0], v[1], v[2])||1; A[i*3]=v[0]/m; A[i*3+1]=v[1]/m; A[i*3+2]=v[2]/m; } } }
     /* both sides drawn, so what is behind her front never shows through it */
   // the bust, in a bra: pink cups over the lower part, a band underneath and straps up to the shoulders
+  // The trim, all the way round, bounces with the cloth it edges: put into the same frame as the cups, each point knowing how much of the bounce it leaves out.
+  const rimM=metal.clone(); jMove(rimM); const rimIn=o=>{ o.updateMatrix(); const g=o.geometry; g.applyMatrix4(o.matrix); const p=g.attributes.position, st=new Float32Array(p.count); for (let i=0; i<p.count; i++) st[i]=jStay(p.getX(i), p.getY(i), p.getZ(i)); g.setAttribute('stay', new THREE.BufferAttribute(st, 1)); g.scale(1/BS[0], 1/BS[1], 1/BS[2]); o.position.set(0, 0, 0); o.rotation.set(0, 0, 0); o.scale.set(...BS); bust.add(o); };
+  // The top edge is level across the front, then turns down and passes under her arm (it used to run straight back into the front of her arm).
+  const NE=Math.PI*0.43, cupT=(ox, oz)=>{ const a=Math.atan2(oz, ox); return NE+Math.PI*0.13*ss((0.75-a)/1.75)*sm((a+2.7)/1.1); }, ss=v=>{ v=v<0 ? 0 : v>1 ? 1 : v; return v*v*v*(v*(6*v-15)+10); };   /* ox: outward, oz: forward */
+  const cupG=(g, s)=>{ const p=g.attributes.position; for (let i=0; i<p.count; i++){ const x=p.getX(i), y=p.getY(i), z=p.getZ(i), m=Math.hypot(x, z); if (m<1e-6) continue; const th=Math.atan2(m, y), t0=cupT(s*x/m, z/m), q=t0+(th-NE)*(Math.PI-t0)/(Math.PI-NE), k=CR*Math.sin(q)/m; p.setXYZ(i, x*k, CR*Math.cos(q), z*k); } return g; };
+  const cupE=a=>{ const t=cupT(Math.cos(a), Math.sin(a)), X=Math.cos(a)*Math.sin(t), Y=0.95*Math.cos(t), Z=Math.sin(a)*Math.sin(t)*0.78, l=Math.hypot(X, Y, Z); return jOut(X/l, Y/l, Z/l, 1, CR, 0.008); }; let aE=1.1; for (let i=0; i<=110; i++){ const a=1.1-i*0.02, q=cupE(a); if (jAt(q[0], q[1], q[2], BR, null)<0.0025) break; aE=a; }   /* how far round the cup's edge stands on her chest before it runs onto her side */
   const bra=new THREE.MeshPhysicalMaterial({ color:0x111116, roughness:0.28, metalness:0.1, clearcoat:1, clearcoatRoughness:0.12, sheen:0.5, sheenColor:new THREE.Color(0x553355), side:THREE.DoubleSide });   // black, with a soft sheen
   const bust=new THREE.Group(), skinM=shell.clone(); fig.add(bust); jMove(skinM); jMove(bra);   /* her bust moves as one piece, with a little bounce of its own when she moves (see the frame loop) */
   for (const sx of [-1, 1]){ const b=new THREE.Mesh(jSkin(new THREE.SphereGeometry(BR, 96, 64), sx, BR, 0), skinM); b.position.set(sx*BX, BY, BZ); b.scale.set(...BS);   /* set a little closer together */ bust.add(b);
-    const cup=new THREE.Mesh(jSkin(new THREE.SphereGeometry(CR, 96, 56, 0, Math.PI*2, Math.PI*0.43, Math.PI*0.57), sx, CR, 0.008), bra);   /* a lower neckline */ cup.position.copy(b.position); cup.scale.copy(b.scale); cup.userData.suit=true; bust.add(cup);
+    const cup=new THREE.Mesh(jSkin(cupG(new THREE.SphereGeometry(CR, 96, 56, 0, Math.PI*2, NE, Math.PI-NE), sx), sx, CR, 0.008), bra);   /* a lower neckline */ cup.position.copy(b.position); cup.scale.copy(b.scale); cup.userData.suit=true; bust.add(cup);
     if (sx===1){   // a tattoo in script on her left breast, above the cup
       const tc=document.createElement('canvas'); tc.width=512; tc.height=256; const tg=tc.getContext('2d'); tg.fillStyle='rgba(22,30,44,0.9)'; tg.textAlign='center'; tg.textBaseline='middle';
       tg.font="italic 700 96px 'Snell Roundhand','Brush Script MT','Apple Chancery','Segoe Script',cursive"; tg.fillText("Who's Yo", 256, 78); tg.fillText('Pappa?', 256, 182);
       const tx=new THREE.CanvasTexture(tc); tx.colorSpace=THREE.SRGBColorSpace; tx.anisotropy=4;
       const tat=new THREE.Mesh(jSkin(new THREE.SphereGeometry(BR*1.008, 32, 16, Math.PI*0.2, Math.PI*0.52, Math.PI*0.2, Math.PI*0.215), 1, BR*1.008, 0.002), new THREE.MeshBasicMaterial({ map:tx, transparent:true, depthWrite:false })); tat.position.copy(b.position); tat.scale.copy(b.scale); bust.add(tat); }
-    const rim=new THREE.Mesh(new THREE.TorusGeometry(CR*Math.sin(Math.PI*0.43), 0.009, 8, 56), metal); rim.rotation.x=Math.PI/2; rim.position.set(b.position.x, b.position.y+CR*0.95*Math.cos(Math.PI*0.43), b.position.z); rim.scale.set(1, 0.78, 1); bust.add(rim);
-    { const p=rim.geometry.attributes.position, rr=CR*Math.sin(Math.PI*0.43), h=CR*0.95*Math.cos(Math.PI*0.43); for (let i=0; i<p.count; i++){ const x=p.getX(i), y=p.getY(i), z=p.getZ(i), m=Math.hypot(x, y)||1, X=x/m*rr, Z=y/m*rr*0.78, l=Math.hypot(X, h, Z), q0=jOut(X/l, h/l, Z/l, sx, CR, 0.008), q=Math.abs(q0[0])<1e-6 ? jMid(BY+h, q0[2], CR, 0.008) : q0; p.setXYZ(i, q[0]-sx*BX+(x-x/m*rr), (q[2]-BZ)/0.78+(y-y/m*rr), z-(q[1]-BY-h)); } }   /* the trim follows the edge of the cloth */
+    const rim=new THREE.Mesh(new THREE.TorusGeometry(CR*Math.sin(Math.PI*0.43), 0.009, 8, 96), rimM); rim.rotation.x=Math.PI/2; rim.position.set(b.position.x, b.position.y+CR*0.95*Math.cos(Math.PI*0.43), b.position.z); rim.scale.set(1, 0.78, 1);
+    { const p=rim.geometry.attributes.position, rr=CR*Math.sin(Math.PI*0.43), h=CR*0.95*Math.cos(Math.PI*0.43); for (let i=0; i<p.count; i++){ const x=p.getX(i), y=p.getY(i), z=p.getZ(i), m=Math.hypot(x, y)||1, t0=cupT(sx*x/m, y/m), X=x/m*CR*Math.sin(t0), Z=y/m*CR*Math.sin(t0)*0.78, Y=CR*0.95*Math.cos(t0), l=Math.hypot(X, Y, Z), q0=jOut(X/l, Y/l, Z/l, sx, CR, 0.008), q=Math.abs(q0[0])<1e-6 ? jMid(BY+h, q0[2], CR, 0.008) : q0, a=Math.atan2(y, sx*x), k=1-0.09*sm((aE-a)/0.1)*sm((a+2.2)/0.2); q[0]*=k; q[2]*=k;   /* past there the trim on her side takes over */ p.setXYZ(i, q[0]-sx*BX+(x-x/m*rr), (q[2]-BZ)/0.78+(y-y/m*rr), z-(q[1]-BY-h)); } rimIn(rim); }   /* the trim follows the edge of the cloth */
     const a=new THREE.Vector3(sx*(BX+0.02*BK), BY+0.11*BK, BZ+0.1*BK), z=new THREE.Vector3(sx*0.21, -0.25, 0.06), d=z.clone().sub(a), st=new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, d.length(), 8), bra);
-    st.position.copy(a).add(z).multiplyScalar(0.5); st.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); fig.add(st); }
+    st.position.copy(a).add(z).multiplyScalar(0.5); st.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); st.visible=BK===1; fig.add(st); }   /* (at the smaller sizes its ends would come out through her skin) */
   if (BK===1){ const cr=new THREE.MeshStandardMaterial({ color:0x5a3424, roughness:0.8, transparent:true, opacity:0.9 }), a=new THREE.Vector3(0, -0.33, 0.408), z=new THREE.Vector3(0, -0.225, 0.348), d=z.clone().sub(a), ln=new THREE.Mesh(new THREE.CapsuleGeometry(0.012, d.length(), 4, 8), cr);
     ln.position.copy(a).add(z).multiplyScalar(0.5); ln.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); bust.add(ln); }   /* definition at the cleavage: a soft crease where the two meet */
   const band=new THREE.Mesh(new THREE.TorusGeometry(0.238+0.07*(1-BK), 0.02, 10, 72), bra); band.rotation.x=Math.PI/2; band.position.y=-0.615+0.16*(1-BK); band.scale.set(1, 0.72, 1); fig.add(band);
+  // The side of her top: from each cup back under her arm and round to the back, down to the band
+  { let f1=1.2, y1=-0.5, m1=0; const E=[]; for (let a=1.1; a>=aE-1e-6; a-=0.02){ const q=cupE(a); f1=Math.atan2(q[0], q[2]/0.78); y1=q[1]; E.push([f1, y1]); if (E.length>6){ const e=E[E.length-7]; m1=(y1-e[1])/Math.max(0.01, f1-e[0]); } }   /* where the cup's edge runs onto her side, and how steeply */
+    const yb=band.position.y-0.004-0.018*Math.min(1, (1-BK)/0.1), fa=f1+0.62, ya=Math.min(y1, Math.max(-0.455, yb+0.07)), bk=Math.max(yb+0.045, ya-0.1), mm=Math.max(Math.min(0, m1), -2.6*Math.max(0, y1-ya)/(fa-f1)), edge=f=>{ if (f<f1) return y1+m1*(f-f1); const u=(f-f1)/(fa-f1), v=u*u; return y1*(1-3*v+2*v*u)+(fa-f1)*mm*(u-2*v+v*u)+ya*(3*v-2*v*u); }, top=f=>f<f1 ? y1-(y1-yb)*sm((f1-0.12-f)/0.5)*sm((BK-0.84)/0.1) : f<fa ? edge(f) : ya+(bk-ya)*sm((f-fa)/(Math.PI-0.25-fa)), at=(ph, y, off)=>{ const c=Math.cos(ph)*0.78, s=Math.sin(ph), R=jR(y, ph), g=a=>jAt(a*s, y, a*c, BR, null)-off; let a=R-0.02, b=a, v=g(a); for (let i=0; i<40 && v<0; i++){ a=b; b+=Math.max(0.004, -v*0.7); v=g(b); } const r=jRoot(g, a, b); return [r*s, y, r*c]; };
+    const NC=160, NR=12, pos=[], nor=[], st=[], uv=[], ix=[]; for (let j=0; j<=NC; j++){ const ph=(j%NC)/NC*Math.PI*2, f=Math.abs(Math.atan2(Math.sin(ph), Math.cos(ph))), yt=top(f), off=0.003+0.003*sm((0.84-BK)/0.1)+(0.006-0.003*sm((0.84-BK)/0.1))*sm((f-f1+0.2)/0.2); for (let i=0; i<=NR; i++){ const q=at(ph, yb+(yt-yb)*i/NR, off), v=jNor(q[0], q[1], q[2], BR, null), a=v[0], b=v[1]*0.95, c=v[2]*0.78, l=Math.hypot(a, b, c)||1; pos.push(q[0], q[1]/0.95, q[2]/0.78); nor.push(a/l, b/l, c/l); st.push(Math.max(jStay(q[0], q[1], q[2]), 1-sm(i/4))); uv.push(j/NC*3, i/NR*0.4); if (j<NC && i<NR){ const e=j*(NR+1)+i, n=e+NR+1; ix.push(e, n, e+1, e+1, n, n+1); } } }
+    const g=new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('stay', new THREE.Float32BufferAttribute(st, 1)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(ix); const wing=new THREE.Mesh(g, bra); wing.scale.set(...BS); wing.userData.suit=wing.userData.wing=true; bust.add(wing);
+    const L=[]; for (let i=0; i<=80; i++){ const ph=f1-0.03+(Math.PI*2-2*(f1-0.03))*i/80, f=Math.abs(Math.atan2(Math.sin(ph), Math.cos(ph))); L.push(new THREE.Vector3(...at(ph, f<f1 ? edge(f) : top(f), 0.009))); } const trim=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(L), 220, 0.009, 8), rimM); trim.userData.trim=true; rimIn(trim); }
   /* a bare midriff, like a two-piece swimsuit: no belt or chest light, a navel, and the skirt shorter and lower on the hips */
   { const nv=new THREE.Mesh(new THREE.SphereGeometry(1, 16, 10).scale(0.014, 0.022, 0.006), new THREE.MeshStandardMaterial({ color:0x7a4a30, roughness:0.9 })); nv.position.set(0, -0.93, 0.1405); fig.add(nv);
     // a belly-button ring: a small gold ball at the top of her navel, a ring hanging from it and a pink stone at the bottom
@@ -17422,6 +17452,9 @@ function guFemme(X){ const { S, head, bot, body, shell, metal, eL, eR, mouth, an
   // forearm is a given way below the elbow, exactly as the piece it runs into is (that one is drawn out to the longer arm, AK)
   const ELA=0.125, foA=(()=>{ const n=60, L=[], top=(0.285-0.0722)/1.28; for (let i=0; i<=n; i++){ const Y=top-0.075*i/n, u=(Y-0.02)/(top-0.02), e=u*u*(3-2*u), h=1.28*(AH+(1-AH)*e); L.push([0.285*AK-Y*h-0.285*(AK-1)*e, foR(-0.285+1.28*Y)/1.28*h]); } return l=>{ if (l<=L[0][0]) return foR(-l); let i=1; while (i<n && L[i][0]<l) i++; const a=L[i-1], b=L[i]; return a[1]+(b[1]-a[1])*(l-a[0])/(b[0]-a[0]); }; })();
   const SK_IN=6, SK_SH=16, SK_UP=9, SK_EL=12, SK_FO=5, SKN=SK_IN+SK_SH+SK_UP+SK_EL+SK_FO;
+  // How far any place near her shoulder is from her body, worked out once on a grid (her two sides are alike), so her arm can run into it smoothly however it is held
+  const AG=(()=>{ const h=0.02, o=[0.1, -0.64, -0.26], n=[25, 28, 32], v=new Float32Array(n[0]*n[1]*n[2]); let q=0; for (let i=0; i<n[0]; i++) for (let j=0; j<n[1]; j++) for (let k=0; k<n[2]; k++) v[q++]=jAt(o[0]+i*h, o[1]+j*h, o[2]+k*h, BR, null); const S=n[1]*n[2], T=n[2], out=[1, 0, 0, 0];
+    return (x, y, z)=>{ const a=clamp((x-o[0])/h, 0, n[0]-1.001), b=(y-o[1])/h, c=(z-o[2])/h, i=Math.floor(a), j=Math.floor(b), k=Math.floor(c); out[0]=1; out[1]=out[2]=out[3]=0; if (i<0 || j<0 || k<0 || i>n[0]-2 || j>n[1]-2 || k>n[2]-2) return out; const u=a-i, w=b-j, t=c-k, p=i*S+j*T+k, A=v[p], B=v[p+1], C=v[p+T], D=v[p+T+1], E=v[p+S], F=v[p+S+1], G=v[p+S+T], H=v[p+S+T+1], ab=A+(B-A)*t, cd=C+(D-C)*t, ef=E+(F-E)*t, gh=G+(H-G)*t, l=ab+(cd-ab)*w, r=ef+(gh-ef)*w; out[0]=l+(r-l)*u; out[1]=(r-l)/h; out[2]=((cd-ab)*(1-u)+(gh-ef)*u)/h; out[3]=(((B-A)*(1-w)+(D-C)*w)*(1-u)+((F-E)*(1-w)+(H-G)*w)*u)/h; return out; }; })(), AH3=[0, 0, 0], AN=(x, y, z)=>{ const e=0.022, a=AG(x+e, y, z)[0]-AG(x-e, y, z)[0], b=AG(x, y+e, z)[0]-AG(x, y-e, z)[0], c=AG(x, y, z+e)[0]-AG(x, y, z-e)[0], m=Math.hypot(a, b, c)||1; AH3[0]=a/m; AH3[1]=b/m; AH3[2]=c/m; return AH3; };
   function armSkin(k, fore, sx){ const pos=new Float32Array(SKN*SKW*3), nor=new Float32Array(SKN*SKW*3), idx=[], g=new THREE.BufferGeometry(); for (let i=0; i<SKN-1; i++) for (let j=0; j<SKM; j++){ const a=i*SKW+j, b=a+1, c=a+SKW, d=c+1; if (sx>0) idx.push(a, b, c, b, d, c); else idx.push(a, c, b, b, c, d); }
     g.setIndex(idx); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); const m=new THREE.Mesh(g, shell); m.frustumCulled=false; m.userData.armSkin=true; fig.add(m);
     const V=()=>new THREE.Vector3(), T0=new THREE.Vector3(sx, 0, 0), dir=V(), fd=V(), piv=V(), el=V(), b0=V(), b1=V(), kk=V(), c=V(), t=V(), y=V(), z=V(), q1=new THREE.Quaternion(), q2=new THREE.Quaternion(), q=new THREE.Quaternion(), qI=new THREE.Quaternion(), qf=new THREE.Quaternion(), sm2=x=>{ x=x<0 ? 0 : x>1 ? 1 : x; return x*x*(3-2*x); }; let was='';
@@ -17439,8 +17472,10 @@ function guFemme(X){ const { S, head, bot, body, shell, metal, eL, eR, mouth, an
         const len=2*ea*half/(X*half+Y*Math.sin(bend/2)); b0.copy(el).addScaledVector(dir, -ea); y.copy(fd).addScaledVector(dir, -Math.cos(bend)); if (bend>1e-3) y.normalize(); else y.set(0, 0, 0); b1.copy(y); t.copy(dir).sub(fd); if (bend>1e-3) t.normalize(); else t.set(0, 0, 0); kk.copy(t);
         for (let i=0; i<SK_EL; i++){ const u=i/SK_EL, v=sm2(u); c.copy(b0).addScaledVector(dir, O[i]*len).addScaledVector(b1, Q[i]*len).addScaledVector(kk, out*Math.pow(Math.sin(Math.PI*u), 2)); q.copy(qI).slerp(q2, v).multiply(q1); const a=upR(-(0.352-0.055+0.1*u)/1.1)*(1-v)+foA((2*u-1)*ea/1.1)*v; ring(a, a); } }
       for (let i=0; i<SK_FO; i++){ const l0=ea/1.1, l=[l0, l0+(0.1105-l0)*0.5, 0.1105, 0.1165, 0.125][i], last=i===SK_FO-1; c.copy(el).addScaledVector(fd, l*1.1); q.copy(q2).multiply(q1); const a=foA(l)-(last ? 0.006 : 0); ring(a, a); }
+      // where it meets her chest and back it flattens out along them
+      const AW=armSkin.w || (armSkin.w=new Float32Array(SKN*SKW)); AW.fill(0); const RM=SK_IN+SK_SH; for (let i=0, v=0; i<RM; i++){ const K=0.06*(1-sm2((i-RM+9)/9)); for (let j=0; j<SKW; j++, v++){ if (K<0.002) continue; const o=v*3, f=AG(sx*pos[o], pos[o+1], pos[o+2])[0]; if (f>=K) continue; const G=AN(sx*pos[o], pos[o+1], pos[o+2]), t=f/K, d=f>0 ? f-f*t*(2-t) : 0.006*sm2(-f/0.02); pos[o]-=sx*G[0]*d; pos[o+1]-=G[1]*d; pos[o+2]-=G[2]*d; AW[v]=1-sm2((t-0.1)/0.9); } }
       // which way each point faces, from its neighbours along and around
-      for (let i=0; i<SKN; i++) for (let j=0; j<SKW; j++){ const jj=j%SKM, a=(Math.max(0, i-1)*SKW+jj)*3, b=(Math.min(SKN-(i<SKN-1 ? 2 : 1), i+1)*SKW+jj)*3, e=(i*SKW+(jj+SKM-1)%SKM)*3, f=(i*SKW+(jj+1)%SKM)*3, ax=pos[b]-pos[a], ay=pos[b+1]-pos[a+1], az=pos[b+2]-pos[a+2], cx=pos[f]-pos[e], cy=pos[f+1]-pos[e+1], cz=pos[f+2]-pos[e+2]; let x=cy*az-cz*ay, yy=cz*ax-cx*az, zz=cx*ay-cy*ax; const l=(Math.hypot(x, yy, zz)||1)*sx, o=(i*SKW+j)*3; nor[o]=x/l; nor[o+1]=yy/l; nor[o+2]=zz/l; }
+      for (let i=0; i<SKN; i++) for (let j=0; j<SKW; j++){ const jj=j%SKM, a=(Math.max(0, i-1)*SKW+jj)*3, b=(Math.min(SKN-(i<SKN-1 ? 2 : 1), i+1)*SKW+jj)*3, e=(i*SKW+(jj+SKM-1)%SKM)*3, f=(i*SKW+(jj+1)%SKM)*3, ax=pos[b]-pos[a], ay=pos[b+1]-pos[a+1], az=pos[b+2]-pos[a+2], cx=pos[f]-pos[e], cy=pos[f+1]-pos[e+1], cz=pos[f+2]-pos[e+2]; let x=cy*az-cz*ay, yy=cz*ax-cx*az, zz=cx*ay-cy*ax; const l=(Math.hypot(x, yy, zz)||1)*sx, o=(i*SKW+j)*3; nor[o]=x/l; nor[o+1]=yy/l; nor[o+2]=zz/l; const w=AW[i*SKW+j]; if (w>0){ const G=AN(sx*pos[o], pos[o+1], pos[o+2]), a=nor[o]*(1-w)+sx*G[0]*w, b=nor[o+1]*(1-w)+G[1]*w, c=nor[o+2]*(1-w)+G[2]*w, q=Math.hypot(a, b, c)||1; nor[o]=a/q; nor[o+1]=b/q; nor[o+2]=c/q; } }
       g.attributes.position.needsUpdate=true; g.attributes.normal.needsUpdate=true; const w=k.userData.sleeve; if (w){ w.attributes.position.needsUpdate=true; w.attributes.normal.needsUpdate=true; } };
     k.userData.skin=skin; k.userData.skinMesh=m; skin(); }
   POF.L=[]; const nailF=polMat(POF);
@@ -17549,19 +17584,23 @@ function guFemme(X){ const { S, head, bot, body, shell, metal, eL, eR, mouth, an
   // is joining (her body below, her head above), rounded where the two meet, so it leaves her shoulders and runs into her jaw with
   // no rim. Its top follows her head when she looks around, and the way it takes the light passes from her body's to her face's on the way up.
   const NK={ r:0.1508, y0:-0.262, y1:0.02 };   /* r: half its width at its narrowest (5% less than it was) */
-  { const M=72, H=44, W=M+1, HP=[], TG=torso.geometry.attributes.position, TW=97, headPos=body.geometry.attributes.position, hn=41;   // her head's outline, bottom to top: height, half width, half depth
+  { const M=72, H=44, W=M+1, HP=[], headPos=body.geometry.attributes.position, hn=41;   // her head's outline, bottom to top: height, half width, half depth
     for (let j=0; j<hn; j++){ let rx=0, rz=0; for (let i=0; i<=96; i++){ rx=Math.max(rx, headPos.getX(i*hn+j)); rz=Math.max(rz, headPos.getZ(i*hn+j)); } HP.push([head.position.y+headPos.getY(j)*head.scale.y, rx*head.scale.x, rz*head.scale.z]); }
     const headR=(y, c, sn)=>{ if (y<=HP[0][0]) return 0; let j=1; while (j<hn-1 && HP[j][0]<y) j++; const a=HP[j-1], b=HP[j], t=Math.min(1, (y-a[0])/(b[0]-a[0])), rx=a[1]+(b[1]-a[1])*t, rz=a[2]+(b[2]-a[2])*t; return 1/Math.hypot(sn/Math.max(rx, 1e-4), c/Math.max(rz, 1e-4)); };
-    const bodyR=(y, c, sn)=>{ const ph=(Math.atan2(sn, c/0.78)+Math.PI*2)%(Math.PI*2), f=ph/(Math.PI*2)*(TW-1), j=Math.min(TW-2, f|0), u=f-j, at=i=>{ const a=i*TW+j; return [TG.getY(a), Math.hypot(TG.getX(a), TG.getZ(a))*(1-u)+Math.hypot(TG.getX(a+1), TG.getZ(a+1))*u]; }; let i=1; if (y>=at(0)[0]) return 0; while (i<40 && at(i)[0]>y) i++; const a=at(i-1), b=at(i); return a[1]+(b[1]-a[1])*(a[0]-y)/Math.max(1e-6, a[0]-b[0]); };
+    const bodyR=(y, c, sn)=>{ const ph=(Math.atan2(sn, c/0.78)+Math.PI*2)%(Math.PI*2); return y>=-0.15 ? 0 : jR(y, ph)*Math.hypot(Math.sin(ph), Math.cos(ph)*0.78); };   /* her body as it is under her chest: the neck used to run out over her chest like a bib, and showed when it bounced */
     const join2=(a, b, k)=>{ const h=Math.max(0, k-Math.abs(a-b))/k; return Math.max(a, b)+h*h*k*0.25; };
     const pos=[], idx=[], fm=[], hw=[]; for (let i=0; i<=H; i++){ const y=NK.y0+(NK.y1-NK.y0)*i/H; for (let j=0; j<=M; j++){ const th=(j%M)/M*Math.PI*2, c=Math.cos(th), sn=Math.sin(th), col=NK.r*(1+0.9*Math.pow(Math.max(0, -0.12-y), 1.4)), hr=headR(y, c, sn), br=bodyR(y, c, sn);
         let r=join2(join2(col, br, 0.1), hr, 0.1); r-=0.012*sm((hr-col-0.07)/0.06)+0.012*sm((br-col-0.07)/0.06);   /* once it has met the other surface it goes just under it */
         pos.push(r*sn, y, r*c); fm.push(sm((y+0.17)/0.085)); hw.push(sm((y+0.19)/0.11)); } }
     for (let i=0; i<H; i++) for (let j=0; j<M; j++){ const a=i*W+j; idx.push(a, a+1, a+W, a+1, a+W+1, a+W); }
     const g=new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pos), 3)); g.setAttribute('fm', new THREE.BufferAttribute(new Float32Array(fm), 1)); g.setAttribute('hw', new THREE.BufferAttribute(new Float32Array(hw), 1)); g.setIndex(idx); g.computeVertexNormals();
+    // Where it comes down onto her chest and shoulders it flattens out along them and takes their shading, so there is no edge
+    const NP=g.attributes.position, nw=new Float32Array(NP.count), sty=new Float32Array(NP.count).fill(1), KN=0.055; for (let i=0; i<NP.count; i++){ let x=NP.getX(i), y=NP.getY(i), z=NP.getZ(i); if (y>-0.05) continue; const f=jAt(x, y, z, BR, null); if (f>=KN) continue; const v=jNor(x, y, z, BR, null), t=f/KN, d=f>0 ? f-f*t*(2-t) : 0.01*sm(-f/0.02)+0.05*sm((-0.008-f)/0.03); NP.setXYZ(i, x-v[0]*d, y-v[1]*d, z-v[2]*d); nw[i]=1-sm((t-0.15)/0.85); sty[i]=1-(1-jStay(x, y, z))*nw[i]; }
+    g.setAttribute('stay', new THREE.BufferAttribute(sty, 1));
+    g.computeVertexNormals(); { const Q=g.attributes.normal; for (let i=0; i<NP.count; i++) if (nw[i]>0){ const v=jNor(NP.getX(i), NP.getY(i), NP.getZ(i), BR, null), w=nw[i], x=Q.getX(i)*(1-w)+v[0]*w, y=Q.getY(i)*(1-w)+v[1]*w, z=Q.getZ(i)*(1-w)+v[2]*w, l=Math.hypot(x, y, z)||1; Q.setXYZ(i, x/l, y/l, z/l); } }
     const N=g.attributes.normal; for (let i=0; i<=H; i++){ const a=i*W, b=a+M, x=N.getX(a)+N.getX(b), y=N.getY(a)+N.getY(b), z=N.getZ(a)+N.getZ(b), l=Math.hypot(x, y, z)||1; N.setXYZ(a, x/l, y/l, z/l); N.setXYZ(b, x/l, y/l, z/l); }
-    const m=shell.clone(), U={ uHead:{ value:new THREE.Matrix4() }, uFace:{ value:FACE } }, neck=new THREE.Mesh(g, m); neck.frustumCulled=false; neck.userData.neck=NK; fig.add(neck);
-    m.onBeforeCompile=sh=>{ Object.assign(sh.uniforms, U); sh.vertexShader='attribute float fm;\nattribute float hw;\nuniform mat4 uHead;\nvarying float vFm;\n'+sh.vertexShader.replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\n objectNormal=normalize(mix(objectNormal, mat3(uHead)*objectNormal, hw));').replace('#include <begin_vertex>', '#include <begin_vertex>\n vFm=fm; transformed=mix(transformed, (uHead*vec4(transformed, 1.0)).xyz, hw);');
+    const m=shell.clone(), U={ uHead:{ value:new THREE.Matrix4() }, uFace:{ value:FACE }, uBust:{ value:bust.position } }, neck=new THREE.Mesh(g, m); neck.frustumCulled=false; neck.userData.neck=NK; fig.add(neck);
+    m.onBeforeCompile=sh=>{ Object.assign(sh.uniforms, U); sh.vertexShader='attribute float fm;\nattribute float hw;\nattribute float stay;\nuniform vec3 uBust;\nuniform mat4 uHead;\nvarying float vFm;\n'+sh.vertexShader.replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\n objectNormal=normalize(mix(objectNormal, mat3(uHead)*objectNormal, hw));').replace('#include <begin_vertex>', '#include <begin_vertex>\n vFm=fm; transformed+=uBust*(1.0-stay); transformed=mix(transformed, (uHead*vec4(transformed, 1.0)).xyz, hw);');
       sh.fragmentShader='uniform vec3 uFace;\nvarying float vFm;\n'+sh.fragmentShader.replace('#include <clearcoat_normal_fragment_maps>', '#include <clearcoat_normal_fragment_maps>\n'+EVEN('vFm')).replace('#include <color_fragment>', '#include <color_fragment>\n diffuseColor.rgb=mix(diffuseColor.rgb, uFace, vFm);').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance=mix(totalEmissiveRadiance, uFace*0.3, vFm);').replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n material.clearcoat*=1.0-vFm; material.specularColor*=1.0-vFm; material.specularF90*=1.0-vFm;'); };
     bot.updateMatrixWorld(true); const rest=new THREE.Matrix4().copy(head.matrixWorld).invert().multiply(fig.matrixWorld), inv=new THREE.Matrix4(); neck.onBeforeRender=()=>{ U.uHead.value.copy(inv.copy(fig.matrixWorld).invert()).multiply(head.matrixWorld).multiply(rest); }; }
   // Her face is the same skin as her body, lit the same way all over: every part of it takes the light as if it faced the same way her
@@ -20447,14 +20486,14 @@ function wrSetDay(d){ d=d||new Date(); const m=d.getMonth()+1, q=d.getDate(); if
 const wrTopNow = ()=>WR.top==='auto' ? (wrWant().out ? 'black' : wrSetDay()) : WR.top,   /* black goes under every outfit, unless a colour was picked by name */
   wrSunday = ()=>wrTopNow()==='niners';
 function wrTex(k, part){ const X=WR_SETS[k], c=document.createElement('canvas'); c.width=c.height=256; const g=c.getContext('2d'); g.fillStyle='#'+X[part].toString(16).padStart(6, '0'); g.fillRect(0, 0, 256, 256); const f=part==='bot' && X.drawBot || X.draw; if (f) f(g); const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; t.wrapS=t.wrapT=THREE.RepeatWrapping; t.anisotropy=4; if (part==='bot') t.repeat.set(6, 2); else t.repeat.set(5, 2.5); return t; }
-function wrTopSet(A){ const B=A.dress, key=wrTopNow(), X=WR_SETS[key]; if (!B.bra || !X || A.wr.top===key) return; const M=B.bra, Q=B.shortsM; B.bra0 ||= { s:M.sheenColor.getHex(), r:M.roughness, c:M.clearcoat }; const rims=B.bust.children.filter(o=>o.isMesh && o.geometry.type==='TorusGeometry');
+function wrTopSet(A){ const B=A.dress, key=wrTopNow(), X=WR_SETS[key]; if (!B.bra || !X || A.wr.top===key) return; const M=B.bra, Q=B.shortsM; B.bra0 ||= { s:M.sheenColor.getHex(), r:M.roughness, c:M.clearcoat }; const rims=[...B.bust.children.filter(o=>o.isMesh && o.geometry.type==='TorusGeometry'), ...B.bust.children.filter(o=>o.userData.trim)];
   // off: the last set's cloth, and the 49ers lettering
   for (const o of rims) if (o.userData.m0){ o.material=o.userData.m0; delete o.userData.m0; } for (const m of A.wr.let||[]){ m.parent.remove(m); m.geometry.dispose(); m.material.map.dispose(); m.material.dispose(); } A.wr.let=[]; if (M.map) M.map.dispose(); if (Q.map && Q.map!==B.shortsTex) Q.map.dispose();
   // on: the new one
   const print=!!X.draw && key!=='niners', plain=key==='black' || key==='reindeer' || key==='niners', had=!!M.map; M.map=print ? wrTex(key, 'top') : null; M.color.setHex(print ? 0xffffff : X.top); M.emissiveMap=M.map; M.emissive.setHex(print ? 0xffffff : plain ? 0 : X.top); M.emissiveIntensity=plain ? 1 : 0.22; M.sheenColor.setHex(key==='niners' ? 0xff6a5a : plain ? B.bra0.s : 0x222222); M.roughness=plain ? B.bra0.r : 0.5; M.clearcoat=plain ? B.bra0.c : 0.35; if (had!==print) M.needsUpdate=true;
   Q.map=X.bot ? wrTex(key, 'bot') : B.shortsTex; Q.emissiveMap=Q.map; Q.emissiveIntensity=key==='reindeer' ? 0.3 : key==='black' ? 0 : 0.08; Q.color.setHex(X.bot && Math.max(X.bot>>16, X.bot>>8&255, X.bot&255)<0xcc ? 0xc0c0c0 : 0xffffff);   /* the bottoms catch more light than the top: evened out */
-  if (key==='niners'){ B.gold ||= new THREE.MeshStandardMaterial({ color:0xc9a25a, metalness:0.85, roughness:0.3 }); for (const o of rims){ o.userData.m0=o.material; o.material=B.gold; }
-    const cups=B.bust.children.filter(o=>o.isMesh && o.material===B.bra); for (const o of cups){ const c=document.createElement('canvas'); c.width=512; c.height=256; const g=c.getContext('2d'); g.font="900 150px 'Arial Black',Impact,'Helvetica Neue',Arial,sans-serif"; g.textAlign='center'; g.textBaseline='middle'; g.lineWidth=16; g.lineJoin='round'; g.strokeStyle='#ffffff'; g.fillStyle='#c9a25a'; const w=o.position.x<0 ? '49' : 'ERS'; g.strokeText(w, 256, 128, 480); g.fillText(w, 256, 128, 480);
+  if (key==='niners'){ B.gold ||= new THREE.MeshStandardMaterial({ color:0xc9a25a, metalness:0.85, roughness:0.3 }); if (rims[0]){ B.gold.onBeforeCompile=rims[0].material.onBeforeCompile; B.gold.customProgramCacheKey=rims[0].material.customProgramCacheKey; } for (const o of rims){ o.userData.m0=o.material; o.material=B.gold; }
+    const cups=B.bust.children.filter(o=>o.isMesh && o.material===B.bra && !o.userData.wing); for (const o of cups){ const c=document.createElement('canvas'); c.width=512; c.height=256; const g=c.getContext('2d'); g.font="900 150px 'Arial Black',Impact,'Helvetica Neue',Arial,sans-serif"; g.textAlign='center'; g.textBaseline='middle'; g.lineWidth=16; g.lineJoin='round'; g.strokeStyle='#ffffff'; g.fillStyle='#c9a25a'; const w=o.position.x<0 ? '49' : 'ERS'; g.strokeText(w, 256, 128, 480); g.fillText(w, 256, 128, 480);
       const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=4; const q=o.geometry.parameters.radius*1.006, m=new THREE.Mesh(new THREE.SphereGeometry(q, 32, 16, Math.PI*0.27, Math.PI*0.46, Math.PI*0.475, Math.PI*0.23), new THREE.MeshBasicMaterial({ map:t, transparent:true, depthWrite:false })); m.position.copy(o.position); m.scale.copy(o.scale); m.userData.wear='top'; B.bust.add(m); A.wr.let.push(m); } }
   A.wr.top=key; }
 function wrStrip(A, key){ if (key==='out') for (const a of A.arms) a.userData.sleeve=null; for (const m of (A.wr && A.wr[key]) || []){ m.parent && m.parent.remove(m); m.geometry.dispose(); m.material.dispose(); } if (A.wr) A.wr[key]=[]; }
@@ -21463,6 +21502,8 @@ $('guBack') && ($('guBack').onclick=()=>{ if (GUIDO.gone) return guGone(false); 
    group to the top of CHANGELOG the next time something ships. */
 const CHANGELOG = [
   { date:'2026-12-25', items:[
+    '🌍 PHOTOS EVERYWHERE: close to the ground the satellite photo now shows at night too (it used to be nearly black under a glow of city lights, so half the world looked empty). Over open sea and wild country, where the closest photos do not exist, the map and the drone use the next ones out, never the grey "map data not yet available" cards.',
+    'BETTY BOOP: her swimsuit top runs in one smooth line from the front to under her arm, and there are two smaller sizes, X-SMALL and XX-SMALL, for her chest and her rear.',
     '🚁 DRONE SIMULATOR: fly a pretend drone over the real aerial photos and hills, from home or anywhere. Say "fly a drone from home" or open the DRONE tab. Keyboard, Xbox controller or a USB radio such as the TX16S. It shows height, speed, a pretend battery and the FAA airspace you are in. Esc puts the map back as it was, and nothing of it runs while it is off.',
     '✈️ FLY WITH A REAL PLANE: the drone flies beside a plane from the live map. Select one and press ✈ FLY BESIDE IT, press J, or say "fly with a plane". Where it is and how it moves come from its own signal; its shape is a stand-in. The sticks move you round it, J is the next plane, L breaks off.',
     '🎬 MOVIE CAMERAS AND REPLAY for the drone: C for movie cameras (fly-by, orbit, long lens, crane…), P for the last half minute or your last crash in slow motion. Or say "movie camera", "instant replay".',

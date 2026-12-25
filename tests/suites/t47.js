@@ -442,7 +442,7 @@ __G.round12 = async () => { const out={}, A=GUIDO.R, mr=Math.random; if (!A) ret
       finally { guSay=gs; GUIDO.yesOn=on; GUIDO.yes=0; guHush(); A.gest=null; } }
     let neck=null, skin=new Set(); A.bot.traverse(o=>{ if (o.userData.neck) neck=o; if (o.isMesh && o.visible && o.material.isMeshPhysicalMaterial && o.material.color.getHex()===0x875037) skin.add(o.uuid); });
     out.face=__G.faceTone();
-    const P=neck.geometry.attributes.position, wide={}; for (let i=0; i<P.count; i++){ const k=P.getY(i).toFixed(3); wide[k]=Math.max(wide[k]||0, P.getX(i)); if (!isFinite(P.getX(i)+P.getY(i)+P.getZ(i))) out.neckBad=true; }   // its narrowest; that it meets her body and her head (wider at both ends) and follows her head
+    const P=neck.geometry.attributes.position, wide={}; for (let i=0; i<P.count; i++){ const k=Math.floor(i/73); /* ring by ring, bottom to top: where it melts onto her shoulders a ring is not level */ wide[k]=Math.max(wide[k]||0, P.getX(i)); if (!isFinite(P.getX(i)+P.getY(i)+P.getZ(i))) out.neckBad=true; }   // its narrowest; that it meets her body and her head (wider at both ends) and follows her head
     const L=Object.entries(wide).sort((a, b)=>a[0]-b[0]).map(e=>e[1]); out.neckMin=Math.min(...L); out.neckEnds=[L[0], L[L.length-1]]; const w=neck.geometry.attributes.hw; out.neckFollows=[w.getX(0), w.getX(w.count-1)]; out.skin=skin.size; out.neck=1; }
   catch(e){ out.err=String(e && e.message || e); } finally { Math.random=mr; try { guHush(); } catch(e){} A.gest=null; }
   return out; };
