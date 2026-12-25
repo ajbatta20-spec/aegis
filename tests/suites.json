@@ -255,5 +255,9 @@
  "69": {
   "test": "t69.js",
   "page": "photos.html"
+ },
+ "70": {
+  "test": "t70.js",
+  "page": "google3d.html"
  }
 }
