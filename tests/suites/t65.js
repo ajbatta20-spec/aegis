@@ -19,6 +19,7 @@ __G.pads=L=>{ navigator.getGamepads=()=>{ if (L==='no') throw new DOMException('
 __G.pad=(id, map, axes, btn=[])=>{ const p={ id, mapping:map, connected:true, axes:axes.slice(), buttons:Array.from({ length:17 }, (_, i)=>({ pressed:btn.includes(i), value:btn.includes(i) ? 1 : 0 })) }; __G.P=p; __G.pads([null, p]); };
 __G.ax=(i, v)=>{ __G.P.axes[i]=v; }; __G.bt=(i, v)=>{ __G.P.buttons[i]={ pressed:!!v, value:v ? 1 : 0 }; }; __G.map=()=>dsPadMap(__G.P); __G.panel=()=>(dsCalUI(), $('dsP')) ? $('dsP').innerText.replace(/\s+/g, ' ') : ''; __G.keyOf=()=>dsPadKey(__G.P);
 __G.cmd=q=>!!dsCmd(q); __G.rcmd=q=>!!romCmd(q); __G.wcmd=q=>!!wrlCmd(q);
+__G.heard=async q=>{ const gc=guClaude, gd=guDo, L=[]; guClaude=async()=>{ L.push('CLAUDE'); }; let s; try { s=await says(async()=>{ GUIDO.conv=0; GUIDO.busy=false; await guAsk0(q); }); } finally { guClaude=gc; } return L.join('')+s; };   /* the whole way in, as if she had heard it */
 __G.say=async q=>{ const f=r8Cmd(q); return f ? says(f) : null; };
 __G.ground=(la, lo)=>dsGround(la, lo); __G.txt=id=>$(id) ? $(id).innerText.replace(/\s+/g, ' ') : ''; __G.hid=id=>$(id).hidden;
 __G.zones=z=>{ DRF.nofly.clear(); DRF.grid.clear(); if (z){ const [k, la, lo, r]=z, ring=[[la-r, lo-r], [la-r, lo+r], [la+r, lo+r], [la+r, lo-r], [la-r, lo-r]]; DRF[k].set('t', { p:{ NAME:'TEST PLACE', CEILING:200 }, rings:[ring], bb:[la-r, lo-r, la+r, lo+r] }); } DSIM.zAt=null; dsAirspace(); };
