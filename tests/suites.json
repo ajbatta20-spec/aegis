@@ -235,5 +235,13 @@
  "64": {
   "test": "t64.js",
   "page": "worlds.html"
+ },
+ "65": {
+  "test": "t65.js",
+  "page": "drone.html"
+ },
+ "66": {
+  "test": "t65.js",
+  "page": "drone.html"
  }
 }
