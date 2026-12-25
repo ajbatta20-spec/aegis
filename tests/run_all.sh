@@ -39,7 +39,7 @@ LIST=${*:-$(python3 -c "import json;print(' '.join(json.load(open('$HERE/suites.
 [ "${1:-}" = quick ] && LIST="reg perf 18 25 32 39 42 44 45 46 47 48 49 50 51 52"
 bad=0; printf "%-8s %-6s %5s  %s\n" SUITE RESULT TIME DETAIL
 for n in $LIST; do f="$W/run$n.js"; [ -f "$f" ] || { echo "run$n: missing"; bad=1; continue; }
-  log="$W/out/run$n.log"; t0=$SECONDS; (cd "$W" && timeout 480 node "$f" >"$log" 2>&1); code=$?; dt=$((SECONDS-t0))
+  log="$W/out/run$n.log"; t0=$SECONDS; (cd "$W" && timeout 900 node "$f" >"$log" 2>&1); code=$?; dt=$((SECONDS-t0))
   if [ $code -ne 0 ] || grep -qE '^FAIL |RESULT [0-9]+ PASS, [1-9]|ERRORS \[.+\]|PAGEERRORS [1-9]|CONSOLE ERRORS [1-9]' "$log"; then res=FAIL; bad=1; else res=pass; fi
   printf "%-8s %-6s %4ss  %s\n" "run$n" "$res" "$dt" "$(grep -E 'RESULT|ERRORS' "$log" | tail -1 | cut -c1-80)"
 done

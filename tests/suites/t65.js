@@ -34,3 +34,4 @@ __G.airsHas=()=>airs.filter(o=>/drone|sim/i.test(String(o.name||'')+(o.type||'')
 __G.rom=(pics, feed)=>{ __G.gj=__G.gj||getJx; getJx=async(u, ...a)=>{ if (/science\.nasa\.gov\/wp-json/.test(u)){ __G.romU=u; if (!pics) throw new Error('down'); return pics; } return __G.gj(u, ...a); }; romText=async u=>{ __G.romF=u; if (!feed) throw new Error('HTTP 503'); return feed; }; ROM.news=null; };
 __G.pics=()=>[...document.querySelectorAll('#guWallG .guCt')].map(e=>e.innerText); __G.wallT=()=>$('guWallT').innerText; __G.where=ms=>romWhere(ms); __G.sun=ms=>{ const s=astro(ms); return skAltAz(s.ra, s.dec, LU.home.lat, LU.home.lon, ms); }; __G.romTab=async()=>{ await romUI(true); return $('romOut').innerText; }; __G.links=()=>[...$('romOut').querySelectorAll('a')].map(a=>a.href);
 }
+lsS('aegis.dsLook', 'gears');   /* this suite is about the drone with the gears */
