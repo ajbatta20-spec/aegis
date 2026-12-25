@@ -9,7 +9,7 @@ __G.sched = async () => { const out={}; let n=0; const id=setInterval(()=>{ n++;
   clearInterval(id); const n1=n; await new Promise(r=>setTimeout(r, 300)); out.afterClear=n-n1; out.gone=!__SCH.tasks.has(id);
   const id2=setInterval(()=>{}, 60000); out.slowStaggered=!!__SCH.tasks.get(id2).wait; clearInterval(id2); out.total=__SCH.tasks.size; return out; };
 // 3. the network layer
-__G.jx = async () => { const o={}; const u='https://api.open-meteo.com/v1/elevation?latitude=1.23&longitude=4.56';
+__G.jx = async () => { const o={}; DESK_BRK.delete('api.open-meteo.com');   /* the app's own refused requests may have paused this host already */ const u='https://api.open-meteo.com/v1/elevation?latitude=1.23&longitude=4.56';
   const [a, b]=await Promise.all([getJx(u, 10), getJx(u, 10)]); o.same=JSON.stringify(a)===JSON.stringify(b); o.distinct=a!==b; o.shared=HS.shared;
   const c=await getJx(u, 10); o.kept=JX_LOG.filter(x=>x.how==='kept').length; o.c=c;
   const f='https://api.open-meteo.com/v1/forecast?latitude=9&longitude=9&current=temperature_2m'; o.f1=await getJx(f, 10); window.__fail500=true; o.f2=await getJx(f, 10); window.__fail500=false; o.stale=JX_STALE.has('api.open-meteo.com');

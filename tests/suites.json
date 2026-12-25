@@ -240,6 +240,10 @@
   "test": "t65.js",
   "page": "drone.html"
  },
+ "67": {
+  "test": "t67.js",
+  "page": "drone2.html"
+ },
  "66": {
   "test": "t65.js",
   "page": "drone.html"
