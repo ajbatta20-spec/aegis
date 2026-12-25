@@ -894,15 +894,25 @@ body:has(#left:not(.lpClosed):not(.lpMin)) #guChips{display:none!important}
       <li>EVERYTHING RUNS ON YOUR MAC. ONLY THE ADDRESSES HEARD ARE LOOKED UP ON OPENSTREETMAP, TO PLACE THE PIN. RADIO TRANSCRIPTS ARE ROUGH: NAMES AND NUMBERS ARE OFTEN MISHEARD.</li></ol></details></div>
     <div id="sdHelp" class="drO" style="margin-top:4px"><details><summary>SETUP: NOOELEC DONGLE + SDRTRUNK (ABOUT 30 MIN, ONCE)</summary><ol><li><b>DRIVER.</b> PLUG IN THE DONGLE. RUN <a href="https://zadig.akeo.ie/" target="_blank" rel="noopener noreferrer">ZADIG ↗</a>, OPTIONS › LIST ALL DEVICES, PICK <b>BULK-IN, INTERFACE (INTERFACE 0)</b>, CHOOSE <b>WINUSB</b>, PRESS REPLACE DRIVER. (DON'T PICK YOUR KEYBOARD OR MOUSE.)</li><li><b>SDRTRUNK.</b> DOWNLOAD THE WINDOWS X86_64 ZIP FROM <a href="https://github.com/DSheirer/sdrtrunk/releases" target="_blank" rel="noopener noreferrer">SDRTRUNK RELEASES ↗</a> (JAVA IS INCLUDED), UNZIP, RUN <b>BIN › SDR-TRUNK.BAT</b>. THE DONGLE SHOWS UNDER TUNERS.</li><li><b>YOUR SYSTEM.</b> ON <a href="https://www.radioreference.com/db/browse/stid/37" target="_blank" rel="noopener noreferrer">RADIOREFERENCE ↗</a> OPEN YOUR COUNTY, FIND THE TRUNKED SYSTEM YOUR AGENCIES USE (OFTEN VIPER) AND THE NEAREST SITE'S CONTROL-CHANNEL FREQUENCIES. IN SDRTRUNK: PLAYLIST EDITOR › CHANNELS › NEW › P25 PHASE 1 (OR 2), ENTER THEM, ENABLE, SAVE.</li><li><b>NAMES AND RECORDING.</b> PLAYLIST EDITOR › ALIASES: ADD THE TALKGROUPS YOU CARE ABOUT WITH THEIR NAMES (SHERIFF DISPATCH, FIRE OPS…) AND TICK <b>RECORD</b>. SDRTRUNK THEN SAVES EACH CALL AS AN MP3 IN <b>SDRTRUNK › RECORDINGS</b> IN YOUR USER FOLDER, TAGGED WITH THE NAME.</li><li><b>HERE.</b> PRESS <b>LISTEN</b>. NEW CALLS APPEAR AND PLAY WITHIN A FEW SECONDS. ADD ALERT WORDS (E.G. <i>SHERIFF, PURSUIT, 4501</i>) TO GET A POP-UP AND HEAR MATCHING CALLS FIRST, EVEN WITH AUTO-PLAY OFF.</li></ol><div style="margin-top:3px">TIPS: COLLAPSE THE WHIP TO ABOUT 9 CM (3.5 IN) FOR 800 MHZ AND PUT IT NEAR A WINDOW. IF CALLS ARE CHOPPY OR MISSING, THE SYSTEM'S CHANNELS MAY SPAN MORE THAN ONE DONGLE CAN HEAR (~2.4 MHZ); A SECOND DONGLE FIXES THAT. TALKGROUPS MARKED <b>E</b> ON RADIOREFERENCE ARE ENCRYPTED AND STAY SILENT. AEGIS ONLY READS THE RECORDINGS FOLDER: NOTHING IS SENT ANYWHERE.</div></details></div></div>
   <div class="sec" data-tab="local" id="uniSec"><div class="sec-t">MY UNIDEN SCANNER (BCD996P2) <span id="uniStat"></span></div>
-    <div class="warp"><button id="uniOn" title="Read the scanner over its USB cable. AEGIS only listens: it cannot change anything on the scanner">● UNIDEN</button><button id="uniRec" title="Save, play back and transcribe calls through a cable from the scanner's REC jack. Off: names and times only">🎙 SOUND CABLE</button></div>
+    <div class="warp"><button id="uniOn" title="Read the scanner over its USB cable. AEGIS only listens unless you also switch CONTROLS on">● UNIDEN</button><button id="uniRec" title="Save, play back and transcribe calls through a cable from the scanner's REC jack. Off: names and times only">🎙 SOUND CABLE</button><button id="uniCtl" data-mine title="Work the scanner from here: hold, skip, volume, tune, save channels. Only your own clicks: Betty Boop cannot use these">🎛 CONTROLS: OFF</button></div>
     <select id="uniMic" style="display:none;width:100%;margin-top:4px" title="The sound input the scanner's cable is plugged into"></select>
     <div id="uniOut" class="drO" style="margin-top:4px"></div>
+    <div id="uniPad" data-mine style="display:none;margin-top:6px"><div class="warp"><button id="uniH" title="Stay on this channel">⏸ HOLD</button><button id="uniS" title="Go back to scanning, or skip the call it is on">▶ SCAN / SKIP</button><button id="uniL" title="Skip this channel until the scanner is switched off and on">⛔ LOCK OUT</button></div>
+      <div class="luh" style="margin-top:4px"><label for="uniV" style="width:76px">VOLUME</label><input id="uniV" type="range" min="0" max="29" step="1" style="flex:1;min-width:0"><span id="uniVn" style="width:22px;text-align:right">–</span></div>
+      <div class="luh" style="margin-top:2px"><label for="uniQ" style="width:76px">SQUELCH</label><input id="uniQ" type="range" min="0" max="19" step="1" style="flex:1;min-width:0"><span id="uniQn" style="width:22px;text-align:right">–</span></div>
+      <div class="luh" style="margin-top:4px"><input id="uniF" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="MHZ, E.G. 155.3400" style="flex:1;min-width:0"><select id="uniM" title="How it is sent. AUTO is right for almost everything"><option>AUTO</option><option>NFM</option><option>FM</option><option>AM</option><option>WFM</option></select><button id="uniT">TUNE</button></div>
+      <div class="luh" style="margin-top:3px"><input id="uniN" type="text" autocomplete="off" spellcheck="false" maxlength="16" placeholder="NAME, TO KEEP IT" style="flex:1;min-width:0"><button id="uniA" title="Save this frequency as a channel in the scanner. The scanner stops scanning for a few seconds">SAVE CHANNEL</button></div>
+      <div id="uniMsg" role="status" class="drO" style="margin-top:3px;min-height:1.2em"></div><div id="uniMine" class="drO"></div></div>
+    <div id="tgBox" style="margin-top:6px"><div style="color:#9dffc4">TALKGROUP NAMES</div>
+      <div class="luh" style="margin-top:3px"><input id="tgNum" type="text" autocomplete="off" spellcheck="false" placeholder="NUMBER" title="The talkgroup's number, as the scanner shows it" style="width:84px;flex:none"><input id="tgNam" type="text" autocomplete="off" spellcheck="false" maxlength="40" placeholder="NAME, E.G. COUNTY FIRE DISPATCH ↵" style="flex:1;min-width:0"><button id="tgSave">SAVE</button></div>
+      <div id="tgL" class="drO" style="margin-top:3px"></div></div>
     <div class="drO" style="margin-top:4px"><details><summary>UNIDEN SETUP ON A MAC</summary><ol>
-      <li>SWITCH THE SCANNER ON AND LET IT SCAN. IT NEEDS YOUR CHANNELS PROGRAMMED ALREADY: AEGIS ONLY LISTENS.</li>
+      <li>SWITCH THE SCANNER ON AND LET IT SCAN. IT NEEDS YOUR CHANNELS PROGRAMMED ALREADY.</li>
       <li>PLUG ITS USB CABLE INTO THE SOCKET ON THE <b>FRONT</b> OF THE SCANNER AND INTO THE MAC. IF THE MAC ASKS, ALLOW THE ACCESSORY. IT SHOULD NEED NO DRIVER.</li>
-      <li>PRESS <b>UNIDEN</b> ABOVE. WITHIN ABOUT 10 SECONDS IT SAYS LIVE. EACH CALL THEN JOINS THE LIST UNDER MY SCANNER, WITH ITS NAME, TALKGROUP AND FREQUENCY. ALERT WORDS MATCH THE CHANNEL NAMES.</li>
+      <li>PRESS <b>UNIDEN</b> ABOVE. WITHIN ABOUT 10 SECONDS IT SAYS LIVE. EACH CALL THEN JOINS THE LIST UNDER MY SCANNER, WITH ITS NAME, TALKGROUP AND FREQUENCY. ALERT WORDS MATCH THE CHANNEL NAMES. A TALKGROUP WITH NO NAME IN THE SCANNER SHOWS ITS NUMBER: NAME IT ABOVE, UNDER TALKGROUP NAMES. THAT CHANGES NOTHING IN THE SCANNER.</li>
       <li><b>SOUND (OPTIONAL).</b> THE USB CABLE CARRIES NO SOUND. RUN A 3.5 MM CABLE FROM THE <b>REC</b> JACK ON THE BACK TO A USB SOUND ADAPTER WITH A LINE OR MICROPHONE INPUT, AND IN THE SCANNER'S MENU TURN ON "SET RECORD" FOR ALL CHANNELS. THEN PRESS SOUND CABLE AND PICK THAT ADAPTER. KEEP THE MAC'S OWN MICROPHONE AS ITS INPUT IN SYSTEM SETTINGS › SOUND, SO BETTY BOOP HEARS YOU AND NOT THE SCANNER.</li>
-      <li>CALLS SAVED THIS WAY STAY ON YOUR MAC (THE NEWEST 200). FOR TEXT, TURN ON 📝 TRANSCRIBE CALLS ABOVE. AEGIS DOES NOT PLAY THEM BY ITSELF, BECAUSE THE SCANNER HAS ITS OWN SPEAKER: CLICK ONE TO HEAR IT AGAIN.</li></ol></details></div></div>
+      <li>CALLS SAVED THIS WAY STAY ON YOUR MAC (THE NEWEST 200). FOR TEXT, TURN ON 📝 TRANSCRIBE CALLS ABOVE. AEGIS DOES NOT PLAY THEM BY ITSELF, BECAUSE THE SCANNER HAS ITS OWN SPEAKER: CLICK ONE TO HEAR IT AGAIN.</li>
+      <li><b>CONTROLS (OPTIONAL).</b> OFF, AEGIS ONLY LISTENS. ON, YOU CAN HOLD, SKIP, LOCK OUT, SET VOLUME AND SQUELCH, TUNE TO A FREQUENCY, AND SAVE IT AS A CHANNEL. SAVED CHANNELS GO INTO A SYSTEM OF THEIR OWN NAMED “AEGIS” IN THE SCANNER: YOUR OWN SYSTEMS ARE NEVER CHANGED. VIPER AND OTHER TRUNKED SYSTEMS NEED NO TUNING: THE SCANNER FOLLOWS THOSE CALLS BY ITSELF. BETTY BOOP CAN’T USE THE CONTROLS.</li></ol></details></div></div>
   <div class="sec" data-tab="local"><div class="sec-t">SCANNER AUDIO</div><div id="scLinks" class="drO"></div></div>
   <div class="sec" data-tab="intel"><div class="sec-t">OTHER OPEN-SOURCE TRACKERS</div><div class="drO">
     <a href="https://livewar3d.com" target="_blank" rel="noopener noreferrer">LIVEWAR3D ↗</a> 3D GLOBE: MILITARY AIRCRAFT, WARSHIPS, ACLED CONFLICT ZONES<br>
@@ -6115,18 +6125,24 @@ var OV = { on: localStorage.getItem('aegis.ov')!=='0', speak: localStorage.getIt
 const OV_R = [3,5,8,15,25];
 function ovHome(){ desk.home = (OV.on || (LF && LF.on) || (typeof FLY!=='undefined' && FLY && FLY.on)) && LU.home ? [LU.home.lat, LU.home.lon] : null; }   // Life Flight alerts use the same planes-near-home query
 function sayNow(t){ return new Promise(res=>{ try { if (!('speechSynthesis' in window)) return res(); const u=new SpeechSynthesisUtterance(t); u.rate=1.02; u.onend=u.onerror=()=>res(); speechSynthesis.cancel(); speechSynthesis.speak(u); setTimeout(res, 4000+t.length*90); } catch(e){ res(); } }); }
-function say(t, how){ return audTell(t, Object.assign({ raw:1, ttl:60e3 }, how)); }   /* an announcement: it takes its turn with the scanner's calls */
+// an announcement: in Betty Boop's own voice (the computer's plain one only when she is switched off), and in turn with the scanner's
+// calls and with what she is already saying. When she was asked to speak up for emergency aircraft and nothing else, it is only shown.
+function say(t, how){ let her=false, solo=false; try { her=!!GUIDO.on; solo=her && EMV.solo; } catch(e){ QF('announcement', e); } if (solo && !(how && how.urgent)) return Promise.resolve(false); return audTell(t, Object.assign({ raw:her ? 0 : 1, ttl:60e3 }, how)); }
+// the same aircraft is told once: overhead alerts, life flights, circling police aircraft and her "tell me when" watches can all find it. The pop-ups still show.
+var ACS=new Map(); function acOnce(hex){ if (!hex) return true; const n=Date.now(); if (n-(ACS.get(hex)||0)<15*60e3) return false; ACS.set(hex, n); if (ACS.size>400) for (const [k, v] of ACS) if (n-v>15*60e3) ACS.delete(k); return true; }
+const soloOn=()=>{ try { return !!GUIDO.on && EMV.solo; } catch(e){ return false; } };   /* (her part of the page starts later than this one) */
 function ovUI(){
   $('ovOn').classList.toggle('on', OV.on); $('ovSpeak').classList.toggle('on', OV.speak);
   const rh=OV_R.map(k=>`<button data-k="${k}" class="${k===OV.km?'on':''}">${uDist(k, k<10 && !isMetric() ? 1 : 0)}</button>`).join(''); if ($('ovRad').innerHTML!==rh) $('ovRad').innerHTML=rh;
   $('ovStat').textContent = !OV.on ? 'OFF' : !LU.home ? 'NO HOME SET' : !liveAir ? 'NEEDS LIVE AIRCRAFT' : 'WATCHING';
   const t = (!LU.home ? 'SET A HOME FIRST: SEARCH YOUR ADDRESS AND PRESS “⌂ SET AS HOME” ON ITS CARD. ' : `HOME: ${esc(cut(LU.home.name.toUpperCase(), 44))}. `)
-    + 'A POP-UP (AND A SPOKEN ANNOUNCEMENT IF ON) WHEN A PLANE PASSES WITHIN THE DISTANCE CHOSEN, WITH ITS ROUTE AND A PHOTO OF THAT AIRFRAME. WORKS WHILE AEGIS IS OPEN, EVEN WITH THE AIRCRAFT LAYER OFF.'
+    + 'A POP-UP (AND A SPOKEN ANNOUNCEMENT IF ON) WHEN A PLANE PASSES WITHIN THE DISTANCE CHOSEN, WITH ITS ROUTE AND A PHOTO OF THAT AIRFRAME. WORKS WHILE AEGIS IS OPEN, EVEN WITH THE AIRCRAFT LAYER OFF. BETTY BOOP SAYS EACH AIRCRAFT ONCE, EVEN IF YOU ALSO ASKED HER TO WATCH FOR IT.'
+    + (OV.speak && soloOn() ? '<br><span style="color:#ffb347">SHOWN, NOT SAID: BETTY BOOP IS SET TO SPEAK UP FOR EMERGENCY AIRCRAFT ONLY (HER SETTINGS).</span>' : '')
     + (OV.last ? `<br><span style="color:#7dffcf">LAST: ${esc(OV.last)}</span>` : '');
   if ($('ovNote').innerHTML!==t) $('ovNote').innerHTML=t;
 }
 $('ovOn').onclick = ()=>{ OV.on=!OV.on; localStorage.setItem('aegis.ov', OV.on?'1':'0'); ovHome(); ovUI(); };
-$('ovSpeak').onclick = ()=>{ OV.speak=!OV.speak; localStorage.setItem('aegis.ovSpeak', OV.speak?'1':'0'); if (OV.speak) sayNow('Overhead announcements on.'); ovUI(); };
+$('ovSpeak').onclick = ()=>{ OV.speak=!OV.speak; localStorage.setItem('aegis.ovSpeak', OV.speak?'1':'0'); if (OV.speak) say('Overhead announcements on.'); ovUI(); };
 $('ovRad').addEventListener('click', e=>{ const k=+e.target.dataset.k; if (!k) return; OV.km=k; localStorage.setItem('aegis.ovKm', String(k)); ovUI(); });
 async function ovAlert(o, d){
   if (o.routeInfo===undefined){ try { await loadRoute(o); } catch(e){self.QF?.('ovAlert',e)} }
@@ -6136,7 +6152,7 @@ async function ovAlert(o, d){
   OV.last = `${luTime(Date.now())} ${o.name} · ${detail}`; ovUI();
   airPoint(o); intelToast('#7dffcf', '✈', `OVERHEAD · ${o.name}`, detail, o.lat, o.lon, ()=>select(o));
   const el = alertsEl.lastChild;
-  if (OV.speak) say(`Overhead: ${r && r.airline ? r.airline+' flight' : 'aircraft'} ${o.name}, ${what.toLowerCase()}, at ${sayAlt(alt)}, ${sayDist(d)} ${dir.split('').map(c=>({N:'north',S:'south',E:'east',W:'west'})[c]).join('-')} of home${r ? `, from ${from} to ${to}` : ''}.`);
+  if (OV.speak && !(GUIDO.on && EMV.solo) && acOnce(o.hex)) say(`Overhead: ${r && r.airline ? r.airline+' flight' : 'aircraft'} ${o.name}, ${what.toLowerCase()}, at ${sayAlt(alt)}, ${sayDist(d)} ${dir.split('').map(c=>({N:'north',S:'south',E:'east',W:'west'})[c]).join('-')} of home${r ? `, from ${from} to ${to}` : ''}.`);
   try {   // a photo of this airframe, if planespotters.net has one
     let p=photoCache.get(o.hex);
     if (p===undefined){ const dd=await getJ('https://api.planespotters.net/pub/photos/hex/'+encodeURIComponent(o.hex), 8000); p=(dd.photos||[])[0]||null; photoCache.set(o.hex, p); }
@@ -6719,12 +6735,12 @@ function lfAlert(o, d, a, heli){
   LF.last=`${luTime(Date.now())} ${o.name} · ${detail}`; lfUI(); airPoint(o, 'LIFE FLIGHT · '+o.name, true);
   intelToast('#ff4f6d', '✚', `LIFE FLIGHT · ${o.name}`, detail+' · CLICK TO OPEN IT', o.lat, o.lon, ()=>select(o));
   beep(1050,.12,'sine',.07); setTimeout(()=>beep(1050,.12,'sine',.07), 220);
-  if (LF.speak) say(`Medical ${heli?'helicopter':'flight'} ${sayDist(d)} ${dir.split('').map(c=>({N:'north',S:'south',E:'east',W:'west'})[c]).join('-')} of home${owner ? ', operated by '+a.registered_owner : ''}.`);
+  if (LF.speak){ if (!soloOn()) acOnce(o.hex); say(`Medical ${heli?'helicopter':'flight'} ${sayDist(d)} ${dir.split('').map(c=>({N:'north',S:'south',E:'east',W:'west'})[c]).join('-')} of home${owner ? ', operated by '+a.registered_owner : ''}.`); }
   if (document.hidden && 'Notification' in window && Notification.permission==='granted'){ try { new Notification('Life Flight near home', { body:`${o.name} · ${detail}` }); } catch(e){} }
 }
 $('lfOn').onclick = async ()=>{ LF.on=!LF.on; localStorage.setItem('aegis.lf', LF.on?'1':'0'); ovHome(); lfUI();
   if (LF.on && 'Notification' in window && Notification.permission==='default'){ try { await Notification.requestPermission(); } catch(e){} } };
-$('lfSpeak').onclick = ()=>{ LF.speak=!LF.speak; localStorage.setItem('aegis.lfSpeak', LF.speak?'1':'0'); if (LF.speak) sayNow('Life flight announcements on.'); lfUI(); };
+$('lfSpeak').onclick = ()=>{ LF.speak=!LF.speak; localStorage.setItem('aegis.lfSpeak', LF.speak?'1':'0'); if (LF.speak) say('Life flight announcements on.'); lfUI(); };
 $('lfRad').addEventListener('click', e=>{ const k=+e.target.dataset.k; if (!k) return; LF.km=k; localStorage.setItem('aegis.lfKm', String(k)); lfUI(); });
 setInterval(()=>{
   lfUI(); if (!LF.on || !LU.home || !liveAir || state.replayOn) return;
@@ -8145,7 +8161,7 @@ setInterval(()=>{
     if (orb && LE.orb && H){ const d=gcKm(H.lat, H.lon, orb.lat, orb.lon), last=LE.fired.get(o.hex)||0;
       if (d<=LE.km && now-last>30*60e3){ LE.fired.set(o.hex, now); const dir=compass(bearing(H.lat, H.lon, orb.lat, orb.lon)), heli=o.cat==='A7' || HELI_RX.test(String(o.type||'').toUpperCase());
         queueAlert(()=>{ airPoint(o, `${heli?'HELICOPTER':'AIRCRAFT'} CIRCLING · ${o.name||o.hex}`, true); intelToast(le.col, '⚑', `${le.who.split(' (')[0]} ${heli?'HELICOPTER':'AIRCRAFT'} CIRCLING ${uDist(d,1)} ${dir} OF HOME`, `${o.name||o.hex} · ${o.type||''} · ${altU(o)} · ${orb.turns.toFixed(1)} loops in ${Math.round(orb.mins)} min, about ${uDist(orb.r*2,1)} across · usually a search, a pursuit, an incident or surveillance${typeof sdLinkTxt==='function' ? sdLinkTxt(now-15*60e3) : ''}`, orb.lat, orb.lon, ()=>mrGo(o.hex));
-          alertsEl.lastChild.classList.add('keep'); if (state.audio) say(`${le.who.split(' (')[0].toLowerCase()} ${heli?'helicopter':'aircraft'} circling ${sayDist(d)} ${dir.split('').map(c=>({N:'north',S:'south',E:'east',W:'west'})[c]).join('-')} of home`); }); } } }
+          alertsEl.lastChild.classList.add('keep'); if (state.audio && !soloOn()) acOnce(o.hex); if (state.audio) say(`${le.who.split(' (')[0].toLowerCase()} ${heli?'helicopter':'aircraft'} circling ${sayDist(d)} ${dir.split('').map(c=>({N:'north',S:'south',E:'east',W:'west'})[c]).join('-')} of home`); }); } } }
   for (const h of LE.hist.keys()){ const o=airs.find(a=>a.hex===h && a.live); if (!o || now-LE.hist.get(h).slice(-1)[0].t>5*60e3){ LE.hist.delete(h); LE.orbits.delete(h); } }
   leLookup(); if ($('left').dataset.tab==='local') leUI();
 }, 5000);
@@ -8390,7 +8406,7 @@ function sdToast(c){ const w=sdWho(c), det=`${c.from ? 'RADIO '+c.from+' · ' : 
 async function sdNew(m){
   const c={ id:++SD.n, p:m.p, n:m.n, s:m.s, t:m.t, tg:'', from:'', sys:'', info:'', text:'', bytes:null, hit:false, played:false, past:!m.old && m.t<(SD.from||0) };
   try { const b=await DESKAPI.fs.readFile(c.p); c.bytes = b instanceof Uint8Array ? b : new Uint8Array(b); } catch(e){self.QF?.('sdNew',e)}
-  sdMeta(c, c.bytes); const w=sdWords(); c.hit = !!w.length && w.some(x=>c.text.includes(x));
+  sdMeta(c, c.bytes); try { tgPut(c); } catch(e){ QF('talkgroup names', e); } const w=sdWords(); c.hit = !!w.length && w.some(x=>c.text.includes(x));
   if (!m.old && typeof STX!=='undefined' && STX) setTimeout(()=>{ try { stxQueue(c); } catch(e){self.QF?.('sdNew',e)} }, 0);
   if (typeof STX!=='undefined' && STX && STX.cache[c.p]!=null) try { stxApply(c, STX.cache[c.p], true); } catch(e){self.QF?.('sdNew',e)}
   if (m.old){ c.played=true; c.hit=false; SD.calls.push(c); SD.calls.sort((a,b)=>b.t-a.t); if (SD.calls.length>300) SD.calls.length=300; sdUI(); return; }   // earlier calls: listed, never played or alerted
@@ -8413,8 +8429,8 @@ function audOn(){ return !!AUD && AUD.mode!=='all' && (SD.on && SD.state==='WATC
 function audCall(){ return !!SD.cur || !!UNI && uniTalk() || (SD.snd && SD.q.length>0) || Date.now()-AUD.last<(SD.snd ? 1500 : 6000); }   /* 6 s with CALL SOUND off: SDRTrunk plays the calls itself, AEGIS sees each one only when it has ended, and the reply usually follows within seconds */
 function audBusy(){ return !!AUD.tell || AUD.talk>0 || /speaking|listening|thinking/.test(GUIDO.state); }
 function audTell(text, how){ if (GUIDO.gone || nightMute(text, how)) return Promise.resolve(false); if (!(how && how.urgent) && Date.now()-(GUIDO.stopT||0)<2e4) return Promise.resolve(false);   /* you have just told her to stop: this one is only on the screen */ const x={ text, how:how||{}, t:Date.now(), n:0 };
-  if (!audOn() || x.how.urgent) return audSpeak(x);
-  if (AUD.mode==='only'){ if (!x.how.raw){ GUIDO.heard=''; GUIDO.said=text; guUI(); } return Promise.resolve(false); }
+  if (x.how.urgent || !audOn() && !audBusy()) return audSpeak(x);   /* (while she is saying something, the next one waits for the end of it) */
+  if (audOn() && AUD.mode==='only'){ if (!x.how.raw){ GUIDO.heard=''; GUIDO.said=text; guUI(); } return Promise.resolve(false); }
   if (!AUD.q.length && !audCall() && !audBusy()) return audSpeak(x);
   if (!AUD.q.some(y=>y.text===text)) AUD.q.push(x); if (AUD.q.length>5) AUD.q.shift(); audPump(); return Promise.resolve(false); }
 async function audSpeak(x){ if (!x.how.urgent) AUD.tell=x; const p=x.how.raw && x.how.urgent; if (p) audPause();
@@ -8688,7 +8704,7 @@ function hsiUI(){
     + `<div><span style="color:#6fae88">AIR</span> AQI ${HSI.aq??'—'}${HSI.wx ? ` · FEELS ${isMetric()?Math.round(HSI.wx.apparent_temperature)+'°C':Math.round(HSI.wx.apparent_temperature*9/5+32)+'°F'} · GUSTS ${uSpdKt((HSI.wx.wind_gusts_10m||0)/1.852)}` : ''}</div>`
     + '<div style="margin-top:4px;color:#6fae88">30-DAY TREND</div>' + hsiSpark()
     + '<div class="warp" style="margin-top:4px"><button id="hsiSay">🔊 READ THE BRIEF</button></div><div style="color:#4f8a68;margin-top:3px">A WEIGHTED SUM OF LIVE HAZARDS NEAR HOME, NOT AN OFFICIAL RATING. A BRIEF POPS UP EACH MORNING (6–10) AND EVENING (6–10 PM).</div>';
-  if (h!==HSI.html){ HSI.html=h; el.innerHTML=h; const b=$('hsiSay'); if (b) b.onclick=()=>sayNow(hsiBriefText().replace(/·/g,'.')); }
+  if (h!==HSI.html){ HSI.html=h; el.innerHTML=h; const b=$('hsiSay'); if (b) b.onclick=()=>{ const x=hsiBriefText().replace(/·/g,'.'); return GUIDO.on ? guSay(x) : sayNow(x); }; }
   if (Date.now()-HSI.seenT>60e3){ HSI.seenT=Date.now(); setTimeout(()=>{ if (assessOpen()){ HSI.seen=[...cur]; lsS('aegis.hsiSeen', HSI.seen); } }, 20e3); }
 }
 setInterval(async()=>{ if (!LU.home) return; await hsiFetch(); hsiTick(); if (assessOpen()) hsiUI(); }, 30e3);
@@ -11178,7 +11194,7 @@ const SW_DESC = {
   'i:sancdet':'Also ring ships detained in a port inspection or with a regulator warning (not sanctions)', 'i:surv':'States and counties by mapped surveillance devices; green = fewest', 'i:ocearch':'Tagged sharks, whales and turtles (OCEARCH)', 'i:buoy':'Wind, waves and water temperature at sea buoys', 'i:tide':'Where NOAA tide stations are',
   'i:moonsites':'Where missions landed on the Moon', 'i:moonfeat':'Named seas, craters and mountains on the Moon', 'i:nfl':'Where the next 49ers game is played',
   '#txOn':'Text messages for the alerts you pick below', '#aiAuto':'Writes the daily brief by itself each morning',
-  '#ovOn':'Pop-up when an aircraft passes over home', '#ovSpeak':'Betty Boop also says the alert out loud', '#lfOn':'Pop-up when a medical helicopter is nearby', '#lfSpeak':'Betty Boop also says the alert out loud' };
+  '#ovOn':'Pop-up when an aircraft passes over home', '#ovSpeak':'Betty Boop also says it out loud, once per aircraft', '#lfOn':'Pop-up when a medical helicopter is nearby', '#lfSpeak':'Betty Boop also says the alert out loud' };
 const TAB_INTRO = {
   sum:'The whole picture in one place: what is happening near home and in the world right now.',
   view:'How the globe looks: map layers, which kinds of objects show, and the clock.',
@@ -13280,7 +13296,7 @@ async function guAvatar(){
   // eyes and voice bar on the visor, each with a soft glow
   const eyes=new THREE.Group(); head.add(eyes); const eyeGeo=new THREE.CapsuleGeometry(0.055, 0.11, 6, 16);
   const eL=new THREE.Mesh(eyeGeo, eyeM), eR=new THREE.Mesh(eyeGeo, eyeM); eL.position.set(-0.24, 0.12, 0.838); eR.position.set(0.24, 0.12, 0.838); for (const e of [eL, eR]) e.lookAt(e.position.x*2, e.position.y*2, e.position.z*2); eyes.add(eL, eR);
-  const gL=glow(0x7ff0ff, 0.55), gR=glow(0x7ff0ff, 0.55); gL.position.copy(eL.position).setZ(0.885); gR.position.copy(eR.position).setZ(0.885); eyes.add(gL, gR);
+  const gL=glow(0x7ff0ff, 0.55), gR=glow(0x7ff0ff, 0.55); gL.position.copy(eL.position).setZ(0.95); gR.position.copy(eR.position).setZ(0.95);   /* in front of her lids too, or they look darker than the skin round them */ eyes.add(gL, gR);
   const mouth=new THREE.Mesh(new THREE.CapsuleGeometry(0.018, 0.26, 4, 12), eyeM); mouth.rotation.z=Math.PI/2; mouth.position.set(0, -0.1, 0.872); head.add(mouth);
   const chest=new THREE.Mesh(new THREE.CircleGeometry(0.05, 24), earM); chest.position.set(0, -0.46, 0.76); chest.lookAt(0, -0.92, 1.6); head.add(chest); const chestG=glow(0x38ff8b, 0.25); chestG.position.set(0, -0.46, 0.8); head.add(chestG);
   // ears: brushed metal discs with a status ring
@@ -13326,7 +13342,7 @@ const guVisSync = i=>{ const V=GUIDO.vis; if (V && V.ev[i]){ V.t0=performance.no
 function guLookAt(now){ const h=typeof GUHL!=='undefined' && GUHL.list[0]; if (!h || Date.now()-GUHL.t>45e3 || (now%7000)>2800) return null; const L=GUIDO.at; if (L && now-L.t<250) return L.v; let v=null; try { const q=scr(h.o && h.o.lat!=null ? h.o.lat : h.lat, h.o && h.o.lon!=null ? h.o.lon : h.lon, h.r||1.0012), b=GUIDO.R.R.domElement.getBoundingClientRect(); if (q && b.width && Number.isFinite(q[0]+q[1])){ const dx=q[0]-(b.left+b.width/2), dy=q[1]-(b.top+b.height*0.19); v={ x:clamp(dx/innerWidth*1.5, -0.6, 0.6), y:clamp(-dy/innerHeight*0.6, -0.22, 0.3) }; } } catch(e){ v=null; } GUIDO.at={ t:now, v }; return v; }
 // Her eyes get there first and her head follows
 function guEyes(A, dx, dy){ A.ex=(A.ex||0)+(clamp(dx*0.045, -0.014, 0.014)-(A.ex||0))*0.4; A.ey=(A.ey||0)+(clamp(dy*0.03, -0.007, 0.007)-(A.ey||0))*0.4; for (const e of [A.eL, A.eR]) for (let k=0; k<5; k++){ const m=e.children[k]; if (!m) continue; m.userData.p0 ||= m.position.clone(); const g=k<3 ? 1 : 0.55; m.position.x=m.userData.p0.x+A.ex*g; m.position.y=m.userData.p0.y+A.ey*g; } }
-function guBrows(A, X){ A.brows ||= A.head.children.filter(o=>o.isMesh && o.geometry.type==='TubeGeometry' && o.material.color && o.material.color.getHex()===0x1b1614).map(o=>{ o.geometry.computeBoundingBox(); return { o, c:o.geometry.boundingBox.getCenter(new THREE.Vector3()) }; }); const T=X==='concerned' ? [0.2, 0.012] : X==='surprised' ? [0.04, 0.03] : X==='happy' ? [0, 0.012] : X==='skeptical' ? [-0.06, 0] : [0, 0]; A.br ||= [0, 0]; for (let i=0; i<2; i++){ A.br[i]+=(T[i]-A.br[i])*0.15; if (Math.abs(A.br[i])<0.0005 && !T[i]) A.br[i]=0; } for (const { o, c } of A.brows){ const a=-Math.sign(c.x)*A.br[0]; o.rotation.z=a; o.position.set(c.x-(c.x*Math.cos(a)-c.y*Math.sin(a)), c.y-(c.x*Math.sin(a)+c.y*Math.cos(a))+A.br[1], 0); } }
+function guBrows(A, X){ A.brows ||= A.head.children.filter(o=>o.userData.brow).map(o=>{ o.geometry.computeBoundingBox(); return { o, c:o.geometry.boundingBox.getCenter(new THREE.Vector3()) }; }); const T=X==='concerned' ? [0.2, 0.012] : X==='surprised' ? [0.04, 0.03] : X==='happy' ? [0, 0.012] : X==='skeptical' ? [-0.06, 0] : [0, 0]; A.br ||= [0, 0]; for (let i=0; i<2; i++){ A.br[i]+=(T[i]-A.br[i])*0.15; if (Math.abs(A.br[i])<0.0005 && !T[i]) A.br[i]=0; } for (const { o, c } of A.brows){ const a=-Math.sign(c.x)*A.br[0]; o.rotation.z=a; o.position.set(c.x-(c.x*Math.cos(a)-c.y*Math.sin(a)), c.y-(c.x*Math.sin(a)+c.y*Math.cos(a))+A.br[1], 0); } }
 // Bad news gets a concerned look, good news a smile
 const GU_BAD=/\b(?:killed|dead|died|deaths?|fatal(?:ity|ities)?|injur(?:ed|ies)|shooting|crash(?:ed|es)?|tornado|hurricane|evacuat\w*|emergency|missing|warning|power is out|outage)\b/i, GU_GOOD=/\b(?:good news|all clear|nothing to worry|back on|restored|congratulations|beautiful|clear skies|won|happy|love|proud|great job)\b/i, GU_NOT=/\b(?:no|not|without|zero|cancel(?:led|ed)|don't|aren't|isn't)\b[^.!?]{0,30}\b(?:killed|dead|died|deaths?|fatal|injur|shooting|crash|tornado|hurricane|evacuat|emergency|missing|warning|outage)/i;
 const guFeel = x=>GU_BAD.test(x) && !GU_NOT.test(x) ? 'concerned' : GU_GOOD.test(x) ? 'happy' : '';
@@ -15980,7 +15996,7 @@ function guBox(on){ GUIDO.box = on==null ? !GUIDO.box : !!on; lsS('aegis.guBox',
 const GU_SHEET=`Wake her up|=“Hey Betty Boop” or “Hey Betty”|=Hold G and talk, or type|=Too long an answer? Say “stop”, press G, or ■ STOP|=Press Q twice: hide her or bring her back|Repeat that|Good morning/Good night|Make yourself bigger|Show yourself full size|=Click her three times: this cheat sheet
 My home|What’s the temperature outside my home?|Give me the briefing|What did I miss?|Is the power out at my house?|When will the power be back?|Is the internet down?|Crime near home|Anything unusual near me today?|What was that noise?|Dossier on my home|Take me home|How’s Jordan Lake?|What’s the lake level?|Water temperature at Jordan Lake|Boating conditions at Jordan Lake|Boating conditions at Lake Jocassee|Can we take the boat out on Saturday?
 Weather|Weather update|What’s the high tomorrow?|What are the odds of rain tomorrow?|Will it snow?|What’s the wind doing?|Any storms coming?|Is there a tornado warning for my home?|Update the map|Is the map up to date?|Take me to the strongest storm|Any hurricanes?|Power outage risk|Do the models agree?|Which weather model is best?|Temperature in Asheville|~Forecast for Boone, North Carolina|~Will it rain in Denver on Friday?|~Weather in Paris this weekend
-Police scanner|Go to the latest police call|Show the latest calls on the map|What did police say in the last hour?|~Did anyone mention Main Street?|~Listen for Main Street on the scanner|What words are you listening for?|Where are the scanner calls clustering?|Play the last sheriff call|What’s on the scanner?|What’s the Uniden hearing?|Turn off the Uniden|Mute the scanner/Unmute the scanner
+Police scanner|Go to the latest police call|Show the latest calls on the map|What did police say in the last hour?|~Did anyone mention Main Street?|~Listen for Main Street on the scanner|What words are you listening for?|Where are the scanner calls clustering?|Play the last sheriff call|What’s on the scanner?|What’s the Uniden hearing?|Turn off the Uniden|~Name talkgroup 10002 County Fire Dispatch|~Name this talkgroup County Fire Dispatch|Mute the scanner/Unmute the scanner
 10-codes|What does ten fifty mean?|What codes did you hear?|Show me the ten codes|~Ten thirty eight means traffic stop|~Forget ten thirty eight
 Planes|What’s flying overhead?|What’s coming over next?|The closest plane to my house|Who is circling?|What flew over last night?|Any helicopters this week?|Who are the regulars?|What’s leaving RDU?|Any flight delays at RDU?|Highest plane in view|Follow that helicopter|~Only report emergency aircraft within 200 miles of my house
 Reminders|~Set a timer for 20 minutes|How much time is left?|~Remind me at 4 to call the bank|~Remind me every Saturday, the first time I log in, to take my shot|What are my reminders?|Snooze|=When it rings: “done” or “snooze”|Send my reminders to my phone|Test my phone reminders
@@ -16032,7 +16048,7 @@ function emvCmd(t){ t=String(t||'').replace(/^(?:please|from now on|okay|ok|can 
   if (mi){ if (!(no || only || solo)) return null; if (no && !/\b(?:beyond|outside|more than|farther|further|past|over|unless)\b/.test(t)) return null; } else if (no) mi=-1; else if (any) mi=0; else if (!(only && solo)) return null;
   return ()=>{ emvSet(mi, solo); if (EMV.mi>=0 && !GUIDO.chatty){ GUIDO.chatty=true; lsS('aegis.guChatty', '1'); } return guSay(EMV.mi<0 ? 'Okay. I will not read out emergency aircraft. They still show on the map.' : `Done. Out loud, ${emvSay()} only${EMV.solo ? ', and nothing else except a tornado warning near home' : ''}. Anything farther away still shows on the screen.${EMV.mi>0 && !LU.home ? ' Set your home first, or I cannot measure the distance.' : ''}`.replace('anywhere only', 'anywhere')); }; }
 function guHeadsUp(title, lat, lon, scope){
-  const t=String(title||''); if (!GU_IMPORTANT.test(t) || /^(?:10-\d|SIGNAL \d)/.test(t)) return; if (/^(?:EMERGENCY )?SQUAWK\b/.test(t) && !emvNear(lat, lon) || EMV.solo && !/^(?:EMERGENCY )?SQUAWK\b/.test(t) && !(LU.home && /TORNADO (?:WARNING|EMERGENCY)/i.test(t))) return; const wx=/TORNADO|HAIL|ROTATION|STORM CELL/i.test(t); if (wx && alertFar(lat, lon, scope, WX_NEAR_KM) || Date.now()-(GTRG && GTRG.told || 0)<1000) return;   /* weather far from home, or a trigger is already reading this one out */ guGest('shake'); guExpr('alarm', 2500);
+  const t=String(title||''); if (!GU_IMPORTANT.test(t) || /^(?:10-\d|SIGNAL \d)/.test(t) || state.audio && /\bCIRCLING\b.* OF HOME$/.test(t)) return;   /* (a circling police aircraft has its own announcement) */ if (/^(?:EMERGENCY )?SQUAWK\b/.test(t) && !emvNear(lat, lon) || EMV.solo && !/^(?:EMERGENCY )?SQUAWK\b/.test(t) && !(LU.home && /TORNADO (?:WARNING|EMERGENCY)/i.test(t))) return; const wx=/TORNADO|HAIL|ROTATION|STORM CELL/i.test(t); if (wx && alertFar(lat, lon, scope, WX_NEAR_KM) || Date.now()-(GTRG && GTRG.told || 0)<1000) return;   /* weather far from home, or a trigger is already reading this one out */ guGest('shake'); guExpr('alarm', 2500);
   // a tornado warning placed near home does not wait its turn behind an ordinary heads-up, day or night; the same one is said once in half an hour
   if (LU.home && /TORNADO (?:WARNING|EMERGENCY)/i.test(t) && (toastKm!=null || lat!=null && lon!=null || scope==='home')){ const D=GUIDO.dgr=GUIDO.dgr||new Map(), km=toastKm!=null ? toastKm : lat!=null && lon!=null ? gcKm(LU.home.lat, LU.home.lon, lat, lon) : null, inn=km===0 || km==null && scope==='home', k=t+(inn ? '|home' : '|'+Math.round((km||0)/15)); if (/FOR YOUR HOME/.test(t) || inn && WXO.told) return;   /* said in full by the official-warning watch */ if (GUIDO.on && GUIDO.chatty && Date.now()-GU_T0>=60e3 && Date.now()-(D.get(k)||0)>30*60e3){ D.set(k, Date.now()); GUIDO.lastChat=Date.now(); audTell('Heads up: '+guSent(t.replace(/[·|]+/g, ',').slice(0, 140))+(inn ? ' for your home' : km!=null ? `, ${guDist(km)} from home. Your home is not inside it` : '')+'.', { ttl:120e3, urgent:true }); } return; }
   if (!GUIDO.on || !GUIDO.chatty || GUIDO.state!=='idle' || GUIDO.tour || Date.now()-GU_T0<60e3 || Date.now()-GUIDO.lastChat<4*60e3) return;
@@ -16105,7 +16121,7 @@ function gwFire(w, key, text, lat, lon, o){
   if (o && o.kind){ o.hl=Date.now()+10*60e3; try { refreshLayer(o.kind); } catch(e){} }
   GUIDO.lastChat=Date.now(); try { intelToast('#ffd84a', '👁', 'BETTY BOOP WATCH: '+text.toUpperCase().slice(0, 90), gwDesc(w).toUpperCase()+(o && o.kind ? ' · CLICK TO OPEN IT' : ''), lat, lon, o && o.kind ? ()=>{ try { select(o); } catch(e){ QF('watch notice', e); } } : null); } catch(e){self.QF?.('gwFire',e)}
   if (lat!=null) guHilite([{ lat, lon, o:o && o.kind ? o : null, label:text.slice(0, 40), sub:o && o.kind ? 'Betty Boop watch · click to open it' : 'Betty Boop watch' }], 'watch');
-  guGest('wave'); guExpr('surprised', 1500); audTell((GUIDO.mood==='sarcastic' ? 'Drop everything. ' : 'Heads up. ')+text.charAt(0).toUpperCase()+text.slice(1), { ttl:300e3 });
+  guGest('wave'); guExpr('surprised', 1500); if (!(o && o.kind==='air') || w.filter==='emergency' || acOnce(o.hex)) audTell((GUIDO.mood==='sarcastic' ? 'Drop everything. ' : 'Heads up. ')+text.charAt(0).toUpperCase()+text.slice(1), { ttl:300e3 });
   if (!w.repeat){ GW.list=GW.list.filter(x=>x.id!==w.id); gwSave(); }
 }
 function gwTick(){
@@ -17164,12 +17180,27 @@ function guLegGeo(TH, thR, thN){
 // one solid with her face (faceZ: how far forward her face is at a point, the same outline her head is made from) and only the part that stands out from it is kept.
 // ev: how evenly it is lit (1 where it runs into her face, which is lit the same all over; less on the nose, so its shape shows); dk: the shade in the nostrils
 let guNoseG=null;
+// ---------- her make-up, painted on her skin: what every spot of her face is multiplied by (red, green, blue). x is how far from the middle, y how high ----------
+function hS(x){ x=x<0 ? 0 : x>1 ? 1 : x; return x*x*(3-2*x); }
+function hC(L, x){ const n=L.length; if (x<=L[0][0]) return L[0][1]; if (x>=L[n-1][0]) return L[n-1][1]; let i=0; while (L[i+1][0]<x) i++; const m=k=>k<=0 ? (L[1][1]-L[0][1])/(L[1][0]-L[0][0]) : k>=n-1 ? (L[n-1][1]-L[n-2][1])/(L[n-1][0]-L[n-2][0]) : (L[k+1][1]-L[k-1][1])/(L[k+1][0]-L[k-1][0]), h=L[i+1][0]-L[i][0], t=(x-L[i][0])/h, u=t*t, v=u*t; return (2*v-3*u+1)*L[i][1]+(v-2*u+t)*h*m(i)+(3*u-2*v)*L[i+1][1]+(v-u)*h*m(i+1); }   /* a smooth line through a list of points */
+function hPaint(x, y, front, e, out, o){ let R=1, G=1, B=1; const mul=(k, a, b, c)=>{ R*=1+(a-1)*k; G*=1+(b-1)*k; B*=1+(c-1)*k; }, blob=(cx, cy, rx, ry, an)=>{ const c=Math.cos(an||0), s=Math.sin(an||0), u=((x-cx)*c+(y-cy)*s)/rx, v=(-(x-cx)*s+(y-cy)*c)/ry; return Math.exp(-u*u-v*v); };
+  if (front){
+    mul(blob(0.63, -0.235, 0.25, 0.062, 0.62), 0.83, 0.76, 0.74);          // contour: the hollow under her cheekbone, from her ear toward the corner of her mouth
+    mul(blob(0.57, -0.08, 0.2, 0.085, 0.5), 1.02, 0.84, 0.97);             // blush, swept up along the cheekbone
+    mul(blob(0.55, 0.015, 0.15, 0.036, 0.42), 1.09, 1.1, 1.1);             // a touch of light on top of it
+    mul(blob(0.8, 0.12, 0.13, 0.3), 0.9, 0.87, 0.86);                      // her temples and the sides of her face
+    const up=hS((y-0.1)/0.06); mul(up*blob(0.29, 0.235, 0.17, 0.062, 0.16), 0.64, 0.47, 0.66); mul(up*blob(0.43, 0.215, 0.085, 0.05, 0.6), 0.62, 0.5, 0.66);   // eye shadow: rose-plum on the lid, deeper at the outer corner
+    mul(blob(0.13, 0.13, 0.03, 0.035), 1.1, 1.08, 1.06);   // light at the inner corner
+    mul(blob(0.063, 0.03, 0.02, 0.15), 0.89, 0.86, 0.85); mul(blob(0, 0.02, 0.013, 0.17), 1.06, 1.06, 1.06); mul(blob(0, -0.15, 0.017, 0.02), 1.05, 1.05, 1.05); mul(blob(0.046, -0.15, 0.012, 0.03), 0.92, 0.9, 0.89); mul(blob(0.104, -0.18, 0.013, 0.034), 0.92, 0.9, 0.89);   // the bridge of her nose
+    mul(blob(0, -0.488, 0.13, 0.026), 0.86, 0.82, 0.8); mul(blob(0, -0.575, 0.11, 0.05), 1.045, 1.045, 1.045); }   // the dip under her lip, and her chin
+  const k=hS((0.985-e)/0.4); mul(k, 0.66, 0.6, 0.575);   /* underneath her jaw: in shade, which is what draws the line of it */
+  out[o]=R; out[o+1]=G; out[o+2]=B; }
 function guNoseGeo(){ const mix=(a, b, k)=>{ const h=Math.max(0, k-Math.abs(a-b))/k; return Math.min(a, b)-h*h*k*0.25; }, sm=x=>{ x=x<0 ? 0 : x>1 ? 1 : x; return x*x*(3-2*x); };
   const faceZ=(x, y)=>{ const s=Math.sqrt(Math.max(0, 1-(y/0.95)*(y/0.95))), r=s*0.86*(1-0.2*Math.max(0, -y))*(1-0.04*Math.exp(-((y+0.35)**2)/0.02)), k=y<-0.12 ? sm((-y-0.12)/0.83) : 0, X=x/(1-0.3*k); return (1-0.14*k)*Math.sqrt(Math.max(0, r*r-X*X)); };
   const cap=(x, y, z, a, b, ra, rb)=>{ const vx=b[0]-a[0], vy=b[1]-a[1], vz=b[2]-a[2], t=Math.max(0, Math.min(1, ((x-a[0])*vx+(y-a[1])*vy+(z-a[2])*vz)/(vx*vx+vy*vy+vz*vz))); return Math.hypot(x-a[0]-vx*t, y-a[1]-vy*t, z-a[2]-vz*t)-(ra+(rb-ra)*t); };
   const ell=(x, y, z, c, r)=>{ const a=(x-c[0])/r[0], b=(y-c[1])/r[1], d=(z-c[2])/r[2], k=Math.hypot(a, b, d), g=Math.hypot(a/r[0], b/r[1], d/r[2]); return g<1e-9 ? -Math.min(...r) : k*(k-1)/g; };
-  const hole=(X, y, z)=>ell(X, y+(z-0.876)*0.25, z, [0.0335, -0.2385, 0.876], [0.0165, 0.017, 0.027]);
-  const D=(x, y, z)=>{ const X=Math.abs(x), f=(z-faceZ(x, y))*0.97; let d=mix(cap(x, y, z, [0, 0.175, 0.795], [0, -0.140, 0.899], 0.0400, 0.0520), ell(x, y, z, [0, -0.176, 0.915], [0.0640, 0.0520, 0.0620]), 0.06); d=mix(d, ell(X, y, z, [0.0610, -0.196, 0.850], [0.0390, 0.0370, 0.0520]), 0.062); d=mix(d, cap(x, y, z, [0, -0.204, 0.905], [0, -0.226, 0.815], 0.024, 0.020), 0.04); return -mix(-mix(f, d, 0.075), hole(X, y, z), 0.008); };
+  const hole=(X, y, z)=>ell(X, y+(z-0.876)*0.25, z, [0.0365, -0.2310, 0.876], [0.0155, 0.0145, 0.0270]);
+  const D=(x, y, z)=>{ const X=Math.abs(x), f=(z-faceZ(x, y))*0.97; let d=mix(cap(x, y, z, [0, 0.175, 0.806], [0, -0.120, 0.899], 0.0350, 0.0440), ell(x, y, z, [0, -0.154, 0.922], [0.0570, 0.0490, 0.0570]), 0.05); d=mix(d, ell(X, y, z, [0.0640, -0.190, 0.855], [0.0310, 0.0390, 0.0530]), 0.040); d=mix(d, cap(x, y, z, [0, -0.185, 0.907], [0, -0.214, 0.820], 0.0200, 0.0190), 0.038); return -mix(-mix(f, d, 0.052), hole(X, y, z), 0.007); };
   const e=0.0016, grad=(x, y, z)=>{ const a=D(x+e, y, z)-D(x-e, y, z), b=D(x, y+e, z)-D(x, y-e, z), c=D(x, y, z+e)-D(x, y, z-e), l=Math.hypot(a, b, c)||1; return [a/l, b/l, c/l, l/(2*e)]; };
   const h=0.0068, x0=-0.187, y0=-0.306, z0=0.71, nx=56, ny=88, nz=43, V=new Float32Array(nx*ny*nz), I=(i, j, k)=>(k*ny+j)*nx+i, cell=new Int32Array(nx*ny*nz).fill(-1), pos=[], nor=[], ev=[], dk=[], up=[], idx=[], v8=new Float32Array(8), e8=[[0, 0, 0], [1, 0, 0], [0, 1, 0], [1, 1, 0], [0, 0, 1], [1, 0, 1], [0, 1, 1], [1, 1, 1]], eg=[[0, 1], [2, 3], [4, 5], [6, 7], [0, 2], [1, 3], [4, 6], [5, 7], [0, 4], [1, 5], [2, 6], [3, 7]];
   for (let k=0; k<nz; k++) for (let j=0; j<ny; j++) for (let i=0; i<nx; ){ const d=D(x0+i*h, y0+j*h, z0+k*h); let m=Math.max(1, Math.floor(Math.abs(d)*0.45/h)); while (m-- && i<nx) V[I(i++, j, k)]=d; }
@@ -17291,18 +17322,27 @@ function guFemme(X){ const { S, head, bot, body, shell, metal, eL, eR, mouth, an
   // her eyes: almond-shaped and deep blue, both alike, a little upswept, half-lidded under smoky shadow, with a winged liner, long dark lashes
   // and arched brows. Her glasses sit in front: thin dark upswept frames with clear lenses
   { const scl=new THREE.MeshStandardMaterial({ color:0xfbfbf8, roughness:0.25 }), iris=new THREE.MeshBasicMaterial({ color:0x0a2690 }), ring=new THREE.MeshBasicMaterial({ color:0x050d38 }), pup=new THREE.MeshBasicMaterial({ color:0x080606 }), glint=new THREE.MeshBasicMaterial({ color:0xffffff, toneMapped:false });
-    const lidM=new THREE.MeshStandardMaterial({ color:0x3a2a28, roughness:0.6 }), dark=new THREE.MeshBasicMaterial({ color:0x120c0c }), browM=new THREE.MeshStandardMaterial({ color:0x1b1614, roughness:0.7 });   /* smoky lids, dark brows */
+    const lidM=new THREE.MeshPhysicalMaterial({ color:0x4e2433, emissive:0x1c0a11, roughness:0.42, metalness:0.35 })   /* rose-plum eye shadow with a shimmer */, dark=new THREE.MeshBasicMaterial({ color:0x120c0c }), browM=new THREE.MeshStandardMaterial({ color:0x2f1c13, roughness:0.85 });   /* dark brown brows */
     for (const [e, side] of [[eL, -1], [eR, 1]]){ e.geometry=new THREE.SphereGeometry(1, 24, 16).scale(0.088, 0.071, 0.03);   /* rounder: taller, a little less wide */ e.material=scl; e.rotateZ(side*0.14);   /* the outer corner a little higher */ e.scale.set(1.5, 1.5, 1.5); e.position.set(side*0.265, 0.12, 0.815);   /* an eye's width apart */   /* larger eyes (the frame loop keeps the height in step: eyeK) */
       const rg=new THREE.Mesh(new THREE.CircleGeometry(0.046, 28), ring); rg.position.set(0, -0.004, 0.0302); e.add(rg); const ir=new THREE.Mesh(new THREE.CircleGeometry(0.041, 28), iris); ir.position.set(0, -0.004, 0.0314); e.add(ir);
       const pu=new THREE.Mesh(new THREE.CircleGeometry(0.019, 20), pup); pu.position.set(0, -0.004, 0.0326); e.add(pu);
       const gl=new THREE.Mesh(new THREE.CircleGeometry(0.011, 12), glint); gl.position.set(0.015, 0.012, 0.0338); e.add(gl); const g2=new THREE.Mesh(new THREE.CircleGeometry(0.005, 10), glint); g2.position.set(-0.014, -0.016, 0.0338); e.add(g2);
-      // the upper lid, lowered over the top third of the eye, in shadow
-      const lid=new THREE.Mesh(new THREE.SphereGeometry(1, 24, 12, 0, Math.PI*2, 0, Math.PI*0.36).scale(0.093, 0.077, 0.037), lidM); e.add(lid);
-      const line=new THREE.Mesh(new THREE.TorusGeometry(1, 0.11, 6, 28, Math.PI).scale(0.084, 0.02, 0.03), dark); line.position.set(0, 0.033, 0.031); e.add(line);   /* liner along the lid's edge */
-      const wing=new THREE.Mesh(new THREE.ConeGeometry(0.011, 0.075, 8), dark); wing.position.set(side*0.104, 0.04, 0.012); wing.rotation.z=side*-1.05; e.add(wing);   /* flicked up at the outer corner */
-      for (let k=0; k<4; k++){ const l=new THREE.Mesh(new THREE.CapsuleGeometry(0.0055, 0.05+k*0.008, 3, 6), dark); l.position.set(side*(0.026+k*0.023), 0.064-k*0.005, 0.03); l.rotation.z=side*(-0.35-k*0.28); e.add(l); } }
-    for (const side of [-1, 1]){ const pts=[]; for (let k=0; k<=10; k++){ const u=k/10, x=side*(0.13+u*0.3), y=0.284+Math.sin(u*Math.PI*0.8)*0.032-u*0.004; pts.push(new THREE.Vector3(x, y, Math.sqrt(Math.max(0.01, 0.7396*(1-(y/0.95)**2)-x*x))+0.004)); }
-      const br=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 20, 0.019, 6), browM); head.add(br); }   // arched brows
+      // almond-shaped: two lids with an almond opening between them, its outer corner a little higher than its inner one, over the same eye
+      const UP=[[-0.09, -0.016], [-0.072, 0.004], [-0.04, 0.026], [0, 0.036], [0.04, 0.034], [0.074, 0.022], [0.094, 0.012]], LO=[[-0.09, -0.017], [-0.072, -0.026], [-0.035, -0.039], [0.01, -0.043], [0.05, -0.033], [0.078, -0.012], [0.094, 0.011]];
+      const dome=(x, y)=>0.042*Math.sqrt(Math.max(0, 1-(((x/0.102)**2+(y/0.082)**2)**2))), rim=x=>0.082*Math.sqrt(Math.max(0, 1-(x/0.102)**2));
+      const piece=(P, I, mt)=>{ const G=new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); G.setIndex(I); G.computeVertexNormals(); const o=new THREE.Mesh(G, mt); e.add(o); return o; };
+      for (const up of [1, -1]){ const P=[], I=[], n=36, m=9, C=up>0 ? UP : LO, K=[]; for (let k=0; k<=n; k++){ const x=-0.1015+0.203*k/n, a=clamp(hC(C, x), -rim(x), rim(x)), r=up*rim(x), b=up>0 ? Math.max(a, r) : Math.min(a, r); for (let j=0; j<=m; j++){ const v=Math.min(1, j/(m-1)), y=a+(b-a)*v; P.push(side*x, y, j===m || k===0 || k===n ? -0.05 : dome(x, y)+(j===0 ? -0.006 : 0));
+          const c=Math.cos(0.14), s=Math.sin(0.14), q=K.length; hPaint(0.265+1.5*(x*c-y*s), 0.12+1.5*(x*s+y*c), 1, 1, K, q);   /* her skin with the make-up of just that spot; on the upper lid the eye shadow, darkest along the lashes and outward, a shimmer in the middle */
+          if (up>0){ const w=hS((x+0.1)/0.055), d=(y-a), sh=Math.exp(-(((x-0.005)/0.032)**2)-(((d-0.024)/0.012)**2)), T=[0.44+0.22*hS(d/0.05)+0.4*sh, 0.32+0.16*hS(d/0.05)+0.42*sh, 0.56+0.12*hS(d/0.05)+0.6*sh]; for (let i=0; i<3; i++) K[q+i]+=(T[i]*(1-0.18*hS((x-0.02)/0.07))-K[q+i])*w; } } }
+        for (let k=0; k<n; k++) for (let j=0; j<m; j++){ const a=k*(m+1)+j, b=a+m+1; side*up>0 ? I.push(a, b, a+1, b, b+1, a+1) : I.push(a, a+1, b, b, a+1, b+1); } const o=piece(P, I, shell); o.geometry.setAttribute('mk', new THREE.Float32BufferAttribute(K, 3)); o.userData.mk=true; }
+      // liner along the upper lid, thickening outward into a small wing, and a fine soft line under the outer half; then the lashes. All one piece
+      { const P=[], I=[], strip=(n, f)=>{ const b=P.length/3; for (let k=0; k<=n; k++){ const [x, y, w, z]=f(k/n); P.push(side*x, y-w*0.35, z, side*x, y+w, z-0.002); if (k<n){ const p=b+k*2; I.push(p, p+1, p+2, p+1, p+3, p+2); } } };
+        strip(40, u=>{ const x=-0.088+u*0.21, o=Math.max(0, x-0.09), y=x<0.09 ? hC(UP, x) : 0.0135+o*0.75; return [x, y, x<0.09 ? 0.003+0.0085*hS((x+0.088)/0.17) : 0.0115*(1-o/0.0325), x<0.09 ? dome(x, y)+0.003 : dome(0.09, 0.0135)+0.003-o*0.75]; });
+        strip(16, u=>{ const x=0.015+u*0.077, y=hC(LO, x); return [x, y, 0.0008+0.0034*u, dome(x, y)+0.0015]; });
+        for (let k=0; k<12; k++){ const u=k/11, x=-0.055+u*0.145, y0=hC(UP, x)+0.002, z0=dome(x, y0)+0.002, an=-0.25+u*1.2, len=0.024+0.03*u, w=0.0038, b=P.length/3; for (let q=0; q<=5; q++){ const v=q/5, a=an-0.21*v, X=x+Math.sin(a)*len*v, Y=y0+Math.cos(a)*len*v, Z=z0+0.022*Math.sin(v*1.9), h=w*(1-v*0.92); P.push(side*(X-h*Math.cos(a)), Y+h*Math.sin(a), Z, side*(X+h*Math.cos(a)), Y-h*Math.sin(a), Z); if (q<5){ const p=b+q*2; I.push(p, p+1, p+2, p+1, p+3, p+2); } } }
+        const lm=dark.clone(); lm.side=THREE.DoubleSide; piece(P, I, lm); } }
+    for (const side of [-1, 1]){ const P=[], I=[], n=28, m=6; for (let k=0; k<=n; k++){ const u=k/n, x=0.125+u*0.335, c=0.288+(u<0.64 ? 0.04*Math.sin(u/0.64*Math.PI/2) : 0.04-0.052*((u-0.64)/0.36)**1.5), h=0.024*Math.min(1, 0.5+u*2.2)*(u<0.45 ? 1 : 1-0.88*hS((u-0.45)/0.55)); for (let j=0; j<=m; j++){ const v=j/m*2-1, y=c+h*v+(k ? 0 : 0.004*v); P.push(side*(x+(1-u)*0.012*v), y, Math.sqrt(Math.max(0.01, 0.7396*(1-(y/0.95)**2)-x*x))+0.001+0.009*(1-v*v)); } }
+      for (let k=0; k<n; k++) for (let j=0; j<m; j++){ const a=k*(m+1)+j, b=a+m+1; side>0 ? I.push(a, b, a+1, b, b+1, a+1) : I.push(a, a+1, b, b, a+1, b+1); } const G=new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); G.setIndex(I); G.computeVertexNormals(); const bw=new THREE.Mesh(G, browM); bw.userData.brow=true; head.add(bw); }   // full, arched brows that taper to a point
     // glasses
     const frame=new THREE.MeshPhysicalMaterial({ color:0x16090c, roughness:0.25, clearcoat:1 }), lens=new THREE.MeshPhysicalMaterial({ color:0xcfe6ff, transparent:true, opacity:0.1, roughness:0.05, clearcoat:1, depthWrite:false });
     const G=new THREE.Group(); head.add(G); G.visible=false;   /* her glasses are put away for now (set visible to bring them back) */
@@ -17313,29 +17353,38 @@ function guFemme(X){ const { S, head, bot, body, shell, metal, eL, eR, mouth, an
       arm.position.copy(a).add(z).multiplyScalar(0.5); arm.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); G.add(arm); }
     const bridge=new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.01, 6, 16, Math.PI), frame); bridge.position.set(0, 0.115, 0.915); G.add(bridge); }
   // her nose: one skin, melted into her face (guNoseGeo), so there is no crease where one part meets another
-  { const n=new THREE.Mesh(guNoseG ||= guNoseGeo(), shell); n.userData.nose=true; head.add(n); }
+  { guNoseG ||= guNoseGeo(); if (!guNoseG.attributes.mk){ const P=guNoseG.attributes.position, m=new Float32Array(P.count*3); for (let i=0; i<P.count; i++) { hPaint(Math.abs(P.getX(i)), P.getY(i), 1, 1, m, i*3); const k=1-0.24*hS((-guNoseG.attributes.normal.getY(i)-0.25)/0.7)*hS((1-guNoseG.attributes.ev.getX(i))/0.45); for (let q=0; q<3; q++) m[i*3+q]*=q ? k*0.985 : k; }   /* the underside a little in shade, as under any nose */ guNoseG.setAttribute('mk', new THREE.BufferAttribute(m, 3)); } const n=new THREE.Mesh(guNoseG, shell); n.userData.nose=true; head.add(n); }
   // her lips: full and closed, the upper one with a bow in the middle, the lower one fuller, glossy red. They part as she talks
   const lipM=new THREE.MeshPhysicalMaterial({ color:0xc8001e, emissive:0x64000e, roughness:0.08, metalness:0.05, clearcoat:1, clearcoatRoughness:0.03, sheen:0.4, sheenColor:new THREE.Color(0xff6a8a) });   /* glossy red */
-  { const lipGeo=pts=>{ const sh=new THREE.Shape(); sh.moveTo(pts[0][0], pts[0][1]); sh.splineThru(pts.slice(1).map(q=>new THREE.Vector2(q[0], q[1]))); sh.closePath();
-      const g=new THREE.ExtrudeGeometry(sh, { depth:0.012, bevelEnabled:true, bevelThickness:0.03, bevelSize:0.02, bevelSegments:5, curveSegments:24 }), P=g.attributes.position;
-      for (let i=0; i<P.count; i++){ const x=P.getX(i); P.setZ(i, P.getZ(i)-x*x*1.1); } g.computeVertexNormals(); return g; }, W=0.205;   // bent back round her face
-    mouth.geometry.dispose(); mouth.geometry=lipGeo([[-W, 0.006], [-0.1, -0.008], [0, -0.014], [0.1, -0.008], [W, 0.006], [0.135, -0.05], [0.055, -0.08], [0, -0.085], [-0.055, -0.08], [-0.135, -0.05]]);   /* the lower lip */
+  { const W=0.195, lipGeo=(top, bot, bulge)=>{ const P=[], I=[], n=44, m=12; for (let i=0; i<=n; i++){ const x=(i/n*2-1)*W, X=Math.abs(x), a=hC(bot, X), b=hC(top, X), f=1-(X/W)**4; for (let j=0; j<=m; j++){ const v=j/m; P.push(x, a+(b-a)*v, -0.014+0.02*f+(bulge*f)*Math.pow(Math.sin(Math.PI*v), 0.7)-x*x*1.1); } }   // one soft cushion, bent back round her face
+      for (let i=0; i<n; i++) for (let j=0; j<m; j++){ const a=i*(m+1)+j, b=a+m+1; I.push(a, b, a+1, b, b+1, a+1); } const g=new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I); g.computeVertexNormals(); return g; };
+    mouth.geometry.dispose(); mouth.geometry=lipGeo([[0, -0.012], [0.1, -0.007], [W, 0.004]], [[0, -0.094], [0.05, -0.09], [0.11, -0.066], [0.16, -0.028], [W, 0.003]], 0.034);   /* the lower lip */
     mouth.material=lipM; mouth.rotation.set(0.16, 0, 0); mouth.position.set(0, -0.375, 0.722); mouth.scale.set(1, 1, 1);
-    const up=new THREE.Mesh(lipGeo([[-W, 0.006], [-0.125, 0.036], [-0.046, 0.06], [0, 0.043], [0.046, 0.06], [0.125, 0.036], [W, 0.006], [0.1, -0.006], [0, -0.012], [-0.1, -0.006]]), lipM); mouth.add(up);
+    const up=new THREE.Mesh(lipGeo([[0, 0.05], [0.022, 0.056], [0.048, 0.062], [0.085, 0.052], [0.14, 0.028], [W, 0.004]], [[0, -0.013], [0.1, -0.008], [W, 0.003]], 0.028), lipM); mouth.add(up);
     const gsh=new THREE.Shape(); gsh.absellipse(0, 0, 0.165, 0.03, 0, Math.PI*2); const gap=new THREE.Mesh(new THREE.ShapeGeometry(gsh, 24), new THREE.MeshBasicMaterial({ color:0x2a0409 })); gap.position.set(0, -0.004, -0.004); gap.scale.y=0.02; mouth.add(gap);
     const tsh=new THREE.Shape(); tsh.absellipse(0, 0.012, 0.13, 0.016, 0, Math.PI*2); const teeth=new THREE.Mesh(new THREE.ShapeGeometry(tsh, 20), new THREE.MeshStandardMaterial({ color:0xfbfbf6, roughness:0.35 })); teeth.position.z=0.002; gap.add(teeth);
     mouth.userData={ up, gap, y0:-0.375 }; }
   /* (the old highlight dab is gone: the gloss is in the lip material) */
   /* no antennas: her cat ears are enough */
-  for (const sx of [-1, 1]){ const b=glow(0xff7fc4, 0.3); b.material.opacity=0.38; b.position.set(sx*0.36, -0.02, 0.83); head.add(b); }
+  /* (the two round spots of blush are gone: it is painted on, along her cheekbones) */
   // a woman's figure under the head: a neck, shoulders, a full bust in a bra, a narrow waist, hips and legs
   // (stylised, like a mannequin-style robot; the head is smaller and sits higher so the whole figure fits the same frame)
   // a woman's face, not an egg: the head narrower than it is tall, a little smaller against her body, and the jaw drawn in
   // to a soft chin (everything on the head, her mask, eyes and hair, narrows with it)
   const HDK=0.56*0.88; head.scale.set(HDK*0.8, HDK, HDK*0.92); head.position.y=0.2697;   /* 12% smaller than it was, about her chin: she is nearer a grown woman's proportions, and her neck still meets it at the same place */   /* lower: the chin now ends where the egg's long lower half used to carry on */
-  { const P=body.geometry.attributes.position; for (let i=0; i<P.count; i++){ const y=P.getY(i); if (y<-0.12){ const t=Math.min(1, (-y-0.12)/0.83), k=t*t*(3-2*t); P.setX(i, P.getX(i)*(1-0.3*k)); P.setZ(i, P.getZ(i)*(1-0.14*k)); }
-      if (y<-0.42) P.setY(i, -0.42+(y+0.42)*0.62); }   /* below the mouth the head is much shorter: a chin, not a second neck (it still ends at the same place) */
-    P.needsUpdate=true; body.geometry.computeVertexNormals(); }
+  // From the eyes up, and around her nose, it is the head it was. Below that: cheekbones, a hollow under them, a jaw line that climbs
+  // from her chin to below her ears, a small round chin with a dip under her lip, and an underside running back to her neck.
+  const HE={ y0:-0.12, J:ph=>-0.675+0.25*hS((Math.abs(ph)-0.27)/1.2) };
+  { const NU=30, NL=46, N=NU+NL, SEG=144, sf=y=>Math.sqrt(Math.max(0, 1-(y/0.95)**2)), old=y=>{ const R=sf(y)*0.86*(1-0.2*Math.max(0, -y))*(1-0.04*Math.exp(-((y+0.35)**2)/0.02)), k=y<-0.12 ? hS((-y-0.12)/0.83) : 0; return [R*(1-0.3*k), R*(1-0.14*k)]; };
+    const LX=[], LZ=[]; for (const y of [-0.12, -0.18, -0.24, -0.3, -0.36, -0.42]){ const o=old(y); LX.push([-y, o[0]-0.036*hS((-y-0.14)/0.3)]); LZ.push([-y, o[1]]); } LX.push([0.5, 0.58], [0.58, 0.53], [0.68, 0.46]); LZ.push([0.485, 0.664], [0.575, 0.695], [0.68, 0.675]);
+    // the rounding of the jaw's edge, in steps of equal length: how far down (0 to 1), and how much of the full width is left
+    const E=[], C=[]; for (let k=0; k<=600; k++){ const b=k/600*Math.PI/2; C.push([Math.pow(Math.sin(b), 0.42), Math.pow(Math.cos(b), 0.42)]); } let L=[0]; for (let k=1; k<=600; k++) L.push(L[k-1]+Math.hypot((C[k][0]-C[k-1][0])*0.55, (C[k][1]-C[k-1][1])*0.6)); for (let q=0, k=0; q<=NL; q++){ const w=L[600]*q/NL; while (k<599 && L[k+1]<w) k++; const f=(w-L[k])/Math.max(1e-9, L[k+1]-L[k]); E.push([C[k][0]+(C[k+1][0]-C[k][0])*f, C[k][1]+(C[k+1][1]-C[k][1])*f]); }
+    const g=new THREE.LatheGeometry(Array.from({ length:N+1 }, (_, q)=>new THREE.Vector2(0.5, q/N)), SEG), P=g.attributes.position, mk=new Float32Array(P.count*3);
+    for (let i=0; i<=SEG; i++){ const ph=(i%SEG)/SEG*Math.PI*2, a=ph>Math.PI ? ph-Math.PI*2 : ph, ab=Math.abs(a), sn=Math.sin(ph), cs=Math.cos(ph);
+      for (let j=0; j<=N; j++){ const n=i*(N+1)+j; let y, rx, rz, e=1; if (j>=NL){ y=0.95*Math.sin(Math.asin(-0.12/0.95)+(Math.PI/2-Math.asin(-0.12/0.95))*(j-NL)/NU); [rx, rz]=old(y); }
+        else { const q=E[NL-j]; e=q[1]; y=HE.y0+(HE.J(a)-HE.y0)*q[0]; rx=hC(LX, -y); rz=hC(LZ, -y); const w=hS((0.8-e)/0.8); y+=(-0.47-y)*w; }
+        const bone=0.03*Math.exp(-(((ab-0.88)/0.3)**2)-(((y+0.06)/0.12)**2))-0.03*Math.exp(-(((ab-0.98)/0.3)**2)-(((y+0.31)/0.12)**2)), x=(rx+bone)*sn*e, z=(rz+bone)*cs*e; P.setXYZ(n, x, y, z); hPaint(Math.abs(x), y, cs>0 ? 1 : 0, e, mk, n*3); } }
+    g.setAttribute('mk', new THREE.BufferAttribute(mk, 3)); g.computeVertexNormals(); body.geometry.dispose(); body.geometry=g; body.userData.mk=true; }
   if (chest) chest.visible=false; if (chestG) chestG.visible=false;
   const fig=new THREE.Group(); bot.add(fig);
   // several small shapes that never move against each other are joined into one piece to draw (each piece drawn costs time)
@@ -17742,30 +17791,28 @@ function guFemme(X){ const { S, head, bot, body, shell, metal, eL, eR, mouth, an
   // Her neck: one curved surface from her shoulders to her jaw. At each height its width is the wider of a slim column and what it
   // is joining (her body below, her head above), rounded where the two meet, so it leaves her shoulders and runs into her jaw with
   // no rim. Its top follows her head when she looks around, and the way it takes the light passes from her body's to her face's on the way up.
-  const NK={ r:0.1508, y0:-0.262, y1:0.02 };   /* r: half its width at its narrowest (5% less than it was) */
-  { const M=72, H=44, W=M+1, HP=[], headPos=body.geometry.attributes.position, hn=41;   // her head's outline, bottom to top: height, half width, half depth
-    for (let j=0; j<hn; j++){ let rx=0, rz=0; for (let i=0; i<=96; i++){ rx=Math.max(rx, headPos.getX(i*hn+j)); rz=Math.max(rz, headPos.getZ(i*hn+j)); } HP.push([head.position.y+headPos.getY(j)*head.scale.y, rx*head.scale.x, rz*head.scale.z]); }
-    const headR=(y, c, sn)=>{ if (y<=HP[0][0]) return 0; let j=1; while (j<hn-1 && HP[j][0]<y) j++; const a=HP[j-1], b=HP[j], t=Math.min(1, (y-a[0])/(b[0]-a[0])), rx=a[1]+(b[1]-a[1])*t, rz=a[2]+(b[2]-a[2])*t; return 1/Math.hypot(sn/Math.max(rx, 1e-4), c/Math.max(rz, 1e-4)); };
+  const NK={ r:0.1508, y0:-0.262, y1:0.1 };   /* r: half its width at its narrowest (5% less than it was) */
+  { const M=72, H=52, W=M+1;
     const bodyR=(y, c, sn)=>{ const ph=(Math.atan2(sn, c/0.78)+Math.PI*2)%(Math.PI*2); return y>=-0.15 ? 0 : jR(y, ph)*Math.hypot(Math.sin(ph), Math.cos(ph)*0.78); };   /* her body as it is under her chest: the neck used to run out over her chest like a bib, and showed when it bounced */
     const join2=(a, b, k)=>{ const h=Math.max(0, k-Math.abs(a-b))/k; return Math.max(a, b)+h*h*k*0.25; };
-    const pos=[], idx=[], fm=[], hw=[]; for (let i=0; i<=H; i++){ const y=NK.y0+(NK.y1-NK.y0)*i/H; for (let j=0; j<=M; j++){ const th=(j%M)/M*Math.PI*2, c=Math.cos(th), sn=Math.sin(th), col=NK.r*(1+0.9*Math.pow(Math.max(0, -0.12-y), 1.4)), hr=headR(y, c, sn), br=bodyR(y, c, sn);
-        let r=join2(join2(col, br, 0.1), hr, 0.1); r-=0.012*sm((hr-col-0.07)/0.06)+0.012*sm((br-col-0.07)/0.06);   /* once it has met the other surface it goes just under it */
-        pos.push(r*sn, y, r*c); fm.push(sm((y+0.17)/0.085)); hw.push(sm((y+0.19)/0.11)); } }
+    const pos=[], idx=[], fm=[], hw=[], sd=[]; for (let i=0; i<=H; i++){ const y=NK.y0+(NK.y1-NK.y0)*i/H; for (let j=0; j<=M; j++){ const th=(j%M)/M*Math.PI*2, c=Math.cos(th), sn=Math.sin(th), col=NK.r*(1+0.9*Math.pow(Math.max(0, -0.12-y), 1.4)), br=bodyR(y, c, sn);
+        let r=join2(col, br, 0.1); r-=0.012*sm((br-col-0.07)/0.06);   /* once it has met her body it goes just under it; at the top it runs up inside her jaw */
+        pos.push(r*sn, y, r*c); fm.push(sm((y+0.225)/0.13)); sd.push(sm((y+0.125+0.045*(1-c)*0.5)/0.13)); hw.push(sm((y+0.19)/0.11)); } }
     for (let i=0; i<H; i++) for (let j=0; j<M; j++){ const a=i*W+j; idx.push(a, a+1, a+W, a+1, a+W+1, a+W); }
-    const g=new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pos), 3)); g.setAttribute('fm', new THREE.BufferAttribute(new Float32Array(fm), 1)); g.setAttribute('hw', new THREE.BufferAttribute(new Float32Array(hw), 1)); g.setIndex(idx); g.computeVertexNormals();
+    const g=new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pos), 3)); g.setAttribute('fm', new THREE.BufferAttribute(new Float32Array(fm), 1)); g.setAttribute('sd', new THREE.BufferAttribute(new Float32Array(sd), 1)); g.setAttribute('hw', new THREE.BufferAttribute(new Float32Array(hw), 1)); g.setIndex(idx); g.computeVertexNormals();
     // Where it comes down onto her chest and shoulders it flattens out along them and takes their shading, so there is no edge
     const NP=g.attributes.position, nw=new Float32Array(NP.count), sty=new Float32Array(NP.count).fill(1), KN=0.055; for (let i=0; i<NP.count; i++){ let x=NP.getX(i), y=NP.getY(i), z=NP.getZ(i); if (y>-0.05) continue; const f=jAt(x, y, z, BR, null); if (f>=KN) continue; const v=jNor(x, y, z, BR, null), t=f/KN, d=f>0 ? f-f*t*(2-t) : 0.01*sm(-f/0.02)+0.05*sm((-0.008-f)/0.03); NP.setXYZ(i, x-v[0]*d, y-v[1]*d, z-v[2]*d); nw[i]=1-sm((t-0.15)/0.85); sty[i]=1-(1-jStay(x, y, z))*nw[i]; }
     g.setAttribute('stay', new THREE.BufferAttribute(sty, 1));
     g.computeVertexNormals(); { const Q=g.attributes.normal; for (let i=0; i<NP.count; i++) if (nw[i]>0){ const v=jNor(NP.getX(i), NP.getY(i), NP.getZ(i), BR, null), w=nw[i], x=Q.getX(i)*(1-w)+v[0]*w, y=Q.getY(i)*(1-w)+v[1]*w, z=Q.getZ(i)*(1-w)+v[2]*w, l=Math.hypot(x, y, z)||1; Q.setXYZ(i, x/l, y/l, z/l); } }
     const N=g.attributes.normal; for (let i=0; i<=H; i++){ const a=i*W, b=a+M, x=N.getX(a)+N.getX(b), y=N.getY(a)+N.getY(b), z=N.getZ(a)+N.getZ(b), l=Math.hypot(x, y, z)||1; N.setXYZ(a, x/l, y/l, z/l); N.setXYZ(b, x/l, y/l, z/l); }
     const m=shell.clone(), U={ uHead:{ value:new THREE.Matrix4() }, uFace:{ value:FACE }, uBust:{ value:bust.position } }, neck=new THREE.Mesh(g, m); neck.frustumCulled=false; neck.userData.neck=NK; fig.add(neck);
-    m.onBeforeCompile=sh=>{ Object.assign(sh.uniforms, U); sh.vertexShader='attribute float fm;\nattribute float hw;\nattribute float stay;\nuniform vec3 uBust;\nuniform mat4 uHead;\nvarying float vFm;\n'+sh.vertexShader.replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\n objectNormal=normalize(mix(objectNormal, mat3(uHead)*objectNormal, hw));').replace('#include <begin_vertex>', '#include <begin_vertex>\n vFm=fm; transformed+=uBust*(1.0-stay); transformed=mix(transformed, (uHead*vec4(transformed, 1.0)).xyz, hw);');
-      sh.fragmentShader='uniform vec3 uFace;\nvarying float vFm;\n'+sh.fragmentShader.replace('#include <clearcoat_normal_fragment_maps>', '#include <clearcoat_normal_fragment_maps>\n'+EVEN('vFm')).replace('#include <color_fragment>', '#include <color_fragment>\n diffuseColor.rgb=mix(diffuseColor.rgb, uFace, vFm);').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance=mix(totalEmissiveRadiance, uFace*0.3, vFm);').replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n material.clearcoat*=1.0-vFm; material.specularColor*=1.0-vFm; material.specularF90*=1.0-vFm;'); };
+    m.onBeforeCompile=sh=>{ Object.assign(sh.uniforms, U); sh.vertexShader='attribute float fm;\nattribute float sd;\nvarying float vSd;\nattribute float hw;\nattribute float stay;\nuniform vec3 uBust;\nuniform mat4 uHead;\nvarying float vFm;\n'+sh.vertexShader.replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\n objectNormal=normalize(mix(objectNormal, mat3(uHead)*objectNormal, hw));').replace('#include <begin_vertex>', '#include <begin_vertex>\n vFm=fm; vSd=sd; transformed+=uBust*(1.0-stay); transformed=mix(transformed, (uHead*vec4(transformed, 1.0)).xyz, hw);');
+      sh.fragmentShader='uniform vec3 uFace;\nvarying float vFm;\nvarying float vSd;\n'+sh.fragmentShader.replace('#include <clearcoat_normal_fragment_maps>', '#include <clearcoat_normal_fragment_maps>\n'+EVEN('vFm')).replace('#include <color_fragment>', '#include <color_fragment>\n diffuseColor.rgb=mix(diffuseColor.rgb, uFace, vFm);').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance=mix(totalEmissiveRadiance, uFace*0.3, vFm);').replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n material.clearcoat=0.0; material.specularColor*=0.0; material.specularF90=0.0;').replace('#include <dithering_fragment>', '#include <dithering_fragment>\n gl_FragColor.rgb*=mix(vec3(1.0), vec3(0.68, 0.62, 0.6), vSd);');   /* no shine on her neck: in the crease above her chest it ran together into bright lines. The shade of her chin falls on the top of it */ };
     bot.updateMatrixWorld(true); const rest=new THREE.Matrix4().copy(head.matrixWorld).invert().multiply(fig.matrixWorld), inv=new THREE.Matrix4(); neck.onBeforeRender=()=>{ U.uHead.value.copy(inv.copy(fig.matrixWorld).invert()).multiply(head.matrixWorld).multiply(rest); }; }
   // Her face is the same skin as her body, lit the same way all over: every part of it takes the light as if it faced the same way her
   // stomach does. Lit by its own curve, her forehead (turned up) was much lighter than her cheeks and chin (turned down).
-  { const made=k=>{ const m=shell.clone(); m.color.copy(FACE); m.emissive.copy(FACE); m.clearcoat=0; m.specularIntensity=0; m.userData.even=k; m.onBeforeCompile=sh=>{ sh.fragmentShader=sh.fragmentShader.replace('#include <clearcoat_normal_fragment_maps>', '#include <clearcoat_normal_fragment_maps>\n'+EVEN(k)); }; m.customProgramCacheKey=()=>'face'+k; return m; }, faceM=made('1.0'), noseM=made('vEv'), nc=noseM.onBeforeCompile; noseM.onBeforeCompile=sh=>{ nc(sh); sh.vertexShader='attribute float ev;\nattribute float dk;\nvarying float vEv;\nvarying float vDk;\n'+sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vEv=ev; vDk=dk;'); sh.fragmentShader='varying float vEv;\nvarying float vDk;\n'+sh.fragmentShader.replace('#include <dithering_fragment>', '#include <dithering_fragment>\n gl_FragColor.rgb*=mix(vec3(0.26, 0.17, 0.15), vec3(1.0), vDk);'); };   /* her nose keeps some of its own shape, and runs out into her face */
-    head.traverse(o=>{ if (o.isMesh && o.material===shell) o.material=o.userData.nose ? noseM : faceM; }); }
+  { const made=k=>{ const m=shell.clone(); m.color.copy(FACE); m.emissive.copy(FACE); m.clearcoat=0; m.specularIntensity=0; m.userData.even=k; m.onBeforeCompile=sh=>{ sh.fragmentShader=sh.fragmentShader.replace('#include <clearcoat_normal_fragment_maps>', '#include <clearcoat_normal_fragment_maps>\n'+EVEN(k)); }; m.customProgramCacheKey=()=>'face'+k; return m; }, faceM=made('1.0'), paint=m=>{ const f=m.onBeforeCompile, k=m.customProgramCacheKey(); m.onBeforeCompile=sh=>{ f(sh); sh.vertexShader='attribute vec3 mk;\nvarying vec3 vMk;\n'+sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vMk=mk;'); sh.fragmentShader='varying vec3 vMk;\n'+sh.fragmentShader.replace('#include <dithering_fragment>', '#include <dithering_fragment>\n gl_FragColor.rgb*=vMk;'); }; m.customProgramCacheKey=()=>k+'mk'; return m; }, headM=paint(made('1.0')), noseM=made('vEv'), nc=noseM.onBeforeCompile; noseM.onBeforeCompile=sh=>{ nc(sh); sh.vertexShader='attribute float ev;\nattribute float dk;\nvarying float vEv;\nvarying float vDk;\n'+sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vEv=ev; vDk=dk;'); sh.fragmentShader='varying float vEv;\nvarying float vDk;\n'+sh.fragmentShader.replace('#include <dithering_fragment>', '#include <dithering_fragment>\n gl_FragColor.rgb*=mix(vec3(0.26, 0.17, 0.15), vec3(1.0), vDk);'); };   /* her nose keeps some of its own shape, and runs out into her face */ paint(noseM);
+    head.traverse(o=>{ if (o.isMesh && o.material===shell) o.material=o.userData.nose ? noseM : o.userData.mk ? headM : faceM; }); }
   return { tail, bust, hip, twin, eyeK:1.5, dress:{ fig, torso, lowerSkin, shG, bust, bra, shortsM, shortsTex, hip, hipSkin, jigU, legU, legs:()=>legs.map(l=>({ geometry:l.m.geometry, matrix:l.lg.matrix, updateMatrix:()=>l.lg.updateMatrix() })) }, legs }; }
 
 // ---------- saved places: name anything, from an address, the spot you point at, the middle of the view, or the selected object ----------
@@ -19007,7 +19054,7 @@ const nvToks = s=>layerNorm(s).split(' ').filter(w=>w && !NV_STOP.has(w)).map(w=
 function nvControls(){ const L=[], seen=new Set();
   for (const t of document.querySelectorAll('.tog')){ const name=layerNorm(t.textContent); if (!name || seen.has('tog:'+name)) continue; seen.add('tog:'+name);
     L.push({ key:'tog:'+name, name, kind:'switch', el:t, extra:layerNorm((t.title||'')+' '+(t.dataset.desc||'')) }); }
-  for (const b of document.querySelectorAll('#left button[id], #guSalty, #guChat, #guLearn')){ if (b.classList.contains('tog')) continue; const tx=b.textContent||''; if (!/\b(on|off)\b/i.test(tx)) continue;
+  for (const b of document.querySelectorAll('#left button[id], #guSalty, #guChat, #guLearn')){ if (b.classList.contains('tog') || b.closest('[data-mine]')) continue;   /* (data-mine: only the user's) */ const tx=b.textContent||''; if (!/\b(on|off)\b/i.test(tx)) continue;
     const st=b.closest('.sec') && b.closest('.sec').querySelector('.sec-t'); let title=''; if (st){ const c=st.cloneNode(true); c.querySelectorAll('span,small,button').forEach(x=>x.remove()); title=layerNorm(c.textContent); }
     const own=layerNorm(tx.replace(/\b(on|off|show|hide)\b|on the map|the map/gi, ' ')), many=b.closest('.sec') ? b.closest('.sec').querySelectorAll('button[id]').length > 2 : false;
     const name=(many && own ? [title, own].filter(Boolean).join(' ') : title || own).trim(); if (!name || seen.has('btn:'+b.id)) continue; seen.add('btn:'+b.id);
@@ -20219,16 +20266,44 @@ GU_TOOLS2.push({ name:'scanner_search', description:'Searches the calls the user
 GU_TOOLS2.push({ name:'scanner_hotspots', description:'Where the user\'s scanner calls are clustering: the calls placed on the map in a window (default the last 24 hours), grouped into squares of about a mile, busiest first, and ringed on the map.', inputSchema:{ type:'object', properties:{ window:{ type:'string' } } }, execute:i=>{ const r=scHot(i||{}); if (r.placed) guHilite(r.spots.map(s=>({ lat:s.lat, lon:s.lon, label:`📻 ${s.calls} · ${cut(s.around, 26)}`, sub:s.mostly })), 'scanner'); return r; } });
 GU_TOOLS2.push({ name:'scanner_alert_words', description:'The words or street names the scanner listens for (an alert is raised and the call played when one is heard or is in the talkgroup name). add / remove: one word or phrase. Returns the list.', inputSchema:{ type:'object', properties:{ add:{ type:'string' }, remove:{ type:'string' } } }, execute:i=>{ const added=i && i.add ? scWordAdd(i.add) : null, removed=i && i.remove ? scWordDel(i.remove) : null; return { added, removed, words:typeof SD!=='undefined' ? sdWords() : [], transcription_on:typeof STX!=='undefined' && !!STX.on }; } });
 // what she answers herself, before anything else is tried: outages at home, triggers, and the scanner tools
-/* ==================== my Uniden scanner (BCD996P2) over USB: LISTEN-ONLY ====================
+/* ==================== my Uniden scanner (BCD996P2) over USB ====================
    A small shell program holds the scanner's serial port and asks it four questions, over and over: MDL (model), VER (firmware),
-   GLG (what is being received) and PWR (signal level and frequency). It has no way to be told anything else, so nothing here can
-   change a setting, a channel or the volume. Each question waits for its answer, as Uniden's guide asks. From the answers AEGIS
+   GLG (what is being received) and PWR (signal level and frequency). Unless you switch CONTROLS on it is started without a control
+   file, and then has no way to be told anything else: nothing can change a setting, a channel or the volume (see CONTROLS below). Each question waits for its answer, as Uniden's guide asks. From the answers AEGIS
    builds a call log, which joins the SDRTrunk calls (alert words, search, trends, summaries). The USB cable carries no sound: with
    a cable from the scanner's REC jack to a sound input, and its own switch on, each call is also saved, played back and transcribed. */
+// CONTROLS: the page writes one order at a time into the control file, "number|order|END"; the program does it only if it is one of the
+// orders below, answers "!ACK number result" and empties the file. Channels are only ever added to, or taken out of, a system of their
+// own named AEGIS: the user's systems are read to find it and never changed. Program mode is always left again, also when AEGIS closes.
+/* eslint-disable no-template-curly-in-string -- the ${…} in these two programs are the shell's own */
+const UNI_CTL = [
+  "D='[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]'; pm=",
+  "cmd(){ local k=${1%%,*}; printf '%s\\r' \"$1\" >&3 || return 1; while IFS= read -r -t \"${2:-3}\" L <&3; do case \"$L\" in \"$k\",*|OK|NG|ERR|FER|ORER) return 0;; esac; done; L=; return 1; }",   /* waits for the answer to this very order, whatever came late from the one before */
+  "yes(){ case \"$L\" in OK|*,OK) return 0;; esac; return 1; }",
+  "num(){ case \"$1\" in ''|*[!0-9]*) return 1;; esac; return 0; }",
+  "cut1(){ IFS=, read -r -a F <<< \"$L\"; }",
+  "leave(){ [ -n \"$pm\" ] || return 0; pm=; cmd EPG 5; cmd KEY,S,P; }",
+  "trap 'leave; exit 9' TERM INT HUP PIPE; trap leave EXIT",
+  "levels(){ for q in VOL SQL; do cmd $q; case \"$L\" in $q,[0-9]*) printf '%s\\n' \"$L\";; esac; done; }",
+  "mine(){ SY=; GP=; cmd SIH 5; local i=${L#SIH,} c=0; while num \"$i\" && [ $c -lt 500 ]; do cmd \"SIN,$i\" 5 || return 1; cut1; [ \"${F[0]}\" = SIN ] || return 1; if [ \"${F[1]}\" = CNV ] && [ \"${F[2]}\" = AEGIS ]; then SY=$i; num \"${F[14]}\" && GP=${F[14]}; return 0; fi; i=${F[13]}; c=$((c+1)); [ $((c%20)) -ne 0 ] || printf '!WORK\\n'; done; num \"$i\" && return 1; return 0; }",
+  "chans(){ CH=; HD=; [ -n \"$GP\" ] || return 0; cmd \"GIN,$GP\" 5 || return 1; cut1; [ \"${F[0]}\" = GIN ] || return 1; local i=${F[8]} c=0; while num \"$i\" && [ $c -lt 200 ]; do cmd \"CIN,$i\" 5 || return 1; cut1; [ \"${F[0]}\" = CIN ] || return 1; [ \"$1\" != list ] || printf '!CH %s|%s|%s\\n' \"${F[2]}\" \"${F[3]}\" \"${F[1]}\"; [ \"${F[2]}\" != \"$1\" ] || CH=$i; i=${F[12]}; c=$((c+1)); done; return 0; }",
+  "add(){ local new=; if [ -z \"$SY\" ]; then cmd CSY,CNV,0 8; SY=${L#CSY,}; num \"$SY\" || { SY=; R=FULL; return; }; cmd \"SIN,$SY,AEGIS,.,2,0,2,,,,,,,2,,,,,,,,,\" 8; yes || { cmd \"DSY,$SY\" 8; return; }; fi",
+  "  if [ -z \"$GP\" ]; then cmd \"AGC,$SY\" 8; GP=${L#AGC,}; num \"$GP\" || { GP=; R=FULL; return; }; cmd \"GIN,$GP,ADDED IN AEGIS,.,0,,,,\" 8; fi",
+  "  chans \"$1\" || return; if [ -z \"$CH\" ]; then cmd \"ACC,$GP\" 8; CH=${L#ACC,}; num \"$CH\" || { R=FULL; return; }; new=1; fi",
+  "  if [ -n \"$new\" ]; then cmd \"CIN,$CH,$3,$1,$2,0,0,0,0,0,0,0,1,0,,,,,\" 8; else cmd \"CIN,$CH,$3,$1,$2,,,,,,,,,,,,,,\" 8; fi",
+  "  if yes; then R=OK; else R=REFUSED; [ -z \"$new\" ] || cmd \"DCH,$CH\" 8; fi; }",
+  "del(){ chans \"$1\" || return; [ -n \"$CH\" ] || { R=OK; return; }; cmd \"DCH,$CH\" 8; ! yes || R=OK; }",
+  "prog(){ cmd PRG 5; yes || { R=NG; return; }; pm=1; R=FAILED; printf '!WORK\\n'; if mine; then case \"$1\" in ADD) add \"$2\" \"$3\" \"$4\";; DEL) del \"$2\";; LIST) R=OK;; esac; printf '!CHS\\n'; chans list && printf '!CHE\\n'; fi; leave; }",
+  "ctl(){ local C= id c f m w; IFS= read -r C < \"$CTL\"; case \"$C\" in *'|END') ;; *) return;; esac; : > \"$CTL\"; id=${C%%|*}; num \"$id\" || return; c=${C#*|}; c=${c%|END}; R=NOT_ALLOWED; w=${c%%|*}",
+  "  case \"$c\" in KEY,[HSL],P|VOL,[0-9]|VOL,1[0-9]|VOL,2[0-9]|SQL,[0-9]|SQL,1[0-9]) cmd \"$c\"; R=${L:-NO_ANSWER}; ! yes || R=OK; case \"$c\" in [VS][OQ]L*) levels;; esac;;",
+  "  LIST) prog LIST;; TUNE'|'*|ADD'|'*|DEL'|'*) IFS='|' read -r w f m c <<< \"$c\"; case \"$f\" in $D) ;; *) f=;; esac; case \"$m\" in AUTO|AM|FM|NFM|WFM|FMB) ;; *) m=;; esac; case \"$c\" in *[!A-Za-z0-9\\ ./#-]*) f=;; esac",
+  "    if [ -n \"$f\" ] && [ -n \"$m\" ]; then if [ $w = TUNE ]; then cmd \"QSH,$f,,$m,,,,,,,,,,\"; R=${L:-NO_ANSWER}; ! yes || R=OK; else prog $w \"$f\" \"$m\" \"${c:0:16}\"; fi; fi;; esac",
+  "  printf '!ACK %s %s\\n' \"$id\" \"$R\"; }"].join('\n');
 const UNI_SH = [
   "L=",
   "ask(){ L=; printf '%s\\r' \"$1\" >&3 || return 1; IFS= read -r -t 2 L <&3; }",   /* (the port turns each answer's closing CR into a line end; asking read for a CR itself makes bash change the port's settings, and every answer then took two seconds) */
   "P=; any=",
+  "CTL=$1; shift; [ \"$CTL\" = - ] && CTL=; case \"$CTL\" in '~/'*) CTL=$HOME/${CTL#??};; esac; [ -z \"$CTL\" ] || : > \"$CTL\"",
   "[ $# -gt 0 ] || set -- /dev/cu.usbmodem* /dev/cu.usbserial* /dev/cu.SLAB* /dev/cu.wchusb* /dev/cu.PL2303* /dev/ttyACM* /dev/ttyUSB*",
   "for p in \"$@\"; do",
   "  [ -c \"$p\" ] || continue; any=1",
@@ -20241,14 +20316,17 @@ const UNI_SH = [
   "done",
   "[ -n \"$P\" ] || { [ -n \"$any\" ] && printf '!QUIET\\n' || printf '!NONE\\n'; exit 7; }",
   "ask VER; printf '%s\\n' \"$L\" || exit",
+  UNI_CTL,
   "n=0; bad=0",
-  "while :; do ask GLG",
+  "while :; do [ -z \"$CTL\" ] || { [ $((n%60)) -ne 0 ] || levels; [ ! -s \"$CTL\" ] || ctl; }; ask GLG",
   "  if [ -n \"$L\" ]; then bad=0; printf '%s\\n' \"$L\" || exit; else bad=$((bad+1)); if [ $bad -ge 5 ] || [ ! -c \"$P\" ]; then printf '!GONE\\n'; exit 8; fi; fi",
   "  if [ $((n%4)) -eq 0 ]; then ask PWR; [ -z \"$L\" ] || printf '%s\\n' \"$L\" || exit; fi",
   "  n=$((n+1)); sleep 0.2",
   "done"].join('\n');
+/* eslint-enable no-template-curly-in-string */
 var UNI = { on:lsG('aegis.uniOn', '0')==='1', rec:lsG('aegis.uniRec', '0')==='1', mic:lsG('aegis.uniMic', ''), ports:[], proc:null, tm:0, fails:0, state:'OFF', err:'', model:'', ver:'', port:'', now:null, t:0, rssi:null, f:0, cur:null, id:0, twins:0,
-  rp:null, rst:'', rerr:'', segs:[], mics:null, quiet:0, saved:0 };
+  rp:null, rst:'', rerr:'', segs:[], mics:null, quiet:0, saved:0,
+  ctl:lsG('aegis.uniCtl', '0')==='1', cf:'', no:0, wait:null, vol:null, sql:null, held:false, tuned:0, msg:'', bad:false, lk:'', ed:{}, mine:(L=>Array.isArray(L) ? L : [])(lsJ('aegis.uniMine', [])), mb:null };
 const UNI_DIR='~/.aegis-work/uniden', UNI_KEEP=200;
 const uniTalk = ()=>!!UNI && UNI.state==='LIVE' && !!UNI.cur && Date.now()-UNI.cur.t0<60e3 && Date.now()-UNI.cur.last<2500;   /* a call is on the scanner now (a channel that stays open for over a minute does not silence her) */
 const uniMHz = s=>{ s=String(s||'').trim(); const v=/^\d{8}$/.test(s) ? +s/1e4 : /^\d{2,4}\.\d{3,5}$/.test(s) ? +s : 0; return v>=25 && v<=1300 ? v : 0; };   /* 08510125 is 851.0125 MHz */
@@ -20259,6 +20337,11 @@ function uniLine(l){
   else if (k==='!QUIET'){ UNI.state='NO ANSWER'; UNI.err=UNI.err || 'SOMETHING IS PLUGGED IN BUT DOES NOT ANSWER LIKE A UNIDEN. IF THE SCANNER SHOWS A MENU, PRESS SCAN ON IT.'; }
   else if (/^!BUSY /.test(l)) UNI.err='THE SCANNER\'S USB PORT IS IN USE BY ANOTHER PROGRAM. CLOSE IT AND THIS CONNECTS BY ITSELF.';
   else if (k==='!GONE'){ UNI.state='LOST'; UNI.err='THE SCANNER STOPPED ANSWERING (SWITCHED OFF OR UNPLUGGED?)'; }
+  else if (k==='!WORK') UNI.t=Date.now();
+  else if (k==='!CHS') UNI.mb=[]; else if ((m=/^!CH (\d{8})\|(\w*)\|(.*)$/.exec(l))){ if (UNI.mb) UNI.mb.push({ f:+m[1]/1e4, mod:m[2], name:cut(m[3].trim(), 16) }); }
+  else if (k==='!CHE'){ if (UNI.mb){ UNI.mine=UNI.mb; UNI.mb=null; lsS('aegis.uniMine', JSON.stringify(UNI.mine)); } }
+  else if ((m=/^!ACK (\d+) (.*)$/.exec(l))){ UNI.t=Date.now(); const w=UNI.wait; if (w && w.id===+m[1]){ UNI.wait=null; clearTimeout(w.tm); w.done(m[2]); } }
+  else if (k==='VOL' || k==='SQL'){ const v=+a[1]; if (Number.isInteger(v) && v>=0 && v<=29) UNI[k==='VOL' ? 'vol' : 'sql']=v; }
   else if (k==='MDL') UNI.model=cut(a[1]||'', 24); else if (k==='VER') UNI.ver=cut((a[1]||'').replace(/^version\s*/i, ''), 16);
   else if (k==='PWR'){ const v=parseInt(a[1], 10); UNI.rssi=v>=0 && v<=1023 ? v : null; UNI.f=uniMHz(a[2]); UNI.t=Date.now(); if (UNI.cur && UNI.f && UNI.now && UNI.now.sql) UNI.cur.f=UNI.f; }
   else if (k==='GLG' && a.length>=10){ UNI.t=Date.now(); const s=i=>String(a[i]||'').trim(); uniStep({ id:s(1), mod:s(2), sys:s(5), grp:s(6), ch:s(7), sql:s(8)==='1', mut:s(9)==='1' }, Date.now()); }
@@ -20272,7 +20355,7 @@ function uniStep(o, now){
 function uniClose(u){
   UNI.cur=null; if (u.n<2) return;   /* one blink of the squelch is not a call */
   const tg=uniMHz(u.id) ? '' : u.id, name=u.ch || (tg ? 'TALKGROUP '+tg : u.f ? u.f.toFixed(4)+' MHZ' : 'UNKNOWN CHANNEL'), dur=Math.max(1, Math.round((u.last-u.t0)/1000));
-  const c={ id:++SD.n, uni:true, p:'uniden:'+u.t0, n:'', s:0, t:u.last, t0:u.t0, dur, tgid:tg, f:u.f||0, tg:name, from:'', sys:u.sys, grp:u.grp, info:'', text:'', bytes:null, hit:false, played:true, past:false }; uniText(c, u.heard);
+  const c={ id:++SD.n, uni:true, p:'uniden:'+u.t0, n:'', s:0, t:u.last, t0:u.t0, dur, tgid:tg, f:u.f||0, tg:name, from:'', sys:u.sys, grp:u.grp, info:'', text:'', bytes:null, hit:false, played:true, past:false }; uniText(c, u.heard); tgPut(c);
   if (tg && SD.calls.some(x=>!x.uni && sdTwin(x, c))){ UNI.twins++; return; }   /* SDRTrunk has already listed this one, with its sound */
   const w=sdWords(); c.hit=!!w.length && w.some(x=>c.text.includes(x)); let i=0; while (i<SD.calls.length && SD.calls[i].t>c.t) i++; SD.calls.splice(i, 0, c); if (SD.calls.length>300) SD.calls.length=300;
   sdToast(c); AUD.last=Date.now(); uniLog(); if (UNI.rec) setTimeout(()=>uniSave(c).catch(e=>{ UNI.rerr='COULD NOT SAVE A CALL'; QF('uniden sound', e); }), 1700); sdUI(); uniUI();
@@ -20280,11 +20363,41 @@ function uniClose(u){
 function uniText(c, heard){ c.info=['UNIDEN', c.grp, c.tgid ? 'TALKGROUP '+c.tgid : '', c.f ? c.f.toFixed(4)+' MHZ' : '', c.dur+' S', heard===false ? 'THE SCANNER KEPT IT MUTED' : ''].filter(Boolean).join(' · '); c.text=[c.tg, c.sys, c.grp, c.tgid].join(' ').toUpperCase(); }
 const sdTwin = (x, u)=>{ const m=/TO_(\d+)/i.exec(x.n||''); return !!m && !!u.tgid && m[1]===u.tgid && Math.abs(x.t-u.t)<9e3; };   /* the same call, heard by both radios */
 function uniDrop(x){ const i=SD.calls.findIndex(u=>u.uni && !u.wav && sdTwin(x, u)); if (i>=0){ SD.calls.splice(i, 1); UNI.twins++; } }
+// ---------- your own names for talkgroups (on this computer). They go before the scanner's own name, and are used by the call list, alert words, search, counts and Betty Boop ----------
+var TGN=null; function tgAll(){ if (!TGN){ const o=lsJ('aegis.tgNames', {}); TGN=new Map(Object.entries(o && typeof o==='object' && !Array.isArray(o) ? o : {}).filter(([k, v])=>/^\d{1,8}$/.test(k) && typeof v==='string' && v).map(([k, v])=>[k, cut(v, 40)])); } return TGN; }
+const tgNo = c=>String(c.tgid||'') || (/TO_(\d+)/i.exec(c.n||'')||[])[1] || '';
+const tgOf = c=>tgAll().get(String(c.id||'')) || c.ch || (uniMHz(c.id) ? uniMHz(c.id).toFixed(4)+' MHZ' : 'TALKGROUP '+c.id);   /* the name of the call on the scanner now */
+function tgPut(c){ const nm=tgAll().get(tgNo(c)), was=c.tgAdd; if (c.tg0==null) c.tg0=c.tg; if (was && was!==nm){ c.text=c.text.replace(' '+was.toUpperCase(), ''); } c.tg=nm || c.tg0; if (nm && was!==nm) c.text+=' '+nm.toUpperCase(); c.tgAdd=nm||''; }
+function tgSet(num, name){
+  num=String(num||'').replace(/[,\s]/g, ''); name=String(name||'').replace(/[\x00-\x1f\x7f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 40); if (!/^\d{1,8}$/.test(num) || +num<1) return { error:'THE NUMBER IS THE TALKGROUP’S, DIGITS ONLY (E.G. 10002).' }; num=String(+num);
+  const M=tgAll(), was=M.get(num)||''; if (name && !was && M.size>=1000) return { error:'THE LIST IS FULL (1,000 NAMES).' }; if (name) M.set(num, name); else M.delete(num); lsS('aegis.tgNames', JSON.stringify(Object.fromEntries(M)));
+  let n=0; const old=new Set(); for (const c of SD.calls) if (tgNo(c)===num){ old.add(c.tg); tgPut(c); n++; }   /* the calls already listed get the name too */
+  const now=name || 'TALKGROUP '+num, key=s=>'scan:'+String(s).toUpperCase().slice(0, 40); for (const o of new Set([...old, was || 'TALKGROUP '+num])){ if (o===now) continue; const a=key(o), b=key(now); if (a!==b && AN.s[a] && !AN.s[b] && (/^TALKGROUP \d+$/.test(o) || o===was)){ AN.s[b]=AN.s[a]; delete AN.s[a]; AN.dirty=true; }   /* what is usual for it goes with it */
+    if (typeof STX!=='undefined' && STX) for (const p of STX.pins||[]) if (p.tg===o && (o==='TALKGROUP '+num || o===was)) p.tg=now; }
+  uniLog(); sdUI(); uniUI(); tgUI(); return { num, name, was, calls:n }; }
+function tgNew(){ const N=new Map(); for (const c of SD.calls){ const k=tgNo(c); if (k && c.tg==='TALKGROUP '+k) N.set(k, (N.get(k)||0)+1); } const u=UNI.cur; if (u && u.id && !uniMHz(u.id) && !u.ch && !tgAll().has(u.id) && !N.has(u.id)) N.set(u.id, 1); return [...N].sort((a, b)=>b[1]-a[1]); }   /* heard, and still only a number */
+function tgUI(msg){ const el=$('tgL'); if (!el) return; if (msg!=null) TGU.msg=msg; const L=tgNew(), M=[...tgAll()].sort((a, b)=>a[1].localeCompare(b[1])), B=(k, v, x)=>`<button data-tg="${esc(k)}" title="${v ? 'Change this name' : 'Give this one a name'}">${esc(k)}${x}</button>`;
+  const h=(TGU.msg ? `<div style="color:#ffb347">${esc(TGU.msg)}</div>` : '')+(L.length ? `<div style="color:#6fae88">HEARD, NO NAME YET (CLICK ONE):</div><div class="warp">${L.slice(0, 12).map(([k, n])=>B(k, '', ` · ${n}×`)).join('')}</div>` : '')
+    +(M.length ? `<details${TGU.open ? ' open' : ''}><summary>YOUR NAMES (${M.length})</summary>${M.map(([k, v])=>`<div class="guMi"><span><b style="color:${sdWho({ tg:v }).col}">${esc(v)}</b> · ${esc(k)}</span><span>${B(k, v, ' ✎')} <button data-tgx="${esc(k)}" title="Forget this name">✕</button></span></div>`).join('')}</details>` : '')
+    +(L.length || M.length ? '' : '<div style="color:#6fae88">TALKGROUPS THAT ONLY SHOW A NUMBER WILL BE LISTED HERE TO BE NAMED. RADIOREFERENCE’S PAGE FOR YOUR COUNTY SAYS WHICH IS WHICH.</div>');
+  if (el._h!==h){ el._h=h; el.innerHTML=h; } }
+var TGU={ msg:'', open:false }; function tgSaveBox(){ const a=$('tgNum'), b=$('tgNam'); let n=a.value.trim(), v=b.value.trim(); const m=/^([\d,]+)[\s=:,-]+(\D.*)$/.exec(n); if (m && !v){ n=m[1]; v=m[2]; } if (!v) return tgUI(n ? 'TYPE A NAME FOR IT.' : 'TYPE A NUMBER AND A NAME.'); const r=tgSet(n, v); if (r.error) return tgUI(r.error); a.value=b.value=''; tgUI(''); }
+$('tgSave').onclick=()=>tgSaveBox(); for (const id of ['tgNum', 'tgNam']) $(id).addEventListener('keydown', e=>{ if (e.key==='Enter') tgSaveBox(); });
+$('tgL').addEventListener('click', e=>{ const x=e.target.closest('[data-tgx]'), b=e.target.closest('[data-tg]'); if (x){ TGU.open=true; tgSet(x.dataset.tgx, ''); return tgUI(''); } if (b){ $('tgNum').value=b.dataset.tg; $('tgNam').value=tgAll().get(b.dataset.tg)||''; $('tgNam').focus(); tgUI(''); } });
+$('tgL').addEventListener('toggle', e=>{ if (e.target.tagName==='DETAILS') TGU.open=e.target.open; }, true);
+// "name talkgroup 10002 County Fire Dispatch", "name this talkgroup …", "what is talkgroup 10002", "forget the name of talkgroup 10002"
+function tgAsk(raw){ const q=String(raw||'').trim().replace(/^(?:please|can you|could you)\s+/i, '').replace(/\btalk[ -]group\b/ig, 'talkgroup').replace(/[.!]+$/, ''); let m; if (!/\btalkgroup\b/i.test(q)) return null; const N='(?:number )?([\\d][\\d, ]*)';
+  if ((m=new RegExp('^(?:forget|remove|delete|clear) (?:the )?(?:name (?:of|for|from) )?talkgroup '+N+'(?:\'s name)?$', 'i').exec(q))) return ()=>{ const r=tgSet(m[1], ''); return guSay(r.error ? 'I need the talkgroup’s number for that.' : r.was ? `Done. Talkgroup ${r.num} has no name of yours any more. It was ${r.was}.` : `Talkgroup ${r.num} did not have a name from you.`); };
+  if ((m=new RegExp('^(?:what(?:\'?s| is)|who(?:\'?s| is)) talkgroup '+N+'\\??$', 'i').exec(q))) return ()=>{ const k=m[1].replace(/[, ]/g, ''), nm=tgAll().get(k), c=SD.calls.find(x=>tgNo(x)===k); return guSay(nm ? `You named talkgroup ${k} ${nm}.` : c && c.tg!=='TALKGROUP '+k ? `Your scanner calls talkgroup ${k} ${guName(c.tg)}.` : `Talkgroup ${k} has no name yet${c ? ', though I have heard it' : ''}. Say: name talkgroup ${k}, and the name.`); };
+  if ((m=new RegExp('^(?:(?:name|call|label|rename) )?talkgroup '+N+'(?: ?[=:] ?|,? (?:is called |is named |is |as |to |means )?)([a-z].{1,60}[^?])$', 'i').exec(q))) return ()=>tgTell(m[1], m[2]);
+  if ((m=/^(?:name|call|label|rename) (?:this|that|the last|the current) talkgroup (?:as |to )?([a-z].{1,60}[^?])$/i.exec(q))) return ()=>{ const u=UNI.cur, c=u && u.id && !uniMHz(u.id) ? u.id : tgNo(SD.calls.find(x=>tgNo(x))||{}); return c ? tgTell(c, m[1]) : guSay('I have not heard a talkgroup yet.'); };
+  return null; }
+function tgTell(num, name){ const r=tgSet(num, name.replace(/\b[a-z]/g, x=>x.toUpperCase())); return guSay(r.error ? 'I need the talkgroup’s number for that.' : `Got it. Talkgroup ${r.num} is ${r.name}${r.was && r.was!==r.name ? `, instead of ${r.was}` : ''}.${r.calls ? ` I put it on ${r.calls} call${r.calls===1 ? '' : 's'} already in your list.` : ''}`); }
 // the log survives a restart (names and times only, on this computer)
-let uniLogT=0; function uniLog(){ clearTimeout(uniLogT); uniLogT=setTimeout(()=>lsS('aegis.uniLog', JSON.stringify(SD.calls.filter(c=>c.uni).slice(0, 250).map(c=>[c.t0, c.t, c.dur, c.tgid, c.f, c.tg, c.sys, c.grp, c.wav ? c.p : '']))), 1500); }
+let uniLogT=0; function uniLog(){ clearTimeout(uniLogT); uniLogT=setTimeout(()=>lsS('aegis.uniLog', JSON.stringify(SD.calls.filter(c=>c.uni).slice(0, 250).map(c=>[c.t0, c.t, c.dur, c.tgid, c.f, c.tg0||c.tg, c.sys, c.grp, c.wav ? c.p : '']))), 1500); }
 function uniOld(){ const L=lsJ('aegis.uniLog', []), W=Date.now()-3*864e5; if (!Array.isArray(L)) return; let k=0;
   for (const a of L){ if (!Array.isArray(a) || !(a[1]>W) || a[1]>Date.now()) continue; const s=i=>cut(String(a[i]||''), 60), c={ id:-(++k), uni:true, p:s(8) ? String(a[8]) : 'uniden:'+a[0], n:s(8) ? String(a[8]).split('/').pop() : '', wav:!!s(8), s:0, t:+a[1], t0:+a[0], dur:+a[2]||1, tgid:s(3), f:+a[4]||0, tg:s(5), from:'', sys:s(6), grp:s(7), bytes:null, hit:false, played:true, past:true };
-    uniText(c); if (c.wav && typeof STX!=='undefined' && STX.cache[c.p]!=null) try { stxApply(c, STX.cache[c.p], true); } catch(e){ QF('uniden log', e); } SD.calls.push(c); }   /* numbers below zero: the hourly counts have had these already */
+    uniText(c); tgPut(c); if (c.wav && typeof STX!=='undefined' && STX.cache[c.p]!=null) try { stxApply(c, STX.cache[c.p], true); } catch(e){ QF('uniden log', e); } SD.calls.push(c); }   /* numbers below zero: the hourly counts have had these already */
   SD.calls.sort((a, b)=>b.t-a.t); if (SD.calls.length>300) SD.calls.length=300; }
 
 // ---------- the connection ----------
@@ -20292,15 +20405,43 @@ function uniStart(){
   clearTimeout(UNI.tm); uniHalt(); if (!UNI.on){ UNI.state='OFF'; UNI.err=''; uniUI(); return; }
   if (!lxOK()){ UNI.state='NEEDS THE INSTALLED APP'; UNI.err=''; uniUI(); return; }
   if (desk.os && desk.os==='win32'){ UNI.state='MAC ONLY FOR NOW'; UNI.err=''; uniUI(); return; }
+  if (UNI.ctl && !UNI.cf){ lxPath(UNI_DIR).then(async d=>{ await DESKAPI.fs.mkdir(d, { recursive:true, mode:0o700 }).catch(()=>{}); UNI.cf=d+'/control.txt'; }).catch(e=>{ UNI.ctl=false; QF('uniden control', e); }).then(uniStart); return; }
   if (!['LOST', 'NOT FOUND', 'NO ANSWER'].includes(UNI.state)) UNI.state='LOOKING'; let p, buf='', done=false;
-  const end=()=>{ if (done) return; done=true; if (UNI.proc!==p) return; UNI.proc=null; if (UNI.cur) uniClose(UNI.cur); UNI.now=null; UNI.rssi=null; if (UNI.state==='LIVE' || UNI.state==='LOOKING') UNI.state='LOST'; UNI.fails++; uniUI(); if (UNI.on) UNI.tm=setTimeout(uniStart, Math.min(30e3, 4e3+UNI.fails*2e3)); };
-  try { p=DESKAPI.childProcess.spawn('/bin/bash', ['-c', UNI_SH, 'aegis-uniden', ...UNI.ports]); } catch(e){ UNI.state='ERROR'; UNI.err='COULD NOT START: '+String(e && e.message || e).toUpperCase().slice(0, 120); uniUI(); return; }
+  const end=()=>{ if (done) return; done=true; if (UNI.proc!==p) return; UNI.proc=null; uniCtlLost(); if (UNI.cur) uniClose(UNI.cur); UNI.now=null; UNI.rssi=null; if (UNI.state==='LIVE' || UNI.state==='LOOKING') UNI.state='LOST'; UNI.fails++; uniUI(); if (UNI.on) UNI.tm=setTimeout(uniStart, Math.min(30e3, 4e3+UNI.fails*2e3)); };
+  try { p=DESKAPI.childProcess.spawn('/bin/bash', ['-c', UNI_SH, 'aegis-uniden', UNI.ctl ? UNI.cf : '-', ...UNI.ports]); } catch(e){ UNI.state='ERROR'; UNI.err='COULD NOT START: '+String(e && e.message || e).toUpperCase().slice(0, 120); uniUI(); return; }
   UNI.proc=p; UNI.t=Date.now();
   p.stdout.on('data', ch=>{ if (UNI.proc!==p) return; buf+=ch; let i; while ((i=buf.indexOf('\n'))>=0){ const l=buf.slice(0, i); buf=buf.slice(i+1); try { uniLine(l); } catch(e){ QF('uniden', e); } } if (buf.length>4000) buf=''; uniUI(); });
   p.stderr.on('data', ()=>{}); p.on('error', end); p.on('close', end); p.on('exit', ()=>setTimeout(end, 300)); if (UNI.rec) uniRecStart(); uniUI();
 }
-function uniHalt(){ const p=UNI.proc; UNI.proc=null; if (p) try { p.kill(); } catch(e){ QF('uniden', e); } uniRecStop(); if (UNI.cur) uniClose(UNI.cur); UNI.now=null; UNI.rssi=null; }
+function uniHalt(){ const p=UNI.proc; UNI.proc=null; if (p) try { p.kill(); } catch(e){ QF('uniden', e); } uniRecStop(); if (UNI.cur) uniClose(UNI.cur); UNI.now=null; UNI.rssi=null; uniCtlLost(); }
 function uniSet(on){ UNI.on=!!on; lsS('aegis.uniOn', on ? '1' : '0'); UNI.fails=0; UNI.err=''; UNI.state='OFF'; uniStart(); sdUI(); }
+
+// ---------- CONTROLS (its own switch, off until you turn it on). Every one of them answers only to your own click or key press: a click made
+// by a program, Betty Boop's included, is not "trusted" by the browser and does nothing; she has no tool for them, and they are left out of
+// the list of switches she can work ----------
+function uniCtlLost(){ const w=UNI.wait; UNI.wait=null; UNI.vol=UNI.sql=null; UNI.held=false; UNI.tuned=0; UNI.lk=''; UNI.mb=null; if (w){ clearTimeout(w.tm); w.done('GONE'); } }
+function uniOrder(o, sec){ if (!UNI.ctl || !UNI.cf || UNI.state!=='LIVE' || !UNI.proc) return Promise.resolve('GONE'); if (UNI.wait) return Promise.resolve('BUSY');
+  return new Promise(done=>{ const w=UNI.wait={ id:++UNI.no, o, done, tm:0 }; w.tm=setTimeout(()=>{ if (UNI.wait===w){ UNI.wait=null; done('NO_ANSWER'); } }, (sec||9)*1000); DESKAPI.fs.writeFile(UNI.cf, `${w.id}|${o}|END\n`, 'utf8').catch(e=>{ QF('uniden control', e); if (UNI.wait===w){ UNI.wait=null; clearTimeout(w.tm); done('GONE'); } }); uniUI(); }); }
+const UNI_WHY={ NG:'THE SCANNER WON’T DO THAT RIGHT NOW. IF IT SHOWS A MENU, PRESS SCAN ON IT, THEN TRY AGAIN.', ERR:'THE SCANNER DID NOT ACCEPT THAT. FOR A FREQUENCY: IT MAY BE OUTSIDE WHAT THE SCANNER CAN RECEIVE.', REFUSED:'THE SCANNER DID NOT ACCEPT THAT CHANNEL. THE FREQUENCY MAY BE OUTSIDE WHAT IT CAN RECEIVE. NOTHING WAS ADDED.', FULL:'THE SCANNER’S MEMORY IS FULL. NOTHING WAS ADDED.', NO_ANSWER:'THE SCANNER DID NOT ANSWER. LOOK AT ITS DISPLAY TO SEE WHETHER IT DID IT.', GONE:'THE SCANNER IS NOT CONNECTED.', BUSY:'STILL WORKING ON THE LAST ONE. TRY AGAIN IN A MOMENT.' };
+async function uniDo(o, busy, ok, sec, then){ if (UNI.wait){ UNI.msg=UNI_WHY.BUSY; UNI.bad=true; return uniUI(); } UNI.msg=busy; UNI.bad=false; const p=uniOrder(o, sec); uniUI(); const a=await p, y=a==='OK'; UNI.bad=!y; UNI.msg=y ? ok : UNI_WHY[a] || 'THAT DID NOT WORK. NOTHING ELSE WAS CHANGED.'; if (y && then) then(); uniUI(); return y; }
+function uniFreq(){ const s=$('uniF').value.trim().replace(/\s*mhz$/i, ''), v=/^\d{2,4}(?:\.\d{1,6})?$/.test(s) ? +s : 0; if (v>=25 && v<=1300) return { v, s:String(Math.round(v*1e4)).padStart(8, '0') }; UNI.msg='TYPE THE FREQUENCY IN MHZ, FOR EXAMPLE 155.3400 (25 TO 1300).'; UNI.bad=true; uniUI(); return null; }
+const uniSwap = ()=>{ UNI.held=false; UNI.tuned=0; UNI.lk=''; };
+function uniTune(f, m){ return uniDo(`TUNE|${f.s}|${m}|`, 'TUNING…', `TUNED TO ${f.v.toFixed(4)} MHZ. PRESS SCAN TO GO BACK TO SCANNING.`, 9, ()=>{ uniSwap(); UNI.tuned=f.v; }); }
+function uniAdd(f, m, n){ return uniDo(`ADD|${f.s}|${m}|${n}`, 'SAVING IT IN THE SCANNER. THE SCANNER STOPS FOR A FEW SECONDS…', `SAVED: ${n.toUpperCase()}, ${f.v.toFixed(4)} MHZ. THE SCANNER IS SCANNING AGAIN.`, 90, uniSwap); }
+function uniCtlSet(on){ UNI.ctl=!!on; lsS('aegis.uniCtl', on ? '1' : '0'); UNI.msg=''; UNI.bad=false; if (UNI.on) uniStart(); uniUI(); }
+function uniCtlUI(){ const b=$('uniCtl'), live=UNI.ctl && UNI.on && UNI.state==='LIVE', w=!!UNI.wait; b.classList.toggle('on', UNI.ctl); b.textContent=UNI.ctl ? '🎛 CONTROLS: ON' : '🎛 CONTROLS: OFF'; $('uniPad').style.display=live ? '' : 'none'; if (!live) return;
+  for (const x of $('uniPad').querySelectorAll('button')) x.disabled=w; $('uniH').disabled=w || UNI.held || !!UNI.tuned; $('uniL').disabled=w || !(UNI.cur || UNI.held) || !!UNI.tuned; $('uniH').classList.toggle('on', UNI.held);
+  for (const [id, v] of [['uniV', UNI.vol], ['uniQ', UNI.sql]]){ const e=$(id); e.disabled=v==null; const mine=Date.now()<(UNI.ed[id]||0) || w && /^(?:VOL|SQL)/.test(UNI.wait.o); if (v!=null && !mine) e.value=v; $(id+'n').textContent=v==null ? '–' : e.value; }
+  const g=$('uniMsg'); g.textContent=UNI.msg || (UNI.tuned ? `TUNED TO ${UNI.tuned.toFixed(4)} MHZ` : UNI.held ? 'HOLDING' : ''); g.style.color=UNI.bad ? '#ffb347' : '#9dffc4';
+  const h=UNI.mine.length ? `<div style="color:#6fae88">SAVED FROM HERE (${UNI.mine.length}), IN THE SCANNER’S SYSTEM “AEGIS”</div>`+UNI.mine.map((c, i)=>`<div class="luh"><span style="flex:1;min-width:0">${esc(c.name)} · ${c.f.toFixed(4)} ${esc(c.mod)}</span><button data-t="${i}">TUNE</button><button data-x="${i}" title="Take this channel out of the scanner">✕</button></div>`).join('') : ''; const l=$('uniMine'); if (l._h!==h){ l._h=h; l.innerHTML=h; } }
+{ const own=(id, ev, f)=>$(id).addEventListener(ev, e=>{ e.stopPropagation(); if (e.isTrusted) f(e); });
+  own('uniCtl', 'click', ()=>uniCtlSet(!UNI.ctl)); own('uniH', 'click', ()=>uniDo('KEY,H,P', 'HOLDING…', 'HOLDING ON THIS CHANNEL. PRESS SCAN TO GO ON.', 9, ()=>{ UNI.held=true; })); own('uniS', 'click', ()=>uniDo('KEY,S,P', 'BACK TO SCANNING…', 'SCANNING', 9, uniSwap));
+  own('uniL', 'click', ()=>{ const at=UNI.held ? 'held' : UNI.cur ? UNI.cur.key : ''; if (!at) return; if (UNI.lk===at){ UNI.msg='IT IS LOCKED OUT ALREADY. A SECOND PRESS WOULD LOCK IT OUT FOR GOOD, SO THAT WAS NOT SENT.'; UNI.bad=true; return uniUI(); } if (UNI.wait) return; UNI.lk=at; const n=UNI.cur ? tgOf(UNI.cur) : 'THIS CHANNEL'; uniDo('KEY,L,P', 'LOCKING OUT…', String(n).toUpperCase()+' IS SKIPPED UNTIL THE SCANNER IS SWITCHED OFF AND ON.', 9); });
+  for (const [id, k, mx] of [['uniV', 'VOL', 29], ['uniQ', 'SQL', 19]]){ let go=0; const send=()=>{ const e=$(id), v=clamp(Math.round(+e.value), 0, mx); clearTimeout(go); if (UNI.wait){ go=setTimeout(send, 250); return; } UNI.ed[id]=Date.now()+1500; uniDo(k+','+v, (k==='VOL' ? 'VOLUME ' : 'SQUELCH ')+v+'…', (k==='VOL' ? 'VOLUME ' : 'SQUELCH ')+v+(k==='SQL' && !v ? ': OPEN, YOU HEAR NOISE AND IT STOPS SCANNING' : k==='SQL' && v===19 ? ': CLOSED, YOU HEAR NOTHING' : ''), 9, ()=>{ UNI[k==='VOL' ? 'vol' : 'sql']=v; }); }; const hand=()=>{ UNI.ed[id]=Date.now()+6e3; $(id+'n').textContent=$(id).value; }; own(id, 'input', hand); own(id, 'change', ()=>{ hand(); clearTimeout(go); go=setTimeout(send, 300); });   /* (sent once you stop moving it) */ own(id, 'keydown', ()=>{}); }
+  const tune=()=>{ const f=uniFreq(); if (f) uniTune(f, $('uniM').value); }, add=()=>{ const f=uniFreq(); if (!f) return; const n=$('uniN').value.replace(/[^A-Za-z0-9 ./#-]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 16); if (!n){ UNI.msg='GIVE THE CHANNEL A NAME FIRST.'; UNI.bad=true; $('uniN').focus(); return uniUI(); } uniAdd(f, $('uniM').value, n).then(y=>{ if (y) $('uniN').value=''; }); };
+  own('uniT', 'click', tune); own('uniA', 'click', add); own('uniF', 'keydown', e=>{ if (e.key==='Enter') tune(); }); own('uniN', 'keydown', e=>{ if (e.key==='Enter') add(); });
+  own('uniMine', 'click', e=>{ const b=e.target.closest('button'), c=b && UNI.mine[+(b.dataset.t ?? b.dataset.x)]; if (!c) return; const f={ v:c.f, s:String(Math.round(c.f*1e4)).padStart(8, '0') }, m=/^(?:AUTO|AM|FM|NFM|WFM|FMB)$/.test(c.mod) ? c.mod : 'AUTO'; if (b.dataset.t!=null) uniTune(f, m); else uniDo(`DEL|${f.s}|${m}|`, 'TAKING IT OUT. THE SCANNER STOPS FOR A FEW SECONDS…', `${c.name.toUpperCase()} IS OUT OF THE SCANNER.`, 90, uniSwap); });
+}
 
 // ---------- the sound, by cable from the scanner's REC jack (its own switch, off until you turn it on) ----------
 async function uniMics(){ if (!lxOK()) return []; const r=await lxRun('/usr/sbin/system_profiler', ['SPAudioDataType', '-json'], 20e3), L=[]; let j=null; try { j=JSON.parse(r.out); } catch(e){ UNI.rerr='COULD NOT LIST THE SOUND INPUTS'; return UNI.mics=[]; }
@@ -20337,24 +20478,24 @@ function uniUI(){
   $('uniStat').textContent=!UNI.on ? 'OFF' : UNI.state==='LIVE' ? 'LIVE · '+(UNI.model||'UNIDEN') : UNI.state; const m=$('uniMic'); m.style.display=UNI.rec ? '' : 'none';
   const mh='<option value="">PICK THE SOUND INPUT…</option>'+(UNI.mics||(UNI.mic ? [{ name:UNI.mic }] : [])).map(d=>`<option value="${esc(d.name)}"${d.name===UNI.mic ? ' selected' : ''}>${esc(d.name.toUpperCase())}${d.def ? ' (THE MAC’S MICROPHONE NOW)' : ''}</option>`).join(''); if (m._h!==mh){ m._h=mh; m.innerHTML=mh; } if (document.activeElement!==m && m.value!==UNI.mic) m.value=UNI.mic;
   let h=''; const c=UNI.cur, o=UNI.now||{};
-  if (UNI.on && UNI.state==='LIVE'){ const f=c && c.f, w=c ? sdWho({ tg:c.ch||c.id }) : null;
-    h+=`<div class="uniB${c ? ' rx' : ''}"><div class="uniT">${c ? '● RECEIVING' : '○ SCANNING'}</div><div class="uniN"${w ? ` style="color:${w.col}"` : ''}>${c ? esc(c.ch || (uniMHz(c.id) ? uniMHz(c.id).toFixed(4)+' MHZ' : 'TALKGROUP '+c.id)) : 'WAITING FOR A CALL'}</div><div>${c ? [c.sys, c.grp, c.id && !uniMHz(c.id) ? 'TALKGROUP '+c.id : '', f ? f.toFixed(4)+' MHZ' : '', c.mod, o.mut ? 'MUTED BY THE SCANNER' : ''].filter(Boolean).map(esc).join(' · ') : '&nbsp;'}</div>${UNI.rssi!=null ? `<div class="uniS"><i style="width:${Math.round(UNI.rssi/10.23)}%"></i></div>` : ''}</div>`;
+  if (UNI.on && UNI.state==='LIVE'){ const f=c && c.f, w=c ? sdWho({ tg:tgOf(c) }) : null;
+    h+=`<div class="uniB${c ? ' rx' : ''}"><div class="uniT">${c ? '● RECEIVING' : '○ SCANNING'}</div><div class="uniN"${w ? ` style="color:${w.col}"` : ''}>${c ? esc(tgOf(c)) : 'WAITING FOR A CALL'}</div><div>${c ? [c.sys, c.grp, c.id && !uniMHz(c.id) ? 'TALKGROUP '+c.id : '', f ? f.toFixed(4)+' MHZ' : '', c.mod, o.mut && !c.heard && Date.now()-c.t0>1500 ? 'MUTED BY THE SCANNER' : ''].filter(Boolean).map(esc).join(' · ') : '&nbsp;'}</div>${UNI.rssi!=null ? `<div class="uniS"><i style="width:${Math.round(UNI.rssi/10.23)}%"></i></div>` : ''}</div>`;
     const s=uniSum(); h+=`<div style="color:#6fae88">LAST HOUR: ${s.n} CALL${s.n===1 ? '' : 'S'}${s.top ? ` · BUSIEST ${esc(s.top[0])} (${s.top[1]})` : ''}. THEY ARE LISTED UNDER MY SCANNER ABOVE.${UNI.ver ? ' FIRMWARE '+esc(UNI.ver)+'.' : ''}</div>`; }
   else if (UNI.on && UNI.state==='LOOKING') h+='<div style="color:#6fae88">LOOKING FOR THE SCANNER ON USB…</div>';
   if (UNI.on && UNI.err) h+=`<div style="color:#ffb347">⚠ ${esc(UNI.err)}${UNI.state!=='LIVE' && UNI.state!=='ERROR' ? ' TRYING AGAIN BY ITSELF.' : ''}</div>`;
   if (!DESK && UNI.on) h+='<div style="color:#ffb347">NEEDS THE INSTALLED DESKTOP APP.</div>';
   if (UNI.on && UNI.rec) h+=UNI.rerr ? `<div style="color:#ffb347">⚠ SOUND: ${esc(UNI.rst)}${UNI.rerr ? ' · '+esc(UNI.rerr) : ''}</div>` : UNI.quiet>2 ? '<div style="color:#ffb347">⚠ THE CABLE IS SILENT. IS IT IN THE REC JACK ON THE BACK, IS THIS THE RIGHT INPUT, AND IS "SET RECORD" ON FOR ALL CHANNELS IN THE SCANNER?</div>' : `<div style="color:#6fae88">SOUND: ${esc(UNI.rst||'WAITING')}${UNI.saved ? ' · '+UNI.saved+' SAVED' : ''}</div>`;
-  if (el._h!==h){ el._h=h; el.innerHTML=h; }
+  if (el._h!==h){ el._h=h; el.innerHTML=h; } uniCtlUI(); tgUI();
 }
 $('uniOn').onclick=()=>uniSet(!UNI.on); $('uniRec').onclick=()=>uniRecSet(!UNI.rec); $('uniMic').addEventListener('change', e=>uniMicSet(e.target.value));
 $('uniMic').addEventListener('pointerdown', ()=>{ if (!UNI.mics) uniMics().then(uniUI); });
-setInterval(()=>{ if (!UNI.on) return; const c=UNI.cur; if (c && Date.now()-c.last>4000) uniClose(c); if (UNI.state==='LIVE' && UNI.proc && Date.now()-UNI.t>20e3){ UNI.state='LOST'; UNI.err='THE SCANNER STOPPED ANSWERING'; uniStart(); } uniUI(); }, 1000);
+setInterval(()=>{ if (!UNI.on) return; const c=UNI.cur; if (c && Date.now()-c.last>4000) uniClose(c); if (UNI.state==='LIVE' && UNI.proc && !UNI.wait && Date.now()-UNI.t>20e3){ UNI.state='LOST'; UNI.err='THE SCANNER STOPPED ANSWERING'; uniStart(); } uniUI(); }, 1000);
 addEventListener('pagehide', ()=>{ for (const p of [UNI.proc, UNI.rp]) if (p) try { p.kill(); } catch(e){ QF('uniden', e); } });
 try { uniOld(); uniUI(); } catch(e){ QF('uniden log', e); } setTimeout(()=>uniStart(), 7500);
 
 // ---------- asking her ----------
 function uniNow(){ const c=UNI.cur, s=uniSum(), L=s.last; if (!UNI.on) return { on:false, note:'The Uniden is switched off in AEGIS (LOCAL tab, MY UNIDEN SCANNER).' }; if (UNI.state!=='LIVE') return { on:true, connected:false, state:UNI.state, why:UNI.err };
-  return { on:true, connected:true, model:UNI.model, receiving:c ? { channel:c.ch||c.id, system:c.sys, group:c.grp, mhz:c.f||null, for_seconds:Math.round((Date.now()-c.t0)/1000) } : null, last_call:L ? { channel:L.tg, system:L.sys, at:guClock(L.t), seconds:L.dur, said:L.tx ? cut(L.tx, 160) : '' } : null, calls_last_hour:s.n, busiest_last_hour:s.top ? s.top[0] : null, note:'Channel names come from the scanner itself. Without the sound cable there is no transcript, so what was said is not known.' }; }
+  return { on:true, connected:true, model:UNI.model, receiving:c ? { channel:tgOf(c), system:c.sys, group:c.grp, mhz:c.f||null, for_seconds:Math.round((Date.now()-c.t0)/1000) } : null, last_call:L ? { channel:L.tg, system:L.sys, at:guClock(L.t), seconds:L.dur, said:L.tx ? cut(L.tx, 160) : '' } : null, calls_last_hour:s.n, busiest_last_hour:s.top ? s.top[0] : null, note:'Channel names come from the scanner itself, or from the user, who can name a talkgroup in the LOCAL tab. Without the sound cable there is no transcript, so what was said is not known.' }; }
 function uniSay(){ const r=uniNow(); if (!r.on) return 'Your Uniden is switched off in AEGIS. The switch is in the Local tab, under My Uniden Scanner.'; if (!r.connected) return `I can't reach your Uniden right now. ${guSent(String(r.why||'I am still looking for it').toLowerCase()).replace(/\busb\b/g, 'USB').replace(/\buniden\b/g, 'Uniden').replace(/[.?]*$/, x=>x||'.')}`;
   const l=r.last_call, hr=r.calls_last_hour ? ` ${r.calls_last_hour} call${r.calls_last_hour===1 ? '' : 's'} in the last hour${r.busiest_last_hour && r.calls_last_hour>1 ? ', busiest on '+guName(r.busiest_last_hour) : ''}.` : '';
   return r.receiving ? `Right now your Uniden is on ${guName(r.receiving.channel)}${r.receiving.system ? ', '+guName(r.receiving.system) : ''}.${hr}` : `Your Uniden is scanning, nobody is talking this second.${l ? ` The last call was ${guName(l.channel)} ${guAgo(uniSum().last.t)}${l.said ? `: "${l.said}"` : ''}.` : ' No calls yet.'}${hr}`; }
@@ -20362,11 +20503,11 @@ function uniAsk(t){ const U=/\b(?:uniden|bcd ?996(?: ?p ?2)?|996 ?p ?2)\b/, own=
   if (!U.test(t)) return own.test(t) && UNI.on && UNI.state==='LIVE' ? ()=>guSay(uniSay()) : null;
   if (/\b(?:off|disconnect|stop)\b/.test(t) && /^(?:please )?(?:turn|switch|shut|disconnect|stop)\b/.test(t)) return ()=>{ uniSet(false); return guSay('Your Uniden is off in AEGIS. The scanner itself carries on as it was.'); };
   if (/^(?:please )?(?:turn|switch|connect|start|put)\b/.test(t) && !/\b(?:off|volume|channel|hold|lock)\b/.test(t)) return ()=>guSay(UNI.on ? uniSay() : 'Only you switch that on: Local tab, My Uniden Scanner, press Uniden.');
-  if (/\b(?:hold|lock ?out|volume|louder|quieter|change|tune|skip|program|squelch|channel to)\b/.test(t)) return ()=>guSay("I can only listen to your Uniden, I can't change anything on it. You'll have to do that on the scanner.");
+  if (/\b(?:hold|lock ?out|volume|louder|quieter|change|tune|skip|resume|save|program|squelch|controls?|channel to)\b/.test(t)) return ()=>guSay("I only listen to your Uniden, I'm not allowed to change anything on it. You can: the Local tab, My Uniden Scanner, press Controls.");
   return ()=>guSay(uniSay()); }
-GU_TOOLS2.push({ name:'uniden_now', description:'What the user\'s own Uniden BCD996P2 scanner is receiving at this moment over USB (channel, system, group, frequency), its last call, and calls in the last hour; or why it is not connected. Listening only: it cannot change the scanner. For what was said or longer windows use scanner_search or scanner_summary.', inputSchema:{ type:'object', properties:{} }, execute:()=>uniNow() });
+GU_TOOLS2.push({ name:'uniden_now', description:'What the user\'s own Uniden BCD996P2 scanner is receiving at this moment over USB (channel, system, group, frequency), its last call, and calls in the last hour; or why it is not connected. You can only listen: you cannot change anything on the scanner. The user can, with CONTROLS in the LOCAL tab. For what was said or longer windows use scanner_search or scanner_summary.', inputSchema:{ type:'object', properties:{} }, execute:()=>uniNow() });
 
-function guLocal23(q){ const raw=String(q||'').trim(), t=raw.toLowerCase().replace(/[?!.]+$/, '').replace(/[^a-z0-9' :-]+/g, ' ').replace(/\s+/g, ' ').trim(); let m; if ((m=uniAsk(t))) return m;
+function guLocal23(q){ const raw=String(q||'').trim(), t=raw.toLowerCase().replace(/[?!.]+$/, '').replace(/[^a-z0-9' :-]+/g, ' ').replace(/\s+/g, ' ').trim(); let m; if ((m=tgAsk(raw))) return m; if ((m=uniAsk(t))) return m;
   const pw=/\b(?:power|electricity|electric|lights)\b/.test(t), nt=/\b(?:internet|wi-?fi|wifi|broadband|network|connection|online|offline)\b/.test(t), mine=/\b(?:my|our|home|house|here|we|i)\b/.test(t);
   if (pw && nt && /\b(?:out|outage|down|off|working|back|up|on)\b/.test(t)) return ()=>guHomeOutCmd('both');
   if (/\b(?:any|an|are there|is there|check for)\b.*\boutages?\b.*\b(?:home|house|my place|here|my address)\b|^(?:outage|home) (?:status|check)$|\bis (?:anything|everything) (?:out|ok|okay|working) at (?:home|the house|my house)\b/.test(t) && !pw && !nt) return ()=>guHomeOutCmd('both');
@@ -21808,8 +21949,12 @@ $('guBack') && ($('guBack').onclick=()=>{ if (GUIDO.gone) return guGone(false); 
    group to the top of CHANGELOG the next time something ships. */
 const CHANGELOG = [
   { date:'2026-12-25', items:[
+    '🎛 WORK YOUR UNIDEN FROM AEGIS (LOCAL tab, MY UNIDEN SCANNER, press CONTROLS): hold, skip, lock out, volume, squelch, tune to a frequency, and save it in the scanner as a channel. Off until you switch it on. Saved channels go into a system of their own named AEGIS; your own systems are never changed. Betty Boop cannot use these.',
+    '💄 BETTY BOOP: a new face shape with cheekbones, a jaw line and a chin, almond eyes, a straighter, more defined nose, soft contour, blush, smoky lids, and her red lipstick on fuller lips. The line and the odd colour around her neck are gone.',
+    '🏷️ TALKGROUP NAMES (LOCAL tab, under MY UNIDEN SCANNER): give a talkgroup that only shows a number a name of your own. The call list, alert words, search, counts and Betty Boop all use it, also for calls already listed. Or say "name talkgroup 10002 County Fire Dispatch". Nothing changes in the scanner.',
+    '🗣️ ONE VOICE: overhead aircraft, life flights, circling police aircraft, launches and storm heads-ups are now said by Betty Boop, not by the computer\'s own voice. An aircraft that two alerts find is said once, and one announcement no longer talks over another.',
     'GOOGLE 3D stays with you: when its pieces fall behind, the photos fill in for a moment and Google 3D comes back by itself, instead of staying off for the rest of the flight. If the picture gets slow it first shows less detail. The DRONE tab lists what happened lately.',
-    '📻 YOUR UNIDEN BCD996P2 SCANNER (LOCAL tab, MY UNIDEN SCANNER): plug in its USB cable and press UNIDEN. AEGIS shows what it is receiving as it happens and logs each call by name, talkgroup and frequency, next to the SDRTrunk calls. AEGIS only listens: it cannot change anything on the scanner. With a cable from its REC jack, calls are also saved and turned into text. Off until you switch it on. Ask "what\'s on the scanner?"',
+    '📻 YOUR UNIDEN BCD996P2 SCANNER (LOCAL tab, MY UNIDEN SCANNER): plug in its USB cable and press UNIDEN. AEGIS shows what it is receiving as it happens and logs each call by name, talkgroup and frequency, next to the SDRTrunk calls. With a cable from its REC jack, calls are also saved and turned into text. Off until you switch it on. Ask "what\'s on the scanner?"',
     '🏙️ GOOGLE 3D FOR THE DRONE (optional): real walls, roofs and trees from Google, with your own Google key. The box and the steps are on the DRONE tab. It has its own off switch, counts what it uses and stops inside the free allowance, and if anything goes wrong the flight carries on over the aerial photos.',
     '🌍 PHOTOS EVERYWHERE: close to the ground the satellite photo now shows at night too (it used to be nearly black under a glow of city lights, so half the world looked empty). Over open sea and wild country, where the closest photos do not exist, the map and the drone use the next ones out, never the grey "map data not yet available" cards.',
     'BETTY BOOP: her swimsuit top runs in one smooth line from the front to under her arm and is a string round her back again. Two smaller sizes, X-SMALL and XX-SMALL, for her chest and her rear, with bottoms cut to fit them and smooth skin under the top. Smaller hands, slimmer heels, shorter toes.',
