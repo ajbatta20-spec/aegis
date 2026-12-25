@@ -3203,7 +3203,10 @@ function drawOverlay(now, dt){
 /* ==================== close zoom + detailed imagery ==================== */
 let zoomTarget = null, tileT = 0;
 var liftK = 1, liftShips = 1;   // close to the ground, markers and overlays come down from their display height so they stay below the camera
-function minAlt(){ return state.intel.terrain ? 0.0025 : MIN_ALT; }   // 3D terrain raises the ground (exaggerated): keep the camera above the mountains
+function minAlt(){ return MIN_ALT; }
+// 3D terrain raises the ground (exaggerated). Below about 11 miles the raised ground settles in step with the camera, so the highest mountain stays under it
+// and the zoom goes all the way down (it used to stop 10 miles up whenever 3D terrain was on)
+const TER_K = { value:1 }, terK = alt => clamp((alt-0.00004)/0.0028, 0, 1);
 function nearMoonBand(cur){ const moonD = moon.position.length(); return isFinite(moonD) && (cur-moonD) > -1 && (cur-moonD) < 15; }   // true once close enough to the Moon that its own surface, not Earth's, should anchor zoom/orbit
 function zoomBy(f){
   const cur = zoomTarget ?? camera.position.length();
@@ -3274,10 +3277,10 @@ const tiles = new Map();   // "z/x/y" -> { mesh, z, ready, used }
 const BLANK = new THREE.DataTexture(new Uint8Array(4), 1, 1); BLANK.needsUpdate = true;
 const TERRAIN_X = 1.5;   // vertical exaggeration
 const TER_URL = (z,x,y)=>`https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${z}/${x}/${y}.png`;
-const tileVS = `attribute vec2 aG; uniform sampler2D elev; uniform float uExag; uniform vec3 uEO; varying vec2 vUv; varying vec2 vG; varying vec3 vN;
+const tileVS = `attribute vec2 aG; uniform sampler2D elev; uniform float uExag, uTerK; uniform vec3 uEO; varying vec2 vUv; varying vec2 vG; varying vec3 vN;
   void main(){ vUv=uv; vG=aG; vN=normalize(mat3(modelMatrix)*normal); vec3 p=position;
     if (uExag>0.0){ vec3 e=texture2D(elev, (uEO.xy+uv*uEO.z)*(255.0/256.0)+0.5/256.0).rgb*255.0;      // Terrarium: metres = R*256 + G + B/256 - 32768
-      float h=e.r*256.0+e.g+e.b/256.0-32768.0; p+=normal*max(h,0.0)/6371000.0*uExag; }
+      float h=e.r*256.0+e.g+e.b/256.0-32768.0; p+=normal*max(h,0.0)/6371000.0*uExag*uTerK; }
     gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.0); }`;
 const tileFS = `uniform sampler2D map, labels, roads, nightMap, elev, dayMap; uniform vec3 sunDir, uEO; uniform float uLabels, uImg, uReady, uDepth, uRelief, uElevOK, uMpp, uRX, uRoads, uStreet;
   varying vec2 vUv; varying vec2 vG; varying vec3 vN;
@@ -3331,10 +3334,10 @@ function addTile(z, x, y, key){
   const ex0 = xw>>dz, ey0 = y>>dz, eo = new THREE.Vector3((xw-(ex0<<dz))/ek, (ek-(y-(ey0<<dz))-1)/ek, 1/ek);
   const mpp = 156543.03*Math.cos(Math.atan(Math.sinh(Math.PI*(1-2*(y+.5)/2**z))))/2**tz;
   const mat = new THREE.ShaderMaterial({ vertexShader:tileVS, fragmentShader:tileFS, transparent:true, depthWrite:ter,   // flat tiles: the finer level is drawn over the coarser one by draw order
-    uniforms:{ map:{value:BLANK}, labels:{value:BLANK}, elev:{value:BLANK}, uExag:{value:0}, uDepth:{value:state.layers.depth?1:0}, uRelief:{value:state.layers.relief?1:0}, uElevOK:{value:0}, uEO:{value:eo}, uMpp:{value:mpp}, uRX:{value:clamp(mpp/40, 1, 12)}, nightMap:earthUniforms.nightMap, dayMap:{value:earthUniforms.dayMap.value}, sunDir:{value:sunDir}, uLabels:{value:state.layers.labels && !state.layers.streets ? 1 : 0}, uImg:{value:state.layers.imagery || state.layers.streets ? 1 : 0}, roads:{value:BLANK}, uRoads:{value:0}, uStreet:{value:state.layers.streets?1:0}, uReady:{value:0} },
+    uniforms:{ map:{value:BLANK}, labels:{value:BLANK}, elev:{value:BLANK}, uExag:{value:0}, uTerK:TER_K, uDepth:{value:state.layers.depth?1:0}, uRelief:{value:state.layers.relief?1:0}, uElevOK:{value:0}, uEO:{value:eo}, uMpp:{value:mpp}, uRX:{value:clamp(mpp/40, 1, 12)}, nightMap:earthUniforms.nightMap, dayMap:{value:earthUniforms.dayMap.value}, sunDir:{value:sunDir}, uLabels:{value:state.layers.labels && !state.layers.streets ? 1 : 0}, uImg:{value:state.layers.imagery || state.layers.streets ? 1 : 0}, roads:{value:BLANK}, uRoads:{value:0}, uStreet:{value:state.layers.streets?1:0}, uReady:{value:0} },
     polygonOffset:true, polygonOffsetFactor:-1, polygonOffsetUnits:-2-z });
   const mesh = new THREE.Mesh(tileGeom(z,x,y), mat); mesh.renderOrder = 1 + z/100; mesh.visible = false;
-  const t = { mesh, z, ready:false, used:performance.now(), wait:new Set() }; tiles.set(key, t); tileGroup.add(mesh);
+  const t = { mesh, z, ter, ready:false, used:performance.now(), wait:new Set() }; tiles.set(key, t); tileGroup.add(mesh);
   const xx = ((x % 2**z) + 2**z) % 2**z;
   const st = !!state.layers.streets, rd = !!state.layers.roads && !st;
   const uI=(st ? STR_URL : IMG_URL)(z,xx,y), uL=st ? null : LBL_URL(z,xx,y), uE=(ter || (rel && !st)) ? TER_URL(tz,ex0,ey0) : null, uR=rd ? TRN_URL(z,xx,y) : null; t.urls=[uI, uL, uR, uE].filter(Boolean);
@@ -3400,6 +3403,7 @@ function updateTiles(){
     if (t.ready) t.mesh.material.uniforms.uReady.value = Math.min(1, (nowT - t.born)/400);
     t.mesh.material.uniforms.uLabels.value = state.layers.labels && !state.layers.streets ? 1 : 0;
     t.mesh.material.uniforms.uImg.value = state.layers.imagery || state.layers.streets ? 1 : 0;
+    t.mesh.material.depthWrite = !!t.ter && TER_K.value>0.15;   /* settled flat: drawn like flat tiles, the finer level over the coarser one */
     t.mesh.material.uniforms.dayMap.value = earthUniforms.dayMap.value;
     if (!want.has(k) && (!t.ready || settled || nowT - t.used > 20000)) dropTile(k);   // not on screen yet and not wanted: gone, and its download with it
   }
@@ -3439,6 +3443,7 @@ function animate(){
     camera.position.copy(cur.multiplyScalar(dist + (td-dist)*(1-Math.pow(0.1,dt))));
   }
   if (!chasing){ flyStep(dt); updateZoom(dt); controls.update(); applyTilt(); }
+  TER_K.value = terK(camera.position.length()-1);
   projectAll();
   // hover
   if (now-hoverT>90){ hoverT=now;
@@ -20917,6 +20922,7 @@ $('guBack') && ($('guBack').onclick=()=>{ if (GUIDO.gone) return guGone(false); 
    group to the top of CHANGELOG the next time something ships. */
 const CHANGELOG = [
   { date:'2026-12-24', items:[
+    'MAX ZOOM WITH 3D TERRAIN ON: it used to stop about 10 miles up. Now it goes all the way down to about 1,250 feet; the raised mountains settle as you come in, so the camera never ends up inside one.',
     '🪐 WORLDS UP CLOSE: the Moon, Mars, Venus and Mercury in 3D, with real heights from the spacecraft that mapped them. Say "take me to Mars", "show me Olympus Mons", "where is Perseverance now?" or "Apollo 11 landing site", then "tilt", "zoom in" and "back to Earth". Or SPACE, WORLDS UP CLOSE.',
     '🧠 THE BRAIN replaces the red arm. When she has worked something out, a brain pops up beside her for five seconds. GREEN: she checked it and it held up. RED: she is not sure (a source did not answer, a number had nothing behind it, or she could not check). Small talk and simple commands show no brain. "What does the red brain mean?" gives the reason for the last one, "show me your brain" shows it, "turn off the brain" stops it. When she disagrees or sees a red flag, the red label under the answer still says so.',
     '🔴 MARS ROVER PHOTOS: "show me the latest Mars rover photos" opens the newest pictures from Perseverance and Curiosity, often taken today or yesterday, straight from NASA. Ask for one rover, for color, wide or close-up photos, or for a day: "Curiosity photos from sol 5000".',

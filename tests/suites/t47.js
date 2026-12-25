@@ -278,8 +278,9 @@ __G.fill = async () => { const out={}, k={ a:adsb, w:deskWorld, s:deskSpawn }, m
   const P1=airFillPts(35.7, -78.6, 900), P2=airFillPts(35.7, -78.6, 2000), km=q=>gcKm(36, -78, q[0], q[1]); out.pts={ none:airFillPts(35.7, -79, 300).length, one:P1.length, two:P2.length, ringKm:P1.map(q=>Math.round(km(q))), samePan:JSON.stringify(airFillPts(36.4, -78.5, 900))===JSON.stringify(P1) };
   try { deskWorld=()=>{}; m.world=[]; m.fill=new Map(); m.fillBusy=false; m.milT=Date.now(); let n=0;
     adsb=async path=>{ asked.push(path); const id=asked.length; return { now:Date.now(), ac:[...Array(5)].map((_, i)=>({ hex:(0xa00000+id*16+i).toString(16), flight:'T'+id+i, lat:35+i*0.01, lon:-79, alt_baro:30000, gs:400, track:90, seen:1, seen_pos:1 })) }; };
-    const wait=()=>new Promise(r=>setTimeout(r, 30)); let r; for (let i=0; i<4; i++){ r=await deskAircraft('35.70,-79.00', '900'); await wait(); }
-    out.filled={ areas:r.fill, aircraft:r.ac.length, asked:asked.filter(p=>/dist\/250/.test(p)).length, ringAsked:asked.filter(p=>/dist\/250/.test(p) && !/35\.70\/lon\/-79\.00/.test(p)).length };
+    const wait=()=>new Promise(r=>setTimeout(r, 30)); let r, rounds=0; const da0=deskAircraft; deskAircraft=(...a)=>{ rounds++; return da0(...a); };   /* the page's own refresh can land in here too, and is a round like any other */
+    try { for (let i=0; i<4; i++){ r=await deskAircraft('35.70,-79.00', '900'); await wait(); } } finally { deskAircraft=da0; }
+    out.filled={ rounds, areas:r.fill, aircraft:r.ac.length, asked:asked.filter(p=>/dist\/250/.test(p)).length, ringAsked:asked.filter(p=>/dist\/250/.test(p) && !/35\.70\/lon\/-79\.00/.test(p)).length };
     const r2=await deskAircraft('35.70,-79.00', '300'); out.zoomedIn={ areas:r2.fill };
     m.world=[{ hex:'abc123', flight:'W1', lat:1, lon:1, ts:Date.now()/1000, gs:0, track:0, alt:0 }]; const r3=await deskAircraft('35.70,-79.00', '900'); out.withWorld={ areas:r3.fill, kept:m.fill.size };
     // the sign-in

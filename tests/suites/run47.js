@@ -134,7 +134,7 @@ const { chromium } = require('playwright');
   ok('…and she is no heavier to draw (each hand is two pieces): 118 draw calls or fewer', tk.calls>40 && tk.calls<=118, tk.calls);
   const fl=await E(()=>__G.fill());
   ok('with the worldwide aircraft list out, a wide view is covered by six more areas round it (a second ring of twelve when wider); a close view needs none; a small pan keeps the same areas', fl.pts.none===0 && fl.pts.one===6 && fl.pts.two===18 && fl.pts.ringKm.every(d=>d>700 && d<900) && fl.pts.samePan, fl.pts);
-  ok('…one extra area is asked for each time round, and its aircraft join the list', fl.filled.areas>=2 && fl.filled.ringAsked>=2 && fl.filled.ringAsked<=4 && fl.filled.aircraft>=15, fl.filled);
+  ok('…one extra area is asked for each time round, and its aircraft join the list', fl.filled.areas>=2 && fl.filled.ringAsked>=2 && fl.filled.ringAsked<=fl.filled.rounds && fl.filled.aircraft>=15, fl.filled);
   ok('…zoomed in, or with the worldwide list back, nothing extra is asked for', fl.zoomedIn.areas===0 && fl.withWorld.areas===0 && fl.withWorld.kept===0, { zoomedIn:fl.zoomedIn, withWorld:fl.withWorld });
   ok('OpenSky sign-in: a half-filled form is refused, a client id and secret are saved on this computer and the boxes cleared (the id shown only by its last four)', fl.bad==='bad' && fl.noneYet && fl.saved==='saved' && fl.cred, fl);
   ok('…a token is asked for once with the client credentials and reused; a refusal says what OpenSky said; empty + SAVE removes it', fl.token.t1==='tok-abc' && fl.token.t2==='tok-abc' && fl.token.spawns===1 && fl.token.post && /OPENSKY SAID: INVALID CLIENT CREDENTIALS/.test(fl.refused) && fl.removed==='removed' && fl.gone, { token:fl.token, refused:fl.refused });
