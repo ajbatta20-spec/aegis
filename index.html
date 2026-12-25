@@ -15466,7 +15466,7 @@ function dsMovie(dt){ const D=DSIM, C=D.C, M=D.mv=D.mv||{ S:{} }, F=D.fm, d2=M.d
   else if (M.k==='top'){ at(-L*0.02, 0, L*7.4-t*0.35*L); const a=(M.az+s*t*9)*DEG; C.up.set(Math.sin(a), 0, -Math.cos(a)); }
   else if (M.k==='crane') at(-L*(2.6+t*0.75), s*L*0.9, L*(0.02+t*0.62));
   else if (M.k==='wing' && F && F.now){ const n=F.now, [x, z]=dsXY(n.la, n.lo), dx=S.x-x, dy=S.y-n.y, dz=S.z-z, l=Math.hypot(dx, dy, dz)||1; P.set(S.x+dx/l*3.4+fx*(t-2.5)*0.35, S.y+dy/l*3.4+0.75, S.z+dz/l*3.4+fz*(t-2.5)*0.35); T.set(S.x-dx*0.22, S.y-dy*0.22-0.05, S.z-dz*0.22); fov=52; }   /* past the drone, to the plane */
-  else if (M.a){ P.set(...M.a); const q=Math.max(P.distanceTo(T), 0.5), k=M.k==='long' ? 2 : 3.1; fov=clamp(2*Math.atan((M.p ? 0.8 : k)*L/q)/DEG, M.k==='long' ? 5 : 13, 64); }
+  else if (M.a){ P.set(...M.a); P.y+=Math.max(0, L*(M.p ? 0.6 : 2.2)-P.distanceTo(T));   /* flown straight at, it rises over the top: never inside the drone */ const q=Math.max(P.distanceTo(T), 0.5), k=M.k==='long' ? 2 : 3.1; fov=clamp(2*Math.atan((M.p ? 0.8 : k)*L/q)/DEG, M.k==='long' ? 5 : 13, 64); }
   else at(-L*3, 0, L*1.2);
   let need=0; for (const k of [0, 0.25, 0.5, 0.75]){ const x=P.x+(T.x-P.x)*k, z=P.z+(T.z-P.z)*k, g=dsTop(D.lat0-z/DS_M, D.lon0+x/D.kx); if (g!=null) need=Math.max(need, (g+(k ? 0.25 : 0.55)-(P.y+(T.y-P.y)*k))/(1-k)); }   /* never under a hill, and never one in the way */ need=Math.min(need, 400); M.lift=need>M.lift ? need : M.lift+(need-M.lift)*Math.min(1, d2*2); P.y+=M.lift; C.position.copy(P); C.fov=fov; C.lookAt(T); M.fov=fov; }
 

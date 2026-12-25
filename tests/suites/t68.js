@@ -66,3 +66,5 @@ __G.landT=()=>{ const a=[]; for (let i=0; i<7; i++){ const t=performance.now(); 
 
 __G.look=k=>{ dsLookSet(k); return dsLook(); }; __G.gone=()=>DSIM.S.children.filter(o=>o===DSIM.bird).length; __G.tri=()=>{ let n=0, m=0; DSIM.bird.traverse(o=>{ if (o.isMesh){ m++; const g=o.geometry; n+=(g.index ? g.index.count : g.attributes.position.count)/3*(o.count||1); } }); return [Math.round(n), m]; };
 window.DSIMyaw=()=>DSIM.yaw;
+// fly straight at the waiting camera, from both sides of a turn: how close does it get
+__G.ram=()=>{ const D=DSIM, o=[]; for (const w of [0, 0.35, -0.35]){ const M=D.mv, S=dsSub(false, M.S), [x, y, z]=dsAhead(0.8, S, false); M.k='fly'; M.next=''; M.p=false; M.t=0; M.d=9; M.a=[x, y+w, z]; let near=99, hit=99; for (let i=0; i<80; i++){ __G.run(0.02, 0.02); if (M.k!=='fly' || !M.a) break; near=Math.min(near, D.C.position.distanceTo(DSV.t)); hit=Math.min(hit, Math.hypot(M.a[0]-DSV.t.x, M.a[1]-DSV.t.y, M.a[2]-DSV.t.z)); } o.push([+hit.toFixed(2), +near.toFixed(2)]); } return o; };
