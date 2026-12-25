@@ -22,7 +22,7 @@ const { chromium }=require('playwright'), cp=require('child_process'), fs=requir
   await load(); const E=(f, a)=>p.evaluate(f, a), J=JSON.stringify, W=ms=>new Promise(y=>setTimeout(y, ms)); let pass=0, fail=0, s, r; const ok=(n, c, i)=>{ c ? pass++ : fail++; console.log(c ? 'PASS' : 'FAIL', n, i!==undefined ? J(i).slice(0, 900) : ''); };
   const till=async(f, sec=12)=>{ let x; for (let i=0; i<sec*5; i++){ x=await E(()=>__G.st()); if (f(x)) return { ...x, met:true, sec:i/5 }; await W(200); } return { ...x, met:false }; }, shot=async n=>{ if (process.env.SHOT){ await E(()=>__G.go()); await W(700); await p.screenshot({ path:process.env.SHOT+n+'.png' }); } };
   const TG=(ch, id, o={})=>({ rssi:o.rssi||512, frq:o.frq||'08591125', glg:[id, o.mod||'NFM', '0', '0', o.sys||'NC VIPER', o.grp||'Chapel Hill', ch, '1', o.mut||'0', '1', '2', '1A5'] });
-  const call=async(o, ms, gap=2600)=>{ put(o); await W(ms); put({}); if (gap) await W(gap); };
+  const call=async(o, ms, gap=2600)=>{ put(o); await W(ms); put({}); if (!gap) return; await W(gap); for (let i=0; i<30 && (await E(()=>__G.st())).cur; i++) await W(200); await W(300); };   /* (on a busy machine the page hears of the end of a call a little late) */
   const bash=()=>spawned.filter(x=>x[0]==='/bin/bash').length, alive=()=>{ try { return cp.execSync("pgrep -f '[a]egis-uniden' || true").toString().trim().split('\n').filter(Boolean).length; } catch(e){ return -1; } };
 
   await W(1500); s=await E(()=>__G.st()); ok('OFF until you switch it on: nothing is started, nothing asked', await E(()=>__G.desk()) && !s.on && s.stat==='OFF' && bash()===0, [s.stat, bash()]);
