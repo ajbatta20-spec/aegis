@@ -276,5 +276,6 @@
     "75": {
         "test": "t75.js",
         "page": "scanlog.html"
-    }
+    },
+    "76": {"test": "t76.js", "page": "dances.html"}
 }
