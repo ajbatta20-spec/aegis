@@ -260,5 +260,9 @@
   "test": "t70.js",
   "page": "google3d.html"
  },
-  "71": {"test": "t71.js", "page": "uniden.html"}
+  "71": {"test": "t71.js", "page": "uniden.html"},
+    "72": {
+        "test": "t72.js",
+        "page": "addons.html"
+    }
 }

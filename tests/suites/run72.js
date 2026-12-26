@@ -1,0 +1,36 @@
+// Suite 72: reception report, the story of an incident, best time on the lake.
+const { chromium } = require('playwright');
+(async()=>{ const b=await chromium.launch(); const ctx=await b.newContext({ viewport:{ width:1400, height:900 } }); const p=await ctx.newPage(); const errs=[];
+  await p.addInitScript(()=>{ window.__forceLive=true; try { localStorage.clear(); } catch(e){} });
+  await ctx.route(u=>!/^http:\/\/127\.0\.0\.1/.test(u.href), r=>r.abort());
+  await ctx.route(/unpkg\.com\/three@0\.160\.0\//, r=>{ const u=r.request().url().replace(/^.*three@0\.160\.0\//,''); r.fulfill({ path:process.env.T_THREE+'/'+u, contentType:'application/javascript' }); });
+  p.on('pageerror', e=>errs.push(String(e.stack||e.message).slice(0, 330))); p.on('dialog', d=>{ errs.push('DIALOG '+d.message()); d.dismiss(); });
+  await p.goto('http://127.0.0.1:8765/addons.html'); await p.waitForFunction(()=>window.__G && window.__aegisStarted, null, { timeout:90000 }); await p.waitForTimeout(1500);
+  const E=(f, a)=>p.evaluate(f, a), J=JSON.stringify; let pass=0, fail=0; const ok=(n, c, i)=>{ c ? pass++ : fail++; console.log(c ? 'PASS' : 'FAIL', n, i!==undefined ? J(i).slice(0, 1600) : ''); }, all=o=>Object.values(o).every(Boolean), none=o=>!Object.values(o).some(Boolean);
+  for (let i=0; i<80 && !(await E(()=>__G.ready())); i++) await p.waitForTimeout(300);
+  let r=await E(()=>__G.rx());
+  ok('RECEPTION: nothing is claimed before there is a reading', /isn't connected|No signal readings yet/.test(r.none), r.none);
+  ok('… each channel by its middle reading (one stray spike changes nothing), strongest first, rated by how far it stands above an empty channel', J(r.rows)===J([['FIRE', 700, 'STRONG', 4], ['EMS', 300, 'FAIR', 4], ['BUS', 260, 'FAIR', 4], ['SHERIFF', 120, 'WEAK', 4]]) && r.named, r.rows);
+  ok('… the card and her answer say the same, and that it is strength, not clarity', /1 WEAK/.test(r.card) && /STRENGTH, NOT CLARITY/.test(r.card) && /strongest channel is Fire, at 68 out of 100/i.test(r.say) && /One is weak/.test(r.say), [r.card, r.say]);
+  ok('… A NEW ANTENNA SPOT is too early to judge until three channels have three calls in both', /Attic/i.test(r.moved) && /weakest is EMS/.test(r.early2[1]) && r.early==='TOO EARLY' && r.early2[0]==='TOO EARLY' && /too early to say/.test(r.early2[1]), [r.moved, r.early2]);
+  ok('… then it is compared channel by channel; a channel heard in one spot only does not count', r.cmp.v==='BETTER' && r.cmp.n===3 && r.cmp.up===3 && r.cmp.mid===120 && /better than/.test(r.ask) && /BETTER/.test(r.card2) && r.tool.compared_with_last_spot.verdict==='BETTER', [r.cmp, r.ask]);
+  ok('… names are shown as text, never run; six spots are kept', r.safe && r.max===6, [r.safe, r.spots, r.max]);
+  ok('… asked any way; phones, weddings and shopping are left alone', all(r.route) && none(r.not), [r.route, r.not]);
+  r=await E(()=>__G.sto());
+  ok('INCIDENT: the scanner alone, even two ways, is one source and makes no incident', r.alone===0 && r.scannerOnly===0, [r.alone, r.scannerOnly]);
+  ok('… an address heard and a road report at the same spot do, each at the time it happened', r.inc && r.inc[0]==='CRASH, ALSO HEARD ON YOUR SCANNER' && r.inc[2].length===2 && r.inc[3].includes(14) && r.inc[3].includes(9), r.inc);
+  ok('… THE STORY is in order and says how each thing is known; a warning elsewhere is not in it', J(r.story.map(x=>x[0]))===J(['HEARD', 'REPORTED', 'HEARD', 'WARNING']) && /FLOOD WARNING/.test(r.story[3][2]) && !/WIND ADVISORY/.test(J(r.story)), r.story);
+  ok('… she tells it as a guess, not a report; the card shows the same', /best guess is a crash/.test(r.say) && r.any===r.say && /Alert-Word Call: County Fire/.test(r.say) && /100 Main Street/.test(r.say) && /not an official report/.test(r.say) && /In order:/.test(r.say) && /HEARD/.test(r.card) && /REPORTED/.test(r.card) && /AEGIS GUESS/.test(r.card), [r.say, r.card]);
+  ok('… a street with nothing logged: she says so, and that it proves nothing; a place she cannot find is not guessed at', /nothing logged at Franklin Street/.test(r.empty) && /doesn't mean nothing happened/.test(r.empty) && /NOTHING LOGGED/.test(r.emptyCard) && /couldn't find/.test(r.lost), [r.empty, r.emptyCard, r.lost]);
+  ok('… "over there" with nothing picked: she asks which spot; sources that are off are named', /Which spot/.test(r.where) && /couldn't check/.test(r.off) && /scanner calls/.test(r.off) && /live aircraft/.test(r.off), [r.where, r.off]);
+  ok('… WHERE "THERE" IS is always said first: what she ringed, what you picked, or the card you have open', /^Looking at the spot I ringed for you, 7\.6 miles north of home\. /.test(r.there[0]) && /^Looking at where N123 is, 11 miles east of home\. /.test(r.there[1]) && /^Looking at the card you have open, 5\.5 miles south of home\. /.test(r.there[2]), r.there); ok('… what a scanner transcript says is shown as text, never run', r.safe); ok('… asked any way; the world, home, the scanner and Wall Street are left to the others', all(r.route) && none(r.not), [r.route, r.not]);
+  r=await E(()=>__G.bw());
+  ok('BEST TIME ON THE LAKE: nothing is asked until you open it', r.idle===0 && /BEST TIME ON THE LAKE/.test(r.closed) && !/BEST: /.test(r.closed), [r.idle, r.closed]);
+  ok('… the calm hours tomorrow are found, with what ends them; daylight only', J(r.best && r.best.slice(0, 4))===J([1, 9, 13, 'GOOD']) && /gusts to 32 mph/.test(r.best[4]) && r.lit && r.day1.length>=8 && r.cells>=16, [r.best, r.day1, r.cells]);
+  ok('… the card: hour by hour, the window, how sure', /BEST: TOMORROW 9 AM TO 1 PM/.test(r.open) && /FAIRLY SURE/.test(r.open) && /RAMPS ARE NOT CHECKED/.test(r.open), r.open);
+  ok('… she gives the window, the wind, what comes after, how sure, and that ramps are not checked', /best time at Jordan Lake is tomorrow, from 9 in the morning to 1 in the afternoon/.test(r.say) && /fairly sure/.test(r.say) && /After that: gusts to 32 miles an hour/.test(r.say) && /can't see the ramps/.test(r.say) && (r.two.match(/can't see the ramps/g)||[]).length===1 && r.tool.best.from==='9 AM', [r.say, r.two, r.tool.best]);
+  ok('… windy all three days: no window is invented', /don't see a good window at Lake Jocassee/.test(r.bad) && /32 miles an hour/.test(r.bad) && /aren't any daylight hours left today/.test(r.dark), [r.bad, r.dark]);
+  ok('… NO FORECAST, OR NO WARNINGS LIST, NO ANSWER: she will not guess', /won't guess/.test(r.down) && /COULD NOT READ THE LAKE FORECAST/.test(r.downCard) && /weather warnings didn't answer/.test(r.noal[0]) && r.noal[1]===null, [r.down, r.downCard, r.noal]);
+  ok('… asked any way; Paris, boat shows and work are left alone', all(r.route) && none(r.not), [r.route, r.not]); ok('… and it is quick: a day is worked out in under 80 ms, and the map is let in between days', r.ms<80, r.ms);
+  ok('both new boxes fit their column', await E(()=>__G.fit('rxBox')) && await E(()=>__G.fit('lkOut'))); if (process.env.SHOT){ await E(()=>__G.shotUp()); await p.locator('#lkOut').screenshot({ path:process.env.SHOT+'lk.png' }); await E(()=>__G.shotRx()); await p.locator('#rxBox').screenshot({ path:process.env.SHOT+'rx.png' }); }
+  ok('no page errors', !errs.length, errs); console.log(`RESULT ${pass} passed, ${fail} failed`); await b.close(); process.exit(fail ? 1 : 0); })();
