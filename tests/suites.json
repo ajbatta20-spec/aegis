@@ -272,5 +272,9 @@
     "74": {
         "test": "t74.js",
         "page": "workout.html"
+    },
+    "75": {
+        "test": "t75.js",
+        "page": "scanlog.html"
     }
 }
