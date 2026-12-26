@@ -17,7 +17,7 @@ __G.voice=async()=>{ const K={ gs:guSay, sn:sayNow, H:LU.home, sp:OV.speak, on:G
     lfAlert(A('aaa004', 'LIFE1'), 5, null, true); await ovAlert(A('aaa004', 'LIFE1'), 1.1); await nap(60); out.life=take();
     hold=700; const T0=performance.now(); say('First one.'); say('Second one.'); await nap(300); out.turn1=L.length; await nap(1700); out.turn2=take().map(x=>x[1]); hold=0;
     EMV.solo=true; await ovAlert(A('aaa005', 'N5EE'), 1.1); await nap(60); out.solo=take(); ovUI(); out.soloNote=/SHOWN, NOT SAID/.test($('ovNote').innerHTML); EMV.solo=false; ovUI(); out.noNote=!/SHOWN, NOT SAID/.test($('ovNote').innerHTML);
-    GUIDO.on=false; await ovAlert(A('aaa006', 'N6FF'), 1.1); await nap(60); out.off=take(); GUIDO.on=true;
+    GUIDO.on=false; await ovAlert(A('aaa006', 'N6FF'), 1.1); for (let i=0; i<60 && !L.length; i++) await nap(50); await nap(60); out.off=take(); GUIDO.on=true;
     state.audio=true; GUIDO.chatty=true; GUIDO.lastChat=0; guHeadsUp('POLICE HELICOPTER CIRCLING 2.1 MI N OF HOME', 35.9, -78.79); await nap(60); out.circ=take();
   } finally { guSay=K.gs; sayNow=K.sn; LU.home=K.H; OV.speak=K.sp; GUIDO.on=K.on; EMV.solo=K.solo; GUIDO.state=K.st; GW.list=K.W; SD.on=K.sd; state.audio=K.a; GUIDO.stopT=K.stop; GUIDO.chatty=K.ch; UNI.state=K.U; AUD.q=[]; AUD.tell=null; ovUI(); } return out; };
 __G.order=o=>uniOrder(o); __G.nvAll=()=>nvControls().map(c=>c.key); __G.mine=()=>UNI.mine;
