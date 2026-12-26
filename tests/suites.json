@@ -264,5 +264,9 @@
     "72": {
         "test": "t72.js",
         "page": "addons.html"
+    },
+    "73": {
+        "test": "t73.js",
+        "page": "exam.html"
     }
 }
